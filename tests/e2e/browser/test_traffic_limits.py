@@ -7,9 +7,11 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import Request, expect
 
-from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
-from tests.support.catalog import approved, headers, invocation_headers
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
+from tests.support.catalog import FORM, approved, headers, invocation_headers
 from tests.support.catalog_journey import navigate
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 __all__ = ["portal_session"]
 
@@ -293,3 +295,138 @@ def test_alert_period_and_history_reason(portal_session: PortalSession, width: i
             capture(user, name, f"同じ呼び出しIDの429履歴で「{label}」と区別する")
     finally:
         user.close()
+
+
+VIEWS = (
+    pytest.param(
+        390,
+        "light",
+        id="mobile-light",
+        marks=pytest.mark.case_detail("幅390pxの明色で提供者が本番用のUTC日次上限を設定する。"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="mobile-dark",
+        marks=pytest.mark.case_detail("幅390pxの暗色で提供者が本番用のUTC日次上限を設定する。"),
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("幅1280pxの明色で提供者が本番用のUTC日次上限を設定する。"),
+    ),
+    pytest.param(
+        1280,
+        "dark",
+        id="standard-dark",
+        marks=pytest.mark.case_detail("幅1280pxの暗色で提供者が本番用のUTC日次上限を設定する。"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("幅1440pxの明色で提供者が本番用のUTC日次上限を設定する。"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("幅1440pxの暗色で提供者が本番用のUTC日次上限を設定する。"),
+    ),
+)
+assert tuple((case.id, *case.values) for case in VIEWS) == DEFAULT_CAPTURE_CASES
+
+
+@pytest.mark.parametrize(("width", "mode"), VIEWS)
+def test_provider_sets_daily_project_limit_from_alert_form(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
+    """提供者が本番の共同利用だけを対象に、UTCの日次上限と通知・停止を保存する。"""
+    api, page, _ = portal_session
+    owner, user = (headers(api, role) for role in ("provider", "consumer"))
+    title = "合成倉庫在庫"
+    product, asset = publish(api, owner, {**FORM, "name": title})
+    applied = (
+        api.post(
+            product + "/requests",
+            headers=user,
+            json={
+                "project": "finance",
+                "environment": "production",
+                "personal": False,
+                "reason": "倉庫の棚卸し",
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    approved_right = (
+        api.post(
+            "/api/requests/" + applied["id"],
+            headers=owner,
+            json={"action": "approve", "reason": "棚卸しだけに使用", "revision": applied["revision"]},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert approved_right["status"] == "approved" and not approved_right["subject"]
+
+    assert api.get("/api/alerts", headers=owner).raise_for_status().json() == []
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "提供チーム")
+    page.get_by_label("表示モード").select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    navigate(page, "アラート")
+    page.get_by_role("link", name="利用件数のアラートを設定", exact=True).click()
+    target = page.get_by_label("対象の利用申請", exact=True)
+    option = target.locator("option").filter(has_text=title).filter(has_text="本番")
+    expect(option).to_have_count(1)
+    selected = option.get_attribute("value")
+    assert selected == f"{asset['id']}/finance/production"
+    target.select_option(selected)
+    period = page.get_by_label("集計期間", exact=True)
+    threshold = page.get_by_label("しきい値（件）", exact=True)
+    action = page.get_by_label("到達時の動作", exact=True)
+    period.select_option("1440")
+    threshold.fill("1000")
+    action.select_option("stop")
+    expect(period).to_have_value("1440")
+    expect(threshold).to_have_value("1000")
+    expect(action).to_have_value("stop")
+    expect(page.get_by_text("UTCの固定区間で集計します。", exact=False)).to_be_visible()
+    expect(page.get_by_text("設定を保存するとカウンターをリセットします。", exact=False)).to_be_visible()
+    capture_scene(request.node, page, 448, 0, "provider", threshold)
+    capture_image(
+        request.node,
+        f"daily-limit/{width}-{mode}",
+        page,
+        "daily-project-limit",
+        "本番の共有申請にUTCの日次1,000件と通知・停止を指定",
+    )
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "PUT" and urlsplit(response.url).path == "/api/alerts"
+        )
+    ) as updated:
+        page.get_by_role("button", name="ルールを保存", exact=True).press("Enter")
+    assert updated.value.ok
+    expected = {
+        "asset_id": asset["id"],
+        "project": "finance",
+        "environment": "production",
+        "minutes": 1440,
+        "threshold": 1000,
+        "stop": True,
+        "enabled": True,
+    }
+    assert updated.value.request.post_data_json == expected
+    expect(page.get_by_text("アラート設定を保存しました", exact=True)).to_be_visible()
+    page.reload()
+    row = page.get_by_role("table", name="設定済みのルール").get_by_role("row").filter(has_text=title)
+    expect(row).to_have_count(1)
+    for text in ("本番", "1440分", "1000件", "通知と停止"):
+        expect(row.get_by_text(text, exact=True)).to_be_visible()
+    saved = api.get("/api/alerts", headers=owner).raise_for_status().json()
+    assert len(saved) == 1
+    assert {key: saved[0][key] for key in expected} == expected

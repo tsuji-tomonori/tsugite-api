@@ -1352,7 +1352,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（228項目）
+### ブラウザーE2E（231項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1491,7 +1491,7 @@
 | 未承認の公開仕様だけから、倉庫在庫と返品査定で異なる例・型・申請先を確認できる。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_public_docs_parameter_examples_before_approval](../../../tests/e2e/browser/test_public_docs_parameter_examples.py#L65) |
 | 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |
 | 設定変更前の申請は指名者から管理者の順、変更後の申請は管理者だけで審査できる。 | — | [test_publication_keeps_submitted_order](../../../tests/e2e/browser/test_publication_policy_snapshot.py#L35) |
-| 接続確認の502後、同じ申請の再試行と提供一覧・商品詳細・カタログでの公開版を照合する。 | 狭幅の明色で復旧する。<br>狭幅の暗色で復旧する。<br>通常幅の明色で復旧する。<br>通常幅の暗色で復旧する。 | [test_retry_publication_check_from_task](../../../tests/e2e/browser/test_publication_retry.py#L32) |
+| 接続確認の502後、同じ申請の再試行と提供一覧・商品詳細・カタログでの公開版を照合する。 | 狭幅の明色で復旧する。<br>狭幅の暗色で復旧する。<br>幅1280pxの明色で復旧する。<br>幅1280pxの暗色で復旧する。<br>通常幅の明色で復旧する。<br>通常幅の暗色で復旧する。 | [test_retry_publication_check_from_task](../../../tests/e2e/browser/test_publication_retry.py#L42) |
 | 同じ版を審査資料として示し、提供者が別版に更新した場合は旧タスクに混ぜない。 | 狭幅の明色で資料を確認する。<br>狭幅の暗色で資料を確認する。<br>通常幅の明色で資料を確認する。<br>通常幅の暗色で資料を確認する。 | [test_publication_task_shows_only_matching_review_material](../../../tests/e2e/browser/test_publication_review_material.py#L38) |
 | 先に承認したタブだけが成功し、古いタブは競合を案内して同じ第1版と一つの履歴を保つ。 | 狭幅の明色で競合を確認する。<br>狭幅の暗色で競合を確認する。<br>通常幅の明色で競合を確認する。<br>通常幅の暗色で競合を確認する。 | [test_stale_publication_tab_keeps_one_release](../../../tests/e2e/browser/test_publication_stale_approval.py#L39) |
 | 本人は却下理由を見ながら却下行から3操作で個人申請を再提出できる。 | PCで再申請する<br>スマートフォンで再申請する | [test_reapply_shortcut](../../../tests/e2e/browser/test_reapply_shortcut.py#L22) |
@@ -1540,7 +1540,8 @@
 | 提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L436) |
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
-| 管理者・担当リーダーは理由を確認でき、監査担当も通常の保存とは別に確認する。 | 390pxの明色<br>390pxの暗色<br>1440pxの明色<br>1440pxの暗色 | [test_limited_stop_reason](../../../tests/e2e/browser/test_stop_reasons.py#L45) |
+| 管理者・担当リーダーは理由を確認でき、監査担当も通常の保存とは別に確認する。 | 390pxの明色<br>390pxの暗色<br>1440pxの明色<br>1440pxの暗色 | [test_limited_stop_reason](../../../tests/e2e/browser/test_stop_reasons.py#L49) |
+| 同じ担当プロジェクトだけを停止して再開し、理由は確定した停止時だけ送る。 | — | [test_leader_stops_and_resumes_selected_project](../../../tests/e2e/browser/test_stop_reasons.py#L165) |
 | 管理者のAPI停止と担当リーダーの組織停止を区別し、双方の取消で保存・通知しない。 | 390pxの明色で停止の影響と取消を確認する。<br>390pxの暗色で停止の影響と取消を確認する。<br>1440pxの明色で停止の影響と取消を確認する。<br>1440pxの暗色で停止の影響と取消を確認する。 | [test_stop_scope_before_confirmation](../../../tests/e2e/browser/test_stop_scope_preview.py#L54) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | 狭幅の明色でリーダーのシステム認証を確認する。<br>狭幅の暗色でリーダーのシステム認証を確認する。<br>通常幅の明色でリーダーのシステム認証を確認する。<br>通常幅の暗色でリーダーのシステム認証を確認する。 | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L44) |
 | 同じ申請の目的と対象を読み、理由を入力して提供者の承認を一度だけ確定する。 | — | [test_provider_review_reason_and_confirmation](../../../tests/e2e/browser/test_task_review_demo_scenes.py#L59) |
@@ -1548,9 +1549,10 @@
 | 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
-| 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L17) |
-| 不正なしきい値を項目の直下で直せるようにし、選んだ条件は有効な値でだけ1件保存する。 | 390pxの明色で下限を保存する。<br>390pxの暗色で上限を保存する。<br>通常幅の明色で上限を保存する。<br>通常幅の暗色で下限を保存する。 | [test_alert_threshold_recovery](../../../tests/e2e/browser/test_traffic_limits.py#L100) |
-| 提供者のUTC表示と、利用者本人の同じ429履歴に示す制限の違いを確認する。 | 390pxの明色でUTC期間と個別・共有の履歴を確認する。<br>390pxの暗色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の明色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の暗色でUTC期間と個別・共有の履歴を確認する。 | [test_alert_period_and_history_reason](../../../tests/e2e/browser/test_traffic_limits.py#L206) |
+| 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L19) |
+| 不正なしきい値を項目の直下で直せるようにし、選んだ条件は有効な値でだけ1件保存する。 | 390pxの明色で下限を保存する。<br>390pxの暗色で上限を保存する。<br>通常幅の明色で上限を保存する。<br>通常幅の暗色で下限を保存する。 | [test_alert_threshold_recovery](../../../tests/e2e/browser/test_traffic_limits.py#L102) |
+| 提供者のUTC表示と、利用者本人の同じ429履歴に示す制限の違いを確認する。 | 390pxの明色でUTC期間と個別・共有の履歴を確認する。<br>390pxの暗色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の明色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の暗色でUTC期間と個別・共有の履歴を確認する。 | [test_alert_period_and_history_reason](../../../tests/e2e/browser/test_traffic_limits.py#L208) |
+| 提供者が本番の共同利用だけを対象に、UTCの日次上限と通知・停止を保存する。 | — | [test_provider_sets_daily_project_limit_from_alert_form](../../../tests/e2e/browser/test_traffic_limits.py#L342) |
 | 56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L339) |
 | 初回パスワード変更は現在の段階だけを示し、通常ログインに戻ると段階を表示しない。 | — | [test_login_progress_marks_current_step](../../../tests/e2e/browser/test_ui_baseline.py#L499) |
 | 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L528) |
@@ -1560,11 +1562,12 @@
 | 端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L134) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L251) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |
-| 利用者は通知から新版に申請し、390pxの明色表示で期限後も承認済みの新版を利用できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L19) |
-| 利用者は通常幅の暗色表示で新版へ移行し、確定した版ごとの結果を確認できる。 | — | [test_migrate_to_new_version_desktop_dark](../../../tests/e2e/browser/test_version_migration.py#L24) |
-| 利用者は390pxの暗色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_mobile_dark](../../../tests/e2e/browser/test_version_migration.py#L29) |
-| 利用者は通常幅の明色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_desktop_light](../../../tests/e2e/browser/test_version_migration.py#L34) |
-| 旧版の削除確認は対象の版と影響を示し、取り消すと削除を送らない。 | 狭い画面の明色表示で旧版を取り消す<br>狭い画面の暗色表示で旧版を取り消す<br>通常幅の明色表示で旧版を取り消す<br>通常幅の暗色表示で旧版を取り消す | [test_cancel_deletion_of_old_version](../../../tests/e2e/browser/test_version_migration.py#L295) |
+| 利用者は通知から新版に申請し、390pxの明色表示で期限後も承認済みの新版を利用できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L20) |
+| 利用者は通常幅の暗色表示で新版へ移行し、確定した版ごとの結果を確認できる。 | — | [test_migrate_to_new_version_desktop_dark](../../../tests/e2e/browser/test_version_migration.py#L25) |
+| 利用者は390pxの暗色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_mobile_dark](../../../tests/e2e/browser/test_version_migration.py#L30) |
+| 利用者は通常幅の明色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_desktop_light](../../../tests/e2e/browser/test_version_migration.py#L35) |
+| 提供者が説明だけを編集し、既存の利用権を保ったまま同じ商品の新版へ案内する。 | — | [test_provider_edits_description_and_schedules_successor](../../../tests/e2e/browser/test_version_migration.py#L82) |
+| 旧版の削除確認は対象の版と影響を示し、取り消すと削除を送らない。 | 狭い画面の明色表示で旧版を取り消す<br>狭い画面の暗色表示で旧版を取り消す<br>通常幅の明色表示で旧版を取り消す<br>通常幅の暗色表示で旧版を取り消す | [test_cancel_deletion_of_old_version](../../../tests/e2e/browser/test_version_migration.py#L380) |
 | 古い状態から取り下げても、先に確定した承認と判断理由を実画面に表示する。 | — | [test_withdraw_conflict_reloads_latest_request](../../../tests/e2e/browser/test_withdraw_conflict.py#L14) |
 | 取り下げ確認の中止で理由を失わず、先に確定した却下と再申請の入口を表示する。 | — | [test_withdraw_conflict_displays_rejection](../../../tests/e2e/browser/test_withdraw_conflict.py#L86) |
 | 確定前に環境と対象を読み分け、中止では更新せず、選んだ申請だけを取り下げる。 | 390pxの暗色で、個人申請だけを取り下げる。<br>広幅の明色で、プロジェクト申請だけを取り下げる。<br>広幅の暗色で、プロジェクト申請だけを取り下げる。<br>390pxの明色で、プロジェクト申請だけを取り下げる。<br>390pxの暗色で、プロジェクト申請だけを取り下げる。 | [test_withdraw_confirmation_distinguishes_target](../../../tests/e2e/browser/test_withdraw_request_target.py#L56) |

@@ -1,11 +1,15 @@
 """同じ停止の理由を対象の担当画面と専用監査で照合し、通常出力と分ける。"""
 
+from urllib.parse import urlsplit
+
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import navigate
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 __all__ = ["portal_session"]
 
@@ -114,3 +118,142 @@ def test_limited_stop_reason(portal_session: PortalSession, width: int, theme: s
     finally:
         leader.close()
         auditor.close()
+
+
+VIEWS = (
+    pytest.param(
+        390,
+        "light",
+        id="mobile-light",
+        marks=pytest.mark.case_detail("幅390pxの明色で担当プロジェクトの停止と再開を確認する。"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="mobile-dark",
+        marks=pytest.mark.case_detail("幅390pxの暗色で担当プロジェクトの停止と再開を確認する。"),
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("幅1280pxの明色で担当プロジェクトの停止と再開を確認する。"),
+    ),
+    pytest.param(
+        1280,
+        "dark",
+        id="standard-dark",
+        marks=pytest.mark.case_detail("幅1280pxの暗色で担当プロジェクトの停止と再開を確認する。"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("幅1440pxの明色で担当プロジェクトの停止と再開を確認する。"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("幅1440pxの暗色で担当プロジェクトの停止と再開を確認する。"),
+    ),
+)
+assert tuple((case.id, *case.values) for case in VIEWS) == DEFAULT_CAPTURE_CASES
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_leader_stops_and_resumes_selected_project(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """同じ担当プロジェクトだけを停止して再開し、理由は確定した停止時だけ送る。"""
+    api, page, _ = portal_session
+    admin, leader = (headers(api, role) for role in ("admin", "consumer"))
+    for identifier, title in (
+        ("scene-logistics", "合成物流改善"),
+        ("scene-neighbor", "合成別プロジェクト"),
+    ):
+        api.put(
+            f"/api/workspace/units/{identifier}",
+            headers=admin,
+            json={"kind": "project", "name": title},
+        ).raise_for_status()
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"unit_id": "scene-logistics", "subject": "consumer", "leader": True},
+    ).raise_for_status()
+    actor = api.get("/api/me", headers=leader).raise_for_status().json()
+    assert not actor["admin"] and actor["leads"] == ["scene-logistics"]
+
+    def statuses() -> dict[str, bool]:
+        units = api.get("/api/workspace", headers=admin).raise_for_status().json()["units"]
+        return {
+            row["id"]: row["stopped"]
+            for row in units
+            if row["id"] in {"scene-logistics", "scene-neighbor"}
+        }
+
+    page.set_viewport_size({"width": width, "height": 940})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード", exact=True).select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "プロジェクト")
+    page.get_by_role("link", name="合成物流改善", exact=True).click()
+    expect(page.get_by_role("heading", name="合成物流改善", exact=True)).to_be_visible()
+    expect(page.get_by_text("利用可能", exact=True)).to_be_visible()
+    settings = page.get_by_role("region", name="利用設定", exact=True)
+    expect(settings).to_contain_text("対象：このプロジェクトのAPI呼び出し")
+    expect(settings).to_contain_text(
+        "対象内の定期処理にも影響します。別の部署・プロジェクトの設定は変更しません。"
+    )
+    stop = settings.get_by_role("button", name="利用を停止", exact=True)
+    expect(stop).to_be_enabled()
+    assert statuses() == {"scene-logistics": False, "scene-neighbor": False}
+    capture_scene(request.node, page, 449, 25, "leader", stop)
+    capture_image(
+        request.node,
+        f"project-maintenance/{width}-{theme}",
+        page,
+        "project-before-stop",
+        "担当プロジェクトと停止前の影響範囲",
+    )
+
+    target = "/workspace/units/scene-logistics/state"
+    reason = "合成の定期保守"
+    confirm_stop(page, settings, "利用を停止", reason, target)
+    expect(page.get_by_text("利用停止中", exact=True)).to_be_visible()
+    assert statuses() == {"scene-logistics": True, "scene-neighbor": False}
+    resume = settings.get_by_role("button", name="利用を再開", exact=True)
+    expect(resume).to_be_enabled()
+    expect(settings.get_by_label("停止理由")).to_have_count(0)
+    capture_scene(request.node, page, 449, 32, "leader", resume)
+    capture_image(
+        request.node,
+        f"project-maintenance/{width}-{theme}",
+        page,
+        "project-awaits-resume",
+        "同じ担当プロジェクトの停止中と再開操作",
+    )
+
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "PUT" and urlsplit(response.url).path == "/api" + target
+        )
+    ) as resumed:
+        page.once("dialog", lambda dialog: dialog.accept())
+        resume.press("Enter")
+    assert resumed.value.ok
+    assert resumed.value.request.post_data_json == {"stopped": False}
+    message = page.get_by_text("API利用を再開しました", exact=True)
+    expect(message).to_be_visible()
+    expect(page.get_by_text("利用可能", exact=True)).to_be_visible()
+    expect(stop).to_be_enabled()
+    assert statuses() == {"scene-logistics": False, "scene-neighbor": False}
+    capture_scene(request.node, page, 449, 35.5, "leader", message)
+    capture_image(
+        request.node,
+        f"project-maintenance/{width}-{theme}",
+        page,
+        "project-resumed",
+        "同じ担当プロジェクトが利用可能に復帰",
+    )
