@@ -9655,7 +9655,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/workspaceLifecyclePreview` → `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/frontend/tests/test_workspace_preview.py::test_deletion_keeps_internal_blocker_count_distinct_from_unknown_members`
-- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated`
+- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated` / `workspace-preview-spacing.png`　必須条件 `department` `project`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-delete-blocked.png` / `workspace-preview-delete-cancelled.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 公開操作 `portal/delete_unit_api_workspace_units__key__delete` → `packages/backend/tests/test_unit_lifecycle.py::test_unit_retirement`
@@ -9920,7 +9920,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/workspaceLifecyclePreview` → `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_stopped_ancestor`
-- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated`
+- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated` / `workspace-preview-spacing.png`　必須条件 `department` `project`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-stopped.png` / `workspace-preview-transfer.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 公開操作 `portal/transfer_unit_api_workspace_units__key__transfer_post` → `packages/backend/tests/test_unit_lifecycle.py::test_project_transfer`

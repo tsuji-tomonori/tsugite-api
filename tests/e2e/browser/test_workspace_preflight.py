@@ -177,7 +177,7 @@ def test_workspace_preview_actions_stay_separated(
     portal_session: PortalSession, kind: str, menu: str, label: str
 ) -> None:
     """320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。"""
-    api, page, _ = portal_session
+    api, page, capture = portal_session
     api.put(
         "/api/workspace/units/spacing-check",
         headers=headers(api, "admin"),
@@ -196,3 +196,5 @@ def test_workspace_preview_actions_stay_separated(
     preview.focus()
     expect(preview).to_be_focused()
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+    capture(page, "workspace-preview-spacing", "幅320pxで事前確認と確定の操作が接触しない")
