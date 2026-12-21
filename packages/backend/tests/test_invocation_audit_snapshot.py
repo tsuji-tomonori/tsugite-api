@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from app.apis.consumer import gateway
 from app.core.spec_yaml import dump_spec, load_spec
+from fastapi import Response
 from sqlalchemy.orm import Session
 from tsugite_db.models import Access, AccessLog, Asset, Event
 from tsugite_db.session import engine
@@ -182,3 +183,44 @@ def test_audit_detail_only_links_an_approval_within_current_business_scope(porta
         .json()
         == []
     )
+
+
+def test_all_invocation_methods_record_the_selected_personal_approval(portal, monkeypatch):
+    """プロジェクト共通の利用権がないとき、各HTTPメソッドは実際に適用した個人承認を記録する。"""
+    owner, user, auditor = (headers(portal, role) for role in ("provider", "consumer", "auditor"))
+    methods = ("DELETE", "GET", "PATCH", "POST", "PUT")
+    form = deepcopy(FORM)
+    spec = form["spec"]["paths"]["/items"]
+    spec.update({method.lower(): deepcopy(spec["get"]) for method in methods if method != "GET"})
+    key = portal.post("/api/apis", headers=owner, json=form).raise_for_status().json()["id"]
+    url = "/api/apis/" + key
+    publish_asset(portal, url, owner).raise_for_status()
+    grant = (
+        portal.post(
+            url + "/requests",
+            headers=user,
+            json={
+                "project": "finance",
+                "environment": "sandbox",
+                "reason": "個人の棚卸し",
+                "personal": True,
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert grant["id"].startswith(f"{key}/finance/sandbox/")
+    decision = approve_right(portal, grant, owner)
+    seen = []
+
+    def response(_binding, method, *_arguments):
+        seen.append(method)
+        return Response(status_code=204)
+
+    monkeypatch.setattr(gateway, "dispatch", response)
+    call = invocation_headers(portal, user)
+    for method in methods:
+        result = portal.request(method, "/api/invoke/stock-lookup/sandbox/finance/items", headers=call)
+        assert result.status_code == 204
+        assert proof(portal, result.headers["x-request-id"], auditor) == (1, "manual", decision)
+    assert tuple(seen) == methods

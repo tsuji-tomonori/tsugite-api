@@ -613,7 +613,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（299項目）
+### バックエンド（300項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -698,9 +698,10 @@
 | 公開確認と業務操作の両方で署名し、環境パス・重複クエリ・本文を保持する。 | — | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L152) |
 | 署名を有効にして別ホストを登録すると、認証情報を使う前に設定を拒否する。 | — | [test_signing_rejects_untrusted_gateway](../../../packages/backend/tests/test_integrations.py#L192) |
 | 公開ホストと公開IPのHTTPS URLを許可し、秘密値・内部IP・不正なポートを登録時に拒否する。 | — | [test_public_url_validation](../../../packages/backend/tests/test_integrations.py#L208) |
-| 正常と上流失敗を当時の版・実際の承認に結び、再公開後の版や承認を過去へ移さない。 | — | [test_invocation_audit_uses_the_executed_release_and_final_approval](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L46) |
-| 自動承認を明示し、旧行・旧アプリによる更新・未一致仕様を推測で補わない。 | — | [test_invocation_audit_distinguishes_automatic_unknown_and_missing_release](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L88) |
-| 呼び出しを閲覧できる担当者でも、現在の業務監査範囲外の承認IDは開示しない。 | — | [test_audit_detail_only_links_an_approval_within_current_business_scope](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L134) |
+| 正常と上流失敗を当時の版・実際の承認に結び、再公開後の版や承認を過去へ移さない。 | — | [test_invocation_audit_uses_the_executed_release_and_final_approval](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L47) |
+| 自動承認を明示し、旧行・旧アプリによる更新・未一致仕様を推測で補わない。 | — | [test_invocation_audit_distinguishes_automatic_unknown_and_missing_release](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L89) |
+| 呼び出しを閲覧できる担当者でも、現在の業務監査範囲外の承認IDは開示しない。 | — | [test_audit_detail_only_links_an_approval_within_current_business_scope](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L135) |
+| プロジェクト共通の利用権がないとき、各HTTPメソッドは実際に適用した個人承認を記録する。 | — | [test_all_invocation_methods_record_the_selected_personal_approval](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L188) |
 | 本人と全体管理者の変更を兼務先に反映し、IDと監査の閲覧範囲を保持する。 | — | [test_profile_edits_filter_directory_and_audit](../../../packages/backend/tests/test_member_profiles.py#L13) |
 | 既存のメール招待・アカウント行のない利用者は、必須の氏名を初回保存できる。 | — | [test_legacy_profile_first_edit](../../../packages/backend/tests/test_member_profiles.py#L134) |
 | Cognitoだけにある利用者は確認時のsubが一致し、かつ有効なときだけ管理者が編集できる。 | — | [test_managed_cognito_only_account_requires_matching_subject](../../../packages/backend/tests/test_member_profiles.py#L170) |

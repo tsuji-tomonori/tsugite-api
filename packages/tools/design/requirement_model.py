@@ -2671,6 +2671,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 AC-01・AC-02 規則変更なし：test_lead_access_audit で担当の解除後に同じ条件の監査詳細とJSON Linesがともに取得できないことを確認する。
+
 - 2026-12-21 AC-01 規則変更なし：担当リーダーが配下のバッチの成功を同じリクエストIDで監査一覧に見つけられることを、6表示の原画と赤枠で確認する。
 - 2026-12-21 AC-02 規則変更なし：無人実行の結果を確認しても、担当外の記録は監査一覧に出さない。
 - 2026-12-17 AC-01 規則変更なし：test_lead_access_audit で、担当リーダーが取得済みの記録を開いても従来の専用詳細だけが表示されることを確認する。
@@ -8337,6 +8339,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_invocation_audit_distinguishes_automatic_unknown_and_missing_release",
                             "test_audit_detail_only_links_an_approval_within_current_business_scope",
                             "test_audit_detail_displays_only_recorded_provenance",
+                            "test_all_invocation_methods_record_the_selected_personal_approval",
                         ),
                         r"""正常と上流失敗を転送時の版・承認に結び、再公開後も先の記録を変えない。未記録、拒否、旧アプリで更新した承認、版の不一致、自動承認を区別し、現在の業務監査範囲外の承認参照を返さない。""",
                     ),
@@ -8354,6 +8357,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 受入テスト `packages/backend/tests/test_quint_invocation_evidence.py::test_invocation_evidence_history`
 - 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/DELETE /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/GET /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/PATCH /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/POST /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/PUT /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/apply` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
+- 公開操作 `portal/decide` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
+- 公開操作 `portal/decidePersonal` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
 - 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_distinguishes_automatic_unknown_and_missing_release`
 - 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_audit_detail_only_links_an_approval_within_current_business_scope`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_detail_displays_only_recorded_provenance`
