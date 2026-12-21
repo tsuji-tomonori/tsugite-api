@@ -1352,7 +1352,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（222項目）
+### ブラウザーE2E（224項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1377,6 +1377,7 @@
 | 入力を中止すると元の一覧が再表示され、業務更新の送信と保存結果の変更がともにゼロになる。 | — | [test_cancel_creation](../../../tests/e2e/browser/test_cancel_creation.py#L22) |
 | 同じ商品の別環境に申請があっても、選んだ組に一件だけ保存し、申請ごとの現在の担当を確認する。 | 広い画面の明色で検索結果と商品を並べて確認する。<br>広い画面の暗色で検索結果と商品を並べて確認する。<br>幅390pxの明色で商品詳細を別画面として確認する。<br>幅390pxの暗色で商品詳細を別画面として確認する。 | [test_catalog_application_preserves_selection](../../../tests/e2e/browser/test_catalog_application.py#L43) |
 | 320px・390pxの明暗で列を比較し、PCと同じ列名・商品の詳細・状態を保つ。 | — | [test_mobile_catalog_comparison](../../../tests/e2e/browser/test_catalog_comparison.py#L71) |
+| ヘッダーの候補、完全一致タグだけの二件と、それぞれの提供環境・利用状態を実表示で照合する。 | — | [test_catalog_demo_search_tags_comparison](../../../tests/e2e/browser/test_catalog_demo_scenes.py#L68) |
 | 補助一覧より先に詳細を操作でき、遅い応答を別画面へ表示しない。 | スマートフォン幅で応答を待たず一覧に戻る<br>通常幅で応答を待たず一覧に戻る<br>通常幅で補助一覧が後から表示されても操作対象を保つ<br>通常幅で遅れて認証期限切れが返ると再ログインを示す | [test_catalog_detail_does_not_wait_for_results](../../../tests/e2e/browser/test_catalog_detail_delay.py#L43) |
 | 広幅では最新の絞り込み一覧と詳細を並べ、狭幅と共有リンクでは詳細だけを表示する。 | — | [test_catalog_detail_keeps_current_results](../../../tests/e2e/browser/test_catalog_detail_side.py#L17) |
 | 幅切替で消える検索結果にフォーカスがある場合だけ、詳細の戻るリンクに移す。 | — | [test_resize_keeps_keyboard_position](../../../tests/e2e/browser/test_catalog_detail_width_focus.py#L14) |
@@ -1499,6 +1500,7 @@
 | 別セッションが再申請したら、古い却下行のリンクからは再開も送信もできない。 | 通常幅の明色で確認する。<br>通常幅の暗色で確認する。<br>390pxの明色で確認する。<br>390pxの暗色で確認する。 | [test_stale_reapplication_after_another_session](../../../tests/e2e/browser/test_reapply_shortcut.py#L394) |
 | 全項目の条件を表示部品に渡し、両配色でラベル先頭の赤い記号が必須時だけ見える。 | — | [test_required_label_colors](../../../tests/e2e/browser/test_rendered_input_labels.py#L18) |
 | 実行レポートの画像をオフラインで拡大し、キーボード・タッチ・印刷でも確認できる | — | [test_report_image_viewer](../../../tests/e2e/browser/test_report_images.py#L14) |
+| 本人の取下げと、別の却下済み申請の引継ぎ・再同意・再提出を同じ一覧で確かめる。 | — | [test_request_demo_scenes](../../../tests/e2e/browser/test_request_demo_scenes.py#L105) |
 | 本人の申請で自動承認、商品共通の承認ルール、経路記録のない旧申請を区別する。 | — | [test_applicant_distinguishes_route_history](../../../tests/e2e/browser/test_request_route_history.py#L12) |
 | 本人の個人・プロジェクト申請だけに操作を出し、別の申請者の審査状況は読める。 | — | [test_only_applicant_sees_withdrawal](../../../tests/e2e/browser/test_request_withdraw_owner.py#L12) |
 | 手動審査の同じ申請ID・世代・環境を追い、承認した範囲だけを実行できることを確かめる。 | — | [test_manual_request_links_submission_review_and_invocation](../../../tests/e2e/browser/test_request_workflow_link.py#L13) |
@@ -1575,9 +1577,9 @@
 | 編集取消は一覧のページと行に戻り、所属追加で対象者の見える兼務と部署階層だけを出す。 | 390px明色の組織編集と所属追加。<br>390px暗色の組織編集と所属追加。<br>1440px明色の組織編集と所属追加。<br>1440px暗色の組織編集と所属追加。 | [test_workspace_directory_context](../../../tests/e2e/browser/test_workspace_directory_context.py#L144) |
 | 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L152) |
 | 担当リーダーが部署一覧から自部署・配下部署・プロジェクトの所属と実績を切り替える。 | 狭幅の明色で担当範囲を切り替える。<br>狭幅の暗色で担当範囲を切り替える。<br>通常幅の明色で担当範囲を切り替える。<br>通常幅の暗色で担当範囲を切り替える。 | [test_department_leader_switches_monitoring_scope](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L272) |
-| 合成組織の停止中拒否、取消無変更、選んだ後継への移管後の呼び出しを確認する。 | — | [test_workspace_lifecycle_previews](../../../tests/e2e/browser/test_workspace_preflight.py#L19) |
-| 320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。 | 320pxで部署の事前確認と確定を分離する。<br>320pxでプロジェクトの事前確認と確定を分離する。 | [test_workspace_preview_actions_stay_separated](../../../tests/e2e/browser/test_workspace_preflight.py#L176) |
-| 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L47) |
+| 合成組織の停止中拒否、取消無変更、選んだ後継への移管後の呼び出しを確認する。 | — | [test_workspace_lifecycle_previews](../../../tests/e2e/browser/test_workspace_preflight.py#L20) |
+| 320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。 | 320pxで部署の事前確認と確定を分離する。<br>320pxでプロジェクトの事前確認と確定を分離する。 | [test_workspace_preview_actions_stay_separated](../../../tests/e2e/browser/test_workspace_preflight.py#L218) |
+| 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L125) |
 
 ### 開発ツール（337項目）
 

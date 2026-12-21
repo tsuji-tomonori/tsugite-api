@@ -11,12 +11,15 @@ from tests.e2e.browser.test_workspace_console import open_form
 from tests.e2e.browser.test_workspace_summary import VIEWS, portal_session
 from tests.support.catalog import approved, headers, invocation_headers
 from tests.support.catalog_journey import navigate
+from tests.support.screenshots import capture_scene
 
 __all__ = ["portal_session"]
 
 
 @pytest.mark.parametrize(("width", "theme"), VIEWS)
-def test_workspace_lifecycle_previews(portal_session: PortalSession, width: int, theme: str) -> None:
+def test_workspace_lifecycle_previews(
+    portal_session: PortalSession, width: int, theme: str, request: pytest.FixtureRequest
+) -> None:
     """合成組織の停止中拒否、取消無変更、選んだ後継への移管後の呼び出しを確認する。"""
     api, page, capture = portal_session
     admin, owner, user = (headers(api, name) for name in ("admin", "provider", "consumer"))
@@ -38,12 +41,18 @@ def test_workspace_lifecycle_previews(portal_session: PortalSession, width: int,
     )
 
     page.set_viewport_size({"width": width, "height": 950})
-    open_portal(api, page, "管理者")
+    with page.expect_response(
+        lambda response: response.ok and urlsplit(response.url).path == "/api/me"
+    ) as identity:
+        open_portal(api, page, "管理者")
+    assert identity.value.json()["admin"] is True
     page.get_by_label("表示モード").select_option(theme)
     expect(page.locator("html")).to_have_attribute("data-mode", theme)
     navigate(page, "プロジェクト")
     page.get_by_role("link", name=source, exact=True).click()
     open_form(page, "移管・削除")
+    if width == 390:
+        assert_action_spacing(page)
 
     writes: list[tuple[str, str]] = []
 
@@ -111,8 +120,15 @@ def test_workspace_lifecycle_previews(portal_session: PortalSession, width: int,
         lambda response: urlsplit(response.url).path == units + source + "/lifecycle-preview"
     ) as transfer_preview:
         preview_transfer.click()
-    assert transfer_preview.value.ok and transfer_preview.value.json()["blockers"] == []
+    assert transfer_preview.value.ok
+    transfer_data = transfer_preview.value.json()
+    assert transfer_data["source"] == source and transfer_data["destination"] == target
+    assert transfer_data["blockers"] == [] and transfer_data["impacts"]["approved_grants"] == 1
     expect(region.get_by_text("移管先：移管先確認", exact=True)).to_be_visible()
+    expect(selector).to_have_value(target)
+    selector.scroll_into_view_if_needed()
+    expect(selector).to_be_in_viewport()
+    capture_scene(request.node, page, 452, 12, "admin", selector)
     capture(
         page, "workspace-preview-transfer", "同じ商品・利用先の公開済み利用権を移管する前に対象を確認"
     )
@@ -140,8 +156,34 @@ def test_workspace_lifecycle_previews(portal_session: PortalSession, width: int,
     navigate(page, "プロジェクト")
     page.get_by_role("link", name="廃止前確認", exact=True).click()
     open_form(page, "移管・削除")
-    preview_delete.click()
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "GET"
+            and urlsplit(response.url).path == units + unused + "/lifecycle-preview"
+        )
+    ) as unused_preview:
+        preview_delete.click()
+    assert unused_preview.value.ok
+    unused_data = unused_preview.value.json()
+    assert (unused_data["source"], unused_data["destination"]) == (unused, None)
+    assert unused_data["source_member_count"] == 0 and unused_data["blockers"] == []
+    assert all(
+        unused_data["impacts"][category] == 0
+        for category in (
+            "memberships",
+            "child_units",
+            "approved_grants",
+            "products",
+            "connection_settings",
+        )
+    )
     expect(region.get_by_text("削除対象：廃止前確認", exact=True)).to_be_visible()
+    expect(region.get_by_text("現在の直接所属：0人", exact=True)).to_be_visible()
+    expect(region.get_by_text("確認時点で阻害理由はありません。", exact=True)).to_be_visible()
+    impacts = region.locator("#unit-lifecycle-result")
+    impacts.scroll_into_view_if_needed()
+    expect(impacts).to_be_in_viewport()
+    capture_scene(request.node, page, 452, 25, "admin", impacts)
 
     def cancel(dialog: Dialog) -> None:
         assert "廃止前確認" in dialog.message
