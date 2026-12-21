@@ -1348,7 +1348,7 @@
 | 発行済みの認証情報がない利用者も、承認済みの操作で応答と照合IDを確認できる。 | — | [test_first_approved_call_reads_response_and_trace](../../../tests/e2e/browser/test_approved_first_call.py#L14) |
 | 承認済み操作の通信から本文を読むまでの時間を、成功と上流失敗の両方で表示する。 | 狭い明色の画面で成功・失敗の計測を確認する<br>狭い暗色の画面で成功・失敗の計測を確認する<br>広い明色の画面で成功・失敗の計測を確認する<br>広い暗色の画面で成功・失敗の計測を確認する | [test_approved_api_measures_response_body](../../../tests/e2e/browser/test_approved_response_time.py#L44) |
 | 本人の承認商品と操作に応じたキーを選び、取り消した後は一覧から対象が消える。 | — | [test_approved_scope_choices_follow_person_and_operation](../../../tests/e2e/browser/test_approved_scope_choices.py#L12) |
-| アクセス1件、同じ実行IDの業務操作2件、別IDの承認1件を混ぜず、画面と実ファイルを照合する。 | 390px明色の監査ファイル確認。<br>390px暗色の監査ファイル確認。<br>1440px明色の監査ファイル確認。<br>1440px暗色の監査ファイル確認。 | [test_audit_export_notice](../../../tests/e2e/browser/test_audit_export_notice.py#L55) |
+| アクセス1件、同じ実行IDの業務操作2件、別IDの承認1件を混ぜず、画面と実ファイルを照合する。 | 390px明色の監査ファイル確認。<br>390px暗色の監査ファイル確認。<br>1280px明色の監査ファイル確認。<br>1280px暗色の監査ファイル確認。<br>1440px明色の監査ファイル確認。<br>1440px暗色の監査ファイル確認。 | [test_audit_export_notice](../../../tests/e2e/browser/test_audit_export_notice.py#L68) |
 | 条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。 | 小さく低い画面のダーク表示<br>スマートフォン幅のライト表示<br>高さが限られるPCのライト表示<br>PC幅のダーク表示 | [test_audit_list_area](../../../tests/e2e/browser/test_audit_list_area.py#L75) |
 | ホームから5操作で指定した呼び出しの200応答と開始・終了だけを確認できる。 | PC幅で照合する<br>スマートフォン幅で照合する | [test_five_action_trace](../../../tests/e2e/browser/test_audit_shortcut.py#L21) |
 | 呼び出しの主体・対象と承認理由を、それぞれのリクエストIDで追跡できる。 | — | [test_audit_attribution_and_reason](../../../tests/e2e/browser/test_audit_shortcut.py#L53) |
