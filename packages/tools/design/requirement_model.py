@@ -4152,12 +4152,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_invite_email_and_profile_edits` / `profile-edits.png`
 - 受入テスト `packages/frontend/tests/test_profile_screen.py::test_profile_preview_and_invalid_name`
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_profile_preview_keeps_edits` / `profile-preview.png` / `profile-name-error.png`
+- 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_consumer_profile_display_and_completion_scenes` / `profile-display-complete.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/aws/test_portal.py::test_cognito_member_lifecycle`
 - 受入テスト `packages/backend/tests/test_member_profiles.py::test_profile_edits_filter_directory_and_audit`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_profile_history`""",
         rejected=r"""ログイン名から氏名を推測すると、通称やメールアドレス以外のログイン名を正確に扱えない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-03 規則変更なし：test_consumer_profile_display_and_completion_scenes で、本人の表示名入力・配色切替・保存通知を閉じる・保存後再読込を3画面幅の明暗で照合する。
 
 - 2026-12-22 AC-01 規則変更なし：test_admin_invites_member_from_directory で、管理者が追加画面へ進み、連絡先・氏名・所属を指定した招待が同じ一名として一覧に反映されることを3画面幅の明暗で照合する。
 - 2026-12-18 AC-01 規則変更なし：本人が表示名を解除した前後で管理者が名簿を再読み込みし、同じ利用者の行が表示名と氏名の表示から氏名だけに切り替わることを照合する。
@@ -6787,6 +6790,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_task_review_demo_scenes.py::test_provider_review_reason_and_confirmation` / `approved-same-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_task_review_demo_scenes.py::test_provider_reads_intended_use_before_decision` / `selected-request-purpose.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_task_detail_keeps_paired_board` / `task-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 公開操作 `portal/badge_api_notifications_count_get` → `packages/backend/tests/test_governance.py::test_inquiry_badge_independent_of_read_state`
@@ -6843,6 +6847,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-22 AC-01・AC-02 規則変更なし：test_provider_reads_intended_use_before_decision で、同じ受付の目的・承認範囲と他者担当時の操作非表示を3画面幅の明暗で照合する。
 
 - 2026-12-22 AC-02 規則変更なし：提供者が別受付3件を連続でキーボード審査し、理由の取り違え、取消と応答待ちの重複送信、通常の一覧再取得、別の完了カードからのフォーカス復元を照合する。
 

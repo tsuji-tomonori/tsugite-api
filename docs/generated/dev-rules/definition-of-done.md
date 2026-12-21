@@ -1352,7 +1352,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（235項目）
+### ブラウザーE2E（237項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1448,6 +1448,7 @@
 | 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L212) |
 | 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L334) |
 | 登録ユーザー一覧の追加入口から、メール・氏名・所属を指定した招待を一件だけ行う。 | — | [test_admin_invites_member_from_directory](../../../tests/e2e/browser/test_member_profile_console.py#L427) |
+| 本人の表示名入力から切替・保存・通知閉じ・同じ値の再読込までを照合する。 | — | [test_consumer_profile_display_and_completion_scenes](../../../tests/e2e/browser/test_member_profile_console.py#L505) |
 | 削除対象・ログイン・既発行の個人トークンへの影響を確認し、取り消した利用者を残す。 | 狭幅の明色で削除を取り消す。<br>狭幅の暗色で削除を取り消す。<br>通常幅の明色で削除を取り消す。<br>通常幅の暗色で削除を取り消す。 | [test_member_removal_warns_about_issued_tokens](../../../tests/e2e/browser/test_member_removal_confirmation.py#L35) |
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | 狭幅・明色で本人の属性値と役割を確認する。<br>狭幅・暗色で本人の属性値と役割を確認する。<br>通常幅・明色で本人の属性値と役割を確認する。<br>通常幅・暗色で本人の属性値と役割を確認する。 | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L42) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L125) |
@@ -1548,6 +1549,7 @@
 | 管理者のAPI停止と担当リーダーの組織停止を区別し、双方の取消で保存・通知しない。 | 390pxの明色で停止の影響と取消を確認する。<br>390pxの暗色で停止の影響と取消を確認する。<br>1440pxの明色で停止の影響と取消を確認する。<br>1440pxの暗色で停止の影響と取消を確認する。 | [test_stop_scope_before_confirmation](../../../tests/e2e/browser/test_stop_scope_preview.py#L54) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | 狭幅の明色でリーダーのシステム認証を確認する。<br>狭幅の暗色でリーダーのシステム認証を確認する。<br>通常幅の明色でリーダーのシステム認証を確認する。<br>通常幅の暗色でリーダーのシステム認証を確認する。 | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L44) |
 | 同じ申請の目的と対象を読み、理由を入力して提供者の承認を一度だけ確定する。 | — | [test_provider_review_reason_and_confirmation](../../../tests/e2e/browser/test_task_review_demo_scenes.py#L59) |
+| 詳細で選んだ申請のIDと目的、利用範囲を確認し、担当外では承認操作を開かない。 | — | [test_provider_reads_intended_use_before_decision](../../../tests/e2e/browser/test_task_review_demo_scenes.py#L172) |
 | 提供者は利用審査の共有リンクを別タブで開け、元のタスク位置を失わない。 | 狭幅の明色で共有リンクを確認する。<br>狭幅の暗色で共有リンクを確認する。<br>通常幅の明色で共有リンクを確認する。<br>通常幅の暗色で共有リンクを確認する。 | [test_task_review_link_roundtrip](../../../tests/e2e/browser/test_task_review_link.py#L44) |
 | 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |

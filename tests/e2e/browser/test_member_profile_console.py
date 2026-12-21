@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Request, expect, sync_playwright
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.e2e.browser.test_workspace_console import menu
@@ -499,3 +499,87 @@ def test_admin_invites_member_from_directory(
     committed = matching()
     assert len(committed) == 1 and committed[0]["subject"] == invited_subject
     assert committed[0]["full_name"] == name and not committed[0]["admin"]
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_consumer_profile_display_and_completion_scenes(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """本人の表示名入力から切替・保存・通知閉じ・同じ値の再読込までを照合する。"""
+    api, page, _ = portal_session
+    actor = headers(api, "consumer")
+    endpoint = "/api/me/profile"
+    original = api.get(endpoint, headers=actor).raise_for_status().json()
+    page.set_viewport_size({"width": width, "height": 900})
+    open_portal(api, page, "利用チーム")
+    start = "dark" if theme == "light" else "light"
+    mode = page.get_by_label("表示モード", exact=True)
+    mode.select_option(start)
+    menu(page, "自分のプロフィール")
+    profile = page.get_by_role("heading", name="自分のプロフィール", exact=True)
+    preview = page.get_by_role("region", name="プロフィールのプレビュー")
+    full_name = page.get_by_label("氏名（必須）", exact=True)
+    display = page.get_by_label("表示名（任意）", exact=True)
+    save = page.get_by_role("button", name="保存する", exact=True)
+    expect(profile).to_be_visible()
+    expect(full_name).to_have_value(original["full_name"] or "")
+    expect(display).to_have_value(original["display_name"] or "")
+    expect(preview).to_be_visible()
+    mode.select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    capture_scene(request.node, page, 435, 11, "consumer", display)
+
+    mode.select_option(start)
+    temporary = "合成 倉庫改善の担当"
+    name = original["full_name"] or "合成 利用者"
+    full_name.fill(name)
+    display.fill(temporary)
+    expect(preview.get_by_text(temporary, exact=True)).to_be_visible()
+    mode.select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    expect(display).to_have_value(temporary)
+    expect(full_name).to_have_value(name)
+    expect(preview.get_by_text(temporary, exact=True)).to_be_visible()
+    assert api.get(endpoint, headers=actor).raise_for_status().json() == original
+    capture_scene(request.node, page, 435, 15, "consumer", display)
+
+    writes: list[dict[str, object]] = []
+
+    def record(out: Request) -> None:
+        if out.method == "PATCH" and urlsplit(out.url).path == endpoint:
+            writes.append(out.post_data_json)
+
+    page.on("request", record)
+    with page.expect_response(
+        lambda response: response.request.method == "PATCH" and urlsplit(response.url).path == endpoint
+    ) as saved:
+        save.press("Enter")
+    assert saved.value.ok
+    notice = page.get_by_text("プロフィールを保存しました", exact=True)
+    close = page.get_by_role("button", name="メッセージを閉じる", exact=True)
+    expect(notice).to_be_visible()
+    expect(close).to_be_visible()
+    expect(display).to_have_value(temporary)
+    capture_scene(request.node, page, 435, 19, "consumer", close)
+    close.press("Enter")
+    expect(notice).to_have_count(0)
+    expect(profile).to_be_focused()
+    expect(display).to_have_value(temporary)
+    expect(preview.get_by_text(temporary, exact=True)).to_be_visible()
+
+    page.reload()
+    expect(display).to_have_value(temporary)
+    expect(preview.get_by_text(temporary, exact=True)).to_be_visible()
+    expect(notice).to_have_count(0)
+    assert len(writes) == 1 and writes[0]["display_name"] == temporary
+    stored = api.get(endpoint, headers=actor).raise_for_status().json()
+    assert stored["display_name"] == temporary and stored["full_name"] == name
+    assert stored["email"] == original["email"] and stored["revision"] == original["revision"] + 1
+    capture_scene(request.node, page, 435, 22, "consumer", preview.get_by_text(temporary, exact=True))
+    capture_image(
+        request.node,
+        f"chapter01/{width}-{theme}",
+        page,
+        "profile-display-complete",
+        "通知を閉じ再読込した後も本人の表示名を確かめる",
+    )
