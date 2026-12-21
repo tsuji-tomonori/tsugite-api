@@ -33,10 +33,12 @@ DEFAULT_CAPTURE_CASES = tuple(
     for label, width in CAPTURE_WIDTHS.items()
     for theme in CAPTURE_THEMES
 )
-PRODUCT_CANCEL_CAPTURES = tuple(("", width, theme) for width in (390, 1440) for theme in CAPTURE_THEMES)
+PRODUCT_CANCEL_CAPTURES = tuple(
+    ("", width, theme) for width in CAPTURE_WIDTHS.values() for theme in CAPTURE_THEMES
+)
 PRODUCT_DRAFT_CAPTURES = tuple(
     (f"{label}-{theme}", width, theme)
-    for label, width in (("narrow", 390), ("wide", 1440))
+    for label, width in (("narrow", 390), ("standard", 1280), ("wide", 1440))
     for theme in CAPTURE_THEMES
 )
 

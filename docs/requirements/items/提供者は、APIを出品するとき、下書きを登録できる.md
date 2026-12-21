@@ -38,7 +38,7 @@
 <!-- AC-05 -->
 提供者が提供一覧から新規登録を始めて入力を破棄する場合は、登録を送信せず、開始した一覧の検索条件、ページ、登録ボタンのフォーカスを復元する。破棄を拒否した場合は入力を保持する。直接開いた登録画面は通常の提供一覧に戻る。
 
-> 実装検証 test_product_registration_cancel_restores_inventory — 表示のみ：390・1440px幅の明暗両方と320px幅の暗色で、入力保持と中止を確認する。更新要求がなく、同じ検索条件とページ、結果の行、登録ボタンのフォーカスに戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。
+> 実装検証 test_product_registration_cancel_restores_inventory — 表示のみ：390・1280・1440px幅の明暗両方と320px幅の暗色で、入力保持と中止を確認する。更新要求がなく、同じ検索条件とページ、結果の行、登録ボタンのフォーカスに戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。
 
 <!-- AC-06 -->
 提供者が提供するAPIの結果から既存商品を開くと、十分に広い画面では取得済みの同じ提供一覧のページを左に、その商品詳細を右に表示する。別の商品を選ぶと、選択表示と既存の詳細URLを同じ商品へ切り替える。幅390pxと共有URLの直接表示は商品詳細だけを表示する。戻るリンクは提供一覧の検索条件とページを保ち、選んだ行にフォーカスを戻す。同じ利用者と提供範囲で取得した一覧だけを使い、詳細を開くための一覧の再取得は行わない。
@@ -64,7 +64,7 @@
 - 受入テスト `packages/frontend/tests/test_inventory_selection.py::test_inventory_pair_requires_current_page_and_scope`
 - 受入テスト `tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row` / `edit-return-compare.png` / `edit-return-before.png` / `edit-return-after.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 
-- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png` / `registration-cancel-390-light.png` / `registration-cancel-1440-dark.png`
+- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png` / `registration-cancel-390-light.png` / `registration-cancel-1440-dark.png` / `registration-cancel-1280.png` / `registration-cancel-1280-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
@@ -84,6 +84,7 @@
 
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
+- 2026-12-21 AC-05 規則変更なし：第10編の登録キャンセルと一覧復帰に1280pxの明暗を追加し、入力保持・無送信・同じ一覧位置を同じ場面で確認する。
 - 2026-12-20 AC-05 規則変更なし：新規登録のキャンセルと一覧復帰を390・1440pxの明暗で撮影し、第10編の個別場面に割り当てる。
 - 2026-12-19 AC-05 規則変更なし：test_product_registration_cancel_restores_inventory で幅390・1440pxの明暗ごとに入力の保持、無送信、一覧条件・フォーカスの復元を照合する。
 - 2026-12-19 規則変更なし：商品全体の委任先と環境別の接続先を同じ下書きで区別して読み戻す。

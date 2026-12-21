@@ -6913,7 +6913,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_product_registration_cancel_restores_inventory",),
-                        r"""表示のみ：390・1440px幅の明暗両方と320px幅の暗色で、入力保持と中止を確認する。更新要求がなく、同じ検索条件とページ、結果の行、登録ボタンのフォーカスに戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。""",
+                        r"""表示のみ：390・1280・1440px幅の明暗両方と320px幅の暗色で、入力保持と中止を確認する。更新要求がなく、同じ検索条件とページ、結果の行、登録ボタンのフォーカスに戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。""",
                     ),
                 ),
             ),
@@ -6954,7 +6954,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_inventory_selection.py::test_inventory_pair_requires_current_page_and_scope`
 - 受入テスト `tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row` / `edit-return-compare.png` / `edit-return-before.png` / `edit-return-after.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 
-- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png` / `registration-cancel-390-light.png` / `registration-cancel-1440-dark.png`
+- 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png` / `registration-cancel-390-light.png` / `registration-cancel-1440-dark.png` / `registration-cancel-1280.png` / `registration-cancel-1280-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_https_adapter`
@@ -6971,6 +6971,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 
+- 2026-12-21 AC-05 規則変更なし：第10編の登録キャンセルと一覧復帰に1280pxの明暗を追加し、入力保持・無送信・同じ一覧位置を同じ場面で確認する。
 - 2026-12-20 AC-05 規則変更なし：新規登録のキャンセルと一覧復帰を390・1440pxの明暗で撮影し、第10編の個別場面に割り当てる。
 - 2026-12-19 AC-05 規則変更なし：test_product_registration_cancel_restores_inventory で幅390・1440pxの明暗ごとに入力の保持、無送信、一覧条件・フォーカスの復元を照合する。
 - 2026-12-19 規則変更なし：商品全体の委任先と環境別の接続先を同じ下書きで区別して読み戻す。
@@ -7110,7 +7111,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_request_body_examples", "test_definition_examples_keep_saved_yaml"),
-                        r"""各版で本文の参照・名前付き入力例とスキーマ制約を照合する。提供者の画面は390・1440px幅の明暗両方で、パスの例の不足・クエリと本文の型不適合を示し、保存が拒否された後も元の定義が残ること、JSONを修正して保存した後も公開申請されず、下書きのYAMLを再編集できることを確認する。""",
+                        r"""各版で本文の参照・名前付き入力例とスキーマ制約を照合する。提供者の画面は390・1280・1440px幅の明暗両方で、パスの例の不足・クエリと本文の型不適合を示し、保存が拒否された後も元の定義が残ること、JSONを修正して保存した後も公開申請されず、下書きのYAMLを再編集できることを確認する。""",
                     ),
                 ),
             ),
@@ -7120,7 +7121,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/detail` → `packages/backend/tests/test_quint_definition.py::test_definition_save`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_request_body_examples`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_invalid_upload_and_paste` / `invalid-definition-upload.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
-- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_definition_examples_keep_saved_yaml` / `invalid-request-example.png` / `saved-example-yaml.png`　必須条件 `narrow-light` `narrow-dark` `wide-light` `wide-dark` `standard-light` `standard-dark`
 - 受入テスト `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 - 公開操作 `portal/detail` → `packages/backend/tests/test_definition_preview.py::test_detail_reads_both_storage_formats`
 
@@ -7141,6 +7142,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 - 2026-12-19 AC-02・AC-03 規則変更なし：明暗と幅ごとに保存先を分け、全条件で同じ必須画像名の証跡を照合する。
 
+- 2026-12-21 AC-03 規則変更なし：第10編の下書き保存に1280pxの明暗を追加し、公開申請していない保存状態と再編集時の定義を確認する。
 - 2026-12-20 AC-03 規則変更なし：test_definition_examples_keep_saved_yaml で公開済みではない保存応答と画面の成功表示を照合し、第10編の下書き保存を390・1440pxの明暗で記録する。
 - 2026-12-19 AC-02 規則変更なし：test_check_definition_before_publication と test_definition_invalid_upload_and_paste で390・1440px幅の明暗ごとに定義の変換結果とエラー箇所を照合する。
 - 2026-12-19 AC-03 規則変更なし：test_definition_examples_keep_saved_yaml で390・1440px幅の明暗ごとに例の不備、旧定義の保持、未申請の下書きの再編集を照合する。
