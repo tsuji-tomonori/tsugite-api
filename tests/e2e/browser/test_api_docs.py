@@ -16,12 +16,13 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 import yaml
-from playwright.sync_api import Locator, Route, expect, sync_playwright
+from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
 
 from tests.support.catalog import headers, publish_asset
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.portal_server import ROOT, serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 
 @contextmanager
@@ -210,7 +211,61 @@ def test_wrapped_history_label_keeps_action_rows(request: pytest.FixtureRequest)
         browser.close()
 
 
-def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+CAPTURE_VIEWS = (
+    pytest.param(
+        390,
+        "light",
+        id="mobile-light",
+        marks=pytest.mark.case_detail("幅390pxの明色でAPIの実行と再開の結果を確認する。"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="mobile-dark",
+        marks=pytest.mark.case_detail("幅390pxの暗色でAPIの実行と再開の結果を確認する。"),
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("幅1280pxの明色でAPIの実行と再開の結果を確認する。"),
+    ),
+    pytest.param(
+        1280,
+        "dark",
+        id="standard-dark",
+        marks=pytest.mark.case_detail("幅1280pxの暗色でAPIの実行と再開の結果を確認する。"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("幅1440pxの明色でAPIの実行と再開の結果を確認する。"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("幅1440pxの暗色でAPIの実行と再開の結果を確認する。"),
+    ),
+)
+assert tuple((case.id, *case.values) for case in CAPTURE_VIEWS) == DEFAULT_CAPTURE_CASES
+
+
+def capture_api_scene(
+    request: pytest.FixtureRequest, page: Page, width: int, theme: str, seconds: float, target: Locator
+) -> None:
+    """直前の操作を実行した幅と配色を変えずに場面証跡を記録する。"""
+    assert page.viewport_size and page.viewport_size["width"] == width
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    target.scroll_into_view_if_needed()
+    capture_scene(request.node, page, 441, seconds, "consumer", target)
+
+
+@pytest.mark.parametrize(("scene_width", "scene_theme"), CAPTURE_VIEWS)
+def test_openapi_key_console(
+    tmp_path: Path, request: pytest.FixtureRequest, scene_width: int, scene_theme: str
+) -> None:
     """OpenAPIの型からパス・クエリ・JSONを入力し、選択したキーでHTTPSの送料計算を実行する"""
     with delivery_service(tmp_path) as (target, cert, calls):
         config = tmp_path / "settings.json"
@@ -377,6 +432,8 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     )
                     schemas.first.click()
                     schemas.nth(1).click()
+                    page.set_viewport_size({"width": scene_width, "height": 900})
+                    page.get_by_label("表示モード").select_option(scene_theme)
                     docs.get_by_label("利用する認証情報と環境").select_option(
                         label="配送の検証（個人） · finance · 検証 · 短期Bearer"
                     )
@@ -386,6 +443,9 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     docs.get_by_role("button", name="本文の入力例を使用").click()
                     expect(docs.get_by_label("parcel（path）")).to_have_value("JP17")
                     run = docs.get_by_role("button", name="認証して実行")
+                    capture_api_scene(
+                        request, page, scene_width, scene_theme, 4, docs.get_by_label("parcel（path）")
+                    )
                     held: list[Route] = []
                     page.route("**/token-exchange", lambda route: held.append(route))
                     with page.expect_request(lambda req: req.url.endswith("/token-exchange")):
@@ -427,7 +487,7 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         "curl-copied",
                         "スマートフォン幅でのボタンの間隔とコピー完了表示",
                     )
-                    page.set_viewport_size({"width": 1280, "height": 1000})
+                    page.set_viewport_size({"width": scene_width, "height": 900})
                     assert page.evaluate("navigator.clipboard.readText()") == cmd.inner_text()
                     trace = invocation.value.headers["x-request-id"]
                     expect(docs.locator('pre[aria-live="polite"]')).to_contain_text(trace)
@@ -444,6 +504,14 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         page,
                         "response",
                         "選んだ個人キーでHTTPSの配送見積を呼び出し、3個分の1,050円とリクエストIDを確認",
+                    )
+                    capture_api_scene(
+                        request,
+                        page,
+                        scene_width,
+                        scene_theme,
+                        8,
+                        docs.locator('pre[aria-live="polite"]'),
                     )
                     api.delete("/api/keys/" + key["id"], headers=consumer).raise_for_status()
                     run.click()
@@ -506,7 +574,14 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
 
                     before_resume = len(calls)
                     page.get_by_role("link", name="実行履歴を開く").click()
-                    page.get_by_role("link", name="入力画面に戻す").first.click()
+                    entry = page.get_by_text(
+                        "配送見積API · POST /parcels/{parcel}/estimate · 検証 · finance", exact=True
+                    ).first.locator("..")
+                    restore = entry.get_by_role("link", name="入力画面に戻す", exact=True)
+                    expect(entry).to_contain_text("HTTP 200")
+                    assert len(calls) == before_resume
+                    capture_api_scene(request, page, scene_width, scene_theme, 27, restore)
+                    restore.click()
                     page.reload()
                     expect(page.get_by_label("parcel（path）")).to_have_value("JP18", timeout=30000)
                     expect(page.get_by_label("送信するリクエスト本文")).to_have_value('{"packages":2}')
@@ -514,7 +589,9 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     assert len(calls) == before_resume, (
                         "[history-resume-no-send] 履歴を開く操作だけでは送信しない"
                     )
-                    page.set_viewport_size({"width": 390, "height": 844})
+                    capture_api_scene(
+                        request, page, scene_width, scene_theme, 31, page.get_by_label("parcel（path）")
+                    )
                     with page.expect_response(
                         lambda result: "/parcels/JP18/estimate" in result.url
                     ) as rerun:
@@ -529,6 +606,7 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     capture(
                         result, "history-rerun-result", "履歴の値を使って再実行し、新しい応答とIDを照合"
                     )
+                    capture_api_scene(request, page, scene_width, scene_theme, 35, result)
                     recent = page.get_by_role("region", name="最近使ったAPI")
                     favorite = page.get_by_role("region", name="お気に入りのAPI")
                     page.get_by_role("button", name="お気に入りに追加").click()
@@ -554,7 +632,7 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         portal + "/api/invoke/delivery-estimate/sandbox/finance/parcels/JP19/estimate"
                     )
                     previous_calls = len(calls)
-                    page.set_viewport_size({"width": 390, "height": 844})
+                    page.set_viewport_size({"width": scene_width, "height": 900})
                     expect(page.locator("#manual-url")).to_be_hidden()
                     page.get_by_role("button", name="URL直接入力", exact=True).press("Enter")
                     expect(page.locator("#console-panel-approved")).to_be_hidden()
@@ -567,11 +645,18 @@ def test_openapi_key_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     page.locator("#manual-headers").fill("Content-Type: application/json")
                     page.locator("#manual-body").fill('{"packages":4}')
                     manual_send = page.get_by_role("button", name="指定したURLに送信")
+                    expect(page.locator("#manual-url")).to_have_value(endpoint)
+                    capture_api_scene(
+                        request, page, scene_width, scene_theme, 16, page.locator("#manual-url")
+                    )
                     for label in (
                         "配送アプリ（個人） · finance · アプリ",
                         "配送用キー（個人） · finance · APIキー",
                     ):
                         selected.select_option(label=label)
+                        if label.startswith("配送用キー"):
+                            expect(selected.locator("option:checked")).to_have_text(label)
+                            capture_api_scene(request, page, scene_width, scene_theme, 19, selected)
                         with page.expect_response(endpoint) as manual_result:
                             manual_send.click()
                         assert manual_result.value.status == 200

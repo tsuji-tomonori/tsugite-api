@@ -419,7 +419,7 @@ REQUIREMENTS = (
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png` / `history-rerun-result.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_api_docs.py::test_openapi_key_console` / `operation-context.png` / `request-resume.png` / `history-rerun-result.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_personal_history`
 - 受入テスト `packages/frontend/tests/test_request_history.py::test_recent_and_favorite_links`
 - 受入テスト `tests/e2e/browser/test_manual_history_opt_in.py::test_manual_history_preserves_only_opted_in_inputs` / `manual-history-false.png` / `manual-history-true.png` / `manual-history-rerun.png`
@@ -427,6 +427,7 @@ REQUIREMENTS = (
 
 ### 変更履歴
 
+- 2026-12-21 AC-02 規則変更なし：業務デモ第7編の実行・履歴・復元前後を3画面幅の明暗で撮影し、同じ入力の新しい実行IDを照合する。
 - 2026-12-17 AC-02 規則変更なし：同じ利用者の共有タブと独立したブラウザーの保存領域で、実行履歴の表示を照合する。
 - 2026-12-17 AC-02 規則変更なし：test_manual_history_preserves_only_opted_in_inputs で、復元後に明示して再実行すると新しい応答が返り、保存した入力だけが送られることを確認する。
 
@@ -2972,6 +2973,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 AC-01 規則変更なし：既存のブラウザー受入で直接入力と明示的な再実行の画面・実応答を3画面幅の明暗で照合する。
 - 2026-12-14 AC-01 規則変更なし：承認済みの操作を履歴から復元し、明示して送信した一回だけ合成の接続先で受け取ることを検証する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 
@@ -3291,6 +3293,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 AC-02 規則変更なし：既存のブラウザー受入で公開仕様の入力例の反映、実行結果・リクエストIDの表示を3画面幅の明暗で照合する。
 - 2026-12-17 AC-07 規則変更なし：承認済みクライアントで直前の成功表示が同じ操作への拒否応答に置き換わることを明暗・2幅で確認する。
 - 2026-12-17 AC-07 呼び出し結果の表示に、ブラウザーから送信して本文を読み取るまでの所要時間を追加する。
 - 2026-12-14 AC-02 規則変更なし：API仕様から実行を引き継ぐ共通の試験に、同じ入力を履歴から復元した場合の再実行と結果の照合を追加する。
@@ -3371,6 +3374,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 AC-01・AC-02 規則変更なし：既存のブラウザー受入で直接入力の初期未選択と発行済みキーの選択後の状態を3画面幅の明暗で照合する。
 - 2026-12-17 AC-02 規則変更なし：test_manual_key_warns_before_sending で、未選択と送信前の案内、修正後の成功を幅390px・通常幅の明暗両方で照合する。
 
 - 2026-12-14 AC-02 規則変更なし：共通のブラウザー試験で履歴から再実行した後、URL直接入力へ切り替えたときに送信せず、キーと応答を引き続き区別する。
@@ -6029,7 +6033,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_request_workflow_link.py::test_manual_request_links_submission_review_and_invocation` / `linked-submission.png` / `linked-approval.png` / `linked-invocation.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_request_workflow_link.py::test_manual_request_links_submission_review_and_invocation` / `linked-submission.png` / `linked-approval.png` / `linked-invocation.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_submit_selected_application_target` / `application-target.png` / `saved-application-target.png`
 - 受入テスト `tests/e2e/browser/test_reapply_shortcut.py::test_application_status_by_target` / `application-pending.png`
@@ -6047,6 +6051,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 AC-02 規則変更なし：業務デモ第4編に対応し、合成商品を検索して選び、申請対象と目的を指定して送信し、同じ申請と提供者審査を3画面幅の明暗で照合する。
 - 2026-12-18 AC-02 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""承認待ちの段階で呼び出しを許可する方法は採用しない。
 
