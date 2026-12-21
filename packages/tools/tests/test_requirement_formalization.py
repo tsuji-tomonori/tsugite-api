@@ -234,7 +234,10 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     assert all(row.conditions and row.cases and row.states >= 2 for row in scope.domains)
     investigation = next(item for item in items if item.identifier == "REQ-028/AC-05")
     assert investigation.kind == VerificationKind.EXECUTABLE_CONTRACT
-    assert investigation.targets == ("test_dashboard_project_investigation",)
+    assert investigation.targets == (
+        "test_dashboard_project_investigation",
+        "test_dashboard_follows_selected_failure_to_personal_log",
+    )
     entitlements = next(item for item in items if item.identifier == "REQ-028/AC-06")
     assert entitlements.kind == VerificationKind.EXECUTABLE_CONTRACT
     assert set(entitlements.targets) == {
