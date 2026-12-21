@@ -52,6 +52,9 @@ GET `/api/access-logs/detail`
 | 呼び出し処理の開始日時 | started_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 応答結果が確定した日時 | responded_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 記録されたエラー理由のコード | error_code | 必須 | 文字列 または 空値 |
+| 監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。 | spec_release_number | 任意 | 整数 |
+| 監査詳細のみ：利用権の承認根拠（manual / automatic）。記録がなければ項目を返さない。 | approval_basis | 任意 | 文字列 |
+| 監査詳細のみ：既存の権限で参照できる最終承認のリクエスト識別子。 | approval_request_id | 任意 | 文字列 |
 
 ### 403 application/json の項目
 
@@ -102,12 +105,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [access_log_detail:131](../../../packages/backend/src/app/apis/consumer/access_logs.py#L131) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [access_log_detail:122](../../../packages/backend/src/app/apis/consumer/access_logs.py#L122) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [access_log_detail:125](../../../packages/backend/src/app/apis/consumer/access_logs.py#L125) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:342](../../../packages/backend/src/app/apis/organization/directory.py#L342) |
-| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |
+| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:23](../../../packages/backend/src/app/core/log_visibility.py#L23) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -147,10 +151,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.diagnostics.exported_invocation`
+- `app.core.log_visibility.business_audit_scope`
 - `app.core.log_visibility.led_calls`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
+- `app.core.workspace.private_project`
 - `app.core.workspace.project_ids`
 - `app.core.workspace.retired_units`
 - `app.core.workspace.units`

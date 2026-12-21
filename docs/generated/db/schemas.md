@@ -127,6 +127,9 @@
 | 呼び出し処理の開始日時 | started_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 応答結果が確定した日時 | responded_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 記録されたエラー理由のコード | error_code | 必須 | 文字列 または 空値 |
+| 監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。 | spec_release_number | 任意 | 整数 |
+| 監査詳細のみ：利用権の承認根拠（manual / automatic）。記録がなければ項目を返さない。 | approval_basis | 任意 | 文字列 |
+| 監査詳細のみ：既存の権限で参照できる最終承認のリクエスト識別子。 | approval_request_id | 任意 | 文字列 |
 
 <details><summary>JSON Schema</summary>
 
@@ -135,6 +138,14 @@
   "properties": {
     "actor": {
       "title": "呼び出し元の利用者・システム識別子",
+      "type": "string"
+    },
+    "approval_basis": {
+      "title": "監査詳細のみ：利用権の承認根拠（manual / automatic）。記録がなければ項目を返さない。",
+      "type": "string"
+    },
+    "approval_request_id": {
+      "title": "監査詳細のみ：既存の権限で参照できる最終承認のリクエスト識別子。",
       "type": "string"
     },
     "asset_id": {
@@ -207,6 +218,10 @@
         }
       ],
       "title": "応答結果が確定した日時"
+    },
+    "spec_release_number": {
+      "title": "監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。",
+      "type": "integer"
     },
     "started_at": {
       "anyOf": [

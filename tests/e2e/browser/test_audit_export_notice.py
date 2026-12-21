@@ -117,13 +117,16 @@ def test_audit_export_notice(
     capture(page, "audit-access-download-notice", "アクセスログの名前と実際の1件を確認する")
 
     selected.get_by_role("link", name=trace, exact=True).click()
-    expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text(trace)
+    detail = page.get_by_role("table", name="呼び出しの詳細")
+    expect(detail).to_contain_text(trace)
+    version_row = detail.get_by_role("row").filter(has_text="実行時の公開版")
     expect(
-        page.get_by_text(
-            "呼び出し時点の公開版番号や、審査・承認との対応は記録されていません。", exact=False
-        )
+        version_row.get_by_role("cell", name="1", exact=True), "[audit-executed-release]"
     ).to_be_visible()
-    capture(page, "audit-recorded-fields-only", "実行IDを保ち、版や審査の対応を推定しない")
+    expect(detail.get_by_text("人による承認", exact=True)).to_be_visible()
+    expect(page.get_by_text(approval, exact=True)).to_be_visible()
+    assert all("approval_request_id" not in row and "spec_release_number" not in row for row in access)
+    capture(page, "audit-recorded-fields-only", "実行ID、実行時の公開版、別の承認IDを照合する")
     page.get_by_role("button", name="業務操作履歴で照合", exact=True).click()
     expect(page.get_by_text(f"照合中のリクエストID：{trace}", exact=False)).to_be_visible()
     events = read_download(page, "業務監査をダウンロードして保存", "audit-log.jsonl")
@@ -133,9 +136,12 @@ def test_audit_export_notice(
     expect(notice(page, "access-log.jsonl", 1)).to_have_count(0)
     capture(page, "audit-execution-download-notice", "実行IDの開始と応答2件を業務監査として保存開始")
 
-    page.get_by_text("検索条件", exact=True).click()
-    page.get_by_label("リクエストID", exact=True).fill(approval)
-    page.get_by_role("button", name="絞り込む", exact=True).click()
+    navigate(page, "監査履歴")
+    page.get_by_label("照合するリクエストID").fill(trace)
+    page.get_by_role("button", name="IDで検索", exact=True).click()
+    page.get_by_role("link", name=trace, exact=True).click()
+    page.get_by_role("button", name="承認の業務操作履歴を開く", exact=True).click()
+    expect(page.get_by_text(f"照合中のリクエストID：{approval}", exact=False)).to_be_visible()
     history = page.get_by_role("table", name="業務操作履歴一覧")
     expect(history.get_by_role("row").filter(has_text=approval)).to_contain_text(reason)
     expect(notice(page, "audit-log.jsonl", 2)).to_have_count(0)

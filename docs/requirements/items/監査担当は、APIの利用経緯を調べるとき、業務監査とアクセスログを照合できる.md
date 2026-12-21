@@ -12,10 +12,12 @@
 ## 決めた方針
 
 <!-- AC-01 -->
-**業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。
+**業務監査**と**アクセスログ**を**リクエストID**で結ぶ。提供元、主体、プロジェクト、環境、判断理由を追跡する。新規の転送は確定時の公開仕様と、実際に利用を許可した承認根拠を、根拠を確認できる場合に限り記録する。人による最終承認は別の監査IDで、現在その承認を閲覧できる場合だけ開く。自動承認は種別を明示し、過去の記録・不一致・転送前の拒否は推定せず未記録とする。本人詳細、一覧、JSON Linesに新しい項目は出さない。
 
+> Quint invocationevidence.invocationEvidenceTest — 新版の公開や再観測で以前の実行記録を書き換えず、未転送の拒否では公開版と承認根拠を記録しない。
 > 実装検証 test_approved_calls_reach_upstream test_upstream_unavailable test_audit_attribution_and_reason — HTTP 502の業務監査とアクセスログを同じIDで照合する。監査担当の実画面で、成功した呼び出しの開始・終了から提供元・実行者・プロジェクト・環境を確認し、別IDで承認の対象と理由を確認する。
-> 実装検証 test_audit_export_notice — 表示のみ：呼び出しの識別子と別の承認記録を区別し、保持していない公開版番号や審査との対応は推定しない。
+> 実装検証 test_audit_export_notice — 監査担当の画面で、実行IDと実行時の公開版、実際に適用した別IDの承認から対象と判断理由を確認する。通常のJSON Linesには詳細用の新項目を含めない。
+> 実装検証 test_invocation_audit_uses_the_executed_release_and_final_approval test_invocation_audit_distinguishes_automatic_unknown_and_missing_release test_audit_detail_only_links_an_approval_within_current_business_scope test_audit_detail_displays_only_recorded_provenance — 正常と上流失敗を転送時の版・承認に結び、再公開後も先の記録を変えない。未記録、拒否、旧アプリで更新した承認、版の不一致、自動承認を区別し、現在の業務監査範囲外の承認参照を返さない。
 
 <!-- AC-02 -->
 管理者と監査担当は、監査履歴で全体の呼び出しを確認できる。監査履歴の詳細表はページをスクロールして末尾まで読める。公開・申請・承認は業務操作履歴から照合する。管理者・監査担当・担当リーダーが監査画面を開ける。リーダーの記録は担当範囲に限る。
@@ -52,6 +54,11 @@
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
+- 受入テスト `packages/backend/tests/test_quint_invocation_evidence.py::test_invocation_evidence_history`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_distinguishes_automatic_unknown_and_missing_release`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_audit_detail_only_links_an_approval_within_current_business_scope`
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_detail_displays_only_recorded_provenance`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
@@ -72,6 +79,8 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01：新規転送時に照合した公開版と適用された承認根拠を記録する。旧記録は推定せず、判断の参照は既存の業務監査の閲覧範囲で再判定する。
 
 - 2026-12-21 AC-01 規則変更なし：監査担当が実行とは別の利用申請承認IDを選び、判断者と対象を実際の業務ファイルで照合する。第16編18秒の原画と赤枠を6条件で残す。
 

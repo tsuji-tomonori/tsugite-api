@@ -613,7 +613,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（295項目）
+### バックエンド（299項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -698,6 +698,9 @@
 | 公開確認と業務操作の両方で署名し、環境パス・重複クエリ・本文を保持する。 | — | [test_sample_gateway_signed_forwarding](../../../packages/backend/tests/test_integrations.py#L152) |
 | 署名を有効にして別ホストを登録すると、認証情報を使う前に設定を拒否する。 | — | [test_signing_rejects_untrusted_gateway](../../../packages/backend/tests/test_integrations.py#L192) |
 | 公開ホストと公開IPのHTTPS URLを許可し、秘密値・内部IP・不正なポートを登録時に拒否する。 | — | [test_public_url_validation](../../../packages/backend/tests/test_integrations.py#L208) |
+| 正常と上流失敗を当時の版・実際の承認に結び、再公開後の版や承認を過去へ移さない。 | — | [test_invocation_audit_uses_the_executed_release_and_final_approval](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L46) |
+| 自動承認を明示し、旧行・旧アプリによる更新・未一致仕様を推測で補わない。 | — | [test_invocation_audit_distinguishes_automatic_unknown_and_missing_release](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L88) |
+| 呼び出しを閲覧できる担当者でも、現在の業務監査範囲外の承認IDは開示しない。 | — | [test_audit_detail_only_links_an_approval_within_current_business_scope](../../../packages/backend/tests/test_invocation_audit_snapshot.py#L134) |
 | 本人と全体管理者の変更を兼務先に反映し、IDと監査の閲覧範囲を保持する。 | — | [test_profile_edits_filter_directory_and_audit](../../../packages/backend/tests/test_member_profiles.py#L13) |
 | 既存のメール招待・アカウント行のない利用者は、必須の氏名を初回保存できる。 | — | [test_legacy_profile_first_edit](../../../packages/backend/tests/test_member_profiles.py#L134) |
 | Cognitoだけにある利用者は確認時のsubが一致し、かつ有効なときだけ管理者が編集できる。 | — | [test_managed_cognito_only_account_requires_matching_subject](../../../packages/backend/tests/test_member_profiles.py#L170) |
@@ -761,6 +764,7 @@
 | 過剰許可・不足許可を反例付きで返し、識別子を参照する式を有限照合の範囲外として拒否する。 | — | [test_equivalence_rejects_overgrant_undergrant_and_unclassified_expression](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L162) |
 | 独立Python規則の全状態と実配布ポリシーを照合し、再現用の入力とハッシュを残す。 | — | [test_distributed_portal_matches_requirement](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L217) |
 | 許可の追加・拒否の優先・モデルで観測できない属性参照を識別する。 | — | [test_portal_equivalence_detects_changed_rule_and_unmodelled_inputs](../../../packages/backend/tests/test_quint_invocation_equivalence.py#L244) |
+| 再公開後も過去の記録を保ち、正常・上流失敗・転送前拒否を各IDで照合する。 | — | [test_invocation_evidence_history](../../../packages/backend/tests/test_quint_invocation_evidence.py#L25) |
 | 部署の配下で兼務する人のプロジェクトだけを表示し、設定・所属・リーダー権限の解除を反映する。 | — | [test_metadata_supervisor_visibility](../../../packages/backend/tests/test_quint_metadataview.py#L10) |
 | 限定公開における提供元・所属・直接属性の各条件を照合する。 | — | [test_audience_policy](../../../packages/backend/tests/test_quint_policy.py#L19) |
 | 認証情報と利用者の操作制限、世代、発行後の秒境界を照合する。 | — | [test_operation_policy](../../../packages/backend/tests/test_quint_policy.py#L44) |
@@ -779,7 +783,7 @@
 | 2プロジェクトの転送件数と再試行時期を照合し、拒否時に上流へ送らない。 | — | [test_shared_traffic_history](../../../packages/backend/tests/test_quint_upstream_quota.py#L24) |
 | 独立したDB接続が同時予約しても同じ環境は2件だけ通り、別環境の枠は消費しない。 | — | [test_atomic_traffic_reservations](../../../packages/backend/tests/test_quint_upstream_quota.py#L81) |
 | 共有枠で拒否した件は分単位枠を使わず、分単位枠で拒否した件も共有枠を使わない。 | — | [test_project_and_shared_limits_reserve_together](../../../packages/backend/tests/test_quint_upstream_quota.py#L108) |
-| DB予約の競合や切断で分単位枠と通知を重複させず、コミット後に一度だけ転送する。 | 最初の競合だけを再試行する<br>再試行を使い切った場合は転送しない<br>接続エラーを再試行可能な競合として扱わない | [test_reservation_retry_preserves_limits](../../../packages/backend/tests/test_quint_upstream_quota.py#L252) |
+| DB予約の競合や切断で分単位枠と通知を重複させず、コミット後に一度だけ転送する。 | 最初の競合だけを再試行する<br>再試行を使い切った場合は転送しない<br>接続エラーを再試行可能な競合として扱わない | [test_reservation_retry_preserves_limits](../../../packages/backend/tests/test_quint_upstream_quota.py#L265) |
 | 旧版・新版の利用権と通知宛先を分離し、期限の瞬間から旧版だけの転送を止める。 | — | [test_version_migration_preserves_isolation](../../../packages/backend/tests/test_quint_versions.py#L70) |
 | 版移行モデルの操作をHTTPで再生し、通知、版別利用権、転送、成功記録を各状態に照合する。 | — | [test_version_trace](../../../packages/backend/tests/test_quint_versions.py#L165) |
 | 上流の307と転送前後の環境パスを識別し、個別パス・クエリ・資格情報を出力しない。 | — | [test_upstream_redirect_diagnostics](../../../packages/backend/tests/test_request_logs.py#L44) |
@@ -913,7 +917,7 @@
 | 限定公開の任意属性条件を移管時に引き継ぎ、所属を解除すると閲覧できなくなる。 | — | [test_metadata_audience_and_transfer](../../../packages/backend/tests/test_user_metadata.py#L65) |
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 
-### フロントエンド（373項目）
+### フロントエンド（374項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -924,6 +928,7 @@
 | 前のページに戻る間に新しい呼び出しがあっても、検索期間を固定して同じ行を表示する。 | — | [test_paging_back_keeps_the_time_window](../../../packages/frontend/tests/test_access_log_detail.py#L113) |
 | 同じ全体監査の利用者が取得済みページから選んだ場合にだけ詳細と一覧を組み合わせる。 | 監査担当の取得済みページの選択を保つ。<br>管理者の取得済みページの選択を保つ。<br>担当リーダーは元の詳細だけを表示する。<br>別の利用者が取得したページを使わない。<br>一覧を選ばない直URLでは詳細だけを読み込む。<br>選択が今のページになければ左側に一覧を出さない。 | [test_audit_pair_uses_only_the_selected_page](../../../packages/frontend/tests/test_access_log_detail.py#L200) |
 | 古い詳細の応答で選択を上書きせず、新しい検索結果を別の詳細に混ぜない。 | — | [test_audit_pair_ignores_old_detail_and_replaced_list](../../../packages/frontend/tests/test_access_log_detail.py#L230) |
+| 監査詳細に実行当時の版と根拠だけを示し、未記録・自動承認・本人詳細を区別する。 | — | [test_audit_detail_displays_only_recorded_provenance](../../../packages/frontend/tests/test_access_log_detail.py#L281) |
 | ログ取得に失敗したときも認証ヘッダーを送り、ダウンロードを中止して理由を表示する。 | — | [test_failed_log_download_reports_error](../../../packages/frontend/tests/test_access_log_download.py#L13) |
 | 監査ログの全ページが揃ったときだけ、渡したファイルの正しい件数を通知する。 | 取得できた2ページの実ファイル3行を数える。<br>2ページ目の失敗で保存と以前の通知を出さない。 | [test_audit_download_counts_only_handed_off_file](../../../packages/frontend/tests/test_access_log_download.py#L54) |
 | 承認済みの申請だけを候補にし、失効した商品の直接指定では仕様を取得しない。 | — | [test_console_reads_only_approved_spec](../../../packages/frontend/tests/test_api_client.py#L15) |
@@ -1319,7 +1324,7 @@
 | 提供先の所有者・環境・種類とARNを検査し、不正な接続設定で配備を進めない。 | — | [test_upstream_bindings_validate_target_and_secret](../../../packages/infra/tests/test_stack.py#L250) |
 | 配備用スタックのIAMリソースを論理名で識別できる。 | — | [test_deployment_resource_names](../../../packages/infra/tests/test_stack.py#L274) |
 
-### データベース（13項目）
+### データベース（14項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1333,9 +1338,10 @@
 | DDLが完了して版番号の記録だけが失われた場合も、データを保持して再適用できる。 | — | [test_schema_upgrade_can_resume_after_all_ddl](../../../packages/database/tests/test_migrations.py#L67) |
 | 旧イベントに理由を補わず、理由を書いた後は破棄する移行を拒否する。 | — | [test_stop_reason_upgrade_keeps_old_events_and_protects_recorded_reasons](../../../packages/database/tests/test_migrations.py#L89) |
 | Aurora DSQL 接続では Amazon ルート CA を含むバンドルで証明書とホスト名を検証する。 | — | [test_dsql_uses_a_bundled_ca_for_full_tls_verification](../../../packages/database/tests/test_session.py#L10) |
-| 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L125) |
-| 全版で往復し、移行022では新表が空の場合の取消でも既存行を保つ。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L216) |
-| 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L253) |
+| 移行先端の全物理表で列の型・NULL許容・主キー・一意制約が各形式仕様と一致する。 | — | [test_migrated_tables_match_quint](../../../packages/database/tests/test_table_migrations.py#L130) |
+| 全版で往復し、記録保護のある版は新規データが空の状態で従来の行を保つ。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L221) |
+| 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
+| 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
 ### ブラウザーE2E（219項目）
 
@@ -1495,25 +1501,25 @@
 | 利用者が2ページ目の1件を開き、同じリクエストIDで質問と問い合わせを送れる。 | — | [test_access_log_detail_and_support](../../../tests/e2e/browser/test_requirement_flows.py#L413) |
 | 月をまたぐ日付の選択・時刻の直接入力・不正な期間の修正・相対期間への復帰を確認する。 | — | [test_access_log_calendar_period](../../../tests/e2e/browser/test_requirement_flows.py#L476) |
 | 部署リーダーが配下の呼び出しだけを一覧・詳細・出力で確認し、担当解除後は再表示できない。 | 390px・明色で部署の監査履歴を確認する。<br>390px・暗色で部署の監査履歴を確認する。<br>1280px・明色で部署の監査履歴を確認する。<br>1280px・暗色で部署の監査履歴を確認する。<br>1440px・明色で部署の監査履歴を確認する。<br>1440px・暗色で部署の監査履歴を確認する。 | [test_lead_access_audit](../../../tests/e2e/browser/test_requirement_flows.py#L564) |
-| 監査担当が他の利用者のアクセスと業務監査を同じIDで照合し、両方の記録を保存できる。 | — | [test_auditor_cross_checks_exports](../../../tests/e2e/browser/test_requirement_flows.py#L729) |
-| 商品の上限を短縮すると、再読込後も保存値が残り、発行条件では所属先と商品の短い方を示す。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L784) |
-| 申請者が中間承認後の現在地と、条件変更により審査が終了した段階を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L869) |
-| 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L936) |
-| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L1073) |
-| 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L1151) |
-| 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L1238) |
-| 12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。 | — | [test_compact_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L1271) |
-| 一覧からの詳細は広幅で同じ一覧を残し、狭幅では詳細から選択とフォーカスを戻せる。 | 狭幅の明色で専用詳細へ進む。<br>狭幅の暗色で専用詳細へ進む。<br>通常幅の明色で一覧を左に残す。<br>通常幅の暗色で一覧を左に残す。 | [test_task_detail_keeps_paired_board](../../../tests/e2e/browser/test_requirement_flows.py#L1317) |
-| 提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1428) |
-| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1651) |
-| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | 390pxの明色で通知を確認する。<br>390pxの暗色で通知を確認する。<br>1280pxの明色で通知を確認する。<br>1280pxの暗色で通知を確認する。<br>1440pxの明色で通知を確認する。<br>1440pxの暗色で通知を確認する。 | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1727) |
-| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1825) |
-| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1872) |
-| 監査担当が一覧の記録を選び、同じ条件とページに選択した行のフォーカスを戻せる。 | 狭幅・明色で専用詳細と一覧復帰を確認する。<br>狭幅・暗色で専用詳細と一覧復帰を確認する。<br>広幅・明色で取得済み一覧と選択した詳細を並べる。<br>広幅・暗色で取得済み一覧と選択した詳細を並べる。 | [test_audit_detail_keeps_paired_history](../../../tests/e2e/browser/test_requirement_flows.py#L2018) |
-| 監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。 | 狭幅・暗色で監査履歴へ戻る。<br>広幅・明色で監査履歴へ戻る。 | [test_audit_list_retries_return](../../../tests/e2e/browser/test_requirement_flows.py#L2120) |
-| 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L2209) |
-| 配信前の失敗時は宛先と入力を残し、再試行すると二人の受信箱に同じ通知を一件だけ記録する。 | 狭幅・明色で通知を再送する。<br>狭幅・暗色で通知を再送する。<br>通常幅・明色で通知を再送する。<br>通常幅・暗色で通知を再送する。 | [test_notification_retry_keeps_audience_and_message](../../../tests/e2e/browser/test_requirement_flows.py#L2335) |
-| 全体と商品付き申請元を別の結果として表示し、提供環境を受信範囲と混同しない。 | 狭幅・明色で送信結果を確認する。<br>狭幅・暗色で送信結果を確認する。<br>通常幅・明色で送信結果を確認する。<br>通常幅・暗色で送信結果を確認する。 | [test_notification_result_distinguishes_global_and_product](../../../tests/e2e/browser/test_requirement_flows.py#L2504) |
+| 監査担当が他の利用者のアクセスと業務監査を同じIDで照合し、両方の記録を保存できる。 | — | [test_auditor_cross_checks_exports](../../../tests/e2e/browser/test_requirement_flows.py#L755) |
+| 商品の上限を短縮すると、再読込後も保存値が残り、発行条件では所属先と商品の短い方を示す。 | — | [test_provider_shortens_token_lifetime](../../../tests/e2e/browser/test_requirement_flows.py#L810) |
+| 申請者が中間承認後の現在地と、条件変更により審査が終了した段階を確認できる。 | — | [test_applicant_tracks_review](../../../tests/e2e/browser/test_requirement_flows.py#L895) |
+| 通知から公開承認依頼と問い合わせを開き、判断と回答が保存された列を確認する。 | — | [test_notification_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L962) |
+| 審査ボードで同僚を指名し、自分への引継ぎ後だけ本人が承認できる。 | — | [test_assign_review_from_board](../../../tests/e2e/browser/test_requirement_flows.py#L1099) |
+| 古い確認待ちが初期表示され、完了のページ移動と回答確認を経ても正しい列に一度だけ現れる。 | — | [test_confirmation_page_boundary](../../../tests/e2e/browser/test_requirement_flows.py#L1177) |
+| 幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。 | — | [test_mobile_department_directory](../../../tests/e2e/browser/test_requirement_flows.py#L1264) |
+| 12件の要対応をスマホ幅で選べ、空の列も件数ボタンから確認できる。 | — | [test_compact_task_board](../../../tests/e2e/browser/test_requirement_flows.py#L1297) |
+| 一覧からの詳細は広幅で同じ一覧を残し、狭幅では詳細から選択とフォーカスを戻せる。 | 狭幅の明色で専用詳細へ進む。<br>狭幅の暗色で専用詳細へ進む。<br>通常幅の明色で一覧を左に残す。<br>通常幅の暗色で一覧を左に残す。 | [test_task_detail_keeps_paired_board](../../../tests/e2e/browser/test_requirement_flows.py#L1343) |
+| 提供者は取消や失敗後の入力を保ち、再送で同じ編集を一度だけ更新できる。 | — | [test_provider_reviews_impact_before_saving](../../../tests/e2e/browser/test_requirement_flows.py#L1454) |
+| 名称未登録の実宛先を、管理者と提供者が表示から識別して同じプロジェクトを選べる。 | — | [test_unregistered_notice_recipient_shows_project_id](../../../tests/e2e/browser/test_requirement_flows.py#L1677) |
+| 管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。 | 390pxの明色で通知を確認する。<br>390pxの暗色で通知を確認する。<br>1280pxの明色で通知を確認する。<br>1280pxの暗色で通知を確認する。<br>1440pxの明色で通知を確認する。<br>1440pxの暗色で通知を確認する。 | [test_notification_read_state_is_personal](../../../tests/e2e/browser/test_requirement_flows.py#L1753) |
+| メトリクスの取得だけ失敗しても件数とログを読み、同じ画面で再読み込みできる。 | — | [test_dashboard_recovers_after_metrics_only_failure](../../../tests/e2e/browser/test_requirement_flows.py#L1851) |
+| エラー件数または応答時間で調査先を決め、同値なら記録のある直近の枠を開く。 | — | [test_metrics_open_latest_matching_log_window](../../../tests/e2e/browser/test_requirement_flows.py#L1898) |
+| 監査担当が一覧の記録を選び、同じ条件とページに選択した行のフォーカスを戻せる。 | 狭幅・明色で専用詳細と一覧復帰を確認する。<br>狭幅・暗色で専用詳細と一覧復帰を確認する。<br>広幅・明色で取得済み一覧と選択した詳細を並べる。<br>広幅・暗色で取得済み一覧と選択した詳細を並べる。 | [test_audit_detail_keeps_paired_history](../../../tests/e2e/browser/test_requirement_flows.py#L2044) |
+| 監査履歴の一時障害後は同じ行へ、成功応答が空の場合は一覧見出しへ戻る。 | 狭幅・暗色で監査履歴へ戻る。<br>広幅・明色で監査履歴へ戻る。 | [test_audit_list_retries_return](../../../tests/e2e/browser/test_requirement_flows.py#L2146) |
+| 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L2235) |
+| 配信前の失敗時は宛先と入力を残し、再試行すると二人の受信箱に同じ通知を一件だけ記録する。 | 狭幅・明色で通知を再送する。<br>狭幅・暗色で通知を再送する。<br>通常幅・明色で通知を再送する。<br>通常幅・暗色で通知を再送する。 | [test_notification_retry_keeps_audience_and_message](../../../tests/e2e/browser/test_requirement_flows.py#L2361) |
+| 全体と商品付き申請元を別の結果として表示し、提供環境を受信範囲と混同しない。 | 狭幅・明色で送信結果を確認する。<br>狭幅・暗色で送信結果を確認する。<br>通常幅・明色で送信結果を確認する。<br>通常幅・暗色で送信結果を確認する。 | [test_notification_result_distinguishes_global_and_product](../../../tests/e2e/browser/test_requirement_flows.py#L2530) |
 | 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
 | 図と設定の同期・キーボード削除と、並列・合流・条件の保存と再読込を確認する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L43) |
 | 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L291) |

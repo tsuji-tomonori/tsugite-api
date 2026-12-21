@@ -22,6 +22,11 @@ MODELS = Path("tests/formal/tables")
 VERSION = "alembic_version"
 STOP_REASONS = "stop_reasons"
 STOP_REASONS_REVISION = "022"
+AUDIT_SNAPSHOT_REVISION = "023"
+AUDIT_SNAPSHOT_COLUMNS = {
+    "access_rights": {"approval_basis", "approval_request_id", "approval_revision"},
+    "invocation_logs": {"spec_release_number", "approval_basis", "approval_request_id"},
+}
 
 
 DIALECTS = [pytest.param("sqlite", marks=pytest.mark.case_detail("SQLiteで全移行を検証する"))]
@@ -180,7 +185,7 @@ def marker(column, position):
             raise ValueError(f"試験値を定義してください: {column}")
 
 
-def fill_new_fields(db, previous, *, leave_empty=None):
+def fill_new_fields(db, previous, *, leave_empty=None, retain_null=None):
     with db.begin() as conn:
         for name, table in tables(db).items():
             if name == leave_empty:
@@ -189,7 +194,7 @@ def fill_new_fields(db, previous, *, leave_empty=None):
             values = {
                 c.name: marker(c, position)
                 for position, c in enumerate(table.columns)
-                if c.name not in old_columns
+                if c.name not in old_columns and c.name not in (retain_null or {}).get(name, ())
             }
             if values:
                 statement = table.update() if name in previous else table.insert()
@@ -214,7 +219,7 @@ def check_upgrade_data(db, before, specs, revision, started):
 
 
 def test_each_revision_preserves_data_and_restores_schema(database):
-    """全版で往復し、移行022では新表が空の場合の取消でも既存行を保つ。"""
+    """全版で往復し、記録保護のある版は新規データが空の状態で従来の行を保つ。"""
     cfg, db, _ = database
     scripts = ScriptDirectory.from_config(cfg)
     specs = contracts()
@@ -231,6 +236,13 @@ def test_each_revision_preserves_data_and_restores_schema(database):
             assert STOP_REASONS not in before_schema and STOP_REASONS in upgraded
             fill_new_fields(db, before_schema, leave_empty=STOP_REASONS)
             assert rows(db)[STOP_REASONS] == []
+        elif step.revision == AUDIT_SNAPSHOT_REVISION:
+            fill_new_fields(db, before_schema, retain_null=AUDIT_SNAPSHOT_COLUMNS)
+            observed = rows(db)
+            for table, columns in AUDIT_SNAPSHOT_COLUMNS.items():
+                assert observed[table] and all(
+                    row[name] is None for row in observed[table] for name in columns
+                )
         else:
             fill_new_fields(db, before_schema)
         command.downgrade(cfg, step.down_revision or "base")
@@ -279,3 +291,23 @@ def test_recorded_stop_reasons_refuse_downgrade_without_changing_database(databa
     assert rows(db) == before_data
     with db.connect() as conn:
         assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == STOP_REASONS_REVISION
+
+
+def test_recorded_invocation_snapshot_refuses_downgrade_without_changes(database):
+    """公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。"""
+    cfg, db, _ = database
+    step = ScriptDirectory.from_config(cfg).get_revision(AUDIT_SNAPSHOT_REVISION)
+    command.upgrade(cfg, step.down_revision)
+    fill_new_fields(db, {})
+    old_rows = rows(db)
+    old_schema = schema(db)
+    command.upgrade(cfg, AUDIT_SNAPSHOT_REVISION)
+    check_upgrade_data(db, old_rows, contracts(), AUDIT_SNAPSHOT_REVISION, int(time.time()))
+    fill_new_fields(db, old_schema)
+    before_schema, before_rows = schema(db), rows(db)
+    with pytest.raises(RuntimeError, match="実行時の公開版と利用承認の記録があるため"):
+        command.downgrade(cfg, step.down_revision)
+    assert schema(db) == before_schema
+    assert rows(db) == before_rows
+    with db.connect() as conn:
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == AUDIT_SNAPSHOT_REVISION

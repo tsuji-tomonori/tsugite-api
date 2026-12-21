@@ -86,9 +86,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:236](../../../packages/backend/src/app/apis/provider/register.py#L236) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_grant:88](../../../packages/backend/src/app/core/grant_decisions.py#L88) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_grant:90](../../../packages/backend/src/app/core/grant_decisions.py#L90) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_grant:91](../../../packages/backend/src/app/core/grant_decisions.py#L91) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_grant:91](../../../packages/backend/src/app/core/grant_decisions.py#L91) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_grant:93](../../../packages/backend/src/app/core/grant_decisions.py#L93) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_grant:94](../../../packages/backend/src/app/core/grant_decisions.py#L94) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [APIカタログ](../db/database.md#assets) | assets | U | カタログから削除した日時を設定 | removed_at に代入 | [delete:258](../../../packages/backend/src/app/apis/provider/register.py#L258) |

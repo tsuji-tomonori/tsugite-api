@@ -46,3 +46,9 @@ class AccessLog(Base):
     duration_ms: Mapped[int]
     #: 呼び出し時のログ重要度・発生画面・運用作業
     diagnostics: Mapped[str | None] = mapped_column(Text)
+    #: 転送を確定した時に照合できたOpenAPIの公開版
+    spec_release_number: Mapped[int | None]
+    #: 転送を許可した利用権の承認根拠（手動または自動）
+    approval_basis: Mapped[str | None] = mapped_column(String(16))
+    #: 転送を許可した利用権を承認した業務監査のリクエスト識別子
+    approval_request_id: Mapped[str | None] = mapped_column(String(64))

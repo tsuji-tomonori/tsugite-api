@@ -6,7 +6,7 @@ POST `/api/invoke/{key}/{environment}/{project}/{tail}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-転送用（公開スキーマ外） · `invoke_api_invoke__key___environment___project___tail__post` · [invoke:89](../../../packages/backend/src/app/apis/consumer/gateway.py#L89)
+転送用（公開スキーマ外） · `invoke_api_invoke__key___environment___project___tail__post` · [invoke:90](../../../packages/backend/src/app/apis/consumer/gateway.py#L90)
 
 転送先に登録されたOpenAPIの操作に従います。短期アクセストークン（tst_）、共有キー、または登録済みマシンクライアントのCognitoアクセストークンをBearerで渡します。短期トークンには追加のキーヘッダーを併用できません。本人限定キーを使う場合は本人のトークンとX-API-Key、ポータルで選択したキーを使う場合は同一ブラウザーのセッションCookie、本人のトークンとX-Tsugite-Key-Idを渡します。
 
@@ -88,7 +88,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [authorize:30](../../../packages/backend/src/app/authorization/invocation.py#L30) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [resolve:82](../../../packages/backend/src/app/core/access_token.py#L82) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [check_operation:67](../../../packages/backend/src/app/core/credential_policy.py#L67) |
-| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [invocation_asset:55](../../../packages/backend/src/app/apis/consumer/gateway.py#L55) |
+| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [invocation_asset:56](../../../packages/backend/src/app/apis/consumer/gateway.py#L56) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:14](../../../packages/backend/src/app/core/catalog.py#L14) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [check_operation:90](../../../packages/backend/src/app/core/credential_policy.py#L90) |
@@ -97,11 +97,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:111](../../../packages/backend/src/app/apis/consumer/gateway.py#L111) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:116](../../../packages/backend/src/app/apis/consumer/gateway.py#L116) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | C | レコードを追加 | db.add | [attribute:166](../../../packages/backend/src/app/core/workspace.py#L166) |
 | [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [admit:124](../../../packages/backend/src/app/apis/organization/alerts.py#L124) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
+| [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [executed_spec_release:67](../../../packages/backend/src/app/core/releases.py#L67) |
 | [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | R | 主キーで取得 | db.get | [reserve_upstream:13](../../../packages/backend/src/app/core/upstream_limits.py#L13) |
 | [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | R | 検索 | select | [reserve_upstream:37](../../../packages/backend/src/app/core/upstream_limits.py#L37) |
 | [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | U | 更新 | update | [reserve_upstream:20](../../../packages/backend/src/app/core/upstream_limits.py#L20) |
@@ -152,6 +153,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.credential_policy.unit_bounds`
 - `app.core.diagnostics.asset_object`
 - `app.core.openapi.path_items`
+- `app.core.releases.executed_spec_release`
+- `app.core.releases.fingerprint`
 - `app.core.spec_yaml.load_spec`
 - `app.core.upstream_limits.reserve_upstream`
 - `app.core.version_lifecycle.expired`
@@ -169,6 +172,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.workspace.stopped`
 - `app.core.workspace.units`
 - `app.core.workspace.workspace_targets`
+- `app.integrations.spec_archive.canonical`
 - `app.integrations.upstream.auth_headers`
 - `app.integrations.upstream.aws`
 - `app.integrations.upstream.dispatch`
