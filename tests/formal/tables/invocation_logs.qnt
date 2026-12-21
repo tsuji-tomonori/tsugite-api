@@ -12,14 +12,23 @@ module invocation_logs {
     "operation|TEXT|required",
     "status|INTEGER|required",
     "duration_ms|INTEGER|required",
-    "diagnostics|TEXT|nullable"
+    "diagnostics|TEXT|nullable",
+    "spec_release_number|INTEGER|nullable",
+    "approval_basis|VARCHAR(16)|nullable",
+    "approval_request_id|VARCHAR(64)|nullable"
   ]
   pure val secondaryIndexes = [["at"], ["actor", "at", "request_id"]]
   pure val primaryKey = ["request_id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R")
   pure val createdAt = 3
-  pure val additions: List[(int, str)] = [(4, "key_id"), (8, "diagnostics")]
+  pure val additions: List[(int, str)] = [
+    (4, "key_id"),
+    (8, "diagnostics"),
+    (23, "spec_release_number"),
+    (23, "approval_basis"),
+    (23, "approval_request_id")
+  ]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"
 

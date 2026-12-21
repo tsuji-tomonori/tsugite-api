@@ -13,6 +13,7 @@ from tsugite_db.models import now
 
 def initialize_grant(grant, asset, actor, data, route):
     grant.status = "pending"
+    grant.approval_basis = grant.approval_request_id = grant.approval_revision = None
     grant.subject = actor.subject if data.personal else None
     grant.applicant = actor.subject
     grant.decision_note = None
@@ -27,6 +28,8 @@ def initialize_grant(grant, asset, actor, data, route):
         )
     ):
         grant.status = "approved"
+        grant.approval_basis = "automatic"
+        grant.approval_revision = (grant.revision or 0) + 1
         note = "提供者の自動承認条件に一致"
         grant.decision_note = note
         return note

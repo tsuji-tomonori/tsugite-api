@@ -155,12 +155,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | テーブルを結合 | join | [managed_grants:44](../../../packages/backend/src/app/apis/organization/managed_grants.py#L44) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [managed_grants:44](../../../packages/backend/src/app/apis/organization/managed_grants.py#L44) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [decide:45](../../../packages/backend/src/app/apis/provider/decide.py#L45) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:71](../../../packages/backend/src/app/core/grant_decisions.py#L71) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:75](../../../packages/backend/src/app/core/grant_decisions.py#L75) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide_grant:76](../../../packages/backend/src/app/core/grant_decisions.py#L76) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:81](../../../packages/backend/src/app/core/grant_decisions.py#L81) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide_grant:82](../../../packages/backend/src/app/core/grant_decisions.py#L82) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide_grant:83](../../../packages/backend/src/app/core/grant_decisions.py#L83) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の利用権の承認根拠（手動または自動）を設定 | approval_basis に代入 | [decide:62](../../../packages/backend/src/app/apis/provider/decide.py#L62) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 人による最終承認を記録した業務監査のリクエスト識別子を設定 | approval_request_id に代入 | [decide:63](../../../packages/backend/src/app/apis/provider/decide.py#L63) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 承認根拠が対応する利用権の版。古いアプリなどで更新された版と区別する。を設定 | approval_revision に代入 | [decide:64](../../../packages/backend/src/app/apis/provider/decide.py#L64) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:74](../../../packages/backend/src/app/core/grant_decisions.py#L74) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:78](../../../packages/backend/src/app/core/grant_decisions.py#L78) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [decide_grant:79](../../../packages/backend/src/app/core/grant_decisions.py#L79) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [decide_grant:84](../../../packages/backend/src/app/core/grant_decisions.py#L84) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [decide_grant:85](../../../packages/backend/src/app/core/grant_decisions.py#L85) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [decide_grant:86](../../../packages/backend/src/app/core/grant_decisions.py#L86) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [delegated:178](../../../packages/backend/src/app/core/workspace.py#L178) |

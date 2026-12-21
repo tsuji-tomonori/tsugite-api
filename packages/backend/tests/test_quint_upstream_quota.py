@@ -165,10 +165,23 @@ def test_project_and_shared_limits_reserve_together(portal, monkeypatch):
             .json()
         )
 
-    def same_public_history(response):
+    def same_public_history(response, *, forwarded=False):
         own = detail(response)
         audited = detail(response, audit=True)
-        assert audited == {**own, "error_code": "http_429"}, "[audit-429-projection]"
+        expected = {**own, "error_code": "http_429"}
+        if forwarded:
+            approvals = (
+                portal.get("/api/audit", params={"asset_id": asset, "action": "approve"}, headers=admin)
+                .raise_for_status()
+                .json()
+            )
+            [finance_approval] = [event for event in approvals if event["project"] == "finance"]
+            expected.update(
+                spec_release_number=1,
+                approval_basis="manual",
+                approval_request_id=finance_approval["request_id"],
+            )
+        assert audited == expected, "[audit-429-projection]"
         exports = []
         for caller, scope in ((user, "personal"), (admin, "audit")):
             data = (
@@ -217,7 +230,7 @@ def test_project_and_shared_limits_reserve_together(portal, monkeypatch):
     assert forwarded.status_code == 429 and forwarded.headers["Retry-After"] == "20"
     assert forwarded.text == "上流の429" and upstream.call_count == 1
     assert detail(forwarded)["error_code"] == "http_429"
-    same_public_history(forwarded)
+    same_public_history(forwarded, forwarded=True)
 
 
 @pytest.mark.parametrize(

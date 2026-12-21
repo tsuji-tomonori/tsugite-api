@@ -2,13 +2,13 @@
 
 from datetime import UTC, datetime
 
-from app.core.log_visibility import led_calls
+from app.core.log_visibility import business_audit_scope, led_calls
 from app.core.pagination import history_page
-from app.core.workspace import private_project, units
+from app.core.workspace import units
 from app.dependencies import DB, User
 from app.schemas.catalog.audit import Audit
 from fastapi import APIRouter, Query, Response
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from tsugite_db.models import AccessLog, Event
 
 router = APIRouter()
@@ -37,10 +37,6 @@ def audit(
 ):
     stmt = select(Event)
     if not (actor.auditor or actor.admin):
-        business_scope = or_(
-            Event.owner.in_(actor.owners),
-            Event.project.in_(actor.projects | {private_project(actor.subject)}),
-        )
         invocation = Event.action.startswith("invoke.")
         call_scope = Event.actor == actor.subject
         if actor.leads:
@@ -48,7 +44,7 @@ def audit(
             call_scope = call_scope | Event.request_id.in_(calls)
         stmt = stmt.where(
             ~Event.action.startswith("profile."),
-            (~invocation & business_scope) | (invocation & call_scope),
+            (~invocation & business_audit_scope(actor)) | (invocation & call_scope),
         )
     if until:
         stmt = stmt.where(Event.at <= until.astimezone(UTC))

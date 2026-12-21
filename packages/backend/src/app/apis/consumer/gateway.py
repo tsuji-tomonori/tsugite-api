@@ -11,6 +11,7 @@ from app.core.catalog import event, record
 from app.core.credential_policy import check_operation
 from app.core.diagnostics import InvocationTimer, OperationalRepair, UsageLimitExceeded, asset_object
 from app.core.openapi import path_items
+from app.core.releases import executed_spec_release
 from app.core.upstream_limits import reserve_upstream
 from app.core.workspace import (
     attribute,
@@ -106,6 +107,10 @@ async def invoke(
         project if project in actor.projects or project == private_project(actor.subject) else ""
     )
 
+    release_number: int | None = None
+    approval_basis: str | None = None
+    approval_request_id: str | None = None
+
     def log_result(status, **fields):
         attribute(db, request.state.request_id, actor, member_project)
         db.add(
@@ -120,6 +125,9 @@ async def invoke(
                 method=request.method,
                 operation=getattr(request.state, "operation", "") or "",
                 status=status,
+                spec_release_number=release_number,
+                approval_basis=approval_basis,
+                approval_request_id=approval_request_id,
                 **timer.finish("api", request.headers.get("x-tsugite-screen"), status, **fields),
             )
         )
@@ -183,14 +191,19 @@ async def invoke(
                 asset = record(db, asset_id)
                 if asset.revision != revision:
                     raise HTTPException(409, "商品設定が変更されました")
-                authorize(db, asset, project, environment, actor)
+                effective = authorize(db, asset, project, environment, actor)
                 check_operation(
                     db, asset, actor, request.method + " " + request.state.operation, project
                 )
                 admit(db, request, actor, asset, project, environment)
                 reserve_upstream(db, asset_id, environment)
+                version = executed_spec_release(db, asset)
+                basis, decision = None, None
+                if effective is not None and effective.approval_revision == effective.revision:
+                    basis, decision = effective.approval_basis, effective.approval_request_id
                 event(db, request, actor, asset, "invoke.start", project, environment, request.method)
                 db.commit()
+                release_number, approval_basis, approval_request_id = version, basis, decision
                 break
             except HTTPException:
                 db.rollback()

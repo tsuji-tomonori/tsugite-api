@@ -552,4 +552,13 @@ MUTATIONS = (
         'Access.asset_id == old.id, Access.environment != environment, Access.status == "approved"',
         "packages/backend/tests/test_quint_versions.py::test_version_trace[versionmigration.migrateTest]",
     ),
+    Mutation(
+        "backend",
+        "実行時に照合した公開版を監査履歴に保存しない",
+        "packages/backend/src/app/apis/consumer/gateway.py",
+        "version = executed_spec_release(db, asset)",
+        "version = None",
+        "packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval",
+        "audit-recorded-provenance",
+    ),
 )

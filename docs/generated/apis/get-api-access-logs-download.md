@@ -6,7 +6,7 @@ GET `/api/access-logs/download`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `download_api_access_logs_download_get` · [download:159](../../../packages/backend/src/app/apis/consumer/access_logs.py#L159)
+共通 · `download_api_access_logs_download_get` · [download:185](../../../packages/backend/src/app/apis/consumer/access_logs.py#L185)
 
 ## 入力
 
@@ -89,7 +89,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [interval:30](../../../packages/backend/src/app/core/log_queries.py#L30) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:342](../../../packages/backend/src/app/apis/organization/directory.py#L342) |
-| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:12](../../../packages/backend/src/app/core/log_visibility.py#L12) |
+| [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:23](../../../packages/backend/src/app/core/log_visibility.py#L23) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

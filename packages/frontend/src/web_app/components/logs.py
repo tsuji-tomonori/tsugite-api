@@ -179,11 +179,20 @@ def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:
                     with t.tr():
                         t.th(label, scope="row")
                         t.td(data)
-        if audit:
-            t.p(
-                "API IDは呼び出し先の識別子です。この履歴には呼び出し時点の公開版番号や、"
-                "審査・承認との対応は記録されていません。"
-            )
+                if audit:
+                    basis = {"manual": "人による承認", "automatic": "自動承認"}
+                    for label, value in (
+                        ("実行時の公開版", row.get("spec_release_number")),
+                        ("利用権の承認根拠", basis.get(str(row.get("approval_basis")), "未記録")),
+                    ):
+                        with t.tr():
+                            t.th(label, scope="row")
+                            t.td(str(value) if value is not None else "未記録")
+        if audit and (approval := row.get("approval_request_id")):
+            with t.p():
+                t.span("承認のリクエストID：")
+                t.code(approval)
+            btn("承認の業務操作履歴を開く", trace_lookup, approval, intent="view")
     with t.div(classes="btn-grouping log-links"):
         for label, target in (("このIDで問い合わせる", "inquiry"), ("このIDでチャットに質問", "chat")):
             btn(label, go, detail_path(key, unit, target, audit=audit), intent="view")

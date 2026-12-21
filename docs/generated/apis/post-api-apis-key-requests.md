@@ -157,12 +157,17 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [apply:52](../../../packages/backend/src/app/apis/discover/apply.py#L52) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請時の回答・利用条件・審査履歴（JSON）を設定 | submission に代入 | [apply:52](../../../packages/backend/src/app/apis/discover/apply.py#L52) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [initialize_grant:15](../../../packages/backend/src/app/core/grant_decisions.py#L15) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 個人申請の対象利用者識別子を設定 | subject に代入 | [initialize_grant:16](../../../packages/backend/src/app/core/grant_decisions.py#L16) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請した利用者の識別子を設定 | applicant に代入 | [initialize_grant:17](../../../packages/backend/src/app/core/grant_decisions.py#L17) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [initialize_grant:18](../../../packages/backend/src/app/core/grant_decisions.py#L18) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の理由を設定 | reason に代入 | [initialize_grant:19](../../../packages/backend/src/app/core/grant_decisions.py#L19) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [initialize_grant:29](../../../packages/backend/src/app/core/grant_decisions.py#L29) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [initialize_grant:31](../../../packages/backend/src/app/core/grant_decisions.py#L31) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の利用権の承認根拠（手動または自動）を設定 | approval_basis に代入 | [initialize_grant:16](../../../packages/backend/src/app/core/grant_decisions.py#L16) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 人による最終承認を記録した業務監査のリクエスト識別子を設定 | approval_request_id に代入 | [initialize_grant:16](../../../packages/backend/src/app/core/grant_decisions.py#L16) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 承認根拠が対応する利用権の版。古いアプリなどで更新された版と区別する。を設定 | approval_revision に代入 | [initialize_grant:16](../../../packages/backend/src/app/core/grant_decisions.py#L16) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 個人申請の対象利用者識別子を設定 | subject に代入 | [initialize_grant:17](../../../packages/backend/src/app/core/grant_decisions.py#L17) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 申請した利用者の識別子を設定 | applicant に代入 | [initialize_grant:18](../../../packages/backend/src/app/core/grant_decisions.py#L18) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [initialize_grant:19](../../../packages/backend/src/app/core/grant_decisions.py#L19) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の理由を設定 | reason に代入 | [initialize_grant:20](../../../packages/backend/src/app/core/grant_decisions.py#L20) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [initialize_grant:30](../../../packages/backend/src/app/core/grant_decisions.py#L30) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の利用権の承認根拠（手動または自動）を設定 | approval_basis に代入 | [initialize_grant:31](../../../packages/backend/src/app/core/grant_decisions.py#L31) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 承認根拠が対応する利用権の版。古いアプリなどで更新された版と区別する。を設定 | approval_revision に代入 | [initialize_grant:32](../../../packages/backend/src/app/core/grant_decisions.py#L32) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [initialize_grant:34](../../../packages/backend/src/app/core/grant_decisions.py#L34) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 更新 | update | [apply:56](../../../packages/backend/src/app/apis/discover/apply.py#L56) |

@@ -7,7 +7,7 @@ from app.core.diagnostics import asset_object
 from app.core.openapi import path_items
 from app.integrations.spec_archive import archive_spec, canonical
 from sqlalchemy import select
-from tsugite_db.models import SpecRelease
+from tsugite_db.models import Asset, SpecRelease
 
 
 def fingerprint(value):
@@ -59,6 +59,19 @@ def record_release(db, asset):
             summary=json.dumps(summary, ensure_ascii=False),
         )
     )
+
+
+def executed_spec_release(db, asset: Asset) -> int | None:
+    """転送する仕様と、呼び出し時の公開履歴の先端が一致する場合だけ版番号を得る。"""
+    current = db.execute(
+        select(SpecRelease.number, SpecRelease.digest)
+        .where(SpecRelease.asset_id == asset.id)
+        .order_by(SpecRelease.number.desc())
+        .limit(1)
+    ).first()
+    if current is not None and current.digest == fingerprint(asset_object(asset, "spec")):
+        return current.number
+    return None
 
 
 def history(db, asset):

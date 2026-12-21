@@ -645,7 +645,7 @@ REQUIREMENTS = (
             ),
             Policy(
                 "AC-02",
-                r"""各移行版で既存表にデータを入れて進め、取消ができる場合は直前の版に戻し、再び進める。両版に存在する列の値を保持し、取り消した移行で取り除かれた表・列の値は、再適用時にその移行で定義した初期状態となる。移行022は停止理由表が空なら往復し、停止理由がある場合は取消を拒否してスキーマ・データ・版番号を保持する。先端では全表のカラム、主キーと一意制約をモデルと照合する。""",
+                r"""各移行版で既存表にデータを入れて進め、取消ができる場合は直前の版に戻し、再び進める。両版に存在する列の値を保持し、取り消した移行で取り除かれた表・列の値は、再適用時にその移行で定義した初期状態となる。移行022は停止理由表が空なら往復し、停止理由がある場合は取消を拒否してスキーマ・データ・版番号を保持する。移行023も監査の新しい項目が空なら往復し、記録済みの公開版・承認根拠があれば取消を拒否する。先端では全表のカラム、主キーと一意制約をモデルと照合する。""",
                 (
                     Observation(
                         "実装検証",
@@ -653,8 +653,9 @@ REQUIREMENTS = (
                             "test_each_revision_preserves_data_and_restores_schema",
                             "test_recorded_stop_reasons_refuse_downgrade_without_changing_database",
                             "test_migrated_tables_match_quint",
+                            "test_recorded_invocation_snapshot_refuses_downgrade_without_changes",
                         ),
-                        r"""開発工程：SQLiteとPostgreSQLで移行前後のスキーマと実データを比較し、記録済みの停止理由を破棄する取消では失敗後の版も照合する。""",
+                        r"""開発工程：SQLiteとPostgreSQLで移行前後のスキーマと実データを比較し、記録済みの停止理由、または公開版・承認根拠を失う取消では失敗後のスキーマ、データ、版も照合する。""",
                     ),
                 ),
             ),
@@ -709,10 +710,13 @@ REQUIREMENTS = (
 - 受入テスト `tests/architecture/database/test_refinement_evidence.py::test_required_refinement_mutations_are_executed_by_the_required_gate`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_recorded_stop_reasons_refuse_downgrade_without_changing_database`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_recorded_invocation_snapshot_refuses_downgrade_without_changes`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint`""",
         rejected=r"""列名だけを比較し、保存済みの値を確かめずに移行成功と判定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-02：tables/access_rights.qnt と tables/invocation_logs.qnt を移行023と照合する。古い行を補完せず、新しい監査情報を保存した後の取り消しでは元のデータと版を保つ。
 
 - 2026-12-21 AC-02：tables/stop_reasons.qnt と移行022を照合する。既存行がある状態で空の停止理由表を往復し、理由が記録済みなら取消を拒否してスキーマ・データ・版番号を保持することを確認する。
 
@@ -1533,6 +1537,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 AC-07 規則変更なし：test_business_purpose_scope_covers_all_requirements_and_conditions で、監査の実行時に記録する公開版・承認根拠を含む98要件・280受入条件が業務目的に照合されることを確認する。
+
 - 2026-12-21 規則変更なし：停止理由の受入条件2件を対象件数に含め、全条件との照合を維持する。
 
 - 2026-12-20 AC-07 規則変更なし：利用上限の確定時刻・履歴を区別する REQ-043 AC-03 の結合・画面検証を追加し、98要件・277受入条件を照合する。
@@ -2283,6 +2289,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-21 AC-01 規則変更なし：test_quality_counterexamples_cover_priority_domains、test_quality_scope_covers_every_acceptance_condition_and_formal_domain、test_complete_replay_and_mutation_scope_passes で、監査の記録が変更後も不変であることを調べる形式ケースを追加し、全280条件・67ケース・37領域・429状態を照合する。
+
 - 2026-12-21 規則変更なし：停止理由の形式領域を追加し、有限モデル・再生・実装観測の全件照合を維持する。
 
 - 2026-12-20 AC-01 規則変更なし：REQ-043 AC-03 の画面と既存の履歴詳細を結ぶ実装検証を加え、全277受入条件（有限91、実装186）を照合する。
@@ -2666,6 +2674,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""同じプロジェクトに所属するだけで、ほかのメンバーの記録も読める方式は、担当外の呼び出しまで表示するため採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-01・AC-02 規則変更なし：test_lead_access_audit で担当の解除後に同じ条件の監査詳細とJSON Linesがともに取得できないことを確認する。
 
 - 2026-12-21 AC-01 規則変更なし：担当リーダーが配下のバッチの成功を同じリクエストIDで監査一覧に見つけられることを、6表示の原画と赤枠で確認する。
 - 2026-12-21 AC-02 規則変更なし：無人実行の結果を確認しても、担当外の記録は監査一覧に出さない。
@@ -7248,6 +7258,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 AC-03 規則変更なし：上流まで転送した429と転送前の429を、監査詳細に記録した公開版・利用承認の有無でも照合する。上限の判定、本人詳細、エクスポートは変えない。
+
 - 2026-12-20 AC-03 上限一覧にUTC集計期間と個別上限の解除予定を追加し、本人の履歴詳細だけに確定した429の種類を示す。監査の詳細・出力値、既存の上限、通知、429応答、予約、閲覧権限は変えない。
 
 - 2026-12-16 AC-01 規則変更なし：しきい値の入力誤りを項目直下に示し、設定を保つ。従来の上下限、通知と停止の規則は変えず、有効な値だけで保存されることを確認する。
@@ -8312,6 +8324,33 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-06",
+                r"""新規の転送は確定時の公開仕様と、実際に利用を許可した承認根拠を、根拠を確認できる場合に限り記録する。人による最終承認は別の監査IDで、現在その承認を閲覧できる場合だけ開く。自動承認は種別を明示し、過去の記録・不一致・転送前の拒否は推定せず未記録とする。本人詳細、一覧、JSON Linesに新しい項目は出さない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("invocationevidence.invocationEvidenceTest",),
+                        r"""新版の公開や再観測で以前の実行記録を書き換えず、未転送の拒否では公開版と承認根拠を記録しない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_audit_export_notice",),
+                        r"""監査担当の画面で、実行IDと実行時の公開版、実際に適用した別IDの承認から対象と判断理由を確認する。通常のJSON Linesには詳細用の新項目を含めない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_invocation_audit_uses_the_executed_release_and_final_approval",
+                            "test_invocation_audit_distinguishes_automatic_unknown_and_missing_release",
+                            "test_audit_detail_only_links_an_approval_within_current_business_scope",
+                            "test_audit_detail_displays_only_recorded_provenance",
+                            "test_all_invocation_methods_record_the_selected_personal_approval",
+                        ),
+                        r"""正常と上流失敗を転送時の版・承認に結び、再公開後も先の記録を変えない。未記録、拒否、旧アプリで更新した承認、版の不一致、自動承認を区別し、現在の業務監査範囲外の承認参照を返さない。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
@@ -8322,6 +8361,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_five_action_trace` / `five-action-trace.png`
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
+- 受入テスト `packages/backend/tests/test_quint_invocation_evidence.py::test_invocation_evidence_history`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/DELETE /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/GET /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/PATCH /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/POST /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/PUT /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 公開操作 `portal/apply` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
+- 公開操作 `portal/decide` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
+- 公開操作 `portal/decidePersonal` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_distinguishes_automatic_unknown_and_missing_release`
+- 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_audit_detail_only_links_an_approval_within_current_business_scope`
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_detail_displays_only_recorded_provenance`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
@@ -8339,6 +8392,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-06：新規転送時に照合した公開版と適用された承認根拠を記録する。旧記録は推定せず、判断の参照は既存の業務監査の閲覧範囲で再判定する。
 
 - 2026-12-21 AC-01 規則変更なし：監査担当が実行とは別の利用申請承認IDを選び、判断者と対象を実際の業務ファイルで照合する。第16編18秒の原画と赤枠を6条件で残す。
 
@@ -8429,8 +8484,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_auditor_cross_checks_exports",
                             "test_log_download_pages",
                             "test_access_log_scopes",
+                            "test_lead_access_audit",
                         ),
-                        r"""保存したJSON Linesの行と取得範囲を確認する。""",
+                        r"""保存したJSON Linesの行と取得範囲を確認する。担当解除後に同じフィルターで照会した詳細とJSON Linesの両方を拒否し、ファイルや記録を返さないことも検証する。""",
                     ),
                 ),
             ),
@@ -8438,12 +8494,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/frontend/tests/test_access_log_download.py::test_audit_download_counts_only_handed_off_file`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_auditor_cross_checks_exports` / `access-export.png`
+- 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_lead_access_audit` / `department-audit.png` / `audit-detail-unavailable-after-handover.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_governance.py::test_log_download_pages`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`""",
         rejected=r"""記録を全件一括でしか保存できない方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-21 AC-02 規則変更なし：担当解除後は同じ検索条件の保存・詳細がともに拒否され、添付ファイルも記録も返らないことを既存の権限で確認する。
 
 - 2026-12-21 AC-01 規則変更なし：監査担当が利用申請の承認1件の業務JSON Linesを受け取り、実ファイルと開始通知の件数を照合する。OS保存は保証せず6条件で画面を残す。
 
