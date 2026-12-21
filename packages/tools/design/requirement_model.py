@@ -3428,7 +3428,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                     Observation(
                         "実装検証",
-                        ("test_bearer_validity_timeline",),
+                        ("test_bearer_validity_timeline", "test_bearer_demo_refresh_before_issue"),
                         r"""発行前の入力と対象APIの上限に応じて、更新開始とトークンの期限を資格自体の失効と区別して表示する。""",
                     ),
                 ),
@@ -3438,6 +3438,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `application-grant.png`
 - 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_bearer_validity_timeline` / `token-timeline-default.png` / `token-timeline-over-cap.png` / `token-timeline-upper-limit.png`
+- 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_bearer_demo_refresh_before_issue` / `bearer-refresh-before-issue.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_credential_lifecycle.py::test_nested_token_lifetime`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`""",
         rejected=r"""更新開始時刻を過ぎた時点で一律に失効させる方法は採用しない。
@@ -3447,6 +3448,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-14 規則変更なし：共通の test_credentials_console で発行後の秘密を閉じ、390px幅でアプリの利用者・許可操作と有効期間を確認する。既存の発行・失効・認可の試験は維持する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
+- 2026-12-22 AC-01 規則変更なし：test_bearer_demo_refresh_before_issue で、発行前に有効60分を保ち、更新開始だけ30分に変えると時間軸に反映されることを、3画面幅の明暗で照合する。撮影時も取消後も新しいAPIキーや認証情報を発行しない。
 - 2026-12-12 AC-01 規則変更なし：発行前確認に入力と同期する時間軸を表示し、トークンの期限とAPIキー自体の失効を区別する。
 - 2026-12-12 規則変更なし：受入試験の共通入口を左の目的別ナビにそろえる。移動先、業務操作とその結果の検証は従来どおりとする。
 - 2026-12-07 規則変更なし：test_credentials_console でガイドの操作箇所と画面の採取を同じ描画状態にそろえ、実際の操作結果を確認する。
@@ -3773,9 +3775,12 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `pending.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_chapter03_chat_candidates_and_local_receipt` / `chat-local-waiting.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_waiting_for_a_chat_answer_prevents_a_second_submission`
 
 ### 変更履歴
+
+- 2026-12-22 AC-01 規則変更なし：test_chapter03_chat_candidates_and_local_receipt で、同じ相談IDの受付前の待機と応答後の終了を3画面幅の明暗で照合する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-11 規則変更なし：共通の画面試験で候補と原本の確認を追加し、回答待ちの確認は維持する。
@@ -3888,11 +3893,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_submission` / `submission-kept.png` / `submission-retried.png`　必須条件 `desktop-dark` `mobile-light`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `inquiry.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_chapter03_chat_candidates_and_local_receipt` / `chat-local-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_requires_explicit_submission_and_private_reply`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`""",
         rejected=r"""モデルの判断による問い合わせの自動送信は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-01 規則変更なし：test_chapter03_chat_candidates_and_local_receipt で、未送信時0件、明示操作後の同一受付番号と本人の履歴を3画面幅の明暗で照合する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-01 規則変更なし：チャットから運営に送信後、応答が失われても質問を保持し、同じ番号で再送して履歴が一件になることを確認する。
@@ -4140,6 +4148,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_people_workspace.py::test_load_more_candidates_for_membership`
 
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_member_profile_management` / `directory-names.png`
+- 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_admin_invites_member_from_directory` / `directory-invite-entry.png` / `directory-invite-fields.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_invite_email_and_profile_edits` / `profile-edits.png`
 - 受入テスト `packages/frontend/tests/test_profile_screen.py::test_profile_preview_and_invalid_name`
 - 受入テスト `tests/e2e/browser/test_member_profile_console.py::test_profile_preview_keeps_edits` / `profile-preview.png` / `profile-name-error.png`
@@ -4150,6 +4159,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-22 AC-01 規則変更なし：test_admin_invites_member_from_directory で、管理者が追加画面へ進み、連絡先・氏名・所属を指定した招待が同じ一名として一覧に反映されることを3画面幅の明暗で照合する。
 - 2026-12-18 AC-01 規則変更なし：本人が表示名を解除した前後で管理者が名簿を再読み込みし、同じ利用者の行が表示名と氏名の表示から氏名だけに切り替わることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-03 規則変更なし：保存前に氏名と表示名を見比べ、入力をやり直さずに氏名の誤りを修正できるようにする。
@@ -5928,6 +5938,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_chat_does_not_promote_unrelated_sources`
 
 - 受入テスト `tests/e2e/browser/test_portal.py::test_home_chat_and_inquiry` / `recommendation.png` / `credential-reference.png` / `unmatched.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_chapter03_chat_candidates_and_local_receipt` / `chat-local-candidates.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_chat_role_guidance.py::test_chat_shows_guidance_for_current_role` / `chat-role-consumer.png` / `chat-role-admin.png`
 - 受入テスト `tests/e2e/browser/test_chat_conversation_index.py::test_chat_conversation_index` / `chat-conversation-desktop.png` / `chat-conversation-mobile.png`
 - 受入テスト `packages/backend/tests/test_chat_search.py::test_model_resolves_paraphrase_with_hybrid_retrieval`
@@ -5939,6 +5950,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""AgentCore・Bedrockを使う構成や、モデルに業務操作の実行を一任する構成は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-02・AC-04 規則変更なし：test_chapter03_chat_candidates_and_local_receipt で、同じ相談への公開2候補と未公開除外、未該当の別の相談までを3画面幅の明暗で照合する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 AC-05 規則変更なし：幅の切り替え直後でも、相談履歴と本文の配置を同じ描画時点の座標で検証する。
@@ -6636,6 +6649,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_personal_review_board", "test_stale_review_refreshes_the_task_board"),
                         r"""自分の途中承認を判断履歴に、最終承認と却下を理由付きで完了列に表示する。他の担当者の判断・自動承認・審査外の公開操作を完了列に表示しない。却下確認を中止しただけでは完了とせず、同じ詳細で判断理由と操作のフォーカスを保持し、送信しないことを幅390pxの暗色と通常幅の明色で確認する。 別画面で確定済みの同じ受付では競合を案内し、先の判断だけを完了列に表示する。幅390pxの暗色で確定応答を待っている間、操作は無効になり、続けてEnterを押しても最初の判断だけを送信する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_three_reviews_by_keyboard",),
+                        r"""同じ提供者が検証環境の別受付3件をキーボードで順に処理する。確認取消時は理由とフォーカスを保って送信せず、応答待ちの重ねEnterでも受付・版・理由ごとに一度だけ確定する。保存後は列の通常の再取得だけがあり、別の完了カードを再び開いて戻るときは一覧のフォーカスを復元し、再送しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6821,9 +6839,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_personal_review_board` / `intermediate-review.png` / `personal-final-reviews.png` / `automatic-review-not-personal.png` / `review-reject-cancel-390.png` / `review-reject-cancel-1440.png` / `keyboard-review-confirm.png` / `keyboard-review-complete.png`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_stale_review_refreshes_the_task_board` / `stale-approval-before.png` / `stale-approval-refreshed.png`
+- 受入テスト `tests/e2e/browser/test_three_keyboard_reviews.py::test_three_reviews_by_keyboard` / `three-keyboard-reviews.png` / `three-keyboard-reviews-return.png`
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-22 AC-02 規則変更なし：提供者が別受付3件を連続でキーボード審査し、理由の取り違え、取消と応答待ちの重複送信、通常の一覧再取得、別の完了カードからのフォーカス復元を照合する。
 
 - 2026-12-21 AC-01 規則変更なし：第9編の判断理由入力と承認直前の操作を、同じ受付の目的と対象を確かめた3画面幅の明暗で撮影する。
 - 2026-12-21 AC-02 規則変更なし：提供者が確定した同じ受付を完了列から開き、保存した判断理由を照合する。

@@ -1352,7 +1352,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（231項目）
+### ブラウザーE2E（235項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1398,7 +1398,8 @@
 | 幅を切り替えても履歴から質問へ移り、回答の到着後も同じ位置と下書きを保つ。 | — | [test_chat_conversation_index](../../../tests/e2e/browser/test_chat_conversation_index.py#L12) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | 同一利用者の別タブでは履歴を共有し、独立したブラウザーコンテキストには持ち越さない。 | — | [test_console_history_stays_in_browser_context](../../../tests/e2e/browser/test_console_history_context.py#L34) |
-| 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L51) |
+| 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L53) |
+| 短期Bearerの期限を60分に保ち、更新開始だけ30分に変更して発行せずに戻る。 | — | [test_bearer_demo_refresh_before_issue](../../../tests/e2e/browser/test_credential_timeline.py#L159) |
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L34) |
 | 390pxでは選択したプロジェクトの状態と対象だけを横移動せずに確認できる。 | — | [test_filter_credentials_by_project](../../../tests/e2e/browser/test_credentials_console.py#L218) |
 | 通常幅の明色表示は従来の見出しを保ち、選択したプロジェクトの状態だけを表示する。 | — | [test_filter_credentials_by_project_desktop_light](../../../tests/e2e/browser/test_credentials_console.py#L223) |
@@ -1442,10 +1443,11 @@
 | キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | 狭幅の明色で送信前の案内を確認する。<br>狭幅の暗色で送信前の案内を確認する。<br>広幅の明色で送信前の案内を確認する。<br>広幅の暗色で送信前の案内を確認する。 | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L42) |
 | 名簿の次ページで件数にフォーカスし、ブラウザー保存領域を書き換えずに同じ条件と行へ戻る。 | — | [test_member_cursor_restores_row](../../../tests/e2e/browser/test_member_cursor_return.py#L25) |
 | 名簿に戻ったときの一時障害を区別し、再試行で同じ検索・ページ・行に復帰する。 | 390px・暗色で復帰する。<br>通常幅・明色で復帰する。 | [test_member_cursor_retries_return_without_losing_row](../../../tests/e2e/browser/test_member_cursor_return.py#L132) |
-| 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
-| 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
-| 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
-| 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L332) |
+| 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L22) |
+| 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L131) |
+| 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L212) |
+| 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L334) |
+| 登録ユーザー一覧の追加入口から、メール・氏名・所属を指定した招待を一件だけ行う。 | — | [test_admin_invites_member_from_directory](../../../tests/e2e/browser/test_member_profile_console.py#L427) |
 | 削除対象・ログイン・既発行の個人トークンへの影響を確認し、取り消した利用者を残す。 | 狭幅の明色で削除を取り消す。<br>狭幅の暗色で削除を取り消す。<br>通常幅の明色で削除を取り消す。<br>通常幅の暗色で削除を取り消す。 | [test_member_removal_warns_about_issued_tokens](../../../tests/e2e/browser/test_member_removal_confirmation.py#L35) |
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | 狭幅・明色で本人の属性値と役割を確認する。<br>狭幅・暗色で本人の属性値と役割を確認する。<br>通常幅・明色で本人の属性値と役割を確認する。<br>通常幅・暗色で本人の属性値と役割を確認する。 | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L42) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L125) |
@@ -1463,18 +1465,19 @@
 | 別画面で判断が先に確定したとき、古い審査詳細から再度承認せず最新の判断を表示する。 | — | [test_stale_review_refreshes_the_task_board](../../../tests/e2e/browser/test_personal_review_board.py#L271) |
 | 同僚に引き継いだ申請は、変更前の画面で判断を確定せず、移管後の担当を示す。 | 狭幅の明色で担当変更後のタスクを確認する。<br>狭幅の暗色で担当変更後のタスクを確認する。<br>通常幅の明色で担当変更後のタスクを確認する。<br>通常幅の暗色で担当変更後のタスクを確認する。 | [test_review_handoff_refreshes_stale_detail](../../../tests/e2e/browser/test_personal_review_board.py#L375) |
 | 審査担当の役割が変わると、古い画面で判断を送っても審査待ちのまま表示を更新する。 | 狭幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>狭幅の暗色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の暗色で審査担当の役割が変わった後のタスクを確認する。 | [test_review_role_change_reloads_old_detail](../../../tests/e2e/browser/test_personal_review_board.py#L532) |
-| デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L29) |
-| ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L34) |
-| 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L166) |
-| 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L222) |
-| 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L276) |
-| 両テーマで表示・操作の役割と現行の継手マークを保ち、文字のコントラストと入力保持を確認する。 | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L426) |
-| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L597) |
-| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L795) |
-| 古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。 | — | [test_old_browser_session_requires_sign_in](../../../tests/e2e/browser/test_portal.py#L868) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L927) |
-| 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L1004) |
-| 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1270) |
+| デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L31) |
+| ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L36) |
+| 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L168) |
+| 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L224) |
+| 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L278) |
+| 両テーマで表示・操作の役割と現行の継手マークを保ち、文字のコントラストと入力保持を確認する。 | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L428) |
+| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L599) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L797) |
+| 古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。 | — | [test_old_browser_session_requires_sign_in](../../../tests/e2e/browser/test_portal.py#L870) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L929) |
+| 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L1006) |
+| 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1272) |
+| 相談した本人の同じ応答に候補と未該当を示し、明示した問い合わせだけ受け付ける。 | — | [test_chapter03_chat_candidates_and_local_receipt](../../../tests/e2e/browser/test_portal.py#L1490) |
 | 1,000文字の説明で、プレビュー・保存後・再編集に表・リスト・タグ文字を残す。 | 狭幅の明色で説明の表・リスト・タグ文字を確認する。<br>狭幅の暗色で説明の表・リスト・タグ文字を確認する。<br>広幅の明色で説明の表・リスト・タグ文字を確認する。<br>広幅の暗色で説明の表・リスト・タグ文字を確認する。 | [test_product_description_literal_tag_round_trip](../../../tests/e2e/browser/test_product_description_literal_tag.py#L55) |
 | 形式違反と重複の識別名を直し、同じ提供者が再ログインした後に一度だけ保存する。 | 狭幅の明色表示で識別名の重複を訂正する<br>狭幅の暗色表示で識別名の重複を訂正する<br>通常幅の明色表示で識別名の重複を訂正する<br>通常幅の暗色表示で識別名の重複を訂正する | [test_product_identifier_retry](../../../tests/e2e/browser/test_product_identifier_retry.py#L44) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L29) |
@@ -1549,6 +1552,7 @@
 | 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
+| 同じ提供者が異なる受付3件を続けて判断し、別の完了カードから元のフォーカスに戻る。 | — | [test_three_reviews_by_keyboard](../../../tests/e2e/browser/test_three_keyboard_reviews.py#L16) |
 | 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L19) |
 | 不正なしきい値を項目の直下で直せるようにし、選んだ条件は有効な値でだけ1件保存する。 | 390pxの明色で下限を保存する。<br>390pxの暗色で上限を保存する。<br>通常幅の明色で上限を保存する。<br>通常幅の暗色で下限を保存する。 | [test_alert_threshold_recovery](../../../tests/e2e/browser/test_traffic_limits.py#L102) |
 | 提供者のUTC表示と、利用者本人の同じ429履歴に示す制限の違いを確認する。 | 390pxの明色でUTC期間と個別・共有の履歴を確認する。<br>390pxの暗色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の明色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の暗色でUTC期間と個別・共有の履歴を確認する。 | [test_alert_period_and_history_reason](../../../tests/e2e/browser/test_traffic_limits.py#L208) |

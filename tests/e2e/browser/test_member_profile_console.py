@@ -11,8 +11,10 @@ from playwright.sync_api import expect, sync_playwright
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.e2e.browser.test_workspace_console import menu
 from tests.support.catalog import headers
-from tests.support.catalog_journey import browser_evidence, open_guide_action
+from tests.support.catalog_journey import browser_evidence, navigate, open_guide_action
 from tests.support.portal_server import serve_portal
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 __all__ = ["portal_session"]
 
@@ -378,3 +380,122 @@ def test_profile_preview_keeps_edits(portal_session: PortalSession) -> None:
     expect(page.get_by_role("heading", name="自分のプロフィール", exact=True)).to_be_focused()
     expect(display).to_have_value("入力中")
     expect(preview.get_by_text("入力中", exact=True)).to_be_visible()
+
+
+VIEWS = (
+    pytest.param(
+        390,
+        "light",
+        id="mobile-light",
+        marks=pytest.mark.case_detail("幅390pxの明色で管理者が所属を指定してユーザーを招待する。"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="mobile-dark",
+        marks=pytest.mark.case_detail("幅390pxの暗色で管理者が所属を指定してユーザーを招待する。"),
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("幅1280pxの明色で管理者が所属を指定してユーザーを招待する。"),
+    ),
+    pytest.param(
+        1280,
+        "dark",
+        id="standard-dark",
+        marks=pytest.mark.case_detail("幅1280pxの暗色で管理者が所属を指定してユーザーを招待する。"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("幅1440pxの明色で管理者が所属を指定してユーザーを招待する。"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("幅1440pxの暗色で管理者が所属を指定してユーザーを招待する。"),
+    ),
+)
+assert tuple((case.id, *case.values) for case in VIEWS) == DEFAULT_CAPTURE_CASES
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_admin_invites_member_from_directory(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """登録ユーザー一覧の追加入口から、メール・氏名・所属を指定した招待を一件だけ行う。"""
+    api, page, _ = portal_session
+    admin = headers(api, "admin")
+    address, name = "directory-invite@example.test", "合成 在庫担当"
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "管理者")
+    page.get_by_label("表示モード", exact=True).select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "ユーザー管理")
+    table = page.get_by_role("table", name="登録ユーザー", exact=True)
+    add = page.get_by_role("link", name="ユーザーを追加", exact=True)
+    expect(table.get_by_role("rowheader", name="provider", exact=True)).to_be_visible()
+    expect(add).to_have_attribute("href", "#/members/create")
+    capture_scene(request.node, page, 451, 0, "admin", add)
+    capture_image(
+        request.node,
+        f"member-invite/{width}-{theme}",
+        page,
+        "directory-invite-entry",
+        "管理者の登録ユーザー一覧と追加の入口",
+    )
+    add.click()
+
+    email = page.get_by_label("ユーザー名（メールアドレス）（必須）", exact=True)
+    full_name = page.get_by_label("氏名（必須）", exact=True)
+    affiliation = page.get_by_label("所属プロジェクト", exact=True)
+    email.fill(address)
+    full_name.fill(name)
+    affiliation.select_option("finance")
+    expect(email).to_have_value(address)
+    expect(full_name).to_have_value(name)
+    expect(affiliation).to_have_value("finance")
+    capture_scene(request.node, page, 451, 3, "admin", full_name)
+    capture_image(
+        request.node,
+        f"member-invite/{width}-{theme}",
+        page,
+        "directory-invite-fields",
+        "合成の連絡先と氏名および所属を指定した追加フォーム",
+    )
+
+    def matching() -> list[dict[str, object]]:
+        data = (
+            api.get("/api/members", headers=admin, params={"prefix": address}).raise_for_status().json()
+        )
+        return [row for row in data["items"] if row["email"] == address]
+
+    assert matching() == []
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "POST" and urlsplit(response.url).path == "/api/members"
+        )
+    ) as saved:
+        page.get_by_role("button", name="追加する", exact=True).press("Enter")
+    assert saved.value.status == 201
+    invited_subject = saved.value.json()["subject"]
+    assert saved.value.request.post_data_json == {
+        "email": address,
+        "full_name": name,
+        "project": "finance",
+        "display_name": None,
+    }
+    expect(page.get_by_text("ユーザーを追加しました", exact=True)).to_be_visible()
+    page.reload()
+    row = table.get_by_role("row").filter(has=page.get_by_role("rowheader", name=address, exact=True))
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text(name)
+    expect(row).to_contain_text("finance")
+    expect(table.get_by_role("rowheader", name="provider", exact=True)).to_have_count(1)
+    committed = matching()
+    assert len(committed) == 1 and committed[0]["subject"] == invited_subject
+    assert committed[0]["full_name"] == name and not committed[0]["admin"]
