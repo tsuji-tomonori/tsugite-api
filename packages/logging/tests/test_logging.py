@@ -23,6 +23,8 @@ def test_identity_and_parameter_privacy():
         "end": "invalid",
         "until": "2026-12-03T01:02:03",
         "q": "合成の自由入力",
+        "destination": "sensitive-unit-identifier",
+        "keys": "sensitive-visible-unit-list",
         "unknown": "hidden",
     }
     actual = logs.parameters(values.items(), values.keys())
@@ -42,6 +44,8 @@ def test_identity_and_parameter_privacy():
         "end": "[redacted]",
         "until": "2026-12-03T01:02:03",
         "q": "[redacted]",
+        "destination": "[redacted]",
+        "keys": "[redacted]",
     }, "[logging-parameter-reviewed-values]"
     assert logs.resource_id(None) is None
     assert logs.session_id({"origin_jti": "session", "jti": "token"}, "synthetic") == "session"

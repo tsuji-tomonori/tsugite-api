@@ -285,9 +285,9 @@ def transfer_unit(
     return retire(key, data.destination, request, actor, db)
 
 
-def preview_products(db, source, needed):
+def preview_assets(db, source, needed):
     """変更を保存せず、承認経路の設定と関係する商品を重複なく数える。"""
-    products, routes = set(), set()
+    assets, routes = set(), set()
 
     def approval(config, identifier):
         references = tuple(review_references(config, source))
@@ -305,18 +305,18 @@ def preview_products(db, source, needed):
             pending = json.loads(asset.publication_request)
             if approval(pending, ("publication-request", asset.id)) or source in pending["departments"]:
                 needed("公開審査中の商品")
-                products.add(asset.id)
+                assets.add(asset.id)
         if asset.owner == source:
             needed("提供中または下書きのAPI")
-            products.add(asset.id)
+            assets.add(asset.id)
         policy = json.loads(asset.policy or "{}")
         if any(source in policy.get(field, []) for field in POLICY_FIELDS):
             needed("APIの公開・承認条件")
-            products.add(asset.id)
+            assets.add(asset.id)
         for environment, offer in json.loads(asset.offers or "{}").items():
             if approval(offer, ("offer", asset.id, environment)):
-                products.add(asset.id)
-    return len(products), len(routes)
+                assets.add(asset.id)
+    return len(assets), len(routes)
 
 
 def preview_grants(db, source, target, needed, block):
@@ -369,7 +369,7 @@ def preview_settings(db, source, target, needed, block):
     return monitoring, credentials, int(limit is not None)
 
 
-def preview_memberships(db, source, target, block):
+def preview_affiliations(db, source, target, block):
     if not target:
         count = len(active_source_members(db, source))
         if count:
@@ -436,16 +436,16 @@ def lifecycle_preview(
     children = sum(child["parent"] == key for child in tree.values())
     if children:
         needed("配下の部署・プロジェクト")
-    products, routes = preview_products(db, key, needed)
+    assets, routes = preview_assets(db, key, needed)
     pending, approved, pending_routes = preview_grants(db, key, destination, needed, block)
     monitoring, credentials, limits = preview_settings(db, key, destination, needed, block)
-    memberships = preview_memberships(db, key, destination, block)
+    affiliations = preview_affiliations(db, key, destination, block)
     return {
         **identity,
         "impacts": {
-            "memberships": memberships,
+            "memberships": affiliations,
             "child_units": children,
-            "products": products,
+            "products": assets,
             "review_routes": routes + pending_routes,
             "pending_requests": pending,
             "approved_grants": approved,

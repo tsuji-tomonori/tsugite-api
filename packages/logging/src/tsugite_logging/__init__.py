@@ -39,7 +39,20 @@ CHOICES = {
     "kind": {"api", "organization", "unit", "access", "publication"},
 }
 PRIVATE = frozenset(
-    {"q", "prefix", "subject_id", "username", "tag", "cursor", "source", "persona", "tail", "action"}
+    {
+        "q",
+        "prefix",
+        "subject_id",
+        "username",
+        "tag",
+        "cursor",
+        "source",
+        "destination",
+        "keys",
+        "persona",
+        "tail",
+        "action",
+    }
 )
 REVIEWED = {"month"} | RESOURCE_IDS | NUMBERS | FLAGS | DATES | CHOICES.keys() | PRIVATE
 

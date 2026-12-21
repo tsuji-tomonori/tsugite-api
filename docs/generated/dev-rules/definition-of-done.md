@@ -327,11 +327,11 @@
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | 許可した識別子・数値・日付だけを記録し、秘密値と自由入力をマスクする。 | — | [test_identity_and_parameter_privacy](../../../packages/logging/tests/test_logging.py#L13) |
-| 実行中だけセッションと別名を付与し、例外時にも出力先と利用者情報を戻す。 | — | [test_invocation_restores_handlers_and_context](../../../packages/logging/tests/test_logging.py#L54) |
-| ブラウザー・API・モデルが同じ重要度、操作指示、安全な画面名と識別子を使う。 | — | [test_shared_record_levels_and_identifiers](../../../packages/logging/tests/test_logging.py#L109) |
-| 必須項目の欠落、未知の項目、型や列挙値の違反を出力前に拒否する。 | — | [test_writer_rejects_invalid_records](../../../packages/logging/tests/test_logging.py#L139) |
-| コンソールへ書く前にブラウザー用の必須項目・値域・追加項目を検証する。 | — | [test_browser_writer_validates_output](../../../packages/logging/tests/test_logging.py#L160) |
-| ライブラリの重大度を共通の四段階に収め、自由記述や引数を出力しない。 | — | [test_dependency_levels](../../../packages/logging/tests/test_logging.py#L176) |
+| 実行中だけセッションと別名を付与し、例外時にも出力先と利用者情報を戻す。 | — | [test_invocation_restores_handlers_and_context](../../../packages/logging/tests/test_logging.py#L58) |
+| ブラウザー・API・モデルが同じ重要度、操作指示、安全な画面名と識別子を使う。 | — | [test_shared_record_levels_and_identifiers](../../../packages/logging/tests/test_logging.py#L113) |
+| 必須項目の欠落、未知の項目、型や列挙値の違反を出力前に拒否する。 | — | [test_writer_rejects_invalid_records](../../../packages/logging/tests/test_logging.py#L143) |
+| コンソールへ書く前にブラウザー用の必須項目・値域・追加項目を検証する。 | — | [test_browser_writer_validates_output](../../../packages/logging/tests/test_logging.py#L164) |
+| ライブラリの重大度を共通の四段階に収め、自由記述や引数を出力しない。 | — | [test_dependency_levels](../../../packages/logging/tests/test_logging.py#L180) |
 
 ### API呼び出し認証（8項目）
 

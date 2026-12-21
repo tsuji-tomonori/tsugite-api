@@ -342,7 +342,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [__init__.py:129](../../packages/logging/src/tsugite_logging/__init__.py#L129) | `source='dependency'` |
+| [__init__.py:142](../../packages/logging/src/tsugite_logging/__init__.py#L142) | `source='dependency'` |
 
 <a id="event-http-access"></a>
 

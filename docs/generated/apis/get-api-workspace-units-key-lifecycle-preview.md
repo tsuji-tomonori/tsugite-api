@@ -91,18 +91,18 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_grants:324](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L324) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_grants:334](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L334) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_memberships:379](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L379) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_memberships:381](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L381) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_affiliations:379](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L379) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_affiliations:381](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L381) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [existing_destination:139](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L139) |
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [preview_settings:349](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L349) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [preview_settings:358](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L358) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [preview_products:303](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L303) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [preview_assets:303](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L303) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [existing_destination:139](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L139) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [preview_settings:364](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L364) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [preview_products:300](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L300) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [preview_assets:300](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L300) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -133,10 +133,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.organization.unit_lifecycle.lifecycle_preview.needed`
 - `app.apis.organization.unit_lifecycle.missing_destination`
 - `app.apis.organization.unit_lifecycle.movable_grant`
+- `app.apis.organization.unit_lifecycle.preview_affiliations`
+- `app.apis.organization.unit_lifecycle.preview_assets`
+- `app.apis.organization.unit_lifecycle.preview_assets.approval`
 - `app.apis.organization.unit_lifecycle.preview_grants`
-- `app.apis.organization.unit_lifecycle.preview_memberships`
-- `app.apis.organization.unit_lifecycle.preview_products`
-- `app.apis.organization.unit_lifecycle.preview_products.approval`
 - `app.apis.organization.unit_lifecycle.preview_settings`
 - `app.apis.organization.unit_lifecycle.review_references`
 - `app.apis.organization.unit_summaries.external_groups`
