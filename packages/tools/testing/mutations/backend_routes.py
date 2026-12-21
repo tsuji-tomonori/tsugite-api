@@ -276,8 +276,8 @@ MUTATIONS = (
         "backend",
         "解除済みの所属を移管の競合に含める",
         "packages/backend/src/app/apis/organization/unit_lifecycle.py",
-        "elif row.active and destination.active:",
-        "elif row.active:",
+        "return destination is not None and row.active and destination.active",
+        "return destination is not None and row.active",
         "packages/backend/tests/test_required_workspace.py::test_conflicting_transfer_keeps_both_projects",
     ),
     Mutation(
