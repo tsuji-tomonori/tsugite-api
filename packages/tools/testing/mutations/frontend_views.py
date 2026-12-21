@@ -889,8 +889,8 @@ MUTATIONS = (
         "frontend",
         "部署一覧の次ページにも先頭の部署を表示する",
         "packages/frontend/src/web_app/components/workspace_views.py",
-        "start = (number - 1) * PAGE_SIZE",
-        "start = 0",
+        "start = (number - 1) * PAGE_SIZE\n    return number, pages, rows[start : start + PAGE_SIZE]",
+        "start = 0\n    return number, pages, rows[start : start + PAGE_SIZE]",
         "packages/frontend/tests/test_workspace_screens.py::test_directory_pages_filter_before_paginating",
     ),
     Mutation(

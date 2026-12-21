@@ -40,3 +40,11 @@
   padding: .125em .65em;
   font-size: .875em;
 }
+
+.workspace-leaders {
+  margin: 0;
+  padding-inline-start: 1.1em;
+  overflow-wrap: anywhere;
+}
+
+.workspace-lifecycle-preview { margin-block: var(--action-gap); }

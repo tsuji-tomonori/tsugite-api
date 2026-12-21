@@ -8,6 +8,8 @@ module portalaccess {
         "DELETE /api/workspace/units/{key}",
         "GET /api/members",
         "GET /api/members/{subject}/profile",
+        "GET /api/workspace/unit-summaries",
+        "GET /api/workspace/units/{key}/lifecycle-preview",
         "PATCH /api/members/{subject}/profile",
         "POST /api/members",
         "POST /api/workspace/units/{key}/transfer",

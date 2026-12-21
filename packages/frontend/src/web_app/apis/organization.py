@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from apis import client
 
@@ -11,6 +11,21 @@ from apis import client
 async def workspace() -> dict[str, Any]:
     """所属と組織の一覧を取得する。"""
     return await client.request_object("/workspace")
+
+
+async def unit_summaries(keys: list[str]) -> dict[str, Any]:
+    """現在の一覧に見えている組織の直接所属を取得する。"""
+    return await client.request_object(
+        "/workspace/unit-summaries?" + urlencode({"keys": keys}, doseq=True)
+    )
+
+
+async def lifecycle_preview(key: str, destination: str) -> dict[str, Any]:
+    """確定せず、移管・廃止の影響だけを取得する。"""
+    query = "?" + urlencode({"destination": destination}) if destination else ""
+    return await client.request_object(
+        "/workspace/units/" + quote(key, safe="") + "/lifecycle-preview" + query
+    )
 
 
 async def members(query: str) -> dict[str, Any]:

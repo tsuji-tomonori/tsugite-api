@@ -81,6 +81,8 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 ### 変更履歴
 
+- 2026-12-21 AC-09 規則変更なし：test_screen_api_usage_in_both_directions と test_workspace_actions_and_manual_destinations で、所属集計と事前確認のGETを正しい画面・管理者のみに対応づける。test_unit_transfer_and_delete_crud で、既存の移管・削除のCRUDと、共有課題照会を含む事前確認の読取専用を照合する。
+
 - 2026-12-20 AC-09 規則変更なし：利用状況で本人の有効な件数を取得するGETも、画面とAPIの対応を両方向から照合する。
 
 - 2026-12-20 AC-09 規則変更なし：利用状況で所属先を絞る際に使う既存の利用申請と所属先のGETを、画面・API対応の双方向検査で独立して照合する。

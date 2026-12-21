@@ -3,13 +3,14 @@
 import json
 
 from app.apis.organization.directory import audit, roster, save_tree
+from app.apis.organization.unit_summaries import summaries
 from app.core.catalog import right_id
 from app.core.workspace import ancestry, configured_projects, project_ids, retired_units, units
 from app.dependencies import DB, User
 from app.outputs.workspace import Removed
 from app.schemas.errors import domain_errors
-from app.schemas.unit_lifecycle import Transfer
-from fastapi import APIRouter, HTTPException, Request
+from app.schemas.unit_lifecycle import LifecyclePreview, Transfer
+from fastapi import APIRouter, HTTPException, Request, Response
 from sqlalchemy import select
 from tsugite_db.models import (
     Access,
@@ -33,7 +34,7 @@ def replace_ids(values, source, target):
 
 
 def move_record(db, row, identity, **changes):
-    if db.get(type(row), identity) is not None:
+    if existing_destination(db, row, identity):
         conflict("移管先に同じ設定があります。重複を解消してください")
     # Aurora DSQLでは主キーをUPDATEできないため、同じトランザクションで置換する。
     values = {col.key: getattr(row, col.key) for col in row.__table__.columns}
@@ -42,33 +43,48 @@ def move_record(db, row, identity, **changes):
     db.delete(row)
 
 
+def missing_destination(dependency):
+    return dependency + "があります。移管先を選択してください"
+
+
 def require_destination(target, dependency):
     if not target:
-        conflict(dependency + "があります。移管先を選択してください")
+        conflict(missing_destination(dependency))
 
 
-def move_review_route(config, source, target):
-    replacements = {"unit/" + source: "unit/" + target, "member/" + source: "member/" + target}
-    changed = False
-    for key in ("steps", "remaining"):
-        if any(step in replacements for step in config.get(key, [])):
-            require_destination(target, "承認経路")
-            config[key] = [replacements.get(step, step) for step in config[key]]
-            changed = True
+POLICY_FIELDS = ("projects", "departments", "auto_departments", "delegates", "metadata_values")
+
+
+def review_references(config, source):
+    """承認経路について、既存の確定処理が置き換える参照だけを順に列挙する。"""
+    tokens = {"unit/" + source, "member/" + source}
+    for field in ("steps", "remaining"):
+        if any(step in tokens for step in config.get(field, [])):
+            yield config, field, "承認経路"
     for node in config.get("flow") or []:
-        if node["reviewer"] in replacements:
-            require_destination(target, "承認経路")
-            node["reviewer"] = replacements[node["reviewer"]]
-            changed = True
+        if node["reviewer"] in tokens:
+            yield node, "reviewer", "承認経路"
         condition = node.get("when")
         if (
             condition
             and condition["field"] in {"project", "department"}
             and condition["value"] == source
         ):
-            require_destination(target, "承認の分岐条件")
-            condition["value"] = target
-            changed = True
+            yield condition, "value", "承認の分岐条件"
+
+
+def move_review_route(config, source, target):
+    replacements = {"unit/" + source: "unit/" + target, "member/" + source: "member/" + target}
+    changed = False
+    for container, field, dependency in review_references(config, source):
+        require_destination(target, dependency)
+        if field == "value":
+            container[field] = target
+        elif field == "reviewer":
+            container[field] = replacements[container[field]]
+        else:
+            container[field] = [replacements.get(step, step) for step in container[field]]
+        changed = True
     return changed
 
 
@@ -89,7 +105,7 @@ def asset_references(db, source, target):
             require_destination(target, "提供中または下書きのAPI")
             asset.owner = target
         policy = json.loads(asset.policy or "{}")
-        for field in ("projects", "departments", "auto_departments", "delegates", "metadata_values"):
+        for field in POLICY_FIELDS:
             if source in policy.get(field, []):
                 require_destination(target, "APIの公開・承認条件")
                 policy[field] = replace_ids(policy[field], source, target)
@@ -111,11 +127,27 @@ def pending_steps(db, source, target):
                 grant.stage = grant.stage.split("/")[0] + "/" + target
 
 
+def movable_grant(grant):
+    return grant.status in ("pending", "approved")
+
+
+def affiliation_conflict(row, destination):
+    return destination is not None and row.active and destination.active
+
+
+def existing_destination(db, row, identity):
+    return db.get(type(row), identity) is not None
+
+
+def active_source_members(db, source):
+    return {row["subject"] for row in roster(db)[1] if row["unit_id"] == source}
+
+
 def migrate_references(db, source, target):
     asset_references(db, source, target)
     pending_steps(db, source, target)
     for grant in db.scalars(select(Access).where(Access.project == source)):
-        if grant.status not in ("pending", "approved"):
+        if not movable_grant(grant):
             continue
         require_destination(target, "利用申請・利用権")
         key = right_id(grant.asset_id, target, grant.environment, grant.subject or "")
@@ -137,7 +169,7 @@ def migrate_references(db, source, target):
         key = "unit/" + target
         move_record(db, limit, key, id=key)
     if not target:
-        if any(r["unit_id"] == source for r in roster(db)[1]):
+        if active_source_members(db, source):
             conflict("所属者がいます。所属を解除するか移管先を選択してください")
         return
     destinations = {
@@ -156,7 +188,7 @@ def migrate_references(db, source, target):
                 )
             )
             db.delete(row)
-        elif row.active and destination.active:
+        elif affiliation_conflict(row, destination):
             conflict("移管先に同じ所属があります。重複を解消してください")
         else:
             if row.active:
@@ -166,6 +198,23 @@ def migrate_references(db, source, target):
             db.delete(row)
 
 
+def destination_problem(tree, key, target):
+    """選んだ移管先の妥当性を、参照先を書き換えずに判定する。"""
+    if target:
+        if target not in tree or tree[target]["kind"] != tree[key]["kind"]:
+            return 422, "同じ種類の移管先を選んでください"
+        if key in ancestry(tree, [target]):
+            return 422, "自分自身や配下の部署へ移管できません"
+        if any(tree[k]["stopped"] for k in ancestry(tree, [key, target])):
+            return 409, "利用停止中の組織は移管できません"
+    return None
+
+
+def configured_connection(db, key):
+    """既存の固定接続設定がこの組織を参照するか確認する。"""
+    return key in project_ids(db, configured_projects())
+
+
 def retire(key, target, request, actor, db):
     tree = units(db)
     retired = retired_units(db).copy()
@@ -173,14 +222,10 @@ def retire(key, target, request, actor, db):
         if key in retired and retired[key] == target:
             return {"removed": True}
         raise HTTPException(404, "対象の組織が見つかりません")
-    if target:
-        if target not in tree or tree[target]["kind"] != tree[key]["kind"]:
-            raise HTTPException(422, "同じ種類の移管先を選んでください")
-        if key in ancestry(tree, [target]):
-            raise HTTPException(422, "自分自身や配下の部署へ移管できません")
-        if any(tree[k]["stopped"] for k in ancestry(tree, [key, target])):
-            conflict("利用停止中の組織は移管できません")
-    elif key in project_ids(db, configured_projects()):
+    problem = destination_problem(tree, key, target)
+    if problem:
+        raise HTTPException(*problem)
+    if not target and configured_connection(db, key):
         conflict("接続設定のあるプロジェクトです。移管先を選択してください")
     for child in tree.values():
         if child["parent"] == key:
@@ -238,3 +283,176 @@ def transfer_unit(
     if not data.destination:
         raise HTTPException(422, "移管先を指定してください")
     return retire(key, data.destination, request, actor, db)
+
+
+def preview_assets(db, source, needed):
+    """変更を保存せず、承認経路の設定と関係する商品を重複なく数える。"""
+    assets, routes = set(), set()
+
+    def approval(config, identifier):
+        references = tuple(review_references(config, source))
+        for _, _, dependency in references:
+            needed(dependency)
+        if references:
+            routes.add(identifier)
+        return bool(references)
+
+    rules = db.get(DirectoryTree, "publication")
+    if rules:
+        approval(json.loads(rules.units), ("publication",))
+    for asset in db.scalars(select(Asset).where(Asset.removed_at.is_(None))):
+        if asset.publication_request:
+            pending = json.loads(asset.publication_request)
+            if approval(pending, ("publication-request", asset.id)) or source in pending["departments"]:
+                needed("公開審査中の商品")
+                assets.add(asset.id)
+        if asset.owner == source:
+            needed("提供中または下書きのAPI")
+            assets.add(asset.id)
+        policy = json.loads(asset.policy or "{}")
+        if any(source in policy.get(field, []) for field in POLICY_FIELDS):
+            needed("APIの公開・承認条件")
+            assets.add(asset.id)
+        for environment, offer in json.loads(asset.offers or "{}").items():
+            if approval(offer, ("offer", asset.id, environment)):
+                assets.add(asset.id)
+    return len(assets), len(routes)
+
+
+def preview_grants(db, source, target, needed, block):
+    pending, approved, request_routes = set(), set(), 0
+    for grant in db.scalars(select(Access).where(Access.status == "pending")):
+        form = grant.application
+        references = tuple(review_references(form, source))
+        for _, _, dependency in references:
+            needed(dependency)
+        if references:
+            request_routes += 1
+        if references or source in form.get("departments", []):
+            needed("承認待ちの申請")
+            pending.add(grant.id)
+    for grant in db.scalars(select(Access).where(Access.project == source)):
+        if not movable_grant(grant):
+            continue
+        needed("利用申請・利用権")
+        (pending if grant.status == "pending" else approved).add(grant.id)
+        if target and existing_destination(
+            db, grant, right_id(grant.asset_id, target, grant.environment, grant.subject or "")
+        ):
+            block("移管先に同じ設定があります。重複を解消してください")
+    return len(pending), len(approved), request_routes
+
+
+def preview_settings(db, source, target, needed, block):
+    monitoring = 0
+    for rule in db.scalars(
+        select(AlertRule).where(AlertRule.project == source, AlertRule.enabled.is_(True))
+    ):
+        monitoring += 1
+        needed("監視設定")
+        if target and existing_destination(db, rule, right_id(rule.asset_id, target, rule.environment)):
+            block("移管先に同じ設定があります。重複を解消してください")
+    credentials = len(
+        list(
+            db.scalars(
+                select(PortalKey).where(PortalKey.project == source, PortalKey.revoked.is_(False))
+            )
+        )
+    )
+    if credentials:
+        needed("発行済みの認証情報")
+    limit = db.get(CredentialRule, "unit/" + source)
+    if limit:
+        needed("組織のトークン上限設定")
+        if target and existing_destination(db, limit, "unit/" + target):
+            block("移管先に同じ設定があります。重複を解消してください")
+    return monitoring, credentials, int(limit is not None)
+
+
+def preview_affiliations(db, source, target, block):
+    if not target:
+        count = len(active_source_members(db, source))
+        if count:
+            block("所属者がいます。所属を解除するか移管先を選択してください")
+        return count
+    destinations = {
+        row.subject: row for row in db.scalars(select(Affiliation).where(Affiliation.unit_id == target))
+    }
+    rows = list(db.scalars(select(Affiliation).where(Affiliation.unit_id == source)))
+    if any(affiliation_conflict(row, destinations.get(row.subject)) for row in rows):
+        block("移管先に同じ所属があります。重複を解消してください")
+    return len(rows)
+
+
+#: 部署・プロジェクトの移管・廃止の影響を確定前に確認する
+@router.get(
+    "/workspace/units/{key}/lifecycle-preview",
+    responses={**domain_errors(403, 404), 200: {"model": LifecyclePreview}},
+    operation_id="workspaceLifecyclePreview",
+)
+def lifecycle_preview(
+    #: 対象組織の識別子
+    key: str,
+    actor: User,
+    db: DB,
+    response: Response,
+    #: 移管先の識別子。指定しなければ廃止の影響を確認する
+    destination: str = "",
+):
+    if not actor.admin:
+        raise HTTPException(403)
+    tree = units(db)
+    if key not in tree or tree[key]["kind"] not in {"department", "project"}:
+        raise HTTPException(404, "対象の組織が見つかりません")
+    blockers: list[str] = []
+
+    def block(message):
+        if message not in blockers:
+            blockers.append(message)
+
+    def needed(dependency):
+        if not destination:
+            block(missing_destination(dependency))
+
+    problem = destination_problem(tree, key, destination)
+    valid_destination = bool(destination) and (not problem or problem[0] != 422)
+    keys = [key, destination] if valid_destination else [key]
+    counts = {item["unit_id"]: item["member_count"] for item in summaries(db, keys)}
+    identity = {
+        "source": key,
+        "destination": destination or None,
+        "source_member_count": counts[key],
+        "destination_member_count": counts.get(destination),
+    }
+    response.headers["Cache-Control"] = "no-store"
+    if problem:
+        status, message = problem
+        block(message)
+        if status == 422:
+            return {**identity, "impacts": None, "blockers": blockers}
+    connected = configured_connection(db, key)
+    if connected and not destination:
+        block("接続設定のあるプロジェクトです。移管先を選択してください")
+    children = sum(child["parent"] == key for child in tree.values())
+    if children:
+        needed("配下の部署・プロジェクト")
+    assets, routes = preview_assets(db, key, needed)
+    pending, approved, pending_routes = preview_grants(db, key, destination, needed, block)
+    monitoring, credentials, limits = preview_settings(db, key, destination, needed, block)
+    affiliations = preview_affiliations(db, key, destination, block)
+    return {
+        **identity,
+        "impacts": {
+            "memberships": affiliations,
+            "child_units": children,
+            "products": assets,
+            "review_routes": routes + pending_routes,
+            "pending_requests": pending,
+            "approved_grants": approved,
+            "credentials": credentials,
+            "connection_settings": int(connected),
+            "monitoring_rules": monitoring,
+            "credential_limits": limits,
+        },
+        "blockers": blockers,
+    }

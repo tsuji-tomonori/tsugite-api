@@ -1,0 +1,186 @@
+"""組織一覧と移管・廃止前の読み取り表示を検証する。"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from types import ModuleType, SimpleNamespace
+from typing import Any
+from unittest.mock import AsyncMock
+
+import pytest
+from test_components import render
+from test_workspace_screens import directory, screen
+
+
+def test_summary_counts_use_only_the_admin_current_page(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """管理者の現在ページのみ取得し、未知を人数ゼロやリーダーなしと混同しない。"""
+    data = directory()
+    data["admin"] = True
+    page = screen(portal_module, "departments/page/2", data)
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx["me"]["admin"] = True
+    api = AsyncMock(
+        side_effect=[data, {"units": [{"unit_id": "d10", "member_count": 0, "leaders": None}]}]
+    )
+    monkeypatch.setattr(portal_module("apis.client"), "api", api)
+    asyncio.run(portal_module("actions.workspace").load_workspace("departments/page/2"))
+    assert [call.args[0] for call in api.await_args_list] == [
+        "/workspace",
+        "/workspace/unit-summaries?keys=d10",
+    ]
+    _, dom = render(page.view)
+    markup = dom.toxml()
+    assert "人数" in markup and "リーダー" in markup and "0人" in markup and "未確認" in markup
+    ui.ctx["me"]["admin"] = False
+    markup = render(page.view)[1].toxml()
+    assert "人数" not in markup and "リーダー" not in markup and "0人" not in markup
+
+
+def test_summary_rejects_an_older_request_for_the_same_page(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """同じページに戻っても、古い応答で現在の所属集計を置き換えない。"""
+    data = directory()
+    data["admin"] = True
+    screen(portal_module, "departments", data)
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx["me"]["admin"] = True
+    workspace = portal_module("actions.workspace")
+    api = portal_module("apis.organization")
+    monkeypatch.setattr(api, "workspace", AsyncMock(return_value=data))
+
+    async def exercise() -> None:
+        entered, done = asyncio.Event(), asyncio.Event()
+        calls: list[list[str]] = []
+
+        async def summary(keys: list[str]) -> dict[str, Any]:
+            calls.append(keys)
+            if len(calls) == 1:
+                entered.set()
+                await done.wait()
+                return {"units": [{"unit_id": "d00", "member_count": 99, "leaders": []}]}
+            return {"units": [{"unit_id": "d10", "member_count": 2, "leaders": ["花子"]}]}
+
+        monkeypatch.setattr(api, "unit_summaries", summary)
+        first = asyncio.create_task(workspace.load_workspace("departments"))
+        await entered.wait()
+        ui.ctx["directory_descending"] = {"departments": True}
+        await workspace.load_workspace("departments")
+        done.set()
+        await first
+        assert calls == [
+            [f"d{i:02}" for i in range(10)],
+            [f"d{i:02}" for i in range(10, 0, -1)],
+        ]
+        assert set(ui.ctx["workspace_summaries"][3]) == {"d10"}
+
+    asyncio.run(exercise())
+
+
+def test_unavailable_lifecycle_preview_preserves_blocker_and_rejects_stale_result(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """移管先変更後の古い影響を表示せず、件数が不明な拒否理由は隠さない。"""
+    data = directory()
+    data["admin"] = True
+    screen(portal_module, "departments/detail/d00", data)
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx["me"]["admin"] = True
+    module = portal_module("components.workspace_lifecycle")
+    monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=lambda _id: None))
+    paths = {"d00": "部", "d01": "先一", "d02": "先二"}
+    candidates = [("d01", "先一"), ("d02", "先二")]
+
+    def preview() -> Any:
+        return module.LifecyclePreview("d00", paths, candidates)
+
+    async def exercise() -> None:
+        entered, done = asyncio.Event(), asyncio.Event()
+        selection = {"key": "d01"}
+        monkeypatch.setattr(module, "value", lambda _id: selection["key"])
+
+        async def fetch(_endpoint: str, destination: str) -> dict[str, Any]:
+            if destination == "d01":
+                entered.set()
+                await done.wait()
+            return {
+                "source": "d00",
+                "destination": destination,
+                "impacts": None,
+                "blockers": ["移管を確認できません"],
+                "source_member_count": 0,
+                "destination_member_count": None,
+            }
+
+        monkeypatch.setattr(portal_module("apis.organization"), "lifecycle_preview", fetch)
+        current = preview()
+        first = asyncio.create_task(current.inspect(True))
+        await entered.wait()
+        selection["key"] = "d02"
+        current.change(SimpleNamespace(target=SimpleNamespace(value="d02")))
+        await preview().inspect(True)
+        done.set()
+        await first
+        assert ui.ctx["workspace_lifecycle"]["destination"] == "d02"
+        _, dom = render(preview().controls)
+        markup = dom.toxml()
+        assert "移管先：先二" in markup and "移管先：先一" not in markup
+        assert "影響件数：未確認" in markup and "移管を確認できません" in markup
+        assert "現在の直接所属：0人" in markup and "移管先の直接所属：未確認" in markup
+        await preview().close()
+        assert not preview().open and preview().expanded and preview().destination == "d02"
+
+    asyncio.run(exercise())
+
+
+def test_deletion_keeps_internal_blocker_count_distinct_from_unknown_members(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """内部記録に削除を妨げる人がいなくても、外部も含めた現在人数を0人と断定しない。"""
+    data = directory()
+    data["admin"] = True
+    screen(portal_module, "departments/detail/d00", data)
+    portal_module("runtime.portal_ui").ctx["me"]["admin"] = True
+    module = portal_module("components.workspace_lifecycle")
+    monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=lambda _id: None))
+    monkeypatch.setattr(module, "value", lambda _id: "")
+    fetch = AsyncMock(
+        return_value={
+            "source": "d00",
+            "destination": None,
+            "source_member_count": None,
+            "destination_member_count": None,
+            "impacts": {
+                "memberships": 0,
+                "child_units": 0,
+                "products": 0,
+                "review_routes": 0,
+                "pending_requests": 0,
+                "approved_grants": 0,
+                "credentials": 0,
+                "connection_settings": 1,
+                "monitoring_rules": 0,
+                "credential_limits": 0,
+            },
+            "blockers": ["接続設定を確認してください"],
+        }
+    )
+    monkeypatch.setattr(portal_module("apis.organization"), "lifecycle_preview", fetch)
+    asyncio.run(module.LifecyclePreview("d00", {"d00": "部"}, []).inspect(False))
+    preview = module.LifecyclePreview("d00", {"d00": "部"}, [])
+    fetch.assert_awaited_once_with("d00", "")
+    _, dom = render(preview.controls)
+    markup = dom.toxml()
+    assert "現在の直接所属：未確認" in markup and "現在の直接所属：0人" not in markup
+    totals = {
+        term.firstChild.nodeValue: value.firstChild.nodeValue
+        for term, value in zip(
+            dom.getElementsByTagName("dt"), dom.getElementsByTagName("dd"), strict=True
+        )
+        if term.firstChild is not None and value.firstChild is not None
+    }
+    assert totals["削除を妨げる直接所属者（内部記録による既存判定）"] == "0件"
+    assert "接続設定を確認してください" in markup

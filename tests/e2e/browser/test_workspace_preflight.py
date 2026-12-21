@@ -1,0 +1,200 @@
+"""移管・廃止を確定する前に実際の対象を確認し、中止と既存の確定を区別する。"""
+
+from urllib.parse import urlsplit
+
+import pytest
+from playwright.sync_api import Dialog, Request, expect
+
+from tests.e2e.browser.test_layout import assert_action_spacing
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal
+from tests.e2e.browser.test_workspace_console import open_form
+from tests.e2e.browser.test_workspace_summary import VIEWS, portal_session
+from tests.support.catalog import approved, headers, invocation_headers
+from tests.support.catalog_journey import navigate
+
+__all__ = ["portal_session"]
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_workspace_lifecycle_previews(portal_session: PortalSession, width: int, theme: str) -> None:
+    """合成組織の停止中拒否、取消無変更、選んだ後継への移管後の呼び出しを確認する。"""
+    api, page, capture = portal_session
+    admin, owner, user = (headers(api, name) for name in ("admin", "provider", "consumer"))
+    source, target, stopped, unused = "finance", "new-finance", "stop-finance", "empty-finance"
+    units = "/api/workspace/units/"
+    for key, name in ((target, "移管先確認"), (stopped, "停止先確認"), (unused, "廃止前確認")):
+        api.put(units + key, headers=admin, json={"kind": "project", "name": name}).raise_for_status()
+    api.put(
+        units + stopped + "/state",
+        headers=admin,
+        json={"stopped": True, "stop_reason": "合成の保守作業"},
+    ).raise_for_status()
+    asset, _, old_url = approved(api, owner, user)
+    token = invocation_headers(api, user)
+    expected_body = api.get(old_url, headers=token).raise_for_status().json()
+    original = api.get("/api/workspace", headers=admin).raise_for_status().json()
+    original_right = (
+        api.get("/api/requests", params={"asset_id": asset}, headers=user).raise_for_status().json()
+    )
+
+    page.set_viewport_size({"width": width, "height": 950})
+    open_portal(api, page, "管理者")
+    page.get_by_label("表示モード").select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "プロジェクト")
+    page.get_by_role("link", name=source, exact=True).click()
+    open_form(page, "移管・削除")
+
+    writes: list[tuple[str, str]] = []
+
+    def watch(request: Request) -> None:
+        path = urlsplit(request.url).path
+        if path.startswith("/api/") and request.method in {"DELETE", "POST", "PUT", "PATCH"}:
+            writes.append((request.method, path))
+
+    page.on("request", watch)
+    region = page.get_by_role("region", name="移管・廃止の事前確認")
+    selector = page.get_by_label("移管先", exact=True)
+    preview_transfer = region.get_by_role("button", name="移管の影響を確認", exact=True)
+    preview_delete = region.get_by_role("button", name="削除できるか確認", exact=True)
+    close = region.get_by_role("button", name="確認を閉じる", exact=True)
+
+    selector.select_option(stopped)
+    with page.expect_response(
+        lambda response: urlsplit(response.url).path == units + source + "/lifecycle-preview"
+    ) as stopped_preview:
+        preview_transfer.click()
+    assert stopped_preview.value.ok
+    stop_data = stopped_preview.value.json()
+    assert stop_data["source"] == source and stop_data["destination"] == stopped
+    assert stop_data["impacts"]["approved_grants"] == 1
+    expect(region.get_by_text("移管先：停止先確認", exact=True)).to_be_visible()
+    expect(region.get_by_text("利用停止中の組織は移管できません", exact=True)).to_be_visible()
+    capture(page, "workspace-preview-stopped", "停止中の後継は移管できず、確定前に理由を示す")
+    close.click()
+    expect(region.get_by_text("移管先：停止先確認", exact=True)).to_have_count(0)
+    expect(selector).to_have_value(stopped)
+    expect(preview_delete).to_be_visible()
+
+    with page.expect_response(
+        lambda response: urlsplit(response.url).path == units + source + "/lifecycle-preview"
+    ) as delete_preview:
+        preview_delete.click()
+    assert delete_preview.value.ok
+    deletion = delete_preview.value.json()
+    assert deletion["source"] == source and deletion["destination"] is None
+    assert deletion["impacts"]["connection_settings"] >= 1
+    assert deletion["impacts"]["approved_grants"] == 1
+    expect(
+        region.get_by_text("削除を妨げる直接所属者（内部記録による既存判定）", exact=True)
+    ).to_be_visible()
+    expect(
+        region.get_by_text("接続設定のあるプロジェクトです。移管先を選択してください", exact=True)
+    ).to_be_visible()
+    capture(page, "workspace-preview-delete-blocked", "利用権・接続設定は削除する前に確認できる")
+    close.click()
+    assert writes == []
+    assert api.get("/api/workspace", headers=admin).raise_for_status().json() == original
+
+    selector.select_option(target)
+    page.route(
+        "**/workspace/units/finance/lifecycle-preview?*",
+        lambda route: route.fulfill(status=503, json={"detail": "合成の一時停止"}),
+        times=1,
+    )
+    preview_transfer.click()
+    expect(region.get_by_role("alert")).to_contain_text("影響を取得できませんでした。")
+    expect(region.locator("dl")).to_have_count(0)
+    expect(selector).to_have_value(target)
+    assert writes == []
+    with page.expect_response(
+        lambda response: urlsplit(response.url).path == units + source + "/lifecycle-preview"
+    ) as transfer_preview:
+        preview_transfer.click()
+    assert transfer_preview.value.ok and transfer_preview.value.json()["blockers"] == []
+    expect(region.get_by_text("移管先：移管先確認", exact=True)).to_be_visible()
+    capture(
+        page, "workspace-preview-transfer", "同じ商品・利用先の公開済み利用権を移管する前に対象を確認"
+    )
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    assert writes == []
+    page.once("dialog", lambda dialog: dialog.accept())
+    with page.expect_response(
+        lambda response: urlsplit(response.url).path == units + source + "/transfer"
+    ) as transfer:
+        page.get_by_role("button", name="プロジェクトを移管", exact=True).click()
+    assert transfer.value.ok and transfer.value.json()["removed"]
+    expect(page.get_by_role("heading", name="移管先確認", exact=True)).to_be_visible()
+    updated_right = (
+        api.get("/api/requests", params={"asset_id": asset}, headers=user).raise_for_status().json()
+    )
+    assert [(record["project"], record["status"]) for record in updated_right] == [(target, "approved")]
+    assert updated_right[0]["reason"] == original_right[0]["reason"]
+    new_token = invocation_headers(api, user, project=target)
+    for route in (old_url, old_url.replace("/finance/", f"/{target}/")):
+        assert api.get(route, headers=new_token).raise_for_status().json() == {
+            **expected_body,
+            "project": target,
+        }
+
+    navigate(page, "プロジェクト")
+    page.get_by_role("link", name="廃止前確認", exact=True).click()
+    open_form(page, "移管・削除")
+    preview_delete.click()
+    expect(region.get_by_text("削除対象：廃止前確認", exact=True)).to_be_visible()
+
+    def cancel(dialog: Dialog) -> None:
+        assert "廃止前確認" in dialog.message
+        dialog.dismiss()
+
+    page.once("dialog", cancel)
+    page.get_by_role("button", name="プロジェクトを削除", exact=True).click()
+    expect(page.get_by_role("heading", name="廃止前確認", exact=True)).to_be_visible()
+    assert writes == [("POST", units + source + "/transfer")]
+    capture(page, "workspace-preview-delete-cancelled", "未使用の組織でも確定前に取り消せば変更しない")
+
+
+@pytest.mark.parametrize(
+    ("kind", "menu", "label"),
+    (
+        pytest.param(
+            "department",
+            "部署",
+            "部署",
+            id="department",
+            marks=pytest.mark.case_detail("320pxで部署の事前確認と確定を分離する。"),
+        ),
+        pytest.param(
+            "project",
+            "プロジェクト",
+            "プロジェクト",
+            id="project",
+            marks=pytest.mark.case_detail("320pxでプロジェクトの事前確認と確定を分離する。"),
+        ),
+    ),
+)
+def test_workspace_preview_actions_stay_separated(
+    portal_session: PortalSession, kind: str, menu: str, label: str
+) -> None:
+    """320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。"""
+    api, page, capture = portal_session
+    api.put(
+        "/api/workspace/units/spacing-check",
+        headers=headers(api, "admin"),
+        json={"kind": kind, "name": "配置確認"},
+    ).raise_for_status()
+    page.set_viewport_size({"width": 320, "height": 900})
+    open_portal(api, page, "管理者")
+    navigate(page, menu)
+    page.get_by_role("link", name="配置確認", exact=True).click()
+    open_form(page, "移管・削除")
+    preview = page.get_by_role("button", name="削除できるか確認", exact=True)
+    confirm = page.get_by_role("button", name=label + "を移管", exact=True)
+    expect(preview).to_be_visible()
+    expect(confirm).to_be_visible()
+    assert_action_spacing(page)
+    preview.focus()
+    expect(preview).to_be_focused()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+
+    capture(page, "workspace-preview-spacing", "幅320pxで事前確認と確定の操作が接触しない")

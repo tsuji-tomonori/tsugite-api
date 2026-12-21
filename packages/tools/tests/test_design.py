@@ -169,6 +169,17 @@ def test_screen_api_usage_in_both_directions(tmp_path):
         ("/api/workspace", "GET"),
     }
     assert "自分の申請（`mine`）" not in callers["/api/publication-requests", "GET"]
+    assert callers["/api/workspace/unit-summaries", "GET"] == {
+        "部署（`departments`）",
+        "部署詳細（`departments/`）",
+        "プロジェクト（`projects`）",
+        "プロジェクト詳細（`projects/`）",
+        "部署一覧（`workspace`）",
+    }
+    assert callers["/api/workspace/units/{key}/lifecycle-preview", "GET"] == {
+        "部署詳細（`departments/`）",
+        "プロジェクト詳細（`projects/`）",
+    }
     assert not callers["/api/health", "GET"]
     assert "ログイン後の共通操作" in callers["/api/notifications/count", "GET"]
     assert "ログイン後の共通操作" in callers["/api/catalog-page", "GET"]
@@ -330,13 +341,26 @@ def test_unit_transfer_and_delete_crud():
     prefix = "app.apis.organization.unit_lifecycle."
     transfer = index.trace([prefix + "transfer_unit"])
     delete = index.trace([prefix + "delete_unit"])
+    preview = index.trace([prefix + "lifecycle_preview"])
     tables = {"access_rights", "affiliations", "alert_rules", "credential_rules"}
-    assert not transfer.unresolved and not delete.unresolved
+    moving = tables - {"affiliations"}
+    assert not transfer.unresolved and not delete.unresolved and not preview.unresolved
     assert {
         (table, action)
         for _, table, action, func, *_ in transfer.effects
         if func == prefix + "move_record"
-    } == {(table, action) for table in tables - {"affiliations"} for action in "RCD"}
+    } == {(table, action) for table in moving for action in "CD"}
+    assert {
+        (table, action)
+        for _, table, action, func, *_ in transfer.effects
+        if func == prefix + "existing_destination"
+    } == {(table, "R") for table in moving}
+    assert {
+        (table, action)
+        for _, table, action, func, *_ in preview.effects
+        if func == prefix + "existing_destination"
+    } == {(table, "R") for table in moving}
+    assert {action for kind, _table, action, *_ in preview.effects if kind == "SQL"} == {"R"}
     assert {
         action
         for _, table, action, func, *_ in transfer.effects
