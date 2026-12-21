@@ -3484,18 +3484,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_access_log_detail_and_support",
                             "test_access_log_detail",
                             "test_admin_pages_only_personal_logs",
+                            "test_dashboard_follows_selected_failure_to_personal_log",
                         ),
-                        r"""ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。""",
+                        r"""ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。本人ログの問い合わせでは、同じ呼び出しの要約と確定後の受付番号を一緒に確認し、取消は送信せず確定だけを一度送信する。""",
                     ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_admin_pages_only_personal_logs` / `personal-log-second-page-error.png` / `personal-log-inquiry.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-detail.png`
-- 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_detail`""",
+- 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_detail`
+- 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `log-inquiry-context.png` / `log-inquiry-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`""",
         rejected=r"""利用者が問い合わせのたびにリクエストIDを転記する方式は、取り違えが起きるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-01 規則変更なし：既存の本人ログから開く問い合わせで同じ呼び出しの要約・受付を合わせて表示する。同じID、取消時0件、確定時1件を幅と配色の組で照合する。
 
 - 2026-12-18 AC-01 規則変更なし：管理者で本人アクセスログを開き、20件の次ページにあるエラーの時刻・IDを確認し、同じIDで問い合わせを開く。
 
@@ -5322,7 +5326,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         ("test_dashboard_follows_selected_failure_to_personal_log",),
-                        r"""表示のみ：第8編のプロジェクト集計から同じUTC時間帯の本人ログを開き、同じ502の記録を選んで応答時間・時刻・エラーコードを3画面幅の明暗で照合する。""",
+                        r"""表示のみ：第8編のプロジェクト集計から同じUTC時間帯の本人ログを開き、同じ502の記録を選んで応答時間・時刻・エラーコードを3画面幅の明暗で照合する。本人の問い合わせ中と受付後にも同じログを表示する。""",
                     ),
                 ),
             ),
@@ -5343,7 +5347,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `selected-failure-detail.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `selected-failure-detail.png` / `log-inquiry-context.png` / `log-inquiry-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_metrics_open_latest_matching_log_window` / `metrics-idle-and-zero.png` / `metrics-errors-window.png` / `metrics-latency-window.png` / `metrics-empty-window.png`
@@ -5384,6 +5388,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-05 規則変更なし：同じ調査先の本人ログの要約と既存の問い合わせ・受付番号を同じ画面で検証する。集計・権限・送信先は変更しない。
 
 - 2026-12-21 AC-05 規則変更なし：調査枠から同じ時間帯の本人ログへ進み、記録した502・応答時刻・処理時間・エラーコードを3画面幅の明暗で照合する。
 

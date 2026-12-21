@@ -18,6 +18,18 @@
 .audit-correlation-note { overflow-wrap: anywhere; }
 .log-links { align-items: center; flex-wrap: wrap; gap: 1.25rem; }
 
+/* 本人の問い合わせを、対象の呼び出しと同じ画面で確認する。 */
+.personal-log-inquiry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8px);
+    align-items: start;
+}
+.personal-log-inquiry > * { min-inline-size: 0; }
+@media (min-width: 961px) {
+    .personal-log-inquiry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* 操作を同じ行に保ち、展開した検索条件には操作行全体の幅を使う。 */
 .log-tools {
     container-type: inline-size;

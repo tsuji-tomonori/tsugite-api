@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "log-inquiry-summary",
+        "本人ログを起点にした問い合わせから対象ログの要約だけを隠す",
+        "packages/frontend/src/web_app/components/logs.py",
+        "                inquiry_log_summary(row)\n",
+        "",
+        "tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log[mobile-light]",
+        "log-inquiry-summary-retained",
+    ),
+    Mutation(
         "active-entitlements",
         "集計できた有効な利用権を常に0と表示する",
         "packages/frontend/src/web_app/components/dashboard.py",

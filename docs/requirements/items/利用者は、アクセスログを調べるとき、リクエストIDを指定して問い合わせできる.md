@@ -14,19 +14,22 @@
 <!-- AC-01 -->
 アクセスログを20件ずつ表で表示する。行を選ぶと、その1件の開始・応答時刻、処理時間、結果、エラーコード、各識別子を確認できる。詳細表の全項目をページ全体のスクリーンショットに収められる。一覧に戻るリンクと、選んだ記録について質問・問い合わせを始めるボタンを表示する。詳細からチャットで記録について質問でき、問い合わせを送信するとリクエストIDを本文に含める。
 
-> 実装検証 test_access_log_detail_and_support test_access_log_detail test_admin_pages_only_personal_logs — ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。
+> 実装検証 test_access_log_detail_and_support test_access_log_detail test_admin_pages_only_personal_logs test_dashboard_follows_selected_failure_to_personal_log — ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。本人ログの問い合わせでは、同じ呼び出しの要約と確定後の受付番号を一緒に確認し、取消は送信せず確定だけを一度送信する。
 
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_admin_pages_only_personal_logs` / `personal-log-second-page-error.png` / `personal-log-inquiry.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-detail.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_detail`
+- 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `log-inquiry-context.png` / `log-inquiry-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 ## 却下した方針
 
 利用者が問い合わせのたびにリクエストIDを転記する方式は、取り違えが起きるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-01 規則変更なし：既存の本人ログから開く問い合わせで同じ呼び出しの要約・受付を合わせて表示する。同じID、取消時0件、確定時1件を幅と配色の組で照合する。
 
 - 2026-12-18 AC-01 規則変更なし：管理者で本人アクセスログを開き、20件の次ページにあるエラーの時刻・IDを確認し、同じIDで問い合わせを開く。
 
