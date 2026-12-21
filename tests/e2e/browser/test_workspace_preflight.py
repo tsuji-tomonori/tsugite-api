@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 import pytest
 from playwright.sync_api import Dialog, Request, expect
 
+from tests.e2e.browser.test_layout import assert_action_spacing
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal
 from tests.e2e.browser.test_workspace_console import open_form
 from tests.e2e.browser.test_workspace_summary import VIEWS, portal_session
@@ -151,3 +152,47 @@ def test_workspace_lifecycle_previews(portal_session: PortalSession, width: int,
     expect(page.get_by_role("heading", name="廃止前確認", exact=True)).to_be_visible()
     assert writes == [("POST", units + source + "/transfer")]
     capture(page, "workspace-preview-delete-cancelled", "未使用の組織でも確定前に取り消せば変更しない")
+
+
+@pytest.mark.parametrize(
+    ("kind", "menu", "label"),
+    (
+        pytest.param(
+            "department",
+            "部署",
+            "部署",
+            id="department",
+            marks=pytest.mark.case_detail("320pxで部署の事前確認と確定を分離する。"),
+        ),
+        pytest.param(
+            "project",
+            "プロジェクト",
+            "プロジェクト",
+            id="project",
+            marks=pytest.mark.case_detail("320pxでプロジェクトの事前確認と確定を分離する。"),
+        ),
+    ),
+)
+def test_workspace_preview_actions_stay_separated(
+    portal_session: PortalSession, kind: str, menu: str, label: str
+) -> None:
+    """320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。"""
+    api, page, _ = portal_session
+    api.put(
+        "/api/workspace/units/spacing-check",
+        headers=headers(api, "admin"),
+        json={"kind": kind, "name": "配置確認"},
+    ).raise_for_status()
+    page.set_viewport_size({"width": 320, "height": 900})
+    open_portal(api, page, "管理者")
+    navigate(page, menu)
+    page.get_by_role("link", name="配置確認", exact=True).click()
+    open_form(page, "移管・削除")
+    preview = page.get_by_role("button", name="削除できるか確認", exact=True)
+    confirm = page.get_by_role("button", name=label + "を移管", exact=True)
+    expect(preview).to_be_visible()
+    expect(confirm).to_be_visible()
+    assert_action_spacing(page)
+    preview.focus()
+    expect(preview).to_be_focused()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")

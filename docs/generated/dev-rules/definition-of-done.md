@@ -1345,7 +1345,7 @@
 | 全版で往復し、移行022では新表が空の場合の取消でも既存行を保つ。 | — | [test_each_revision_preserves_data_and_restores_schema](../../../packages/database/tests/test_table_migrations.py#L216) |
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L253) |
 
-### ブラウザーE2E（221項目）
+### ブラウザーE2E（222項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1568,7 +1568,8 @@
 | 編集取消は一覧のページと行に戻り、所属追加で対象者の見える兼務と部署階層だけを出す。 | 390px明色の組織編集と所属追加。<br>390px暗色の組織編集と所属追加。<br>1440px明色の組織編集と所属追加。<br>1440px暗色の組織編集と所属追加。 | [test_workspace_directory_context](../../../tests/e2e/browser/test_workspace_directory_context.py#L144) |
 | 部署とその配下のプロジェクトを開き、階層・所属と独立した実績の内訳を照合する。 | 狭幅の明色で組織別の件数を照合する。<br>狭幅の暗色で組織別の件数を照合する。<br>通常幅の明色で組織別の件数を照合する。<br>通常幅の暗色で組織別の件数を照合する。 | [test_workspace_monitor_uses_selected_unit](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L152) |
 | 担当リーダーが部署一覧から自部署・配下部署・プロジェクトの所属と実績を切り替える。 | 狭幅の明色で担当範囲を切り替える。<br>狭幅の暗色で担当範囲を切り替える。<br>通常幅の明色で担当範囲を切り替える。<br>通常幅の暗色で担当範囲を切り替える。 | [test_department_leader_switches_monitoring_scope](../../../tests/e2e/browser/test_workspace_monitor_scope.py#L272) |
-| 合成組織の停止中拒否、取消無変更、選んだ後継への移管後の呼び出しを確認する。 | — | [test_workspace_lifecycle_previews](../../../tests/e2e/browser/test_workspace_preflight.py#L18) |
+| 合成組織の停止中拒否、取消無変更、選んだ後継への移管後の呼び出しを確認する。 | — | [test_workspace_lifecycle_previews](../../../tests/e2e/browser/test_workspace_preflight.py#L19) |
+| 320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。 | 320pxで部署の事前確認と確定を分離する。<br>320pxでプロジェクトの事前確認と確定を分離する。 | [test_workspace_preview_actions_stay_separated](../../../tests/e2e/browser/test_workspace_preflight.py#L176) |
 | 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L47) |
 
 ### 開発ツール（337項目）

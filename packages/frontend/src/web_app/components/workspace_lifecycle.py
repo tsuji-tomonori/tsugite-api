@@ -140,7 +140,7 @@ class LifecyclePreview:
         async def inspect(transfer: bool) -> None:
             await self.inspect(transfer)
 
-        with t.section(aria_label="移管・廃止の事前確認"):
+        with t.section(classes="workspace-lifecycle-preview", aria_label="移管・廃止の事前確認"):
             with t.div(classes="btn-grouping"):
                 btn("移管の影響を確認", inspect, True, intent="view")
                 btn("削除できるか確認", inspect, False, intent="view")

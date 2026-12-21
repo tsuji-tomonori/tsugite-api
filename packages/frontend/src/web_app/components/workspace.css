@@ -46,3 +46,5 @@
   padding-inline-start: 1.1em;
   overflow-wrap: anywhere;
 }
+
+.workspace-lifecycle-preview { margin-block: var(--action-gap); }

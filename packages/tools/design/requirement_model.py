@@ -5327,6 +5327,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-21 AC-06 規則変更なし：test_dashboard_active_entitlements は所属の選択前から送信を観測し、表示の確定によって選んだ所属だけを取得することと、失敗後の再試行を照合する。
+
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
@@ -9638,6 +9640,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         (
+                            "test_workspace_preview_actions_stay_separated",
                             "test_workspace_lifecycle_preview_http",
                             "test_workspace_lifecycle_previews",
                             "test_deletion_keeps_internal_blocker_count_distinct_from_unknown_members",
@@ -9652,6 +9655,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/workspaceLifecyclePreview` → `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/frontend/tests/test_workspace_preview.py::test_deletion_keeps_internal_blocker_count_distinct_from_unknown_members`
+- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-delete-blocked.png` / `workspace-preview-delete-cancelled.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 公開操作 `portal/delete_unit_api_workspace_units__key__delete` → `packages/backend/tests/test_unit_lifecycle.py::test_unit_retirement`
@@ -9666,6 +9670,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_in_use_department_requires_transfer`
 
 ### 変更履歴
+
+- 2026-12-21 AC-02 規則変更なし：320pxで事前確認と確定ボタンの間隔を共通基準どおり保ち、誤操作を防ぐ。
 
 - 2026-12-21 AC-02 条件追加：管理者の読取専用の削除前確認に影響件数・阻害理由を追加し、既存の削除条件と確定時の判定を維持する。
 
@@ -9899,6 +9905,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     Observation(
                         "実装検証",
                         (
+                            "test_workspace_preview_actions_stay_separated",
                             "test_workspace_lifecycle_preview_http",
                             "test_workspace_lifecycle_preview_stopped_ancestor",
                             "test_workspace_lifecycle_previews",
@@ -9913,6 +9920,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/workspaceLifecyclePreview` → `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_stopped_ancestor`
+- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-stopped.png` / `workspace-preview-transfer.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 公開操作 `portal/transfer_unit_api_workspace_units__key__transfer_post` → `packages/backend/tests/test_unit_lifecycle.py::test_project_transfer`
@@ -9927,6 +9935,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_retirement_history`
 
 ### 変更履歴
+
+- 2026-12-21 AC-02 規則変更なし：320pxで事前確認と確定ボタンの間隔を共通基準どおり保ち、誤操作を防ぐ。
 
 - 2026-12-21 AC-02 条件追加：移管の読み取り専用の事前確認に対象・件数・阻害理由を追加し、既存の確定条件と旧API URLを維持する。
 

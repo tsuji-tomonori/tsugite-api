@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import Route, expect
 
 from tests.e2e.browser.test_dashboard_project_scope import count_card, prepare_projects
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
@@ -87,16 +87,28 @@ def test_dashboard_active_entitlements(
         lambda route: route.fulfill(status=503, json={"detail": "合成の集計失敗"}),
         times=1,
     )
+    dispatch_calls: list[tuple[str, bool]] = []
+    selected_project_submitted = False
+
+    def observe_dispatch(route: Route) -> None:
+        query = parse_qs(urlsplit(route.request.url).query)
+        if query == {"project": ["dispatch"]}:
+            dispatch_calls.append((route.request.method, selected_project_submitted))
+        route.continue_()
+
+    page.route("**/api/dashboard/active-entitlements?**", observe_dispatch)
     selector.select_option("dispatch")
+    expect(selector).to_have_value("dispatch")
+    expect(page.get_by_text("現在の絞り込み：A 会計", exact=True)).to_be_visible()
+    assert not dispatch_calls
     choose = page.get_by_role("button", name="選んだプロジェクトを表示", exact=True)
-    with page.expect_request(lambda item: urlsplit(item.url).path == endpoint) as changed:
-        choose.press("Enter")
-    assert changed.value.method == "GET"
-    assert parse_qs(urlsplit(changed.value.url).query) == {"project": ["dispatch"]}
+    selected_project_submitted = True
+    choose.press("Enter")
     expect(page.get_by_text("メトリクスを取得できませんでした。", exact=True)).to_be_visible()
     expect(approval).to_have_text("2")
     expect(entitlement, "[dashboard-entitlement-scoped-value]").to_have_text("1")
     expect(page.locator(".recent-call")).to_have_count(2)
+    assert dispatch_calls == [("GET", True)]
     capture(
         page, "dashboard-effective-independent", "UTC利用統計が失敗しても同じ所属の承認と有効件数を保持"
     )
