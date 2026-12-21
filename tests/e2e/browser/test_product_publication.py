@@ -446,7 +446,24 @@ def test_check_definition_before_publication(
         browser.close()
 
 
-@pytest.mark.parametrize("width, mode", DEFINITION_VIEWPORTS)
+@pytest.mark.parametrize(
+    "width, mode",
+    [
+        *DEFINITION_VIEWPORTS,
+        pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280pxの明色で下書き保存と再編集を確認する"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280pxの暗色で下書き保存と再編集を確認する"),
+        ),
+    ],
+)
 def test_definition_examples_keep_saved_yaml(
     tmp_path: Path, request: pytest.FixtureRequest, width: int, mode: str
 ) -> None:

@@ -12,13 +12,22 @@ from packages.tools.demo.seed_marketplace import seed
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import CAPTURE_WIDTHS
 
 
 def test_product_registration_cancel_restores_inventory(
     tmp_path: Path, request: pytest.FixtureRequest
 ) -> None:
-    """三つの画面幅と明暗表示で、入力保持と中止後の復帰を確かめる。"""
-    for width, mode in ((320, "dark"), (390, "dark"), (1440, "light"), (390, "light"), (1440, "dark")):
+    """三つの場面撮影幅の明暗と320px暗色で、入力保持と中止後の復帰を確かめる。"""
+    for width, mode in (
+        (320, "dark"),
+        (390, "dark"),
+        (1440, "light"),
+        (390, "light"),
+        (1440, "dark"),
+        (1280, "light"),
+        (1280, "dark"),
+    ):
         isolated = tmp_path / f"{width}-{mode}"
         isolated.mkdir()
         verify_registration_cancel(isolated, request, width, mode)
@@ -90,7 +99,7 @@ def verify_registration_cancel(
             cancel.press("Enter")
         expect(page).to_have_url(f"{url}/#/register")
         expect(name).to_have_value("保存しない在庫API")
-        if width in (390, 1440):
+        if width in CAPTURE_WIDTHS.values():
             capture_scene(request.node, page, 444, 3, "provider", cancel)
         with page.expect_event("dialog"):
             cancel.press("Enter")
@@ -109,7 +118,7 @@ def verify_registration_cancel(
         expect(page.get_by_text("2 / 2 ページ")).to_be_visible()
         assert table.get_by_role("row").all_inner_texts() == rows
         assert writes == []
-        if width in (390, 1440):
+        if width in CAPTURE_WIDTHS.values():
             capture_scene(request.node, page, 444, 6, "provider", entry)
         primary = mode == ("dark" if width <= 390 else "light")
         capture_image(
