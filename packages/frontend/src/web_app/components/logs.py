@@ -148,7 +148,12 @@ def detail_view() -> None:
     if view in ("inquiry", "chat"):
         label = "監査履歴の詳細へ戻る" if audit else "アクセスログの詳細へ戻る"
         t.a(label, href="#/" + detail_path(key, unit, audit=audit))
-        chat_views.home(ctx, render, log=row, path=path, inquiry_only=view == "inquiry")
+        if view == "inquiry" and not audit:
+            with t.div(classes="personal-log-inquiry"):
+                inquiry_log_summary(row)
+                chat_views.home(ctx, render, log=row, path=path, inquiry_only=True)
+        else:
+            chat_views.home(ctx, render, log=row, path=path, inquiry_only=view == "inquiry")
         return
     if audit and (entries := audit_pair_rows(path)):
         with t.div(classes="paired-layout"):
@@ -167,6 +172,20 @@ def detail_view() -> None:
                 log_detail_body(row, unit, audit=audit)
     else:
         log_detail_body(row, unit, audit=audit)
+
+
+def inquiry_log_summary(row: dict[str, Any]) -> None:
+    """本人が問い合わせる呼び出しを、すでに表示できる項目だけで示す。"""
+    fields = dict(detail_fields(row))
+    title = "問い合わせ対象の呼び出し"
+    with t.section(classes="box log-detail", aria_label=title):
+        t.h2(title)
+        with t.table(aria_label=title):
+            with t.tbody():
+                for label in ("リクエストID", "結果", "応答", "処理時間"):
+                    with t.tr():
+                        t.th(label, scope="row")
+                        t.td(fields[label])
 
 
 def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:

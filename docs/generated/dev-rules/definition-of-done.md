@@ -1406,7 +1406,7 @@
 | 390pxの明色でも失効状態と許可操作を横移動なしで読める。 | — | [test_filter_credentials_by_project_mobile_light](../../../tests/e2e/browser/test_credentials_console.py#L230) |
 | 通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。 | — | [test_filter_credentials_by_project_desktop_dark](../../../tests/e2e/browser/test_credentials_console.py#L237) |
 | 現在有効な環境数を申請と区別し、所属切り替えと一時失敗後も本人の情報だけを表示する。 | 狭幅・明色で有効な利用権と承認を区別する。<br>狭幅・暗色で有効な利用権と承認を区別する。<br>通常幅・明色で有効な利用権と承認を区別する。<br>通常幅・暗色で有効な利用権と承認を区別する。 | [test_dashboard_active_entitlements](../../../tests/e2e/browser/test_dashboard_active_entitlements.py#L47) |
-| エラーを含むUTC時間帯を開き、本人の同じ記録の結果・時刻・処理時間を照合する。 | — | [test_dashboard_follows_selected_failure_to_personal_log](../../../tests/e2e/browser/test_dashboard_logs_demo_scenes.py#L63) |
+| エラーを含むUTC時間帯を開き、本人の同じ記録の結果・時刻・処理時間を照合する。 | — | [test_dashboard_follows_selected_failure_to_personal_log](../../../tests/e2e/browser/test_dashboard_logs_demo_scenes.py#L64) |
 | 二つの所属に独立したUTC集計を表示し、集計失敗でも選んだ所属の申請と本人ログを保つ。 | 狭幅・明色で所属を切り替える。<br>狭幅・暗色で所属を切り替える。<br>通常幅・明色で所属を切り替える。<br>通常幅・暗色で所属を切り替える。 | [test_dashboard_project_scope](../../../tests/e2e/browser/test_dashboard_project_scope.py#L117) |
 | 所属先のUTC集計で示した時間帯だけを、同じ所属の本人ログで調べられる。 | 狭幅・暗色で同値の最多エラーから直近の枠を選ぶ。<br>通常幅・明色でエラー0件なら同値の最長応答の直近を選ぶ。 | [test_dashboard_project_investigation](../../../tests/e2e/browser/test_dashboard_project_scope.py#L306) |
 | メトリクスだけ失敗しても、直近の本人呼び出しから選んだIDで問い合わせを開ける。 | 幅390pxの明色で本人ログの詳細を開く。<br>幅390pxの暗色で本人ログの詳細を開く。<br>広幅の明色で本人ログの詳細を開く。<br>広幅の暗色で本人ログの詳細を開く。 | [test_dashboard_recent_opens_same_request](../../../tests/e2e/browser/test_dashboard_recent_request.py#L44) |

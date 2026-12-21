@@ -7,11 +7,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import Locator, Page, Request, expect
 
 from tests.e2e.browser.test_dashboard_project_scope import count_card, prepare_projects
 from tests.e2e.browser.test_personal_review_board import tab_to
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
+from tests.support.catalog import headers
 from tests.support.catalog_journey import navigate
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
@@ -174,3 +175,90 @@ def test_dashboard_follows_selected_failure_to_personal_log(
         "selected-failure-detail",
         "同じ本人の失敗記録で結果・時刻・エラーコードを確認",
     )
+
+    consumer = headers(api, "consumer")
+    endpoint = "/api/inquiries"
+    assert api.get(endpoint, headers=consumer).raise_for_status().json() == []
+    receipt, question = confirm_log_inquiry(page, request, key, width)
+    records = api.get(endpoint, headers=consumer).raise_for_status().json()
+    assert [(record["inquiry_id"], record["question"]) for record in records] == [(receipt, question)]
+
+
+def confirm_log_inquiry(
+    page: Page, request: pytest.FixtureRequest, key: str, width: int
+) -> tuple[str, str]:
+    """同じ本人ログが取消の前後と受付表示に残り、確定だけが一度送信される。"""
+    sends: list[Request] = []
+
+    def observe(out: Request) -> None:
+        if out.method == "POST" and urlsplit(out.url).path == "/api/inquiries":
+            sends.append(out)
+
+    page.on("request", observe)
+    entry = page.get_by_role("button", name="このIDで問い合わせる", exact=True)
+    back = page.get_by_role("link", name="アクセスログの詳細へ戻る", exact=True)
+    note = page.get_by_label("問い合わせ内容")
+    submit = page.get_by_role("button", name="問い合わせを送信", exact=True)
+    summary = page.get_by_role("region", name="問い合わせ対象の呼び出し", exact=True)
+    draft = "この呼び出しの結果を確認してください"
+
+    def field(label: str) -> Locator:
+        return (
+            summary.get_by_role("row")
+            .filter(has=page.get_by_role("rowheader", name=label, exact=True))
+            .get_by_role("cell")
+        )
+
+    entry.press("Enter")
+    expect(note).to_be_visible()
+    expect(
+        summary, "[log-inquiry-summary-retained] 問い合わせる本人ログは入力中も表示する"
+    ).to_be_visible()
+    expect(field("リクエストID")).to_have_text(key)
+    note.fill(draft)
+    back.press("Enter")
+    expect(page.get_by_role("table", name="呼び出しの詳細")).to_contain_text(key)
+    expect(summary).to_have_count(0)
+    assert sends == [], "[log-inquiry-cancel-send] 詳細に戻っても問い合わせを送信しない"
+
+    entry.press("Enter")
+    expect(field("リクエストID")).to_have_text(key)
+    expect(field("結果")).to_have_text("サーバーエラー（HTTP 502）")
+    expect(field("処理時間")).to_have_text("1280 ms")
+    expect(summary.get_by_role("rowheader")).to_have_text(["リクエストID", "結果", "応答", "処理時間"])
+    expect(summary).not_to_contain_text("dispatch-ok")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    summary_box, form_box = summary.bounding_box(), page.locator("form.chat-inquiry").bounding_box()
+    assert summary_box and form_box
+    if width == 390:
+        assert summary_box["y"] + summary_box["height"] <= form_box["y"]
+    else:
+        assert summary_box["x"] + summary_box["width"] <= form_box["x"]
+    note.fill(draft)
+    mode = f"dashboard-log-demo/{request.node.callspec.id}"
+    capture_image(request.node, mode, page, "log-inquiry-context", "本人の対象ログと送信前の問い合わせ")
+
+    with page.expect_response(
+        lambda result: result.request.method == "POST" and urlsplit(result.url).path == "/api/inquiries"
+    ) as accepted:
+        submit.press("Enter")
+    assert accepted.value.status == 201
+    receipt = accepted.value.json()["inquiry_id"]
+    assert receipt and receipt != key
+    question = f"リクエストID　{key}\n{draft}"
+    assert accepted.value.request.post_data_json["question"] == question
+    assert accepted.value.json()["question"] == question
+    result = page.get_by_text("受付番号 " + receipt, exact=True)
+    expect(result).to_have_attribute("role", "status")
+    expect(result).to_be_visible()
+    expect(field("リクエストID")).to_have_text(key)
+    expect(field("結果")).to_have_text("サーバーエラー（HTTP 502）")
+    capture_image(request.node, mode, page, "log-inquiry-receipt", "同じ本人ログと確定した受付番号")
+
+    page.get_by_role("link", name="自分の問い合わせ", exact=True).press("Enter")
+    rows = page.get_by_role("row").filter(has_text=receipt)
+    expect(rows).to_have_count(1)
+    expect(rows).to_contain_text(key)
+    expect(rows).to_contain_text(draft)
+    assert len(sends) == 1, "[log-inquiry-confirm-send] 確定した問い合わせだけを一件送信する"
+    return receipt, question
