@@ -11,7 +11,10 @@ module access_rights {
     "stage|VARCHAR(80)|nullable",
     "reason|TEXT|required",
     "status|VARCHAR(16)|required",
-    "revision|INTEGER|required"
+    "revision|INTEGER|required",
+    "approval_basis|VARCHAR(16)|nullable",
+    "approval_request_id|VARCHAR(64)|nullable",
+    "approval_revision|INTEGER|nullable"
   ]
   pure val secondaryIndexes = [["project", "status"], ["asset_id", "status"], ["status", "asset_id"]]
   pure val primaryKey = ["id"]
@@ -23,7 +26,10 @@ module access_rights {
     (4, "subject"),
     (4, "decision_note"),
     (6, "submission"),
-    (6, "stage")
+    (6, "stage"),
+    (23, "approval_basis"),
+    (23, "approval_request_id"),
+    (23, "approval_revision")
   ]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"

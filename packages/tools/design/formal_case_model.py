@@ -6931,4 +6931,57 @@ CASES: Final[dict[str, list[CaseState]]] = {
             "sandboxDeadline": 2,
         },
     ],
+    "invocationevidence.invocationEvidenceTest": [
+        {
+            "basis": "manual",
+            "calls": {"#set": []},
+            "operation": "none",
+            "previous": {"#set": []},
+            "release": 1,
+            "request": 0,
+            "responseCode": 0,
+        },
+        {
+            "basis": "manual",
+            "calls": {"#set": [{"#tup": [1, 200, 1, "manual"]}]},
+            "operation": "invoke",
+            "previous": {"#set": []},
+            "release": 1,
+            "request": 1,
+            "responseCode": 200,
+        },
+        {
+            "basis": "automatic",
+            "calls": {"#set": [{"#tup": [1, 200, 1, "manual"]}]},
+            "operation": "publish",
+            "previous": {"#set": [{"#tup": [1, 200, 1, "manual"]}]},
+            "release": 2,
+            "request": 0,
+            "responseCode": 0,
+        },
+        {
+            "basis": "automatic",
+            "calls": {"#set": [{"#tup": [1, 200, 1, "manual"]}, {"#tup": [2, 502, 2, "automatic"]}]},
+            "operation": "invoke",
+            "previous": {"#set": [{"#tup": [1, 200, 1, "manual"]}]},
+            "release": 2,
+            "request": 2,
+            "responseCode": 502,
+        },
+        {
+            "basis": "automatic",
+            "calls": {
+                "#set": [
+                    {"#tup": [1, 200, 1, "manual"]},
+                    {"#tup": [2, 502, 2, "automatic"]},
+                    {"#tup": [3, 403, 0, "unrecorded"]},
+                ]
+            },
+            "operation": "invoke",
+            "previous": {"#set": [{"#tup": [1, 200, 1, "manual"]}, {"#tup": [2, 502, 2, "automatic"]}]},
+            "release": 2,
+            "request": 3,
+            "responseCode": 403,
+        },
+    ],
 }

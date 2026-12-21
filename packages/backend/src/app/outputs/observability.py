@@ -42,6 +42,12 @@ class AccessLogDetail(AccessLog):
     responded_at: datetime | None
     #: 記録されたエラー理由のコード
     error_code: str | None
+    #: 監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。
+    spec_release_number: NotRequired[int]
+    #: 監査詳細のみ：利用権の承認根拠（manual / automatic）。記録がなければ項目を返さない。
+    approval_basis: NotRequired[str]
+    #: 監査詳細のみ：既存の権限で参照できる最終承認のリクエスト識別子。
+    approval_request_id: NotRequired[str]
 
 
 #: 集計区間ごとの呼び出し実績

@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from app.apis.organization.directory import manages, unit_condition
 from app.core.diagnostics import exported_invocation
 from app.core.log_queries import Range, dimension_rows
-from app.core.log_visibility import led_calls
+from app.core.log_visibility import business_audit_scope, led_calls
 from app.core.pagination import history_page
 from app.core.workspace import units
 from app.dependencies import DB, User
@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from sqlalchemy import select, true, tuple_
 from sqlalchemy.sql.elements import ColumnElement
-from tsugite_db.models import AccessLog
+from tsugite_db.models import AccessLog, Event
 
 router = APIRouter()
 LOG_FIELDS = (
@@ -114,19 +114,45 @@ def access_logs(
 )
 def access_log_detail(
     request: Request,
+    actor: User,
     condition: LogCondition,
     db: DB,
     #: リクエスト識別子
     request_id: str,
 ):
-    stmt = select(AccessLog).where(condition)
-    row = db.scalar(stmt.where(AccessLog.request_id == request_id))
+    # 行の閲覧可否は既存のLogConditionで判定済み。承認への参照にも業務監査の範囲を適用する。
+    personal_detail = request.query_params.get("scope", "personal") == "personal"
+    stmt = select(AccessLog).where(condition, AccessLog.request_id == request_id)
+    decision = None
+    if personal_detail:
+        row = db.scalar(stmt)
+    else:
+        permitted_decision = (
+            select(Event.request_id)
+            .where(
+                Event.request_id == AccessLog.approval_request_id,
+                Event.asset_id == AccessLog.asset_id,
+                Event.environment == AccessLog.environment,
+                Event.action == "approve",
+                business_audit_scope(actor),
+            )
+            .correlate(AccessLog)
+            .limit(1)
+            .scalar_subquery()
+        )
+        matched = db.execute(stmt.add_columns(permitted_decision)).one_or_none()
+        row, decision = matched if matched is not None else (None, None)
     if row is None:
         raise HTTPException(404, "アクセスログが見つかりません")
     data = log_data(row)
-    # 行の閲覧可否は既存のLogConditionで判定済み。ここでは表示する項目だけを選ぶ。
-    personal_detail = request.query_params.get("scope", "personal") == "personal"
     record = exported_invocation(row, data, personal_detail=personal_detail)
+    if not personal_detail:
+        proof = {
+            "spec_release_number": row.spec_release_number,
+            "approval_basis": row.approval_basis,
+            "approval_request_id": decision,
+        }
+        data.update({key: value for key, value in proof.items() if value is not None})
     return {
         **data,
         "started_at": record.get("started_at"),

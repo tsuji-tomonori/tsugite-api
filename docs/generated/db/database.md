@@ -53,6 +53,9 @@
 | 利用申請の理由 | reason | TEXT | — | 不可 |
 | 利用申請の審査状態 | status | VARCHAR(16) | — | 不可 |
 | 更新時の競合検出に使う版番号 | revision | INTEGER | — | 不可 |
+| 現在の利用権の承認根拠（手動または自動） | approval_basis | VARCHAR(16) | — | 可 |
+| 人による最終承認を記録した業務監査のリクエスト識別子 | approval_request_id | VARCHAR(64) | — | 可 |
+| 承認根拠が対応する利用権の版。古いアプリなどで更新された版と区別する。 | approval_revision | INTEGER | — | 可 |
 
 <a id="affiliations"></a>
 
@@ -326,6 +329,9 @@
 | HTTPステータスコード | status | INTEGER | — | 不可 |
 | 応答時間（ミリ秒） | duration_ms | INTEGER | — | 不可 |
 | 呼び出し時のログ重要度・発生画面・運用作業 | diagnostics | TEXT | — | 可 |
+| 転送を確定した時に照合できたOpenAPIの公開版 | spec_release_number | INTEGER | — | 可 |
+| 転送を許可した利用権の承認根拠（手動または自動） | approval_basis | VARCHAR(16) | — | 可 |
+| 転送を許可した利用権を承認した業務監査のリクエスト識別子 | approval_request_id | VARCHAR(64) | — | 可 |
 
 <a id="invocation_units"></a>
 

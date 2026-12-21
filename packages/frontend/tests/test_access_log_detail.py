@@ -276,3 +276,44 @@ def test_audit_pair_ignores_old_detail_and_replaced_list(
         assert logs.ctx["log_detail"][1]["request_id"] == first
 
     asyncio.run(visit())
+
+
+def test_audit_detail_displays_only_recorded_provenance(
+    portal_module: Callable[[str], ModuleType],
+) -> None:
+    """監査詳細に実行当時の版と根拠だけを示し、未記録・自動承認・本人詳細を区別する。"""
+    from unittest.mock import patch
+    from xml.dom.minidom import Document
+
+    from puepy.core import Tag
+
+    logs = portal_module("components.logs")
+    logs.ctx["me"] = {"subject": "auditor", "admin": False, "auditor": True}
+
+    def render(row: dict[str, Any], *, audit: bool) -> str:
+        class DetailPage(Page):
+            def populate(self) -> None:
+                logs.log_detail_body(row, "finance", audit=audit)
+
+        page = DetailPage()
+        with page:
+            page.generate_children()
+        with patch.object(Tag, "document", Document()):
+            return str(page.render().toxml())
+
+    manual = {
+        **ROW,
+        "spec_release_number": 4,
+        "approval_basis": "manual",
+        "approval_request_id": "decision-id",
+    }
+    known = render(manual, audit=True)
+    assert "実行時の公開版" in known and ">4<" in known and "人による承認" in known
+    assert "承認の業務操作履歴を開く" in known and "decision-id" in known
+    assert "決定者" not in known
+    private = render(manual, audit=False)
+    assert "実行時の公開版" not in private and "decision-id" not in private
+    automatic = render({**ROW, "approval_basis": "automatic"}, audit=True)
+    assert "自動承認" in automatic and "承認の業務操作履歴を開く" not in automatic
+    missing = render(ROW, audit=True)
+    assert missing.count("未記録") == 2 and "承認の業務操作履歴を開く" not in missing

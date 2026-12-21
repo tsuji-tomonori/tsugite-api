@@ -634,8 +634,18 @@ def test_lead_access_audit(
     expect(table.get_by_role("link", name=separate_trace, exact=True)).to_have_count(0)
     download = page.get_by_role("button", name="アクセスログをダウンロードして保存", exact=True)
     expect(download, "[department-audit-download-button]").to_be_visible()
-    with page.expect_download() as exported:
+    with (
+        page.expect_request(
+            lambda outgoing: (
+                outgoing.method == "GET" and urlsplit(outgoing.url).path == "/api/access-logs/download"
+            )
+        ) as export_request,
+        page.expect_download() as exported,
+    ):
         download.click()
+    export_url = urlsplit(export_request.value.url)
+    export_query = parse_qs(export_url.query)
+    assert export_query["scope"] == ["audit"] and export_query["unit"] == ["sales"]
     lines = exported.value.path().read_text(encoding="utf-8").splitlines()
     records = [json.loads(line) for line in lines]
     assert [(row["request_id"], row["actor"], row["project"], row["status"]) for row in records] == [
@@ -721,6 +731,22 @@ def test_lead_access_audit(
     expect(page.get_by_role("alert")).to_be_visible()
     expect(page.get_by_role("table", name="呼び出しの詳細")).to_have_count(0)
     expect(page.get_by_role("link", name="監査履歴", exact=True)).to_have_count(0)
+    current = api.get("/api/me", headers=owner).raise_for_status().json()
+    assert current["leads"] == [] and not current["admin"] and not current["auditor"]
+    blocked_detail = api.get(
+        "/api/access-logs/detail",
+        headers=owner,
+        params={"scope": "audit", "unit": "sales", "request_id": trace},
+    )
+    blocked_download = api.get(export_url.path + "?" + export_url.query, headers=owner)
+    for response in (blocked_detail, blocked_download):
+        assert response.status_code == 403, "[department-audit-revoked]"
+        assert "content-disposition" not in response.headers
+        assert response.headers["content-type"].startswith("application/json")
+        assert trace not in response.text and batch_trace not in response.text
+    request.node.user_properties.append(
+        ("finding", "担当解除後は同じ絞り込みのJSONLと同じ呼び出しの詳細を403で拒否し、記録を返さない。")
+    )
     capture(
         page, "audit-detail-unavailable-after-handover", "担当を外れた後は同じ呼び出し履歴を開けない"
     )

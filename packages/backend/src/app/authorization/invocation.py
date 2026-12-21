@@ -31,16 +31,22 @@ def authorize(db, asset, project, environment, actor):
         scopes = json.loads(k.scopes) if k else []
         if not k or k.revoked or k.project != project or (scopes and asset.id not in scopes):
             raise HTTPException(403, "このAPIはキーの対象外です")
-    permitted = grant is not None and grant.status == "approved"
-    if not permitted and not actor.machine and not actor.key_shared:
+    effective = grant if grant is not None and grant.status == "approved" else None
+    if effective is None and not actor.machine and not actor.key_shared:
         own = db.get(Access, right_id(asset.id, project, environment, actor.subject))
-        permitted = own is not None and own.status == "approved"
+        if own is not None and own.status == "approved":
+            effective = own
     if not permits_access_right(
-        asset, project, actor, approved=permitted, organization_stopped=stopped(db, actor, project)
+        asset,
+        project,
+        actor,
+        approved=effective is not None,
+        organization_stopped=stopped(db, actor, project),
     ):
         raise HTTPException(403, "この環境での利用が許可されていません")
     if expired(asset, environment):
         raise HTTPException(410, "この環境での旧版の提供は終了しました")
+    return effective
 
 
 def permits_access_right(asset, project, actor, *, approved: bool, organization_stopped: bool) -> bool:
