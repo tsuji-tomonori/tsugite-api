@@ -1352,7 +1352,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（224項目）
+### ブラウザーE2E（228項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1383,6 +1383,7 @@
 | 幅切替で消える検索結果にフォーカスがある場合だけ、詳細の戻るリンクに移す。 | — | [test_resize_keeps_keyboard_position](../../../tests/e2e/browser/test_catalog_detail_width_focus.py#L14) |
 | 二ページ目で入力した条件を保ち、検索時も表示件数の変更時も一致する一件を先頭に表示する。 | スマートフォン幅で表示モードを暗くする<br>デスクトップ幅で表示モードを明るくする | [test_catalog_exact_tag_with_keyword_and_environment](../../../tests/e2e/browser/test_catalog_filter_combination.py#L62) |
 | 狭い記事でも、検索欄と検索ボタンが重ならず、条件欄を下段で確認できる。 | — | [test_guide_catalog_search_spacing](../../../tests/e2e/browser/test_catalog_guide_layout.py#L15) |
+| 候補をEscapeで閉じ、検索・詳細・復帰を再入力せず二巡して通信の重複を照合する。 | 幅390pxの明色で入力と行のフォーカスの復元を確認する。<br>幅1440pxの暗色で補助検索を含む復元時の通信を確認する。 | [test_catalog_keyboard_repeat_keeps_focus](../../../tests/e2e/browser/test_catalog_keyboard_return.py#L36) |
 | 実商品を絞り込み、環境ごとの条件を読み、未同意のまま申請欄に進める。 | 幅390pxの暗色で使用条件を比較。<br>通常幅の明色で使用条件を比較。 | [test_catalog_offer_preview_keeps_comparison](../../../tests/e2e/browser/test_catalog_offer_preview.py#L31) |
 | 12件から24件に切替え、2ページ目で48件を選ぶと同じ全件数の先頭に戻る。 | スマートフォン幅の暗色で表示件数を検証する<br>デスクトップ幅の明色で表示件数を検証する | [test_catalog_selects_48_and_resets_page](../../../tests/e2e/browser/test_catalog_page_sizes.py#L35) |
 | 一時障害では古い商品・件数を隠し、条件を保って再取得する。 | 通常幅の明色表示<br>スマートフォン幅のダーク表示 | [test_catalog_retries_read_with_the_same_filters](../../../tests/e2e/browser/test_catalog_read_states.py#L32) |
@@ -1404,6 +1405,7 @@
 | 390pxの明色でも失効状態と許可操作を横移動なしで読める。 | — | [test_filter_credentials_by_project_mobile_light](../../../tests/e2e/browser/test_credentials_console.py#L230) |
 | 通常幅の暗色でも見出しと失効状態を区別し、絞り込みを維持する。 | — | [test_filter_credentials_by_project_desktop_dark](../../../tests/e2e/browser/test_credentials_console.py#L237) |
 | 現在有効な環境数を申請と区別し、所属切り替えと一時失敗後も本人の情報だけを表示する。 | 狭幅・明色で有効な利用権と承認を区別する。<br>狭幅・暗色で有効な利用権と承認を区別する。<br>通常幅・明色で有効な利用権と承認を区別する。<br>通常幅・暗色で有効な利用権と承認を区別する。 | [test_dashboard_active_entitlements](../../../tests/e2e/browser/test_dashboard_active_entitlements.py#L47) |
+| エラーを含むUTC時間帯を開き、本人の同じ記録の結果・時刻・処理時間を照合する。 | — | [test_dashboard_follows_selected_failure_to_personal_log](../../../tests/e2e/browser/test_dashboard_logs_demo_scenes.py#L63) |
 | 二つの所属に独立したUTC集計を表示し、集計失敗でも選んだ所属の申請と本人ログを保つ。 | 狭幅・明色で所属を切り替える。<br>狭幅・暗色で所属を切り替える。<br>通常幅・明色で所属を切り替える。<br>通常幅・暗色で所属を切り替える。 | [test_dashboard_project_scope](../../../tests/e2e/browser/test_dashboard_project_scope.py#L117) |
 | 所属先のUTC集計で示した時間帯だけを、同じ所属の本人ログで調べられる。 | 狭幅・暗色で同値の最多エラーから直近の枠を選ぶ。<br>通常幅・明色でエラー0件なら同値の最長応答の直近を選ぶ。 | [test_dashboard_project_investigation](../../../tests/e2e/browser/test_dashboard_project_scope.py#L306) |
 | メトリクスだけ失敗しても、直近の本人呼び出しから選んだIDで問い合わせを開ける。 | 幅390pxの明色で本人ログの詳細を開く。<br>幅390pxの暗色で本人ログの詳細を開く。<br>広幅の明色で本人ログの詳細を開く。<br>広幅の暗色で本人ログの詳細を開く。 | [test_dashboard_recent_opens_same_request](../../../tests/e2e/browser/test_dashboard_recent_request.py#L44) |
@@ -1531,7 +1533,8 @@
 | 提供者が取得済みの提供一覧から同じ商品詳細を開き、元の行に戻れる。 | — | [test_inventory_detail_keeps_selected_results](../../../tests/e2e/browser/test_requirement_flows.py#L2235) |
 | 配信前の失敗時は宛先と入力を残し、再試行すると二人の受信箱に同じ通知を一件だけ記録する。 | 狭幅・明色で通知を再送する。<br>狭幅・暗色で通知を再送する。<br>通常幅・明色で通知を再送する。<br>通常幅・暗色で通知を再送する。 | [test_notification_retry_keeps_audience_and_message](../../../tests/e2e/browser/test_requirement_flows.py#L2361) |
 | 全体と商品付き申請元を別の結果として表示し、提供環境を受信範囲と混同しない。 | 狭幅・明色で送信結果を確認する。<br>狭幅・暗色で送信結果を確認する。<br>通常幅・明色で送信結果を確認する。<br>通常幅・暗色で送信結果を確認する。 | [test_notification_result_distinguishes_global_and_product](../../../tests/e2e/browser/test_requirement_flows.py#L2530) |
-| 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L15) |
+| 親部署の子にいる人、指定プロジェクトの人、公開属性の直接所属者はそれぞれ商品を開ける。 | — | [test_restricted_catalog_accepts_each_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L17) |
+| 提供者が親部署を公開先に選び、再読込後も選択と子孫部署の説明が残る。 | — | [test_provider_preserves_parent_department_audience](../../../tests/e2e/browser/test_restricted_catalog_audience.py#L176) |
 | 図と設定の同期・キーボード削除と、並列・合流・条件の保存と再読込を確認する。 | — | [test_design_review_flow](../../../tests/e2e/browser/test_review_flow.py#L43) |
 | 未保存の利用審査を試し、条件・先行段階・担当候補と申請者本人の除外を確かめる。 | — | [test_provider_previews_unsaved_review](../../../tests/e2e/browser/test_review_flow.py#L291) |
 | 提供一覧の環境と同じ商品の仕様版・提出時の進捗を確認し、終了後は次回の経路と区別する。 | — | [test_owner_reads_future_graph_after_closed_review](../../../tests/e2e/browser/test_review_flow.py#L436) |
@@ -1540,6 +1543,7 @@
 | 管理者・担当リーダーは理由を確認でき、監査担当も通常の保存とは別に確認する。 | 390pxの明色<br>390pxの暗色<br>1440pxの明色<br>1440pxの暗色 | [test_limited_stop_reason](../../../tests/e2e/browser/test_stop_reasons.py#L45) |
 | 管理者のAPI停止と担当リーダーの組織停止を区別し、双方の取消で保存・通知しない。 | 390pxの明色で停止の影響と取消を確認する。<br>390pxの暗色で停止の影響と取消を確認する。<br>1440pxの明色で停止の影響と取消を確認する。<br>1440pxの暗色で停止の影響と取消を確認する。 | [test_stop_scope_before_confirmation](../../../tests/e2e/browser/test_stop_scope_preview.py#L54) |
 | 発行・更新・失効を画面で行い、合成データの呼び出しでは現行の資格だけを使える。 | 狭幅の明色でリーダーのシステム認証を確認する。<br>狭幅の暗色でリーダーのシステム認証を確認する。<br>通常幅の明色でリーダーのシステム認証を確認する。<br>通常幅の暗色でリーダーのシステム認証を確認する。 | [test_project_leader_rotates_and_retires_system_credential](../../../tests/e2e/browser/test_system_credential_lifecycle.py#L44) |
+| 同じ申請の目的と対象を読み、理由を入力して提供者の承認を一度だけ確定する。 | — | [test_provider_review_reason_and_confirmation](../../../tests/e2e/browser/test_task_review_demo_scenes.py#L59) |
 | 提供者は利用審査の共有リンクを別タブで開け、元のタスク位置を失わない。 | 狭幅の明色で共有リンクを確認する。<br>狭幅の暗色で共有リンクを確認する。<br>通常幅の明色で共有リンクを確認する。<br>通常幅の暗色で共有リンクを確認する。 | [test_task_review_link_roundtrip](../../../tests/e2e/browser/test_task_review_link.py#L44) |
 | 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
