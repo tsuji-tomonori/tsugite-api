@@ -1358,9 +1358,9 @@
 | --- | --- | --- |
 | 初回の権限付与で旧管理者を残し、同名の別アカウントではなく対象だけを変更する。 | — | [test_first_admin_grant_preserves_existing_account](../../../tests/e2e/browser/test_admin_handover_identity.py#L12) |
 | 選んだ一人の管理権限だけを付与・剥奪し、同じ所属を保つ。 | 狭幅・明色で同じ所属のまま管理権限を切り替える。<br>狭幅・暗色で同じ所属のまま管理権限を切り替える。<br>通常幅・明色で同じ所属のまま管理権限を切り替える。<br>通常幅・暗色で同じ所属のまま管理権限を切り替える。 | [test_manage_admin_role](../../../tests/e2e/browser/test_admin_roles.py#L46) |
-| 履歴保存の説明が折り返しても、両ボタンとチェック欄が別々の行に収まる。 | — | [test_wrapped_history_label_keeps_action_rows](../../../tests/e2e/browser/test_api_docs.py#L178) |
-| OpenAPIの型からパス・クエリ・JSONを入力し、選択したキーでHTTPSの送料計算を実行する | — | [test_openapi_key_console](../../../tests/e2e/browser/test_api_docs.py#L213) |
-| 3種類のスキーマで5種類の色を区別し、ドラッグ選択からコピーしたJSONの書式と値を保つ。 | — | [test_schema_colors_and_native_copy](../../../tests/e2e/browser/test_api_docs.py#L617) |
+| 履歴保存の説明が折り返しても、両ボタンとチェック欄が別々の行に収まる。 | — | [test_wrapped_history_label_keeps_action_rows](../../../tests/e2e/browser/test_api_docs.py#L179) |
+| OpenAPIの型からパス・クエリ・JSONを入力し、選択したキーでHTTPSの送料計算を実行する | — | [test_openapi_key_console](../../../tests/e2e/browser/test_api_docs.py#L266) |
+| 3種類のスキーマで5種類の色を区別し、ドラッグ選択からコピーしたJSONの書式と値を保つ。 | — | [test_schema_colors_and_native_copy](../../../tests/e2e/browser/test_api_docs.py#L702) |
 | 送信前の要約が選択に追従し、PCとスマートフォンで読めて、取消は申請しない。 | — | [test_application_summary_tracks_choices](../../../tests/e2e/browser/test_application_summary.py#L17) |
 | 同じAPIでも、承認待ちと重ならない所属先・環境だけを選び、その組に申請する。 | — | [test_application_summary_distinguishes_projects](../../../tests/e2e/browser/test_application_summary.py#L128) |
 | 別の環境の同意を流用せず、選んだ環境の回答だけで一件を申請できる。 | 390px・明色で確認する。<br>390px・暗色で確認する。<br>通常幅・明色で確認する。<br>通常幅・暗色で確認する。 | [test_application_consent_is_isolated_by_environment](../../../tests/e2e/browser/test_application_summary.py#L227) |
@@ -1503,7 +1503,7 @@
 | 本人の取下げと、別の却下済み申請の引継ぎ・再同意・再提出を同じ一覧で確かめる。 | — | [test_request_demo_scenes](../../../tests/e2e/browser/test_request_demo_scenes.py#L105) |
 | 本人の申請で自動承認、商品共通の承認ルール、経路記録のない旧申請を区別する。 | — | [test_applicant_distinguishes_route_history](../../../tests/e2e/browser/test_request_route_history.py#L12) |
 | 本人の個人・プロジェクト申請だけに操作を出し、別の申請者の審査状況は読める。 | — | [test_only_applicant_sees_withdrawal](../../../tests/e2e/browser/test_request_withdraw_owner.py#L12) |
-| 手動審査の同じ申請ID・世代・環境を追い、承認した範囲だけを実行できることを確かめる。 | — | [test_manual_request_links_submission_review_and_invocation](../../../tests/e2e/browser/test_request_workflow_link.py#L13) |
+| 手動審査の同じ申請ID・世代・環境を追い、承認した範囲だけを実行できることを確かめる。 | — | [test_manual_request_links_submission_review_and_invocation](../../../tests/e2e/browser/test_request_workflow_link.py#L60) |
 | 利用者が承認待ちの申請を取り下げると画面に反映され、同じ環境に再申請できる。 | — | [test_withdraw_pending](../../../tests/e2e/browser/test_requirement_flows.py#L60) |
 | 提供者が入力を保持したまま形式を修正し、同じ利用者で再ログインして編集を再開できる。 | — | [test_editor_keeps_input_on_error_and_session_expiry](../../../tests/e2e/browser/test_requirement_flows.py#L103) |
 | 利用者が商品画面で旧版と新版の版番号、追加された操作と提供者の説明を確認できる。 | — | [test_release_history](../../../tests/e2e/browser/test_requirement_flows.py#L207) |

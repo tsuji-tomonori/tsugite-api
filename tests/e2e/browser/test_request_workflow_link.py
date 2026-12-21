@@ -1,16 +1,65 @@
 """同じ合成申請を利用者の申請、提供者の承認、利用者のAPI実行で照合する。"""
 
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
 from playwright.sync_api import expect
 
 from tests.e2e.browser.test_personal_review_board import open_review_board
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers, invocation_headers
 from tests.support.catalog_journey import navigate
+from tests.support.screenshots import capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 __all__ = ["portal_session"]
 
 
-def test_manual_request_links_submission_review_and_invocation(portal_session: PortalSession) -> None:
+VIEWS = (
+    pytest.param(
+        390,
+        "light",
+        id="mobile-light",
+        marks=pytest.mark.case_detail("幅390pxの明色で同じ利用申請を追跡する。"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="mobile-dark",
+        marks=pytest.mark.case_detail("幅390pxの暗色で同じ利用申請を追跡する。"),
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("幅1280pxの明色で同じ利用申請を追跡する。"),
+    ),
+    pytest.param(
+        1280,
+        "dark",
+        id="standard-dark",
+        marks=pytest.mark.case_detail("幅1280pxの暗色で同じ利用申請を追跡する。"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("幅1440pxの明色で同じ利用申請を追跡する。"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("幅1440pxの暗色で同じ利用申請を追跡する。"),
+    ),
+)
+assert tuple((case.id, *case.values) for case in VIEWS) == DEFAULT_CAPTURE_CASES
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_manual_request_links_submission_review_and_invocation(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
     """手動審査の同じ申請ID・世代・環境を追い、承認した範囲だけを実行できることを確かめる。"""
     api, page, capture = portal_session
     provider, user = (headers(api, role) for role in ("provider", "consumer"))
@@ -18,14 +67,68 @@ def test_manual_request_links_submission_review_and_invocation(portal_session: P
     resource, asset = publish(
         api, provider, {**FORM, "name": title, "offers": {"sandbox": {"route": "provider"}}}
     )
+    matching = "棚卸し 在庫差異"
+    unrelated = "配送追跡"
+    for slug, name in (("stock-diff", matching), ("shipping-trace", unrelated)):
+        spec = {
+            "openapi": "3.0.3",
+            "info": {"title": name, "version": "1.0"},
+            "paths": {"/shipments": {"get": {"responses": {"200": {"description": name}}}}},
+        }
+        publish(api, provider, {**FORM, "slug": slug, "name": name, "summary": name, "spec": spec})
+
+    page.set_viewport_size({"width": width, "height": 844})
     open_portal(api, page, "利用チーム")
+    page.get_by_role("combobox", name="表示モード").select_option(theme)
     navigate(page, "APIカタログ")
-    page.get_by_role("link", name=title, exact=True).press("Enter")
+    table = page.get_by_role("table", name="API一覧")
+    item_link = table.get_by_role("link", name=title, exact=True)
+    query = page.get_by_label("キーワードで検索")
+    expect(table.get_by_role("link", name=unrelated, exact=True)).to_be_visible()
+    expect(query).to_have_value("")
+    capture_scene(request.node, page, 438, 0, "consumer", query)
+    query.fill("在庫")
+    with page.expect_response(
+        lambda res: (
+            urlsplit(res.url).path == "/api/catalog-page"
+            and parse_qs(urlsplit(res.url).query).get("q") == ["在庫"]
+        )
+    ) as filtered:
+        query.press("Enter")
+    assert filtered.value.ok
+    assert {item["name"] for item in filtered.value.json()["items"]} == {title, matching}
+    expect(table.get_by_role("link", name=unrelated, exact=True)).to_have_count(0)
+    expect(table.get_by_role("link", name=matching, exact=True)).to_be_visible()
+    capture_scene(request.node, page, 438, 5.5, "consumer", item_link)
+    item_link.press("Enter")
+    expect(page.get_by_role("heading", name=title, level=1, exact=True)).to_be_visible()
+    spec = page.locator(".doc-operation").filter(has_text="GET /items")
+    expect(spec).to_be_visible()
+    if not spec.evaluate("el => el.open"):
+        spec.locator("summary").first.press("Enter")
+    expect(spec.get_by_role("button", name="認証して実行")).to_have_count(0)
     page.get_by_role("link", name="利用申請へ進む", exact=True).press("Enter")
-    page.get_by_label("利用目的").fill("架空の倉庫を棚卸し")
+    reason = page.get_by_label("利用目的")
+    target = page.locator("#grant-kind")
+    summary = page.get_by_role("complementary", name="申請内容の確認")
     page.locator("#project").select_option("finance")
-    page.locator("#grant-kind").select_option("project")
     page.locator("#environment").select_option("sandbox")
+    target.select_option("personal")
+    for field, expected in (
+        ("product", title),
+        ("project", "finance"),
+        ("target", "自分だけ"),
+        ("approval", "提供者が承認"),
+    ):
+        expect(summary.locator(f"#application-summary-{field}")).to_have_text(expected)
+    expect(reason).to_have_value("")
+    capture_scene(request.node, page, 438, 10, "consumer", target)
+    target.select_option("project")
+    expect(summary.locator("#application-summary-target")).to_have_text("プロジェクト全員")
+    reason.focus()
+    expect(reason).to_be_focused()
+    capture_scene(request.node, page, 438, 15.5, "consumer", reason)
+    reason.fill("架空の倉庫を棚卸し")
 
     base = str(api.base_url).rstrip("/")
     with page.expect_response(
@@ -37,9 +140,14 @@ def test_manual_request_links_submission_review_and_invocation(portal_session: P
     scope = (asset["id"], "finance", "sandbox")
     assert (pending["asset_id"], pending["project"], pending["environment"]) == scope
     assert pending["status"] == "pending"
+    assert submitted.value.request.post_data_json["personal"] is False
     listing = page.get_by_role("table", name="自分の申請", exact=True)
     row = listing.get_by_role("row").filter(has_text="架空の倉庫を棚卸し")
-    expect(row.get_by_text("承認待ち", exact=True)).to_be_visible()
+    status = row.get_by_text("承認待ち", exact=True)
+    expect(status).to_be_visible()
+    expect(row.locator(f'[id="reason-{pending["id"]}"]')).to_have_count(1)
+    expect(row.get_by_text("1/1段階　提供プロジェクトのメンバー", exact=True)).to_be_visible()
+    capture_scene(request.node, page, 438, 22, "consumer", status)
     expect(row.get_by_role("button", name="APIを開く")).to_have_count(0)
     path = "/api/invoke/stock-lookup/sandbox/finance/items"
     other_path = "/api/invoke/stock-lookup/production/finance/items"
