@@ -250,17 +250,17 @@ def test_browser_shards_are_required_before_acceptance():
     """ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。"""
     jobs = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())["jobs"]
     browser = jobs["browser"]
-    assert browser["strategy"]["matrix"]["shard"] == [0, 1, 2]
+    assert browser["strategy"]["matrix"]["shard"] == [0, 1, 2, 3]
     assert browser["timeout-minutes"] == 35
     assert any(
-        'ci_browser_shards --count 3 --index "$SHARD"' in step.get("run", "")
+        'ci_browser_shards --count 4 --index "$SHARD"' in step.get("run", "")
         for step in browser["steps"]
     )
     assert browser["strategy"]["fail-fast"] is False
     assert "browser" in jobs["test"]["needs"]
     steps = jobs["test"]["steps"]
     merge = next(
-        i for i, step in enumerate(steps) if "ci_browser_shards --count 3 --merge" in step.get("run", "")
+        i for i, step in enumerate(steps) if "ci_browser_shards --count 4 --merge" in step.get("run", "")
     )
     labels = next(i for i, step in enumerate(steps) if "--browser-report" in step.get("run", ""))
     acceptance = next(
