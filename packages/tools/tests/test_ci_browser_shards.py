@@ -75,28 +75,35 @@ def test_merge_preserves_all_nodes_arcs_and_evidence(tmp_path):
     assert (output / "shot-0.png").is_file() and (output / "shot-1.png").is_file()
 
 
-def test_three_shards_require_same_commit_and_keep_all_evidence(tmp_path):
-    """3分割でも全条件・全分岐・画面を合算し、3番目の欠落・異なるコミットを拒否する。"""
-    nodes = [*NODES, "test_c.py::test_three"]
+@pytest.mark.parametrize(
+    "count",
+    [
+        pytest.param(3, marks=pytest.mark.case_detail("3組の結果を合算して欠落を拒否する")),
+        pytest.param(4, marks=pytest.mark.case_detail("4組の結果を合算して欠落を拒否する")),
+    ],
+)
+def test_three_shards_require_same_commit_and_keep_all_evidence(tmp_path, count):
+    """3組と4組で全条件・全分岐・画面を合算し、最後の組の欠落・異なるコミットを拒否する。"""
+    nodes = [*NODES, "test_c.py::test_three", "test_d.py::test_four"]
     source, destination = tmp_path / "source", tmp_path / "out"
-    sample_shards(source, nodes, 3)
-    shards.merge_shards(source, destination, 3, COMMIT, expected=nodes)
+    sample_shards(source, nodes, count)
+    shards.merge_shards(source, destination, count, COMMIT, expected=nodes)
     assert shards.junit_nodes(ElementTree.parse(destination / shards.JUNIT).getroot()) == dict.fromkeys(
         nodes, 1
     )
     data = CoverageData(basename=str(destination / shards.PART))
     data.read()
-    assert set(data.arcs("app.py") or []) == {(1, 2), (2, 3), (3, 4)}
-    assert all((destination / f"shot-{index}.png").read_bytes() == b"image" for index in range(3))
-    manifest = source / "verify-browser-2" / shards.MANIFEST
+    assert set(data.arcs("app.py") or []) == {(index + 1, index + 2) for index in range(count)}
+    assert all((destination / f"shot-{index}.png").read_bytes() == b"image" for index in range(count))
+    manifest = source / f"verify-browser-{count - 1}" / shards.MANIFEST
     edited = json.loads(manifest.read_text())
     edited["commit"] = "wrong"
     manifest.write_text(json.dumps(edited))
     with pytest.raises(ValueError, match="コミット"):
-        shards.merge_shards(source, tmp_path / "foreign", 3, COMMIT, expected=nodes)
+        shards.merge_shards(source, tmp_path / "foreign", count, COMMIT, expected=nodes)
     manifest.unlink()
     with pytest.raises(FileNotFoundError):
-        shards.merge_shards(source, tmp_path / "missing", 3, COMMIT, expected=nodes)
+        shards.merge_shards(source, tmp_path / "missing", count, COMMIT, expected=nodes)
 
 
 def test_missing_or_duplicate_junit_is_rejected(tmp_path):

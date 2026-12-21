@@ -4,9 +4,10 @@ import os
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from playwright.sync_api import Locator, Route
+from playwright.sync_api import Locator, Request, Response, Route
 from pytest_given import scenario
 
 from tests.support.browser_time import expect_tokyo_time
@@ -15,7 +16,8 @@ from tests.support.catalog_journey import catalog_journey
 from tests.support.guide_pages import guide_page
 from tests.support.list_layout import visible_table_ratio
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 
 @pytest.fixture
@@ -1471,3 +1473,196 @@ def test_close_result_banner_keeps_draft(demo_url: str, request: pytest.FixtureR
         expect(profile.get_by_role("region", name="完了", exact=True)).to_contain_text("公開承認依頼")
         assert api.get(item, headers=owner).raise_for_status().json()["published"]
         browser.close()
+
+
+VIEWS = tuple(
+    pytest.param(
+        width,
+        theme,
+        id=variant,
+        marks=pytest.mark.case_detail(f"{width}pxの{theme}で相談から受付を確認する。"),
+    )
+    for variant, width, theme in DEFAULT_CAPTURE_CASES
+)
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_chapter03_chat_candidates_and_local_receipt(
+    tmp_path: Path, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """相談した本人の同じ応答に候補と未該当を示し、明示した問い合わせだけ受け付ける。"""
+    import httpx
+    from playwright.sync_api import expect, sync_playwright
+
+    from tests.e2e.browser.test_requirement_flows import publish
+    from tests.support.catalog import FORM, headers
+
+    assert width in (390, 1280, 1440)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("CHAT_")}
+    env.update(TSUGITE_DEMO="1", DATABASE_URL=f"sqlite:///{tmp_path / 'chat-demo.db'}")
+    env.pop("AWS_LAMBDA_FUNCTION_NAME", None)
+    with (
+        serve_portal(env) as url,
+        httpx.Client(base_url=url, trust_env=False) as api,
+        sync_playwright() as pw,
+    ):
+        owner, user = (headers(api, role) for role in ("provider", "consumer"))
+        names = ("合成倉庫在庫", "合成棚卸し在庫")
+        expected = {
+            publish(api, owner, {**FORM, "slug": slug, "name": name, "summary": summary})[1]["id"]
+            for slug, name, summary in (
+                ("scene-stock", names[0], "SKU別の倉庫在庫を確認します。"),
+                ("scene-stock-diff", names[1], "棚卸しと実際の在庫の差を確認します。"),
+            )
+        }
+        draft = (
+            api.post(
+                "/api/apis",
+                headers=owner,
+                json={
+                    **FORM,
+                    "slug": "scene-draft-stock",
+                    "name": "合成の未公開在庫",
+                    "summary": "在庫を確認する未公開原稿",
+                },
+            )
+            .raise_for_status()
+            .json()["id"]
+        )
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+        try:
+            page = browser.new_page(viewport={"width": width, "height": 900})
+            page.goto(url)
+            page.get_by_role("button", name="利用チーム", exact=True).click()
+            expect(page.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
+            page.get_by_label("表示モード", exact=True).select_option(theme)
+            expect(page.locator("html")).to_have_attribute("data-mode", theme)
+            page.get_by_role("link", name="チャットでAPIを探す").press("Enter")
+            expect(page.get_by_role("heading", level=1, name="チャット", exact=True)).to_be_visible()
+            history = page.get_by_role("log", name="会話")
+            question = page.get_by_label("質問", exact=True)
+            catalog_text, handoff_text = (
+                "在庫を確認できるAPIを探して",
+                "月面探査車の走行距離を取得できるAPIを探して",
+            )
+            expect(history).to_be_empty()
+            expect(question).to_have_value("")
+            expect(page.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
+            capture_scene(request.node, page, 437, 0, "consumer", question)
+
+            held: list[Route] = []
+            sent: list[dict[str, object]] = []
+
+            def observe(req: Request) -> None:
+                if req.method == "POST" and urlsplit(req.url).path == "/api/inquiries":
+                    sent.append(req.post_data_json)
+
+            def is_chat(response: Response, method: str) -> bool:
+                return response.request.method == method and urlsplit(response.url).path == "/api/chat"
+
+            def start(question_text: str) -> None:
+                question.fill(question_text)
+                page.get_by_role("button", name="送信", exact=True).press("Enter")
+
+            page.on("request", observe)
+            page.route("**/api/chat", lambda route: held.append(route), times=1)
+            start(catalog_text)
+            catalog = history.locator("article.chat-turn").filter(has_text=catalog_text)
+            pending = catalog.get_by_role("status")
+            expect(pending).to_have_text("回答を準備しています…")
+            assert len(held) == 1 and held[0].request.post_data_json["question"] == catalog_text
+            assert not sent
+            capture_scene(request.node, page, 437, 4, "consumer", pending)
+            capture_image(
+                request.node,
+                f"chapter03/{width}-{theme}",
+                page,
+                "chat-local-waiting",
+                "同じ相談の回答を準備中",
+            )
+
+            with page.expect_response(lambda r: is_chat(r, "GET")) as catalog_result:
+                with page.expect_response(lambda r: is_chat(r, "POST")) as accepted:
+                    held[0].continue_()
+                submitted = accepted.value
+                assert submitted.status == 202
+                catalog_id = submitted.json()["job_id"]
+                assert catalog_id == submitted.request.post_data_json["job_id"]
+            result = catalog_result.value
+            assert parse_qs(urlsplit(result.url).query)["job_id"] == [catalog_id]
+            answer = result.json()
+            assert answer["kind"] == "catalog" and {row["id"] for row in answer["products"]} == expected
+            candidates = catalog.locator('a[href^="#/api/"]')
+            expect(candidates).to_have_count(2)
+            for name in names:
+                expect(catalog.get_by_role("link", name=re.compile(name))).to_be_visible()
+            assert {row.get_attribute("href") for row in candidates.all()} == {
+                f"#/api/{key}" for key in expected
+            }
+            expect(catalog.locator(f'a[href="#/api/{draft}"]')).to_have_count(0)
+            expect(pending).to_have_count(0)
+            capture_scene(
+                request.node,
+                page,
+                437,
+                6,
+                "consumer",
+                catalog.get_by_role("link", name=re.compile(names[0])),
+            )
+            capture_image(
+                request.node,
+                f"chapter03/{width}-{theme}",
+                page,
+                "chat-local-candidates",
+                "同じ回答で比較できる公開2候補",
+            )
+
+            with page.expect_response(lambda r: is_chat(r, "GET")) as handoff_result:
+                with page.expect_response(lambda r: is_chat(r, "POST")) as handoff_accepted:
+                    start(handoff_text)
+                unmatched_id = handoff_accepted.value.json()["job_id"]
+                assert unmatched_id != catalog_id
+                assert unmatched_id == handoff_accepted.value.request.post_data_json["job_id"]
+            unmatched = handoff_result.value
+            assert parse_qs(urlsplit(unmatched.url).query)["job_id"] == [unmatched_id]
+            no_match = unmatched.json()
+            assert (
+                no_match["kind"] in {"empty", "outside"}
+                and not no_match["products"]
+                and not no_match["guides"]
+            )
+            turn = history.locator("article.chat-turn").filter(has_text=handoff_text)
+            handoff = turn.get_by_role("button", name="この質問を運営に送信", exact=True)
+            expect(handoff).to_be_visible()
+            expect(turn.locator(".chat-source")).to_have_count(0)
+            expect(candidates).to_have_count(2)
+            assert not sent and api.get("/api/inquiries", headers=user).raise_for_status().json() == []
+            capture_scene(request.node, page, 437, 11, "consumer", handoff)
+
+            with page.expect_response(
+                lambda r: r.request.method == "POST" and urlsplit(r.url).path == "/api/inquiries"
+            ) as accepted_inquiry:
+                handoff.press("Enter")
+            recorded = accepted_inquiry.value
+            receipt_id = recorded.json()["inquiry_id"]
+            assert receipt_id in (sent[0]["inquiry_id"], str(sent[0]["inquiry_id"]).replace("-", ""))
+            assert recorded.ok and len(sent) == 1 and sent[0]["question"] == handoff_text
+            receipt = turn.get_by_role("status")
+            expect(receipt).to_have_text(f"問い合わせを受け付けました。受付番号 {receipt_id}")
+            expect(handoff).to_have_count(0)
+            expect(candidates).to_have_count(2)
+            capture_scene(request.node, page, 437, 15, "consumer", receipt)
+            capture_image(
+                request.node,
+                f"chapter03/{width}-{theme}",
+                page,
+                "chat-local-receipt",
+                "本人の会話と同じ受付番号",
+            )
+            page.get_by_role("link", name="自分の問い合わせ", exact=True).click()
+            ticket = page.get_by_role("row").filter(has_text=handoff_text)
+            expect(ticket.get_by_role("rowheader", name=receipt_id, exact=True)).to_be_visible()
+            expect(ticket).to_have_count(1)
+            expect(ticket).to_contain_text("回答待ち")
+        finally:
+            browser.close()

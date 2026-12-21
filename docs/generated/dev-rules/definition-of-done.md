@@ -279,12 +279,12 @@
 | [パッケージの単体テストを実行](../../../.github/workflows/check.yml#L309) | 対象パッケージのテストを独立したジョブで実行し、JUnitとカバレッジを記録する。 | `needs.plan.outputs.packages != '[]'` |
 | [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L320) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.packages != '[]'` かつ `${{ !cancelled() }}` |
 | [task types](../../../.github/workflows/check.yml#L350) | 各配布単位と開発ツールのPyright・mypy型検査が成功する。 | `needs.plan.outputs.types == 'true'` |
-| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 3 --index "$SHARD"](../../../.github/workflows/check.yml#L372) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
+| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 4 --index "$SHARD"](../../../.github/workflows/check.yml#L372) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
 | [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L376) | 生のテスト証跡にも認証値を残さない。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` かつ `${{ !cancelled() }}` |
 | [task test:aws](../../../.github/workflows/check.yml#L422) | AWS上の連携をエミュレーターで検証する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only != 'true'` |
 | [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L425) | 画面だけの変更ではCognitoとの連携を確認する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only == 'true'` |
 | [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L428) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.aws == 'true'` かつ `${{ !cancelled() }}` |
-| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 3 --merge "$RUNNER_TEMP/verify-browser" --verify-collection](../../../.github/workflows/check.yml#L493) | 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
+| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 4 --merge "$RUNNER_TEMP/verify-browser" --verify-collection](../../../.github/workflows/check.yml#L493) | 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
 | [python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L496) | 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
 | [python3 -m tests.architecture.frontend.test_scene_coverage](../../../.github/workflows/check.yml#L499) | 業務デモの全場面と同じ版の試験結果を照合し、観点別の未確認箇所を残す。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
 | [python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L502) | 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
@@ -1352,7 +1352,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（231項目）
+### ブラウザーE2E（235項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1398,7 +1398,8 @@
 | 幅を切り替えても履歴から質問へ移り、回答の到着後も同じ位置と下書きを保つ。 | — | [test_chat_conversation_index](../../../tests/e2e/browser/test_chat_conversation_index.py#L12) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | 同一利用者の別タブでは履歴を共有し、独立したブラウザーコンテキストには持ち越さない。 | — | [test_console_history_stays_in_browser_context](../../../tests/e2e/browser/test_console_history_context.py#L34) |
-| 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L51) |
+| 短期Bearerの初期値・入力変更・上限を時間軸で区別し、確認だけでは発行しない。 | 通常幅の明色表示<br>タブレット幅の暗色表示<br>スマートフォン幅の明色表示<br>スマートフォン幅の暗色表示<br>狭いスマートフォン幅の暗色表示 | [test_bearer_validity_timeline](../../../tests/e2e/browser/test_credential_timeline.py#L53) |
+| 短期Bearerの期限を60分に保ち、更新開始だけ30分に変更して発行せずに戻る。 | — | [test_bearer_demo_refresh_before_issue](../../../tests/e2e/browser/test_credential_timeline.py#L159) |
 | ブラウザーで3方式を発行し、実時計で1分後に更新、シークレット変更・失効まで確認する | — | [test_credentials_console](../../../tests/e2e/browser/test_credentials_console.py#L34) |
 | 390pxでは選択したプロジェクトの状態と対象だけを横移動せずに確認できる。 | — | [test_filter_credentials_by_project](../../../tests/e2e/browser/test_credentials_console.py#L218) |
 | 通常幅の明色表示は従来の見出しを保ち、選択したプロジェクトの状態だけを表示する。 | — | [test_filter_credentials_by_project_desktop_light](../../../tests/e2e/browser/test_credentials_console.py#L223) |
@@ -1442,10 +1443,11 @@
 | キーは未選択で開き、宛先と重複を直す案内を読み、正しいポータルでだけ送信する。 | 狭幅の明色で送信前の案内を確認する。<br>狭幅の暗色で送信前の案内を確認する。<br>広幅の明色で送信前の案内を確認する。<br>広幅の暗色で送信前の案内を確認する。 | [test_manual_key_warns_before_sending](../../../tests/e2e/browser/test_manual_key_choice.py#L42) |
 | 名簿の次ページで件数にフォーカスし、ブラウザー保存領域を書き換えずに同じ条件と行へ戻る。 | — | [test_member_cursor_restores_row](../../../tests/e2e/browser/test_member_cursor_return.py#L25) |
 | 名簿に戻ったときの一時障害を区別し、再試行で同じ検索・ページ・行に復帰する。 | 390px・暗色で復帰する。<br>通常幅・明色で復帰する。 | [test_member_cursor_retries_return_without_losing_row](../../../tests/e2e/browser/test_member_cursor_return.py#L132) |
-| 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L20) |
-| 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L129) |
-| 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L210) |
-| 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L332) |
+| 管理者が招待時に氏名を入力し、本人の表示名とともに兼務先に表示して監査を確認する。 | — | [test_member_profile_management](../../../tests/e2e/browser/test_member_profile_console.py#L22) |
+| 管理者は名簿の一時障害後に同じ条件で一覧を読み直し、同じ内容で一度だけ招待できる。 | — | [test_member_directory_retry_keeps_search_and_invitation](../../../tests/e2e/browser/test_member_profile_console.py#L131) |
+| 招待のメールアドレスとプロフィールの氏名は必須で、本人・管理者の更新を読み戻せる。 | — | [test_invite_email_and_profile_edits](../../../tests/e2e/browser/test_member_profile_console.py#L212) |
+| 本人の名前のプレビューは幅と明暗に追従し、氏名のエラーから修正して保存できる。 | — | [test_profile_preview_keeps_edits](../../../tests/e2e/browser/test_member_profile_console.py#L334) |
+| 登録ユーザー一覧の追加入口から、メール・氏名・所属を指定した招待を一件だけ行う。 | — | [test_admin_invites_member_from_directory](../../../tests/e2e/browser/test_member_profile_console.py#L427) |
 | 削除対象・ログイン・既発行の個人トークンへの影響を確認し、取り消した利用者を残す。 | 狭幅の明色で削除を取り消す。<br>狭幅の暗色で削除を取り消す。<br>通常幅の明色で削除を取り消す。<br>通常幅の暗色で削除を取り消す。 | [test_member_removal_warns_about_issued_tokens](../../../tests/e2e/browser/test_member_removal_confirmation.py#L35) |
 | 本人に割り当てた雇用区分・役割だけが、別のセッションでも表示される。 | 狭幅・明色で本人の属性値と役割を確認する。<br>狭幅・暗色で本人の属性値と役割を確認する。<br>通常幅・明色で本人の属性値と役割を確認する。<br>通常幅・暗色で本人の属性値と役割を確認する。 | [test_metadata_assignment_console](../../../tests/e2e/browser/test_metadata_console.py#L42) |
 | 公開範囲を3通り切り替え、上長に表示する兼務先の名称・メンバー・操作を確認する。 | — | [test_metadata_supervisor_console](../../../tests/e2e/browser/test_metadata_console.py#L125) |
@@ -1463,18 +1465,19 @@
 | 別画面で判断が先に確定したとき、古い審査詳細から再度承認せず最新の判断を表示する。 | — | [test_stale_review_refreshes_the_task_board](../../../tests/e2e/browser/test_personal_review_board.py#L271) |
 | 同僚に引き継いだ申請は、変更前の画面で判断を確定せず、移管後の担当を示す。 | 狭幅の明色で担当変更後のタスクを確認する。<br>狭幅の暗色で担当変更後のタスクを確認する。<br>通常幅の明色で担当変更後のタスクを確認する。<br>通常幅の暗色で担当変更後のタスクを確認する。 | [test_review_handoff_refreshes_stale_detail](../../../tests/e2e/browser/test_personal_review_board.py#L375) |
 | 審査担当の役割が変わると、古い画面で判断を送っても審査待ちのまま表示を更新する。 | 狭幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>狭幅の暗色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の明色で審査担当の役割が変わった後のタスクを確認する。<br>通常幅の暗色で審査担当の役割が変わった後のタスクを確認する。 | [test_review_role_change_reloads_old_detail](../../../tests/e2e/browser/test_personal_review_board.py#L532) |
-| デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L29) |
-| ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L34) |
-| 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L166) |
-| 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L222) |
-| 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L276) |
-| 両テーマで表示・操作の役割と現行の継手マークを保ち、文字のコントラストと入力保持を確認する。 | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L426) |
-| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L597) |
-| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L795) |
-| 古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。 | — | [test_old_browser_session_requires_sign_in](../../../tests/e2e/browser/test_portal.py#L868) |
-| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L927) |
-| 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L1004) |
-| 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1270) |
+| デモの提供者と利用者が公開・申請・承認・実行・権限取消を画面で完了できる | — | [test_user_flow](../../../tests/e2e/browser/test_portal.py#L31) |
+| ログイン直後のチャットで商品と手順を調べ、運営への問い合わせを明示的に送信できる。 | — | [test_home_chat_and_inquiry](../../../tests/e2e/browser/test_portal.py#L36) |
+| 入力中の画面・API・手順の候補を開き、候補を選ばず検索しても関連記事を読める。 | — | [test_header_search_suggestions](../../../tests/e2e/browser/test_portal.py#L168) |
+| 利用者が問い合わせ画面から送信すると受付番号が表示され、再訪しても回答待ちの履歴を確認できる。 | — | [test_submit_from_inquiries](../../../tests/e2e/browser/test_portal.py#L224) |
+| 24業務・20拠点の公開480件を全件照合し、PC・スマートフォンの検索とページ送りを確認する | — | [test_large_catalog](../../../tests/e2e/browser/test_portal.py#L278) |
+| 両テーマで表示・操作の役割と現行の継手マークを保ち、文字のコントラストと入力保持を確認する。 | — | [test_console_visual_modes](../../../tests/e2e/browser/test_portal.py#L428) |
+| 3役で利用状況、ユーザー管理、名称で選んだ宛先への通知、ログ保存、掲載終了を確認する。 | — | [test_governance_console](../../../tests/e2e/browser/test_portal.py#L599) |
+| スマートフォンで本人確認すると別タブでもカタログを開け、ログアウトは両方に反映される。 | — | [test_portal_login_on_mobile](../../../tests/e2e/browser/test_portal.py#L797) |
+| 古い画面セッションが拒否されると保護された一覧を表示せず、再ログイン後に同じ一覧へ戻れる。 | — | [test_old_browser_session_requires_sign_in](../../../tests/e2e/browser/test_portal.py#L870) |
+| 登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。 | — | [test_mfa_registration_codes](../../../tests/e2e/browser/test_portal.py#L929) |
+| 商品利用状況の設定と、管理者・提供リーダーの集計、履歴を照合する。 | — | [test_catalog_interest_screen](../../../tests/e2e/browser/test_portal.py#L1006) |
+| 明暗で成功・エラーを読み分け、閉じても入力が残り、次の操作結果を表示できる。 | — | [test_close_result_banner_keeps_draft](../../../tests/e2e/browser/test_portal.py#L1272) |
+| 相談した本人の同じ応答に候補と未該当を示し、明示した問い合わせだけ受け付ける。 | — | [test_chapter03_chat_candidates_and_local_receipt](../../../tests/e2e/browser/test_portal.py#L1490) |
 | 1,000文字の説明で、プレビュー・保存後・再編集に表・リスト・タグ文字を残す。 | 狭幅の明色で説明の表・リスト・タグ文字を確認する。<br>狭幅の暗色で説明の表・リスト・タグ文字を確認する。<br>広幅の明色で説明の表・リスト・タグ文字を確認する。<br>広幅の暗色で説明の表・リスト・タグ文字を確認する。 | [test_product_description_literal_tag_round_trip](../../../tests/e2e/browser/test_product_description_literal_tag.py#L55) |
 | 形式違反と重複の識別名を直し、同じ提供者が再ログインした後に一度だけ保存する。 | 狭幅の明色表示で識別名の重複を訂正する<br>狭幅の暗色表示で識別名の重複を訂正する<br>通常幅の明色表示で識別名の重複を訂正する<br>通常幅の暗色表示で識別名の重複を訂正する | [test_product_identifier_retry](../../../tests/e2e/browser/test_product_identifier_retry.py#L44) |
 | 商品を公開し、利用者が商品詳細から利用申請できる | — | [test_publish_and_apply_from_product_page](../../../tests/e2e/browser/test_product_publication.py#L29) |
@@ -1549,6 +1552,7 @@
 | 提供者は目的と許可対象が異なる利用申請を取り違えず、元の列とカードに戻れる。 | 狭幅の明色で、目的と承認対象を照合する。<br>狭幅の暗色で、目的と承認対象を照合する。<br>通常幅の明色で、目的と承認対象を照合する。<br>通常幅の暗色で、目的と承認対象を照合する。 | [test_task_review_shows_requested_scope](../../../tests/e2e/browser/test_task_review_scope.py#L42) |
 | 明色で作業面・現在地・操作種別を区別し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_light](../../../tests/e2e/browser/test_theme_contract.py#L56) |
 | 暗色でも作業面・現在地・操作種別と操作順を維持し、文字コントラストを保つ。 | — | [test_portal_palette_separates_operation_states_dark](../../../tests/e2e/browser/test_theme_contract.py#L72) |
+| 同じ提供者が異なる受付3件を続けて判断し、別の完了カードから元のフォーカスに戻る。 | — | [test_three_reviews_by_keyboard](../../../tests/e2e/browser/test_three_keyboard_reviews.py#L16) |
 | 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L19) |
 | 不正なしきい値を項目の直下で直せるようにし、選んだ条件は有効な値でだけ1件保存する。 | 390pxの明色で下限を保存する。<br>390pxの暗色で上限を保存する。<br>通常幅の明色で上限を保存する。<br>通常幅の暗色で下限を保存する。 | [test_alert_threshold_recovery](../../../tests/e2e/browser/test_traffic_limits.py#L102) |
 | 提供者のUTC表示と、利用者本人の同じ429履歴に示す制限の違いを確認する。 | 390pxの明色でUTC期間と個別・共有の履歴を確認する。<br>390pxの暗色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の明色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の暗色でUTC期間と個別・共有の履歴を確認する。 | [test_alert_period_and_history_reason](../../../tests/e2e/browser/test_traffic_limits.py#L208) |
@@ -1619,21 +1623,21 @@
 | 収集順が変わっても重複や漏れなく分割し、同じファイルの条件を同じ組に置く。 | — | [test_partition_is_complete_stable_and_keeps_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L41) |
 | 各組が全収集結果と選択結果を保存し、担当外のテストを実行しない。 | — | [test_collection_records_all_nodes_and_runs_only_its_shard](../../../packages/tools/tests/test_ci_browser_shards.py#L49) |
 | 両組のJUnit・実行分岐・画面証跡を再実行せずに既存形式へ合算する。 | — | [test_merge_preserves_all_nodes_arcs_and_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L63) |
-| 3分割でも全条件・全分岐・画面を合算し、3番目の欠落・異なるコミットを拒否する。 | — | [test_three_shards_require_same_commit_and_keep_all_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L78) |
-| 収集済みの条件が欠落・重複しているJUnitを合格として集約しない。 | — | [test_missing_or_duplicate_junit_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L102) |
-| 組の欠落・異なる先端コミット・未収集の条件を拒否する。 | — | [test_missing_or_foreign_shard_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L119) |
-| 分岐のない計測・欠けた計測・異なる内容の同名画面証跡を拒否する。 | — | [test_coverage_and_artifact_collision_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L137) |
-| 分割実行でも既存のカバレッジ計測器とJUnit出力規約を使用する。 | — | [test_run_shard_uses_same_coverage_runner](../../../packages/tools/tests/test_ci_browser_shards.py#L158) |
-| 不正な分割数や番号を拒否し、正しい場合だけ同じ先端で実行または合算する。 | — | [test_cli_rejects_invalid_shards_and_dispatches](../../../packages/tools/tests/test_ci_browser_shards.py#L170) |
-| 誤った分割番号・分割数・重複収集・未識別JUnitを拒否する。 | — | [test_manifest_metadata_and_unidentified_junit_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L194) |
-| 件数順では同じ組になる長い二つのファイルを分け、全条件を一度ずつ割り当てる。 | — | [test_slowest_files_are_separated_without_losing_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L214) |
-| 新規ファイルと測定後に条件数が変わったファイルには現在の件数を使う。 | — | [test_unmeasured_files_use_the_current_condition_count](../../../packages/tools/tests/test_ci_browser_shards.py#L226) |
-| 識別子と件数が正しくてもスキップ・失敗・エラーは合算しない。 | — | [test_merge_rejects_failed_or_skipped_results](../../../packages/tools/tests/test_ci_browser_shards.py#L236) |
-| 参考値はすべて正とし、実行と合算の割当が異なるときは結果を拒否する。 | — | [test_timing_snapshot_cannot_exclude_files_or_change_the_merge_plan](../../../packages/tools/tests/test_ci_browser_shards.py#L250) |
-| 両組が同じテストを見落としても、独立して収集した一覧と照合して拒否する。 | — | [test_merge_requires_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L261) |
-| 全再利用・部分再利用と、定期／手動で再利用しない測定を区別する。 | すべての同一ツリー成果物があれば、測定を両方とも行わず再利用する。<br>通常層だけ再利用できれば、ブラウザーのみを測定する。<br>ブラウザーだけ再利用できれば、通常層のみを測定する。<br>再利用できる成果物がなければ、ブラウザーと通常層を測定する。<br>定期検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。<br>手動検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。 | [test_main_plan_separates_browser_and_preserves_fresh_nightly_measurement](../../../packages/tools/tests/test_ci_browser_shards.py#L337) |
-| 定期合算は予定された2組だけを受け付け、独立収集を比較対象に使う。 | — | [test_main_merge_dispatch_rejects_unexpected_set_and_uses_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L369) |
-| テストを実行せずに同じ設定で収集し、過去の名簿は使わない。 | — | [test_collect_nodes_records_complete_list_and_discards_manifest](../../../packages/tools/tests/test_ci_browser_shards.py#L395) |
+| 3組と4組で全条件・全分岐・画面を合算し、最後の組の欠落・異なるコミットを拒否する。 | 3組の結果を合算して欠落を拒否する<br>4組の結果を合算して欠落を拒否する | [test_three_shards_require_same_commit_and_keep_all_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L85) |
+| 収集済みの条件が欠落・重複しているJUnitを合格として集約しない。 | — | [test_missing_or_duplicate_junit_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L109) |
+| 組の欠落・異なる先端コミット・未収集の条件を拒否する。 | — | [test_missing_or_foreign_shard_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L126) |
+| 分岐のない計測・欠けた計測・異なる内容の同名画面証跡を拒否する。 | — | [test_coverage_and_artifact_collision_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L144) |
+| 分割実行でも既存のカバレッジ計測器とJUnit出力規約を使用する。 | — | [test_run_shard_uses_same_coverage_runner](../../../packages/tools/tests/test_ci_browser_shards.py#L165) |
+| 不正な分割数や番号を拒否し、正しい場合だけ同じ先端で実行または合算する。 | — | [test_cli_rejects_invalid_shards_and_dispatches](../../../packages/tools/tests/test_ci_browser_shards.py#L177) |
+| 誤った分割番号・分割数・重複収集・未識別JUnitを拒否する。 | — | [test_manifest_metadata_and_unidentified_junit_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L201) |
+| 件数順では同じ組になる長い二つのファイルを分け、全条件を一度ずつ割り当てる。 | — | [test_slowest_files_are_separated_without_losing_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L221) |
+| 新規ファイルと測定後に条件数が変わったファイルには現在の件数を使う。 | — | [test_unmeasured_files_use_the_current_condition_count](../../../packages/tools/tests/test_ci_browser_shards.py#L233) |
+| 識別子と件数が正しくてもスキップ・失敗・エラーは合算しない。 | — | [test_merge_rejects_failed_or_skipped_results](../../../packages/tools/tests/test_ci_browser_shards.py#L243) |
+| 参考値はすべて正とし、実行と合算の割当が異なるときは結果を拒否する。 | — | [test_timing_snapshot_cannot_exclude_files_or_change_the_merge_plan](../../../packages/tools/tests/test_ci_browser_shards.py#L257) |
+| 両組が同じテストを見落としても、独立して収集した一覧と照合して拒否する。 | — | [test_merge_requires_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L268) |
+| 全再利用・部分再利用と、定期／手動で再利用しない測定を区別する。 | すべての同一ツリー成果物があれば、測定を両方とも行わず再利用する。<br>通常層だけ再利用できれば、ブラウザーのみを測定する。<br>ブラウザーだけ再利用できれば、通常層のみを測定する。<br>再利用できる成果物がなければ、ブラウザーと通常層を測定する。<br>定期検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。<br>手動検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。 | [test_main_plan_separates_browser_and_preserves_fresh_nightly_measurement](../../../packages/tools/tests/test_ci_browser_shards.py#L344) |
+| 定期合算は予定された2組だけを受け付け、独立収集を比較対象に使う。 | — | [test_main_merge_dispatch_rejects_unexpected_set_and_uses_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L376) |
+| テストを実行せずに同じ設定で収集し、過去の名簿は使わない。 | — | [test_collect_nodes_records_complete_list_and_discards_manifest](../../../packages/tools/tests/test_ci_browser_shards.py#L402) |
 | ccacheの導入を実行する回数と、準備に失敗した場合の終了状態を検証する。 | ccacheがすでにあればAPTを呼ばず統計だけを初期化する。<br>初回成功時は索引更新と導入が各1回だけ実行される。<br>Microsoftの索引403は更新だけ再試行し、導入は1回だけ実行する。<br>再試行でも403なら導入・統計初期化・環境登録へ進まない。<br>無関係の索引エラーは再試行せず失敗を返す。<br>GitHub Actions以外では同じ索引403でも再試行しない。 | [test_ccache_preparation_uses_shared_apt_retry](../../../packages/tools/tests/test_ci_ccache.py#L87) |
 | GitHubの特定APT障害だけを一度再試行し、永続する失敗は終了コードに残す。 | 初回で導入できれば余分な再試行をしない。<br>APT配布元のHTTP 403を検出し、同じ引数で再試行する。<br>二度目も失敗した場合は二度目の終了コードを返す。<br>無関係の依存不足は最初のエラーを返す。<br>GitHub Actions以外では同じエラーでも再試行しない。<br>索引ではない配布物のHTTP 403は再試行しない。<br>他の配布先のHTTP 403ではインストールをやり直さない。 | [test_chromium_install_retries_only_hosted_apt_fetch_failure](../../../packages/tools/tests/test_ci_chromium_install.py#L92) |
 | PR・main・配備後確認のブラウザー準備が同じシステム依存導入手順を使う。 | — | [test_all_hosted_chromium_system_dependency_installs_use_the_retry_wrapper](../../../packages/tools/tests/test_ci_chromium_install.py#L131) |
