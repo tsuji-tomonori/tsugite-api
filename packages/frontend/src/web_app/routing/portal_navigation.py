@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlencode
 from apis import messages as messages_api
 from apis import session as session_api
 from js import window
-from runtime.portal_ui import ctx, route, viewer
+from runtime.portal_ui import ctx, discard_grant_comparison, route, viewer
 
 from routing.inventory_selection import enter_inventory_detail
 from routing.screen_registry import resolve
@@ -113,6 +113,8 @@ async def go(
 
 async def load(*, restore_history: bool = False) -> None:
     """現在のURLに対応する画面データを取得する。"""
+    discard_grant_comparison()
+    ctx.pop("managed_grants_needs_read", None)
     if not ctx["me"]:
         return
     ctx.pop("section_open", None)

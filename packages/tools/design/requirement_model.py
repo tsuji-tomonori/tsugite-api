@@ -7470,6 +7470,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         r"""提供者と担当リーダーが管理する同じ商品の利用権から、確認を経て選んだ一件だけが取消済みとなることを照合する。別環境と別担当の利用権は変わらない。呼び出しの拒否は既存試験で照合する。""",
                     ),
                     Observation(
+                        "実装検証",
+                        ("test_chapter14_paired_shared_grant_revocation",),
+                        r"""同一商品・本番環境の共有利用権を並べて対象を確認する。中止では両方を維持し、確定後は選んだ一件の状態・理由と次の呼び出しの拒否を照合する。隣のプロジェクトの状態や呼び出しは変わらない。""",
+                    ),
+                    Observation(
                         "Quint",
                         ("grants.lifecycleTest",),
                         r"""承認、掲載停止、権限取消の区別を実際の転送回数で照合する。""",
@@ -7483,11 +7488,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_managed_grant_revocation.py::test_managed_grant_revocation_confirmation` / `grant-confirm-before.png` / `grant-confirm-cancelled.png` / `grant-confirm-managed-after.png` / `grant-confirm-applicant-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark` `department-leader-mobile-light` `department-leader-wide-dark` `project-leader-mobile-dark` `project-leader-wide-light`
+- 受入テスト `tests/e2e/browser/test_chapter14_shared_grants.py::test_chapter14_paired_shared_grant_revocation` / `grant-pair-selected.png` / `grant-pair-confirmation.png` / `grant-pair-revoked.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `08-revoked.png`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_grant_history`""",
         rejected=r"""発行済みの認証情報が失効するまで呼び出しを許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-01 規則変更なし：提供者が同じ商品・環境の共有利用権を比較し、選んだ一件の対象と影響を確定前に確認する。確定後は同じ画面の結果と実際の呼び出しを照合し、取消の条件や転送判定は変更しない。
 
 - 2026-12-20 AC-01 規則変更なし：担当リーダーが確定した一件だけを取り消し、別環境と別担当の利用権が維持されることを既存の管理画面で照合する。
 

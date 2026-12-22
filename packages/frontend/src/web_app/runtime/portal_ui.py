@@ -113,10 +113,22 @@ def action(fn: Callable[..., Awaitable[None]], *args: Any) -> Callable[[Any], No
     return clicked
 
 
+def discard_grant_comparison() -> bool:
+    """通常の画面を変えず、開いている利用権の比較だけを破棄する。"""
+    ctx.pop("managed_grants_focus_return", None)
+    page = ctx.pop("managed_grants_compare", None)
+    if page is not None:
+        page.dispose()
+        return True
+    return bool(ctx.get("managed_grants_needs_read"))
+
+
 def expire_session(snapshot: Any) -> None:
     """再ログイン後に本人の入力だけを復元できるよう、現在の画面から利用者を外す。"""
     if ctx.get("editor_dirty") and snapshot and ctx.get("me"):
         ctx["editor_draft"] = (ctx["me"]["subject"], snapshot)
+    discard_grant_comparison()
+    ctx.pop("managed_grants_needs_read", None)
     ctx.update(me=None, badge=0, actionable=0)
     ctx.pop("keep_form", None)
     ctx.pop("nav_open", None)

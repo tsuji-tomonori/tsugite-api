@@ -1,0 +1,48 @@
+/* 提供者の共有利用権だけに適用し、従来の管理一覧には触れない。 */
+.managed-grants-pair {
+  display: grid;
+  gap: var(--action-gap);
+  align-items: start;
+}
+.managed-grants-pair > * {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.managed-grants-pair button[data-grant-selected="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.managed-grants-pair span[data-grant-selected="true"] { font-weight: 700; }
+.managed-grants-members {
+  display: grid;
+  gap: var(--action-gap);
+  padding-inline-start: 0;
+  list-style: none;
+}
+.managed-grants-members > li > button { inline-size: 100%; text-align: start; }
+.managed-grants-fields {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--action-gap);
+}
+.managed-grants-fields dd { margin-inline-start: 0; }
+.managed-grants-dialog {
+  box-sizing: border-box;
+  inline-size: min(38rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--surface-radius);
+}
+.managed-grants-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.managed-grants-dialog .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.managed-grants-dialog textarea { box-sizing: border-box; inline-size: 100%; }
+@media (min-width: 1100px) {
+  .managed-grants-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
+}
+@media (max-width: 1099px) {
+  .managed-grants-fields { grid-template-columns: minmax(0, 1fr); }
+}

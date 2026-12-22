@@ -11,6 +11,7 @@ from runtime.portal_ui import ctx
 
 from components.controls import btn, field
 from components.list_layout import result_table
+from components.managed_grants_pair import comparison_view
 
 
 async def load_grants(page: str) -> None:
@@ -21,6 +22,8 @@ async def load_grants(page: str) -> None:
 def grants_view() -> None:
     """個人用とプロジェクト用の利用権を区別して表示する。"""
     rows: list[dict[str, Any]] = ctx.get("managed_grants", [])
+    if comparison_view(rows):
+        return
     if not rows:
         t.p("取り消せる利用権限はありません。")
         return
