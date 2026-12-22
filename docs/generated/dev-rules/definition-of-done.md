@@ -922,7 +922,7 @@
 | 200/403/404を照合し、対象・競合・全影響・既存の確定処理の再判定を実HTTPで確認する。 | — | [test_workspace_lifecycle_preview_http](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L103) |
 | 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L169) |
 
-### フロントエンド（379項目）
+### フロントエンド（383項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -980,10 +980,14 @@
 | 項目ごとの全条件でテキスト・選択・複数行入力の必須属性と先頭ラベルを照合する。 | — | [test_model_input_label](../../../packages/frontend/tests/test_input_labels.py#L23) |
 | パスとクエリの必須指定を切り替え、列挙と自由入力の両方で実際の描画を確認する。 | — | [test_openapi_parameter_requirement](../../../packages/frontend/tests/test_input_labels.py#L48) |
 | 登録済みの編集画面で、保存に必要な全入力とグループに見出しと必須指定が付く。 | — | [test_editor_required_labels](../../../packages/frontend/tests/test_input_labels.py#L75) |
-| 応答を受け取れずに再送しても受付番号を再利用し、次の新規送信には別の番号を使う。 | — | [test_retry_reuses_pending_inquiry_id](../../../packages/frontend/tests/test_inquiry_form.py#L13) |
-| 短すぎる本文と文字数の上限を超えた本文は運営へ送信しない。 | — | [test_invalid_question_is_not_submitted](../../../packages/frontend/tests/test_inquiry_form.py#L50) |
-| 自分の履歴の2ページ目から送信すると、受付番号と先頭ページの新しい問い合わせが表示される。 | — | [test_inquiries_page_shows_receipt_and_latest_tickets](../../../packages/frontend/tests/test_inquiry_form.py#L63) |
-| 同じURLで待ち始めた古い応答や失敗後の一覧を再表示しない。 | — | [test_inquiry_view_discards_late_same_page_response](../../../packages/frontend/tests/test_inquiry_form.py#L116) |
+| 応答を受け取れずに再送しても受付番号を再利用し、次の新規送信には別の番号を使う。 | — | [test_retry_reuses_pending_inquiry_id](../../../packages/frontend/tests/test_inquiry_form.py#L14) |
+| 短すぎる本文と文字数の上限を超えた本文は運営へ送信しない。 | — | [test_invalid_question_is_not_submitted](../../../packages/frontend/tests/test_inquiry_form.py#L51) |
+| 自分の履歴の2ページ目から送信すると、受付番号と先頭ページの新しい問い合わせが表示される。 | — | [test_inquiries_page_shows_receipt_and_latest_tickets](../../../packages/frontend/tests/test_inquiry_form.py#L64) |
+| 同じURLで待ち始めた古い応答や失敗後の一覧を再表示しない。 | — | [test_inquiry_view_discards_late_same_page_response](../../../packages/frontend/tests/test_inquiry_form.py#L117) |
+| 表示対象とページを確定し、不正なページや権限外の指定を送信しない。 | 本人の表示位置をページ境界に補正する<br>全角のページ指定を採用しない<br>数値でないページ指定を採用しない<br>過大な桁数のページ指定を採用しない<br>運営あては従来の一覧位置から読み込む<br>管理者ではない利用者の運営あて指定を採用しない | [test_inquiry_view_page_and_scope](../../../packages/frontend/tests/test_inquiry_form.py#L228) |
+| 移動前の失敗を表示せず、現在の本人と役割の行だけを採用する。 | — | [test_inquiry_view_late_error_does_not_replace_another_page](../../../packages/frontend/tests/test_inquiry_form.py#L269) |
+| 本人の現在ページにある受付を開き、別ページや別役割へ移動したときはフォーカスを奪わない。 | — | [test_inquiry_view_selection_and_return_preserve_focus](../../../packages/frontend/tests/test_inquiry_form.py#L315) |
+| 回答の競合後、同じ受付の最新回答だけを確定済みと伝え、回答を再送しない。 | 同じ受付の確定回答を表示する<br>別の受付を既回答とみなさない<br>同じ受付が未回答なら競合を伝える<br>前の表示対象の結果では確定を伝えない | [test_inquiry_reply_conflict_only_acknowledges_current_receipt](../../../packages/frontend/tests/test_inquiry_form.py#L394) |
 | 別の応答、未選択の詳細、および表示範囲が変わった組み合わせを使わない。 | — | [test_inventory_pair_requires_current_page_and_scope](../../../packages/frontend/tests/test_inventory_selection.py#L9) |
 | 直接開いた詳細でも、本文の最初に閲覧可能な一覧へのリンクが一つ表示される。 | — | [test_detail_list_return](../../../packages/frontend/tests/test_list_return.py#L13) |
 | 新規登録ボタンだけが復帰時の起点となり、通常ボタンには位置を記録しない。 | — | [test_registration_heading_sets_list_return_target](../../../packages/frontend/tests/test_list_return.py#L64) |
