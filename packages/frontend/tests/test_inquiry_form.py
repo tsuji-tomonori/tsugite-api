@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Callable
 from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+from urllib.parse import urlencode
 
 import pytest
 
@@ -163,3 +164,266 @@ def test_inquiry_view_discards_late_same_page_response(
         assert actions.visible_inquiry_rows() is None
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize(
+    ("admin", "scope", "raw_offset", "server_incoming", "server_offset"),
+    [
+        pytest.param(
+            True,
+            "mine",
+            "39",
+            "false",
+            20,
+            id="mine-rounds-to-page",
+            marks=pytest.mark.case_detail("本人の表示位置をページ境界に補正する"),
+        ),
+        pytest.param(
+            True,
+            "mine",
+            "４０",
+            "false",
+            0,
+            id="non-ascii-offset",
+            marks=pytest.mark.case_detail("全角のページ指定を採用しない"),
+        ),
+        pytest.param(
+            True,
+            "mine",
+            "forty",
+            "false",
+            0,
+            id="non-numeric-offset",
+            marks=pytest.mark.case_detail("数値でないページ指定を採用しない"),
+        ),
+        pytest.param(
+            True,
+            "mine",
+            "999999999",
+            "false",
+            0,
+            id="oversized-offset",
+            marks=pytest.mark.case_detail("過大な桁数のページ指定を採用しない"),
+        ),
+        pytest.param(
+            True,
+            "incoming",
+            "60",
+            "true",
+            40,
+            id="legacy-incoming",
+            marks=pytest.mark.case_detail("運営あては従来の一覧位置から読み込む"),
+        ),
+        pytest.param(
+            False,
+            "incoming",
+            "60",
+            "false",
+            40,
+            id="non-admin-incoming",
+            marks=pytest.mark.case_detail("管理者ではない利用者の運営あて指定を採用しない"),
+        ),
+    ],
+)
+def test_inquiry_view_page_and_scope(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    admin: bool,
+    scope: str,
+    raw_offset: str,
+    server_incoming: str,
+    server_offset: int,
+) -> None:
+    """表示対象とページを確定し、不正なページや権限外の指定を送信しない。"""
+    actions = portal_module("actions.inquiries")
+    args = urlencode({"scope": scope, "offset": raw_offset})
+    monkeypatch.setattr(
+        actions.window, "location", SimpleNamespace(hash="#/inquiries?" + args), raising=False
+    )
+    actions.ctx.update(me={"subject": "synthetic-member", "admin": admin}, inquiry_offset=40)
+    request = AsyncMock(return_value=[])
+    monkeypatch.setattr(actions.messages_api, "inquiries", request)
+    asyncio.run(actions.load_inquiries("inquiries"))
+    request.assert_awaited_once_with(
+        {"incoming": server_incoming, "offset": server_offset, "numbered": "true"}
+    )
+    assert actions.visible_inquiry_rows() == []
+    route = AsyncMock()
+    reload_list = AsyncMock()
+    monkeypatch.setattr(actions, "go", route)
+    monkeypatch.setattr(actions, "load", reload_list)
+    is_incoming = server_incoming == "true"
+    asyncio.run(actions.inquiry_page(not is_incoming, 60))
+    route.assert_not_awaited()
+    reload_list.assert_not_awaited()
+    asyncio.run(actions.inquiry_page(is_incoming, 60))
+    if is_incoming:
+        assert actions.ctx["inquiry_offset"] == 60
+        reload_list.assert_awaited_once()
+        route.assert_not_awaited()
+    else:
+        route.assert_awaited_once_with("inquiries?scope=mine&offset=60")
+        reload_list.assert_not_awaited()
+
+
+def test_inquiry_view_late_error_does_not_replace_another_page(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """移動前の失敗を表示せず、現在の本人と役割の行だけを採用する。"""
+    actions = portal_module("actions.inquiries")
+    location = SimpleNamespace(hash="#/inquiries?scope=mine&offset=0")
+    monkeypatch.setattr(actions.window, "location", location, raising=False)
+    actions.ctx.update(me={"subject": "synthetic-member", "admin": False})
+    rows: list[dict[str, str | bool]] = [{"inquiry_id": "2" * 32, "own": True}]
+
+    async def exercise() -> None:
+        sent, release = asyncio.Event(), asyncio.Event()
+
+        async def fetch(params: dict[str, object]) -> list[dict[str, str | bool]]:
+            if params["offset"] == 0:
+                sent.set()
+                await release.wait()
+                raise actions.client.ResponseError("前のページは取得に失敗")
+            assert params["offset"] == 20
+            return rows
+
+        request = AsyncMock(side_effect=fetch)
+        monkeypatch.setattr(actions.messages_api, "inquiries", request)
+        old = asyncio.create_task(actions.load_inquiries("inquiries"))
+        await sent.wait()
+        try:
+            location.hash = "#/inquiries?scope=mine&offset=20"
+            await actions.load_inquiries("inquiries")
+            assert actions.visible_inquiry_rows() == rows
+        finally:
+            release.set()
+            await old
+        assert actions.visible_inquiry_rows() == rows
+        actions.ctx["me"] = {"subject": "synthetic-other", "admin": False}
+        assert actions.visible_inquiry_rows() is None
+        request.reset_mock()
+        actions.ctx["me"] = {"subject": "synthetic-member", "admin": "true"}
+        with pytest.raises(actions.client.InputError, match="表示対象を確認できません"):
+            await actions.load_inquiries("inquiries")
+        request.assert_not_awaited()
+        assert actions.visible_inquiry_rows() is None
+
+    asyncio.run(exercise())
+
+
+def test_inquiry_view_selection_and_return_preserve_focus(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """本人の現在ページにある受付を開き、別ページや別役割へ移動したときはフォーカスを奪わない。"""
+    actions = portal_module("actions.inquiries")
+    location = SimpleNamespace(hash="#/inquiries?scope=mine&offset=20")
+    monkeypatch.setattr(actions.window, "location", location, raising=False)
+    own_key, other_key, off_page = "1" * 32, "2" * 32, "3" * 32
+    rows = [{"inquiry_id": other_key, "own": False}, {"inquiry_id": own_key, "own": True}]
+    rows += [{"inquiry_id": f"{n:032x}", "own": True} for n in range(18)]
+    rows += [{"inquiry_id": off_page, "own": True}]
+    actions.ctx.update(
+        me={"subject": "synthetic-member", "admin": False}, inquiry_offset=20, inquiry_incoming=False
+    )
+    actions.ctx.update(inquiries=rows, inquiry_view=actions.inquiry_view_key())
+
+    async def navigate(path: str) -> None:
+        location.hash = "#/" + path
+        actions.ctx["inquiry_view"] = actions.inquiry_view_key()
+
+    go = AsyncMock(side_effect=navigate)
+    monkeypatch.setattr(actions, "go", go)
+    assert actions.own_inquiries_path(20, "不正な指定") == "inquiries?scope=mine&offset=20"
+    for offset, key in ((0, own_key), (20, other_key), (20, off_page), (20, "invalid")):
+        asyncio.run(actions.show_own_inquiry(offset, key))
+    asyncio.run(actions.return_to_own_inquiries(20, own_key))
+    go.assert_not_awaited()
+    asyncio.run(actions.show_own_inquiry(20, own_key))
+    go.assert_awaited_once_with(f"inquiries?scope=mine&offset=20&selected={own_key}")
+    assert actions.ctx.pop("navigation_focus") == "own-inquiry-detail"
+    asyncio.run(actions.return_to_own_inquiries(20, own_key))
+    go.assert_awaited_with("inquiries?scope=mine&offset=20")
+    assert actions.ctx.pop("navigation_focus") == "own-inquiry-row:" + own_key
+    actions.ctx["inquiry_incoming"] = True
+    assert actions.own_inquiry_row(own_key) is None
+    actions.ctx["inquiry_incoming"] = False
+    go.side_effect = lambda _path: setattr(location, "hash", "#/home")
+    asyncio.run(actions.show_own_inquiry(20, own_key))
+    assert "navigation_focus" not in actions.ctx
+
+
+@pytest.mark.parametrize(
+    ("returned_key", "answer", "is_current", "acknowledge"),
+    [
+        pytest.param(
+            "chosen",
+            "確定回答",
+            True,
+            True,
+            id="same-receipt-answered",
+            marks=pytest.mark.case_detail("同じ受付の確定回答を表示する"),
+        ),
+        pytest.param(
+            "another",
+            "別の回答",
+            True,
+            False,
+            id="different-receipt",
+            marks=pytest.mark.case_detail("別の受付を既回答とみなさない"),
+        ),
+        pytest.param(
+            "chosen",
+            None,
+            True,
+            False,
+            id="not-answered",
+            marks=pytest.mark.case_detail("同じ受付が未回答なら競合を伝える"),
+        ),
+        pytest.param(
+            "chosen",
+            "確定回答",
+            False,
+            False,
+            id="inactive-list",
+            marks=pytest.mark.case_detail("前の表示対象の結果では確定を伝えない"),
+        ),
+    ],
+)
+def test_inquiry_reply_conflict_only_acknowledges_current_receipt(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    returned_key: str,
+    answer: str | None,
+    is_current: bool,
+    acknowledge: bool,
+) -> None:
+    """回答の競合後、同じ受付の最新回答だけを確定済みと伝え、回答を再送しない。"""
+    actions = portal_module("actions.inquiries")
+    location = SimpleNamespace(hash="#/inquiries?scope=incoming")
+    monkeypatch.setattr(actions.window, "location", location, raising=False)
+    actions.ctx.update(me={"subject": "synthetic-admin", "admin": True}, inquiry_incoming=True)
+    error = actions.client.ResponseError("確定内容が競合しました", status=409)
+    submit = AsyncMock(side_effect=error)
+    monkeypatch.setattr(actions.messages_api, "reply", submit)
+    monkeypatch.setattr(actions, "value", lambda _name: "運営の合成回答")
+
+    async def reload() -> None:
+        actions.ctx.update(
+            inquiries=[{"inquiry_id": returned_key, "answer": answer}],
+            inquiry_view=actions.inquiry_view_key() if is_current else None,
+        )
+
+    refresh = AsyncMock(side_effect=reload)
+    monkeypatch.setattr(actions, "load", refresh)
+    if acknowledge:
+        asyncio.run(actions.reply_inquiry("chosen"))
+        assert actions.ctx["message"] == "すでに回答済みです。先に確定した回答を表示しました。"
+    else:
+        with pytest.raises(actions.client.ResponseError) as original:
+            asyncio.run(actions.reply_inquiry("chosen"))
+        assert original.value is error
+        assert actions.ctx.get("message") != "すでに回答済みです。先に確定した回答を表示しました。"
+    submit.assert_awaited_once_with("chosen", {"answer": "運営の合成回答"})
+    refresh.assert_awaited_once()
