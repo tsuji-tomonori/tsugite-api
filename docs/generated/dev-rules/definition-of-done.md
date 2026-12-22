@@ -922,7 +922,7 @@
 | 200/403/404を照合し、対象・競合・全影響・既存の確定処理の再判定を実HTTPで確認する。 | — | [test_workspace_lifecycle_preview_http](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L103) |
 | 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L169) |
 
-### フロントエンド（383項目）
+### フロントエンド（409項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -993,7 +993,33 @@
 | 新規登録ボタンだけが復帰時の起点となり、通常ボタンには位置を記録しない。 | — | [test_registration_heading_sets_list_return_target](../../../packages/frontend/tests/test_list_return.py#L64) |
 | 未登録・該当なしと一時障害・競合・権限喪失を区別し、以前の名簿を表示しない。 | — | [test_member_list_states](../../../packages/frontend/tests/test_list_return.py#L80) |
 | 名簿の取得に成功して同じ画面にいる場合だけ、新しい結果にフォーカスする。 | — | [test_member_page_focuses_current_results](../../../packages/frontend/tests/test_list_return.py#L118) |
+| 同名商品や別環境、個人を混ぜず、同じ商品・環境の共有だけをまとめる。 | — | [test_provider_group_uses_exact_product_and_environment](../../../packages/frontend/tests/test_managed_grant_group.py#L62) |
+| 旧一覧への切替が必要な欠落、矛盾、部分応答を見分ける。 | — | [test_provider_group_rejects_incomplete_or_ambiguous_inputs](../../../packages/frontend/tests/test_managed_grant_group.py#L99) |
+| 返信のどの対象項目も他の利用権に置き換えない。 | 別の共有利用権のIDを表示に採用しない。<br>別の商品を採用しない。<br>別のプロジェクトを採用しない。<br>別の提供環境を採用しない。<br>共有用と個人用を取り違えない。<br>承認済みを取消済みと表示しない。<br>更新前の版を採用しない。<br>数値形式の不一致を採用しない。 | [test_provider_receipt_requires_same_returned_right](../../../packages/frontend/tests/test_managed_grant_group.py#L165) |
+| 取消は送らず、正規の確定結果と最新一覧が揃う場合だけ同じ対象を一時表示する。 | — | [test_provider_review_confirms_once_and_keeps_only_authoritative_receipt](../../../packages/frontend/tests/test_managed_grant_group.py#L186) |
+| 権限・画面変更、取得失敗、同じ利用権が復活した場合に古い結果を表示しない。 | 再取得できなければ、取消後の一覧を表示しない。<br>同じ利用権がまだ一覧にあれば取消済みと表示しない。<br>別の提供者には前回の結果を引き継がない。<br>同じURLに戻っても開き直す前の結果を取り込まない。 | [test_provider_review_does_not_prepare_a_stale_receipt](../../../packages/frontend/tests/test_managed_grant_group.py#L245) |
+| 初回の正規確認から、既存経路と版で一つだけ確定し、同じ右側に結果を持つ。 | — | [test_grouped_grant_confirms_exact_shared_request_once](../../../packages/frontend/tests/test_managed_grant_review.py#L53) |
+| 閉じた確認とリーダー兼務では送らず、従来の一覧を書き換えない。 | — | [test_grouped_grant_declines_old_dialog_and_nonprovider](../../../packages/frontend/tests/test_managed_grant_review.py#L86) |
+| 管理対象の取得失敗を「共有なし」と扱わず、従来の一覧を保つ。 | — | [test_grouped_grant_keeps_ordinary_list_when_auxiliary_read_fails](../../../packages/frontend/tests/test_managed_grant_review.py#L103) |
+| 確定前に提供範囲が変われば手元の選択を捨て、APIへ送らない。 | — | [test_grouped_grant_does_not_send_after_provider_scope_changes](../../../packages/frontend/tests/test_managed_grant_review.py#L114) |
+| 応答・対象・版・権限が再確認できない条件を、成功表示と区別する。 | 送信後に応答が失われても、自動再送や取消済みの表示をしない。<br>違う利用権の応答を採用しない。<br>同じ共有利用権が再取得した一覧に残れば、一時結果を表示しない。<br>新しい一覧の読取失敗を空の一覧や取消成功と扱わない。<br>新しい対象の確認に失敗した場合は、今回取得できた通常一覧に戻す。<br>最後に提供範囲が変わった場合は、前回の一覧も結果も返さない。 | [test_grouped_grant_fails_closed_without_repeating_post](../../../packages/frontend/tests/test_managed_grant_review.py#L173) |
+| 通信待ちの二重確定も、同じ画面を開き直した後の旧応答も採用しない。 | — | [test_grouped_grant_ignores_pending_duplicate_and_older_view](../../../packages/frontend/tests/test_managed_grant_review.py#L206) |
+| 現画面で認証が失効したときは通常の失効処理へ伝え、送信しない。 | — | [test_grouped_grant_passes_current_session_expiry_to_existing_handler](../../../packages/frontend/tests/test_managed_grant_review.py#L240) |
+| 更新後の一覧が正しい形式でなければ結果を出さず、再取得だけを案内する。 | 照合に必要な利用権の識別子が空になっている。<br>再取得した利用権に対象環境の名前がない。<br>再取得した利用権の版番号が正しい整数でない。<br>再取得結果の個人利用者を一意に特定できない。 | [test_grouped_grant_does_not_show_receipt_with_invalid_refresh](../../../packages/frontend/tests/test_managed_grant_review.py#L287) |
+| 確定前に提供者情報を読み直せない場合は取消を送らず、状態を破棄する。 | — | [test_grouped_grant_skips_write_when_current_profile_cannot_be_read](../../../packages/frontend/tests/test_managed_grant_review.py#L307) |
+| 比較の開始時と確定直後のプロフィール取得失敗を、成功や空一覧とは扱わない。 | 比較を開く前の本人情報を取得できない。<br>確定後の本人情報を取得できない。 | [test_grouped_grant_never_reports_success_if_profile_read_fails](../../../packages/frontend/tests/test_managed_grant_review.py#L341) |
+| 比較取得の認証エラーは、現在の表示に属するときだけ通常の失効処理に渡す。 | 操作中の比較画面で提供者の認証が切れる。<br>画面移動の後で前の比較から認証エラーが返る。 | [test_grouped_grant_distinguishes_open_session_expiry_by_view](../../../packages/frontend/tests/test_managed_grant_review.py#L379) |
 | 同一商品の共有権と個人権を区別し、それぞれの識別子と版で取消を開始する。 | — | [test_managed_grant_rows](../../../packages/frontend/tests/test_managed_grants.py#L13) |
+| 通常の管理一覧と既存取消ボタンを維持し、単独提供者にだけ比較を表示する。 | — | [test_provider_comparison_entry_is_optional_on_ordinary_list](../../../packages/frontend/tests/test_managed_grants_pair.py#L86) |
+| 左右の対象は既存の共有行だけ。取消後は確認済みの対象と最新の別行を示す。 | — | [test_provider_comparison_detail_dialog_and_receipt_use_same_target](../../../packages/frontend/tests/test_managed_grants_pair.py#L108) |
+| 別のキーは奪わず、Escや戻るでは送信せず同じ対象・入力・フォーカスを保つ。 | — | [test_provider_native_dialog_cancels_normally_without_replacing_reason](../../../packages/frontend/tests/test_managed_grants_pair.py#L156) |
+| 理由がない確定は送らず、正規の理由で処理を始めると重ね操作を受け付けない。 | — | [test_provider_controls_lock_after_one_submit_and_ignore_repeated_event](../../../packages/frontend/tests/test_managed_grants_pair.py#L184) |
+| 結果と現在表示できる一覧を混同せず、操作後に対話欄を閉じる。 | 確認済みの結果のある比較を保持する。<br>取得済みの最新の通常一覧だけを表示する。<br>再読できない場合は既存一覧からの操作を止める。<br>送信の前で止めた場合はその違いを案内する。<br>同じ画面という前提を失った場合に確認を破棄する。 | [test_provider_renderer_distinguishes_revoke_results](../../../packages/frontend/tests/test_managed_grants_pair.py#L239) |
+| 履歴や失効前の呼出で、元のフォームや別画面の状態を変えない。 | — | [test_provider_navigation_drops_only_the_current_comparison](../../../packages/frontend/tests/test_managed_grants_pair.py#L268) |
+| 取得した一覧を照合できた場合だけ比較を描画し、通常の一覧に戻せる。 | — | [test_provider_opens_and_closes_only_current_optional_comparison](../../../packages/frontend/tests/test_managed_grants_pair.py#L288) |
+| 比較の準備段階で取得できない場合は、何も選ばず結果も作らない。 | 照合対象がない場合は元の一覧に戻る。<br>権限の読み直しが必要なら元の一覧から操作しない。 | [test_provider_comparison_falls_back_without_an_old_selection](../../../packages/frontend/tests/test_managed_grants_pair.py#L335) |
+| 確認後に画面を離れていた場合は別画面に結果もフォーカスも送り込まない。 | — | [test_provider_late_return_does_not_repaint_or_move_focus_in_another_view](../../../packages/frontend/tests/test_managed_grants_pair.py#L351) |
+| 確認後は同じ表示の結果を読み上げ、必要なときだけ再読ボタンへ戻す。 | — | [test_provider_confirmation_focuses_result_or_explicit_reload](../../../packages/frontend/tests/test_managed_grants_pair.py#L378) |
 | 管理者と提供者の通知先には登録された名称を表示し、送信には識別子を使う。 | — | [test_notification_recipient_dropdown_uses_display_names](../../../packages/frontend/tests/test_notification_recipients.py#L11) |
 | JSON Pointerを解決し、同名のパス共通パラメーターを操作側で上書きする | — | [test_operation_overrides_path_parameter_and_resolves_pointer](../../../packages/frontend/tests/test_openapi_fields.py#L9) |
 | 管理権限の変更を取り消せ、本人の剥奪時はカタログへ、他人の変更時は最新の一覧に戻る。 | — | [test_admin_role_changes_respect_confirmation_and_actor](../../../packages/frontend/tests/test_portal_access_boundaries.py#L13) |
@@ -1357,7 +1383,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（238項目）
+### ブラウザーE2E（239項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1400,6 +1426,7 @@
 | 提供一覧は320pxと390pxで検索・登録・70%以上の結果表を表示し、操作間隔も狭めない。 | — | [test_inventory_search_width_after_filter](../../../tests/e2e/browser/test_catalog_search_width.py#L71) |
 | 用途検索と直URLが同じ現在版・SKU仕様を示し、公開条件や履歴の開閉で変わらない。 | 幅390pxの明色で同じSKU仕様を読む。<br>幅390pxの暗色で同じSKU仕様を読む。<br>通常幅の明色で同じSKU仕様を読む。<br>通常幅の暗色で同じSKU仕様を読む。 | [test_catalog_sku_spec_matches_direct_current_version](../../../tests/e2e/browser/test_catalog_sku_version.py#L46) |
 | 承認待ち・利用中・該当なしを見分け、取得失敗では直前の状態を表示しない。 | 狭い暗色の比較表で商品名の下に表示する。<br>広い明色の一覧で行ごとの状態を区別する。 | [test_catalog_distinguishes_current_use](../../../tests/e2e/browser/test_catalog_use_status.py#L35) |
+| 同じ商品・環境でも選んだ共有利用権だけを、確認後に取り消す。 | 狭幅の明色で共有利用権の取消対象と結果を確認する。<br>狭幅の暗色で共有利用権の取消対象と結果を確認する。<br>標準幅の明色で共有利用権の取消対象と結果を確認する。<br>標準幅の暗色で共有利用権の取消対象と結果を確認する。<br>広幅の明色で共有利用権の取消対象と結果を確認する。<br>広幅の暗色で共有利用権の取消対象と結果を確認する。 | [test_chapter14_paired_shared_grant_revocation](../../../tests/e2e/browser/test_chapter14_shared_grants.py#L212) |
 | 幅を切り替えても履歴から質問へ移り、回答の到着後も同じ位置と下書きを保つ。 | — | [test_chat_conversation_index](../../../tests/e2e/browser/test_chat_conversation_index.py#L12) |
 | 利用者には招待の手順を出さず、管理者は同じ質問から手順と原本を読める。 | — | [test_chat_shows_guidance_for_current_role](../../../tests/e2e/browser/test_chat_role_guidance.py#L11) |
 | 同一利用者の別タブでは履歴を共有し、独立したブラウザーコンテキストには持ち越さない。 | — | [test_console_history_stays_in_browser_context](../../../tests/e2e/browser/test_console_history_context.py#L34) |

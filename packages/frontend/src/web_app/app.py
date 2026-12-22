@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from typing import Any
 
 from apis import client
 from apis import messages as messages_api
@@ -14,7 +15,7 @@ from routing.portal_navigation import before_unload, history_changed
 from routing.portal_navigation import load as load
 from runtime.portal_session import refresh_session
 from runtime.portal_shell import Portal, adapt_navigation
-from runtime.portal_ui import action, app, ctx, expire_session, render, run
+from runtime.portal_ui import action, app, ctx, discard_grant_comparison, expire_session, render, run
 
 
 async def poll_badge() -> None:
@@ -63,9 +64,29 @@ async def start() -> None:
         await refresh_session()
 
 
+def discard_hidden_comparison(event: Any) -> None:
+    """復元可能なタブを閉じる前に、現在の共有利用権の確認画面を破棄する。"""
+    if discard_grant_comparison():
+        ctx["managed_grants_restore"] = True
+
+
+def restore_hidden_comparison(event: Any) -> None:
+    """履歴キャッシュから戻るときは、以前の利用権を出さず通常の読取に戻る。"""
+    if ctx.pop("managed_grants_restore", False) and event.persisted:
+        action(history_changed)(event)
+
+
+def grant_history_departure(event: Any) -> None:
+    """共通の非同期履歴処理を待つ前に、開いている比較の世代を終了する。"""
+    discard_grant_comparison()
+
+
 app.page()(Portal)
 add_event_listener(window.matchMedia("(max-width: 780px)"), "change", adapt_navigation)
+add_event_listener(window, "popstate", grant_history_departure)
 add_event_listener(window, "popstate", action(history_changed))
+add_event_listener(window, "pagehide", discard_hidden_comparison)
+add_event_listener(window, "pageshow", restore_hidden_comparison)
 add_event_listener(window, "beforeunload", before_unload)
 render()
 asyncio.ensure_future(run(start))

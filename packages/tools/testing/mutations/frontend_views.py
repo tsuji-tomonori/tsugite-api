@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "managed-grant-receipt",
+        "照合できた共有利用権の取消結果を画面へ渡さない",
+        "packages/frontend/src/web_app/actions/managed_grant_review.py",
+        'return ReviewResult("confirmed", rows=latest, receipt=receipt)',
+        'return ReviewResult("unverified", rows=latest)',
+        "packages/frontend/tests/test_managed_grant_review.py::test_grouped_grant_confirms_exact_shared_request_once",
+        "managed-grant-confirmed-receipt",
+    ),
+    Mutation(
         "log-inquiry-summary",
         "本人ログを起点にした問い合わせから対象ログの要約だけを隠す",
         "packages/frontend/src/web_app/components/logs.py",
