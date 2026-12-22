@@ -9733,12 +9733,18 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_own_inquiry_receipt_status",),
                         r"""表示のみ：明暗と2つの画面幅で、一覧の状態・同じ受付番号の詳細へのキー操作・本人確認後に戻った一覧・第三者の非表示を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_own_inquiry_paired_view",),
+                        r"""表示のみ：狭い画面で詳細を専用表示し、広い画面で一覧と並べる。戻ると同じページの選択操作へフォーカスを戻し、古い応答や別ページの受付を表示しない。""",
+                    ),
                 ),
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `answered.png`
 
 - 受入テスト `tests/e2e/browser/test_inquiry_receipt_status.py::test_own_inquiry_receipt_status` / `inquiry-awaiting.png` / `inquiry-completed.png`
+- 受入テスト `tests/e2e/browser/test_own_inquiry_view.py::test_own_inquiry_paired_view` / `own-inquiry-paired-detail.png` / `own-inquiry-paired-return.png`　必須条件 `mobile-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_operations_inquiry_list_resolves_conflict` / `inquiry-list-pending.png` / `inquiry-list-busy.png` / `inquiry-list-conflict.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 
 - 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_requires_explicit_submission_and_private_reply`
@@ -9746,6 +9752,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/reply_to_inquiry_api_inquiries__inquiry_id__reply_put` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 ### 変更履歴
+
+- 2026-12-22 AC-02 規則変更なし：一覧内で同じ受付を開き、同じページと操作へ戻る。直リンクを先にたどれる順序、別ページに移った後の古い応答、問い合わせを操作しないことを検証する。
 
 - 2026-12-21 AC-01 規則変更なし：運営あて一覧で未回答と確認待ちを区別し、回答送信中の二重クリックと、別の管理者による確定を受けたときの最新表示を検証する。
 

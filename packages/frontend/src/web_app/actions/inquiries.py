@@ -2,18 +2,85 @@
 
 from __future__ import annotations
 
+from re import fullmatch
 from typing import Any
+from urllib.parse import urlencode
 
 from apis import client
 from apis import messages as messages_api
 from apis.messages import post_inquiry
+from js import window
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, route_params, value
 
 
+def own_inquiries_path(offset: int, selected: str = "") -> str:
+    """本人の一覧位置と選択中の受付をURLに保つ。"""
+    params = {"scope": "mine", "offset": str(offset)}
+    if selected and fullmatch(r"[0-9a-f]{32}", selected):
+        params["selected"] = selected
+    return "inquiries?" + urlencode(params)
+
+
+def inquiry_view_key() -> tuple[str, str, bool] | None:
+    """画面、本人、管理者権限が一致する場合にだけ応答を使う。"""
+    user = ctx.get("me") or {}
+    subject, admin = user.get("subject"), user.get("admin")
+    if not isinstance(subject, str) or not subject or not isinstance(admin, bool):
+        return None
+    return str(window.location.hash), subject, admin
+
+
+def visible_inquiry_rows() -> list[dict[str, Any]] | None:
+    """現在の画面に対応する取得済みの行を返す。"""
+    key = inquiry_view_key()
+    if key is not None and ctx.get("inquiry_view") == key:
+        return ctx.get("inquiries")
+    return None
+
+
+def own_inquiry_row(key: str) -> dict[str, Any] | None:
+    """現在の本人ページから選べる受付だけを取り出す。"""
+    if ctx.get("inquiry_incoming") or not fullmatch(r"[0-9a-f]{32}", key):
+        return None
+    return next(
+        (
+            row
+            for row in (visible_inquiry_rows() or [])[:20]
+            if row["inquiry_id"] == key and row.get("own")
+        ),
+        None,
+    )
+
+
+async def show_own_inquiry(offset: int, key: str) -> None:
+    """同じページにある本人の受付を開く。"""
+    if offset != ctx.get("inquiry_offset") or own_inquiry_row(key) is None:
+        return
+    path = own_inquiries_path(offset, key)
+    await go(path)
+    if str(window.location.hash) == "#/" + path and own_inquiry_row(key) is not None:
+        ctx["navigation_focus"] = "own-inquiry-detail"
+
+
+async def return_to_own_inquiries(offset: int, key: str) -> None:
+    """一覧の同じページと、残っている場合は元の選択操作へ戻る。"""
+    if route_params().get("selected") != key or own_inquiry_row(key) is None:
+        return
+    path = own_inquiries_path(offset)
+    await go(path)
+    if str(window.location.hash) == "#/" + path and own_inquiry_row(key) is not None:
+        ctx["navigation_focus"] = "own-inquiry-row:" + key
+
+
 async def inquiry_page(incoming: bool, offset: int) -> None:
-    """自分の履歴と受信一覧を切り替える。"""
-    ctx.update(inquiry_incoming=incoming, inquiry_offset=offset)
+    """現在表示中の対象のページを移動する。"""
+    if incoming != ctx.get("inquiry_incoming") or visible_inquiry_rows() is None:
+        return
+    if not incoming:
+        await go(own_inquiries_path(offset))
+        return
+    ctx["inquiry_offset"] = offset
     await load()
 
 
@@ -41,7 +108,8 @@ async def reply_inquiry(key: str) -> None:
         except client.ResponseError:
             raise error from None
         if not any(
-            row["inquiry_id"] == key and row["answer"] is not None for row in ctx.get("inquiries", ())
+            row["inquiry_id"] == key and row["answer"] is not None
+            for row in (visible_inquiry_rows() or ())
         ):
             raise
         ctx.update(message="すでに回答済みです。先に確定した回答を表示しました。", error=True)
@@ -51,15 +119,32 @@ async def reply_inquiry(key: str) -> None:
 
 async def load_inquiries(_page: str) -> None:
     """表示中の問い合わせ一覧を取得する。"""
-    scope = route_params().get("scope")
-    if scope in ("incoming", "mine") or "inquiry_incoming" not in ctx:
-        ctx["inquiry_incoming"] = scope != "mine" and bool((ctx.get("me") or {}).get("admin"))
-    params = {
-        "incoming": str(ctx.get("inquiry_incoming", False)).lower(),
-        "offset": ctx.get("inquiry_offset", 0),
-        "numbered": "true",
-    }
-    ctx["inquiries"] = await messages_api.inquiries(params)
+    args = route_params()
+    scope = args.get("scope")
+    view = inquiry_view_key()
+    ticket = object()
+    ctx["inquiry_load_ticket"] = ticket
+    ctx.pop("inquiry_view", None)
+    if view is None:
+        raise client.InputError("問い合わせの表示対象を確認できませんでした")
+    incoming = view[2] and (
+        scope == "incoming" or (scope != "mine" and ctx.get("inquiry_incoming", True))
+    )
+    offset = ctx.get("inquiry_offset", 0)
+    if scope == "mine":
+        raw = args.get("offset") or ""
+        offset = int(raw) if raw.isascii() and raw.isdecimal() and len(raw) <= 8 else 0
+        offset -= offset % 20
+    ctx.update(inquiry_incoming=incoming, inquiry_offset=offset)
+    params = {"incoming": str(incoming).lower(), "offset": offset, "numbered": "true"}
+    try:
+        rows = await messages_api.inquiries(params)
+    except client.ResponseError:
+        if ctx.get("inquiry_load_ticket") is not ticket or inquiry_view_key() != view:
+            return
+        raise
+    if ctx.get("inquiry_load_ticket") is ticket and inquiry_view_key() == view:
+        ctx.update(inquiries=rows, inquiry_view=view)
 
 
 async def change_scope() -> None:

@@ -63,10 +63,16 @@ def test_own_inquiry_receipt_status(portal_session: PortalSession, width: int, m
     target = row.get_by_role("link", name="問い合わせの詳細・受付番号 " + key, exact=True)
     expect(target, "[inquiry-receipt-link]").to_have_attribute("href", "#/tasks/INQ-" + key)
     region.focus()
-    for _ in range(2):
+    # 各受付のタスク直リンクが先で、一覧内表示はその次。追加操作で直リンクを飛ばさない。
+    for receipt_row in table.get_by_role("row").all()[1:]:
+        direct = receipt_row.get_by_role("link", name="問い合わせの詳細・受付番号")
+        inline = receipt_row.get_by_role("button", name="一覧内で表示・受付番号")
         page.keyboard.press("Tab")
+        expect(direct).to_be_focused()
         if target.evaluate("anchor => anchor === document.activeElement"):
             break
+        page.keyboard.press("Tab")
+        expect(inline).to_be_focused()
     expect(target).to_be_focused()
     capture(page, "inquiry-link-focus", "キーボードで確認する受付番号を選択")
     page.keyboard.press("Enter")
