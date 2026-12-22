@@ -44,7 +44,7 @@ async def open_dialog(data: SimpleNamespace) -> object:
     """合成した提供者が選んだ共有利用権から一つの確認を開く。"""
     assert await data.driver.open(data.rows) == "ready"
     state = data.driver.review
-    assert state.select(state.grants[0])
+    assert state.select_grant(state.grants[0])
     dialog = state.open()
     assert dialog is not None
     return dialog

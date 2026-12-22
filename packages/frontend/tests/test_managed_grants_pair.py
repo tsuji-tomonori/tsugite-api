@@ -119,7 +119,7 @@ def test_provider_comparison_detail_dialog_and_receipt_use_same_target(
         "widget/east/production",
         "widget/west/production",
     ]
-    page.select(view.grants[0], data.event)
+    page.select_grant(view.grants[0], data.event)
     assert data.nodes[data.pair._SELECTION].focus.called
     current = render(data.legacy.grants_view)[1]
     dialog = elements(current)["managed-grants-revoke-dialog"]
@@ -161,7 +161,7 @@ def test_provider_native_dialog_cancels_normally_without_replacing_reason(
     page, view = build_view(data)
     page.open_dialog(data.event)
     data.modal.showModal.assert_not_called()
-    page.select(view.grants[0], data.event)
+    page.select_grant(view.grants[0], data.event)
     page.open_dialog(data.event)
     assert data.modal.open and data.reason.value == ""
     data.reason.value = "合成理由"
@@ -187,7 +187,7 @@ def test_provider_controls_lock_after_one_submit_and_ignore_repeated_event(
     """理由がない確定は送らず、正規の理由で処理を始めると重ね操作を受け付けない。"""
     data = managed_comparison
     page, view = build_view(data)
-    page.select(view.grants[0], data.event)
+    page.select_grant(view.grants[0], data.event)
     page.open_dialog(data.event)
 
     async def flow() -> None:
@@ -242,7 +242,7 @@ def test_provider_renderer_distinguishes_revoke_results(
     """結果と現在表示できる一覧を混同せず、操作後に対話欄を閉じる。"""
     data = managed_comparison
     page, view = build_view(data)
-    page.select(view.grants[0], data.event)
+    page.select_grant(view.grants[0], data.event)
     page.open_dialog(data.event)
     fresh = [data.rows[1]] if status in ("confirmed", "unverified") else None
     monkeypatch.setattr(
@@ -272,7 +272,7 @@ def test_provider_navigation_drops_only_the_current_comparison(
     data = managed_comparison
     assert not data.runtime.discard_grant_comparison()
     page, view = build_view(data)
-    page.select(view.grants[0], data.event)
+    page.select_grant(view.grants[0], data.event)
     page.open_dialog(data.event)
     data.reason.value = "合成理由"
     data.runtime.ctx["other_screen_state"] = marker = object()
@@ -354,7 +354,7 @@ def test_provider_late_return_does_not_repaint_or_move_focus_in_another_view(
     """確認後に画面を離れていた場合は別画面に結果もフォーカスも送り込まない。"""
     data = managed_comparison
     page, view = build_view(data)
-    page.select(view.grants[0], data.event)
+    page.select_grant(view.grants[0], data.event)
     page.open_dialog(data.event)
     dialog = page.dialog
     assert dialog is not None
@@ -381,7 +381,7 @@ def test_provider_confirmation_focuses_result_or_explicit_reload(
     """確認後は同じ表示の結果を読み上げ、必要なときだけ再読ボタンへ戻す。"""
     data = managed_comparison
     page, view = build_view(data)
-    page.select(view.grants[0], data.event)
+    page.select_grant(view.grants[0], data.event)
     page.open_dialog(data.event)
     dialog = page.dialog
     assert dialog is not None

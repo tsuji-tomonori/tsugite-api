@@ -96,13 +96,13 @@ class ComparisonPage:
             if panel := document.getElementById(_COMPARISON):
                 panel.hidden = True
 
-    def select(self, grant: SharedGrant, event: Any) -> None:
+    def select_grant(self, grant: SharedGrant, event: Any) -> None:
         """取得済み一覧の選択を対象詳細に反映し、見出しへ移動する。"""
         if (
             not ctx["busy"]
             and self.scope() is not None
             and (review := self.comparison.review) is not None
-            and review.select(grant)
+            and review.select_grant(grant)
         ):
             render()
             _focus(_SELECTION)
@@ -299,7 +299,7 @@ def _choices(page: ComparisonPage, review: GrantReview) -> None:
                     with t.li():
                         _button(
                             grant.project_name,
-                            partial(page.select, grant),
+                            partial(page.select_grant, grant),
                             data_grant_row=grant.id,
                         )
     if not rendered:
@@ -320,7 +320,7 @@ def _members(page: ComparisonPage, review: GrantReview, selected: SharedGrant) -
                     if review.receipt is None or (not active and len(members) >= 2):
                         _button(
                             row.project_name,
-                            partial(page.select, row),
+                            partial(page.select_grant, row),
                             aria_pressed="true" if active else "false",
                             data_grant_selected="true" if active else "false",
                             data_grant_row=row.id,

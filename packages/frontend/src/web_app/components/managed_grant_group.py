@@ -193,7 +193,7 @@ class GrantReview:
         self._open = None
         self._pending = None
 
-    def select(self, grant: SharedGrant) -> bool:
+    def select_grant(self, grant: SharedGrant) -> bool:
         """取得済みで同一商品・環境の複数の共有行がある場合だけ、対象を選ぶ。"""
         if self._pending or grant not in self.grants or len(group_members(self.grants, grant.group)) < 2:
             return False

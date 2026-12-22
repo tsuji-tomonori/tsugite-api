@@ -190,7 +190,7 @@ def test_provider_review_confirms_once_and_keeps_only_authoritative_receipt(
     groups = portal_module("components.managed_grant_group")
     scope, paired, fresh = _group_fixture(groups)
     view = groups.GrantReview(scope, paired)
-    assert view.select(view.grants[0])
+    assert view.select_grant(view.grants[0])
     first = view.open()
     assert first is not None
     assert not view.begin(first, scope, "  ")
@@ -203,7 +203,7 @@ def test_provider_review_confirms_once_and_keeps_only_authoritative_receipt(
     assert not view.begin(dialog, scope, "取消理由")
     assert not view.cancel(dialog)
     assert not view.clear_selection()
-    assert not view.select(view.grants[1])
+    assert not view.select_grant(view.grants[1])
     assert view.waiting(dialog, scope)
     receipt = view.finish(dialog, scope, outcome(), fresh)
     assert receipt is not None
@@ -249,13 +249,13 @@ def test_provider_review_does_not_prepare_a_stale_receipt(
     groups = portal_module("components.managed_grant_group")
     scope, paired, fresh = _group_fixture(groups)
     view = groups.GrantReview(scope, paired)
-    assert view.select(view.grants[0])
+    assert view.select_grant(view.grants[0])
     dialog = view.open()
     assert dialog is not None and view.begin(dialog, scope, "取消理由")
     if mode == "left-and-returned":
         view.invalidate()
         new_view = groups.GrantReview(scope, paired)
-        assert new_view.select(new_view.grants[0])
+        assert new_view.select_grant(new_view.grants[0])
         assert new_view.finish(dialog, scope, outcome(), fresh) is None
     elif mode == "different-provider":
         scope = groups.provider_scope(provider(subject="another-provider"))
