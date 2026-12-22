@@ -212,6 +212,25 @@ MUTATIONS = (
         "header-guide-without-catalog",
     ),
     Mutation(
+        "own-inquiry-view",
+        "同じページの新しい一覧が表示された後で古い応答を採用する",
+        "packages/frontend/src/web_app/actions/inquiries.py",
+        '    if ctx.get("inquiry_load_ticket") is ticket and inquiry_view_key() == view:\n'
+        "        ctx.update(inquiries=rows, inquiry_view=view)",
+        "    if inquiry_view_key() == view:\n        ctx.update(inquiries=rows, inquiry_view=view)",
+        "packages/frontend/tests/test_inquiry_form.py::test_inquiry_view_discards_late_same_page_response",
+        "inquiry-late-same-page",
+    ),
+    Mutation(
+        "own-inquiry-view",
+        "本人一覧で受付を選んでも詳細を表示しない",
+        "packages/frontend/src/web_app/components/inquiries.py",
+        '    detail = own_inquiry_row(selected) if args.get("scope") == "mine" else None',
+        "    detail = None",
+        "tests/e2e/browser/test_own_inquiry_view.py::test_own_inquiry_paired_view[mobile-light]",
+        "own-inquiry-selected-detail",
+    ),
+    Mutation(
         "guide-preview-mode",
         "記事を開いたまま表示モードを変更しても別タブの表示版を更新しない",
         "packages/frontend/src/web_app/runtime/portal_shell.py",

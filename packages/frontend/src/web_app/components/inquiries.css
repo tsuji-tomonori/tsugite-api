@@ -1,0 +1,8 @@
+/* 狭い幅では選択した受付だけを表示し、広い幅では一覧と並べる。 */
+.own-inquiry-pair { display: grid; gap: var(--action-gap); }
+.own-inquiry-pair > * { min-inline-size: 0; overflow-wrap: anywhere; }
+.own-inquiry-list { display: none; }
+@media (min-width: 1100px) {
+  .own-inquiry-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .own-inquiry-list { display: block; }
+}

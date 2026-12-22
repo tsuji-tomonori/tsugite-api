@@ -254,7 +254,14 @@
   function focusNavigation(destination) {
     const selectors = {group: '#portal-nav .nav-item[aria-expanded="true"]',
       "list-results": ".content [data-list-results]"};
-    const target = document.querySelector(selectors[destination] || ".content h1");
+    if (destination.startsWith("own-inquiry-row:")) {
+      const id = destination.slice("own-inquiry-row:".length);
+      document.getElementById("own-inquiry-select-" + id)?.focus();
+      return;
+    }
+    const target = document.querySelector(
+      destination === "own-inquiry-detail" ? "#own-inquiry-detail" : selectors[destination] || ".content h1"
+    );
     if (!target) return;
     if (destination !== "group") target.tabIndex = -1;
     target.focus({preventScroll: destination !== "list-results"});

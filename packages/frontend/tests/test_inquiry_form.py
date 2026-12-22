@@ -71,7 +71,9 @@ def test_inquiries_page_shows_receipt_and_latest_tickets(
     from puepy.core import Tag
 
     screen = portal_module("components.inquiries")
-    screen.ctx.update(me={"admin": True}, inquiry_offset=20)
+    screen.ctx.update(me={"subject": "synthetic-admin", "admin": True}, inquiry_offset=20)
+    actions = portal_module("actions.inquiries")
+    monkeypatch.setattr(actions.window, "location", SimpleNamespace(hash="#/inquiries"), raising=False)
 
     class InquiryPage(Page):
         def populate(self) -> None:
@@ -93,7 +95,6 @@ def test_inquiries_page_shows_receipt_and_latest_tickets(
     creation = portal_module("pages.tasks.inquiry_create")
     form = render(creation.inquiry_create)[1]
     assert form.getElementsByTagName("textarea")
-    actions = portal_module("actions.inquiries")
     monkeypatch.setattr(actions, "go", actions.load_inquiries)
     question = "利用手順について"
     record = {"inquiry_id": "abc", "question": question, "answer": None}
@@ -110,3 +111,55 @@ def test_inquiries_page_shows_receipt_and_latest_tickets(
     screen.ctx["inquiry_incoming"] = True
     inbox = visible_text()
     assert "問い合わせを送信" not in inbox and "回答を送信" in inbox
+
+
+def test_inquiry_view_discards_late_same_page_response(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """同じURLで待ち始めた古い応答や失敗後の一覧を再表示しない。"""
+    actions = portal_module("actions.inquiries")
+    monkeypatch.setattr(
+        actions.window,
+        "location",
+        SimpleNamespace(hash="#/inquiries?scope=mine&offset=0"),
+        raising=False,
+    )
+    actions.ctx.update(me={"subject": "synthetic-member", "admin": False})
+    newest: list[dict[str, str | bool]] = [{"inquiry_id": "2" * 32, "own": True}]
+    old: list[dict[str, str | bool]] = [{"inquiry_id": "1" * 32, "own": True}]
+
+    async def exercise() -> None:
+        started, released = asyncio.Event(), asyncio.Event()
+
+        async def stale() -> list[dict[str, str | bool]]:
+            started.set()
+            await released.wait()
+            return old
+
+        async def response(_params: object) -> list[dict[str, str | bool]]:
+            if not started.is_set():
+                return await stale()
+            return newest
+
+        monkeypatch.setattr(actions.messages_api, "inquiries", response)
+        first = asyncio.create_task(actions.load_inquiries("inquiries"))
+        await started.wait()
+        try:
+            await actions.load_inquiries("inquiries")
+            assert actions.visible_inquiry_rows() == newest
+        finally:
+            released.set()
+            await first
+        assert actions.visible_inquiry_rows() == newest, "[inquiry-late-same-page]"
+        monkeypatch.setattr(
+            actions.messages_api,
+            "inquiries",
+            AsyncMock(side_effect=actions.client.ResponseError("取得失敗")),
+        )
+        with pytest.raises(actions.client.ResponseError, match="取得失敗"):
+            await actions.load_inquiries("inquiries")
+        assert actions.visible_inquiry_rows() is None
+        actions.ctx["me"] = {}
+        assert actions.visible_inquiry_rows() is None
+
+    asyncio.run(exercise())
