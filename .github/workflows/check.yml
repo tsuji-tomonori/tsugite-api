@@ -370,7 +370,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
       # 実行準備
-      - run: bash packages/tools/ci/retry_microsoft_apt.sh uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+      - run: uv run --locked --all-packages python -m packages.tools.ci.install_hosted_chromium
       # 実行準備
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       #: ブラウザーの操作結果と画面証跡を記録する。

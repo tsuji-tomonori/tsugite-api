@@ -1971,6 +1971,14 @@
 | ネストした定義と設定値を同じ行に掲載し、同じ英文を一度だけ翻訳して説明の変更分を更新する。 | — | [test_schema_translation_delta](../../../packages/tools/tests/test_infrastructure_docs.py#L97) |
 | 東京用の索引でスキーマを解決し、取得済みの配布物を検証して再利用する。 | — | [test_region_schemas_and_verified_download](../../../packages/tools/tests/test_infrastructure_docs.py#L170) |
 | AWS CDKの同一リソースに属する説明だけを補い、明記された候補と制約を保つ。 | — | [test_documentation_fills_missing_nested_descriptions](../../../packages/tools/tests/test_infrastructure_docs.py#L192) |
+| 正式イメージの通常の Ubuntu 配布先と優先順付きの公式ミラーを受け入れる。 | — | [test_hosted_chromium_accepts_original_ubuntu_mirrors](../../../packages/tools/tests/test_install_hosted_chromium.py#L31) |
+| 配布区分・署名が異なる源や公式を装った別ドメインは APT へ渡さない。 | 既定のMicrosoftソースを含めない。<br>Ubuntuを装ったホスト名は拒否する。<br>セキュリティ更新の代わりに別区分を選ばない。<br>既存の必須コンポーネントを省かない。<br>指定のUbuntu公式キー以外を認めない。<br>署名を信頼済み扱いにする設定は拒否する。 | [test_hosted_chromium_refuses_unsupported_apt_sources](../../../packages/tools/tests/test_install_hosted_chromium.py#L87) |
+| ミラー一覧の途中に署名元とは無関係なホストがあれば拒否する。 | — | [test_hosted_chromium_refuses_non_ubuntu_mirror_in_original_list](../../../packages/tools/tests/test_install_hosted_chromium.py#L93) |
+| 導入と非特権の依存再検査が同じ専用索引を使い、各段階の失敗をそのまま返す。 | 成功時に公式依存と同じブラウザーをすべて確認する。<br>署名付き索引の取得失敗を成功扱いしない。<br>Ubuntu公式パッケージを取得できなければ停止する。<br>ブラウザー取得失敗は既定ブラウザーで代用しない。<br>依存再検査のコマンド失敗を成功扱いしない。<br>終了コード0でもInstが示す未導入依存を拒否する。 | [test_hosted_chromium_propagates_every_install_failure](../../../packages/tools/tests/test_install_hosted_chromium.py#L147) |
+| 環境変数による別の APT 設定を特権・非特権どちらの導入処理にも通さない。 | — | [test_hosted_chromium_refuses_environment_apt_config](../../../packages/tools/tests/test_install_hosted_chromium.py#L221) |
+| Ubuntu の準備を変更しても、2分割とテスト・証跡の手順はそのまま実行する。 | — | [test_hosted_chromium_scopes_only_verify_browser_shards](../../../packages/tools/tests/test_install_hosted_chromium.py#L233) |
+| GitHub Actions 以外ではシステムの変更に進まない。 | — | [test_hosted_chromium_never_installs_on_a_non_ci_machine](../../../packages/tools/tests/test_install_hosted_chromium.py#L255) |
+| 公式のブラウザー分割以外では Ubuntu のソースを読む前に拒否する。 | 同じActionsでも自己管理runnerは使わない。<br>runnerの提供元が分からなければ停止する。<br>別ジョブに候補の特権処理を広げない。 | [test_hosted_chromium_limits_install_to_official_verify_browser](../../../packages/tools/tests/test_install_hosted_chromium.py#L285) |
 | 直接変更とマージを一度ずつ数え、変更した条件と削除直前に読めた原本を表示する。 | — | [test_first_parent_changes_and_deleted_requirement](../../../packages/tools/tests/test_integration_history.py#L28) |
 | 識別子導入前の原本を区別し、履歴を途中まで取得した作業ツリーで全件とは判定しない。 | — | [test_pre_identifier_and_incomplete_checkout](../../../packages/tools/tests/test_integration_history.py#L57) |
 | 固定AC導入後の業務実装変更だけを更新漏れとし、コメント変更は除外する。 | — | [test_semantic_runtime_change_without_requirement_is_unresolved](../../../packages/tools/tests/test_integration_history.py#L77) |
