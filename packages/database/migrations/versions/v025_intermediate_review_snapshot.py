@@ -30,8 +30,10 @@ def downgrade() -> None:
     if not columns:
         return
     model = sa.table("audit_events", *columns)
-    query = sa.select(sa.literal(1)).select_from(model).where(
-        sa.or_(*(column.is_not(None) for column in columns))
+    query = (
+        sa.select(sa.literal(1))
+        .select_from(model)
+        .where(sa.or_(*(column.is_not(None) for column in columns)))
     )
     if conn.scalar(query.limit(1)) is not None:
         raise RuntimeError("途中承認の記録があるため、この移行は取り消せません。")

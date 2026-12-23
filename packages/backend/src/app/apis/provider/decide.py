@@ -71,7 +71,14 @@ def decide(
             "review_next_stage": row.stage,
         }
     event(
-        db, request, actor, asset, audit_action, project, environment, data.reason,
+        db,
+        request,
+        actor,
+        asset,
+        audit_action,
+        project,
+        environment,
+        data.reason,
         event_id=task_id,
         review_snapshot=snapshot,
     )

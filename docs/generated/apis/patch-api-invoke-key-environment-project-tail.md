@@ -89,8 +89,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [resolve:82](../../../packages/backend/src/app/core/access_token.py#L82) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [check_operation:67](../../../packages/backend/src/app/core/credential_policy.py#L67) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [invocation_asset:56](../../../packages/backend/src/app/apis/consumer/gateway.py#L56) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:17](../../../packages/backend/src/app/core/catalog.py#L17) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:26](../../../packages/backend/src/app/core/catalog.py#L26) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [check_operation:90](../../../packages/backend/src/app/core/credential_policy.py#L90) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |

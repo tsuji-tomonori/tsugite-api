@@ -290,6 +290,8 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
             classes=button_classes("view"),
             on_click=lambda event: download_spec(a),
         )
+        if a["published"]:
+            link("提供元に問い合わせる", "provider-inquiries/create/" + a["id"], button=True)
 
 
 def detail_page() -> None:
@@ -447,8 +449,6 @@ def detail_body(a: dict[str, Any]) -> None:
         )
         operation_views.provider_view(a, ctx, field, btn, load)
         limits_form(a)
-    if a["published"]:
-        link("提供元に問い合わせる", "provider-inquiries/create/" + a["id"], button=True)
     docs_actions(a, ctx["me"], ctx.get("rights", []))
     for row in ctx.get("rights", []):
         with t.div(classes="grant-status"):

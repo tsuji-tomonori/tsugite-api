@@ -6,7 +6,7 @@ from packages.tools.design.effects import SourceIndex
 from packages.tools.design.generate import catalog
 from packages.tools.design.manual_usage import ORIGIN, required_prefix
 from packages.tools.design.screen_usage import ScreenCalls, screen_usage
-from packages.tools.design.workspace_usage import ADMIN, LEAD
+from packages.tools.design.workspace_usage import ADMIN, LEAD, ROLES
 
 
 def test_workspace_actions_and_manual_destinations():
@@ -20,9 +20,12 @@ def test_workspace_actions_and_manual_destinations():
     metrics = ("/api/metrics", "GET")
     summaries = ("/api/workspace/unit-summaries", "GET")
     preview = (unit + "/lifecycle-preview", "GET")
+    count = ("/api/dashboard/active-entitlements", "GET")
     for root in ("departments", "projects"):
-        assert calls[root] == {load, summaries}
+        assert calls[root] == ({load, summaries, count} if root == "projects" else {load, summaries})
         assert roles[root, summaries] == {ADMIN}
+        if root == "projects":
+            assert roles[root, count] == set(ROLES)
         for page in (root + "/create", root + "/edit/"):
             assert calls[page] == {load, save}
             assert roles[page, save] == {ADMIN}
@@ -35,6 +38,9 @@ def test_workspace_actions_and_manual_destinations():
         assert calls[member] == {load, ("/api/members", "GET"), ("/api/workspace/memberships", "PUT")}
         detail = root + "/"
         assert roles[detail, summaries] == {ADMIN}  # 同じ接頭辞のページ送り
+        assert (count in calls[detail]) == (root == "projects")
+        if root == "projects":
+            assert roles[detail, count] == set(ROLES)
         for op in (
             preview,
             (unit, "DELETE"),
@@ -43,7 +49,7 @@ def test_workspace_actions_and_manual_destinations():
         ):
             assert roles[detail, op] == {ADMIN}
         assert roles[detail, (unit + "/state", "PUT")] == {ADMIN, LEAD}
-    assert not {usage, summaries, preview} & calls["attributes/"]
+    assert not {usage, summaries, preview, count} & calls["attributes/"]
     assert calls["workspace"] == {load, summaries}
     assert roles["workspace", summaries] == {ADMIN}
     assert all(metrics not in calls[name] for name in ("departments", "departments/", "workspace"))

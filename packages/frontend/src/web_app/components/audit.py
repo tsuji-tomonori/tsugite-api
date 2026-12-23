@@ -59,9 +59,7 @@ def audit_view() -> None:
     if notice := download_notice(ctx.get("audit_download_notice"), audit_export_selection()):
         entry = audit_return_selection()
         access = (
-            download_notice(
-                ctx.get("access_download_notice"), (entry.reader, entry.period, entry.trace)
-            )
+            download_notice(ctx.get("access_download_notice"), (entry.reader, entry.period, entry.trace))
             if entry is not None
             else ""
         )

@@ -176,7 +176,12 @@ def test_audit_detail_only_links_an_approval_within_current_business_scope(porta
             )
         )
     assert proof(portal, "visible-synthetic-call", lead) == (1, "manual", None, None)
-    assert proof(portal, "visible-synthetic-call", auditor) == (1, "manual", "external-approval-id", None)
+    assert proof(portal, "visible-synthetic-call", auditor) == (
+        1,
+        "manual",
+        "external-approval-id",
+        None,
+    )
     assert (
         portal.get("/api/audit", params={"request_id": "external-approval-id"}, headers=lead)
         .raise_for_status()

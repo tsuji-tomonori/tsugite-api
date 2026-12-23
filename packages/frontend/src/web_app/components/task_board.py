@@ -170,8 +170,6 @@ def task_board() -> None:
     if board.get("selected"):
         task_detail_page()
         return
-    if (ctx.get("me") or {}).get("owners"):
-        link("提供元への問い合わせ：自分の担当のみ", "provider-inquiries?scope=assigned", button=True)
     board_list(board)
 
 
@@ -258,6 +256,12 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                 if ctx.get("task_from_notifications"):
                     t.a("通知一覧に戻る", href="#/notifications")
                 btn("再読み込み", fetch_board, board["offsets"], intent="view")
+                if (ctx.get("me") or {}).get("owners"):
+                    link(
+                        "提供元への問い合わせ：自分の担当のみ",
+                        "provider-inquiries?scope=assigned",
+                        button=True,
+                    )
         t.p("状態で絞り込み（このページの件数）", id="task-filter-label", classes="task-filter-label")
         with t.div(role="group", aria_labelledby="task-filter-label", classes="task-filters"):
             for label in ("すべて", *counts):

@@ -102,7 +102,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [preview_settings:377](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L377) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [preview_settings:386](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L386) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [preview_assets:331](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L331) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [existing_destination:144](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L144) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [preview_settings:392](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L392) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [preview_assets:328](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L328) |

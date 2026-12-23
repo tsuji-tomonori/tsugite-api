@@ -123,7 +123,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [migrate_references:169](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L169) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | U | 認証情報を利用するプロジェクトを設定 | project に代入 | [migrate_references:172](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L172) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [asset_references:99](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L99) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [asset_references:105](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L105) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 提供プロジェクトの識別子を設定 | owner に代入 | [asset_references:109](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L109) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 公開範囲と承認条件（JSON）を設定 | policy に代入 | [asset_references:116](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L116) |

@@ -306,12 +306,17 @@ class LifecyclePreview:
             asyncio.ensure_future(run(execute))
 
         t.button(
-            "プロジェクトを移管", id=trigger_id, type="button",
-            classes=button_classes("danger"), on_click=open_confirmation,
+            "プロジェクトを移管",
+            id=trigger_id,
+            type="button",
+            classes=button_classes("danger"),
+            on_click=open_confirmation,
         )
         with t.dialog(
-            id=dialog_id, classes="managed-grants-dialog",
-            aria_labelledby="project-transfer-title", on_cancel=dismiss,
+            id=dialog_id,
+            classes="managed-grants-dialog",
+            aria_labelledby="project-transfer-title",
+            on_cancel=dismiss,
         ):
             t.h3("プロジェクトの移管を確認", id="project-transfer-title")
             t.p(f"移管元：{self.paths[self.key]}（{self.key}）")
@@ -319,20 +324,27 @@ class LifecyclePreview:
             if target in self.candidates:
                 t.p(f"移管先：{self.candidates[target]}（{target}）")
             result = self.state.get("result") if self.state.get("operation") == "移管" else None
-            t.p("移管後の有効な直接所属の見込み（内部記録）：" + member_count(
-                result.get("projected_internal_member_count") if result else None
-            ))
+            t.p(
+                "移管後の有効な直接所属の見込み（内部記録）："
+                + member_count(result.get("projected_internal_member_count") if result else None)
+            )
             t.p("外部の所属は未確認です。確定時は状態を再判定します。")
             if result:
                 impact_details(result, transfer=True, compact=True)
             with t.div(classes="actions"):
                 t.button(
-                    "キャンセル", id=cancel_id, type="button",
-                    classes=button_classes("view"), on_click=dismiss,
+                    "キャンセル",
+                    id=cancel_id,
+                    type="button",
+                    classes=button_classes("view"),
+                    on_click=dismiss,
                 )
                 t.button(
-                    "移管する", type="button", classes=button_classes("danger"),
-                    disabled=not result or bool(result["blockers"]), on_click=confirm,
+                    "移管する",
+                    type="button",
+                    classes=button_classes("danger"),
+                    disabled=not result or bool(result["blockers"]),
+                    on_click=confirm,
                 )
 
     def controls(self) -> None:

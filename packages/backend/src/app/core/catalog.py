@@ -10,8 +10,17 @@ from tsugite_db.models import Asset, Event
 
 
 def event(
-    db, request, actor, asset, action, project="", environment="", detail="", *,
-    event_id=None, review_snapshot=None,
+    db,
+    request,
+    actor,
+    asset,
+    action,
+    project="",
+    environment="",
+    detail="",
+    *,
+    event_id=None,
+    review_snapshot=None,
 ):
     request.state.diagnostics = {**getattr(request.state, "diagnostics", {}), "asset_id": asset.id}
     db.add(

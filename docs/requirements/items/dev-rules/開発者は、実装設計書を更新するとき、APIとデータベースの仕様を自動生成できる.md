@@ -81,6 +81,8 @@ Cedarの権限一覧には、OpenAPIの認可定義に従ってアクション�
 
 ### 変更履歴
 
+- 2026-12-24 AC-09 規則変更なし：プロジェクト一覧・ページ送りから利用権件数のGETを相互参照し、部署、プロジェクト詳細、その他の経路へ誤って帰属させない。
+
 - 2026-12-23 AC-09 規則変更なし：担当部署のUTC実績のGETはリーダーの部署モニターだけに対応付ける。一覧・詳細・プロジェクト・旧URLで追加しないことを静的に照合する。
 
 - 2026-12-21 AC-09 規則変更なし：test_screen_api_usage_in_both_directions と test_workspace_actions_and_manual_destinations で、所属集計と事前確認のGETを正しい画面・管理者のみに対応づける。test_unit_transfer_and_delete_crud で、既存の移管・削除のCRUDと、共有課題照会を含む事前確認の読取専用を照合する。

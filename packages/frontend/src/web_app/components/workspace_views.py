@@ -291,12 +291,16 @@ def retirement_form(
         await organization_api.delete_unit(endpoint(unit))
         if scope is not None and (route(), viewer()) != scope:
             return
-        recipient = selected_receipt[1]["destination"] if (
-            scope is not None and selected_receipt and selected_receipt[0] == scope[1]
-        ) else ""
-        next_page = url(root, "detail", recipient) if (
-            recipient in by_id and recipient != key and by_id[recipient]["kind"] == "project"
-        ) else root
+        recipient = (
+            selected_receipt[1]["destination"]
+            if (scope is not None and selected_receipt and selected_receipt[0] == scope[1])
+            else ""
+        )
+        next_page = (
+            url(root, "detail", recipient)
+            if (recipient in by_id and recipient != key and by_id[recipient]["kind"] == "project")
+            else root
+        )
         await go(next_page)
         if scope is None or (route(), viewer()) == (next_page, scope[1]):
             ctx["message"] = label + "を削除しました"

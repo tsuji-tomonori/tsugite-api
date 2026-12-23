@@ -171,7 +171,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [visible_requests:34](../../../packages/backend/src/app/apis/tasks/requests.py#L34) |

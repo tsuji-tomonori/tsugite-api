@@ -127,20 +127,33 @@ def test_dashboard_active_entitlements(
         lambda route: route.fulfill(status=503, json={"detail": "合成の利用権取得失敗"}),
         times=1,
     )
-    choose.press("Enter")
-    expect(page.get_by_text("有効な利用権を取得できませんでした。", exact=True)).to_be_visible()
+    with page.expect_response(lambda response: urlsplit(response.url).path == endpoint) as failed:
+        choose.press("Enter")
+    assert failed.value.status == 503
+    assert parse_qs(urlsplit(failed.value.url).query) == {"project": ["dispatch"]}
+    unavailable = page.get_by_text("有効な利用権を取得できませんでした。", exact=True)
+    checked = page.get_by_text(re.compile(r"^確認時刻：\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC$"))
+    expect(unavailable).to_be_visible()
     expect(entitlement).to_have_count(0)
+    expect(products).to_have_count(0)
+    expect(checked).to_have_count(0)
     expect(approval).to_have_text("2")
     expect(count_card(page, "直近24時間の呼び出し")).to_have_text("3")
-    expect(products).to_have_text("1")
     expect(page.locator(".recent-call")).to_have_count(2)
     capture(page, "dashboard-effective-unavailable", "有効件数の取得失敗を0とは表示せず、他の情報は残す")
 
-    page.get_by_role("button", name="利用状況を再読み込み", exact=True).press("Enter")
+    with page.expect_response(lambda response: urlsplit(response.url).path == endpoint) as recovered:
+        page.get_by_role("button", name="利用状況を再読み込み", exact=True).press("Enter")
+    assert recovered.value.ok
+    assert parse_qs(urlsplit(recovered.value.url).query) == {"project": ["dispatch"]}
+    projection = recovered.value.json()
+    assert projection["active_count"] == projection["active_product_count"] == 1
     expect(entitlement).to_have_text("1")
+    expect(products).to_have_text("1")
+    expect(checked).to_be_visible()
     expect(approval).to_have_text("2")
     expect(selector).to_have_value("dispatch")
-    expect(page.get_by_text("有効な利用権を取得できませんでした。", exact=True)).to_have_count(0)
+    expect(unavailable).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 

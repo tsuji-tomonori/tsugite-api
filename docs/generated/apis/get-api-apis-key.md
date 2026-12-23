@@ -166,7 +166,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [effective_grant_record:52](../../../packages/backend/src/app/apis/discover/detail.py#L52) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [provider_version_status:108](../../../packages/backend/src/app/apis/discover/detail.py#L108) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:183](../../../packages/backend/src/app/apis/discover/detail.py#L183) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:198](../../../packages/backend/src/app/apis/discover/detail.py#L198) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | C | レコードを追加 | insert | [capture:32](../../../packages/backend/src/app/core/catalog_activity.py#L32) |

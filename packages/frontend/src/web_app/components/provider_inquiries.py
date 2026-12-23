@@ -131,11 +131,12 @@ def provider_inquiry_panel(snapshot: dict[str, Any]) -> None:
 def provider_inquiries() -> None:
     """現在の受付・明示担当・割当管理の入口を分けて表示する。"""
     snapshot = inquiry_actions.current_snapshot()
-    for key, label in inquiry_actions.SCOPES.items():
-        me = ctx.get("me") or {}
-        if (key == "triage" and not me.get("admin")) or (key == "assigned" and not me.get("owners")):
-            continue
-        link(label, inquiry_actions.destination(key), button=True)
+    with t.div(classes="btn-grouping"):
+        for key, label in inquiry_actions.SCOPES.items():
+            me = ctx.get("me") or {}
+            if (key == "triage" and not me.get("admin")) or (key == "assigned" and not me.get("owners")):
+                continue
+            link(label, inquiry_actions.destination(key), button=True)
     if not snapshot:
         return
     rows = snapshot["rows"]

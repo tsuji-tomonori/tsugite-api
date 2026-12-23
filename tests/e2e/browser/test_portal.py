@@ -395,8 +395,30 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(keyword).to_have_value("岐阜")
             expect(rows).to_have_count(6)
             expect(mobile.locator("#app")).not_to_have_attribute("aria-busy", "true")
-            mobile.reload()
-            expect(filtered_heading).to_be_visible()
+
+            def restored_catalog(response: Response) -> bool:
+                endpoint = urlsplit(response.url)
+                params = parse_qs(endpoint.query)
+                return (
+                    response.request.method == "GET"
+                    and endpoint.path == "/api/catalog-page"
+                    and params.get("inventory") == ["false"]
+                    and params.get("page") == ["1"]
+                    and params.get("q") == ["岐阜"]
+                    and params.get("environment") == ["production"]
+                )
+
+            # 再起動は既存の30秒境界、取得後の業務表示は従来の5秒で確認する。
+            with mobile.expect_response(restored_catalog, timeout=30_000) as refreshed:
+                mobile.reload(timeout=30_000)
+            assert refreshed.value.ok, "[catalog-reload-response] 同じ条件の再取得に失敗"
+            payload = refreshed.value.json()
+            assert (payload["total"], payload["page"], len(payload["items"])) == (
+                6,
+                1,
+                6,
+            )
+            expect(filtered_heading, "[catalog-reload-render] 再取得した6件を表示").to_be_visible()
             expect(mobile).to_have_url(shared)
             expect(keyword).to_have_value("岐阜")
             expect(rows).to_have_count(6)

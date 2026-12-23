@@ -114,7 +114,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [catalog_interest:87](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L87) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | R | 検索 | select | [catalog_interest:82](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L82) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | R | 検索 | select | [catalog_interest:87](../../../packages/backend/src/app/apis/organization/catalog_interest.py#L87) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |

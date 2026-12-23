@@ -34,15 +34,22 @@ def test_project_transfer(portal):
         endpoint = path + src + "/transfer"
         args = {"destination": dst, "receipt": True}
         assert portal.post(endpoint, headers=user, json=args).status_code == 403
-        preview = portal.get(
-            path + src + "/lifecycle-preview", headers=admin, params={"destination": dst}
-        ).raise_for_status().json()
+        preview = (
+            portal.get(path + src + "/lifecycle-preview", headers=admin, params={"destination": dst})
+            .raise_for_status()
+            .json()
+        )
         result = portal.post(endpoint, headers=admin, json=args).raise_for_status().json()
-        assert result == {"removed": True, "receipt": {
-            "source": src, "destination": dst, "moved_products": int(src == "supply"),
-            "moved_approved_grants": int(src == "finance"),
-            "internal_members": preview["projected_internal_member_count"],
-        }}
+        assert result == {
+            "removed": True,
+            "receipt": {
+                "source": src,
+                "destination": dst,
+                "moved_products": int(src == "supply"),
+                "moved_approved_grants": int(src == "finance"),
+                "internal_members": preview["projected_internal_member_count"],
+            },
+        }
         assert portal.post(endpoint, headers=admin, json=args).raise_for_status().json() == {
             "removed": True
         }

@@ -3,7 +3,9 @@
 import sqlite3
 from contextlib import closing
 from copy import deepcopy
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 import pytest
@@ -144,7 +146,22 @@ def test_chapter13_compares_published_successor_before_retirement(
     new_call = f"/api/invoke/{new_id}/sandbox/finance/items"
     assert api.get(old_call, headers=call).status_code == 200
     assert api.get(new_call, headers=call).status_code == 403
-    before = [api.get(target, headers=owner).raise_for_status().json() for target in (old_api, new_api)]
+
+    def edition_snapshot(target: str) -> tuple[dict[str, Any], dict[str, datetime]]:
+        requested_at = datetime.now(UTC)
+        detail = api.get(target, headers=owner).raise_for_status().json()
+        received_at = datetime.now(UTC)
+        timestamps: dict[str, datetime] = {}
+        for environment, status in detail["provider_version_status"].items():
+            as_of = datetime.fromisoformat(status.pop("as_of"))
+            assert as_of.utcoffset() == timedelta(0), (target, environment, as_of)
+            assert requested_at <= as_of <= received_at, (target, environment, as_of)
+            timestamps[environment] = as_of
+        assert "sandbox" in timestamps, target
+        assert len(set(timestamps.values())) == 1, (target, timestamps)
+        return detail, timestamps
+
+    before, read_before = zip(*(edition_snapshot(target) for target in (old_api, new_api)), strict=True)
     assert before[0]["version_root"] == before[1]["version_root"] == old_id
 
     page.set_viewport_size({"width": width, "height": 900})
@@ -200,8 +217,10 @@ def test_chapter13_compares_published_successor_before_retirement(
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/version-retirement/" + old_id)
     expect(page.get_by_label("終了する環境", exact=True)).to_be_visible()
     assert not writes
-    assert [
-        api.get(target, headers=owner).raise_for_status().json() for target in (old_api, new_api)
-    ] == before
+    after, read_after = zip(*(edition_snapshot(target) for target in (old_api, new_api)), strict=True)
+    assert after == before
+    for earlier, later in zip(read_before, read_after, strict=True):
+        assert earlier.keys() == later.keys()
+        assert all(earlier[environment] <= later[environment] for environment in earlier)
     assert api.get(old_call, headers=call).status_code == 200
     assert api.get(new_call, headers=call).status_code == 403

@@ -86,7 +86,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [migrate_references:163](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L163) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [migrate_references:169](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L169) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [asset_references:99](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L99) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [APIカタログ](../db/database.md#assets) | assets | U | 環境別の申請項目・利用規約・承認経路（JSON）を設定 | offers に代入 | [asset_references:120](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L120) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [migrate_references:173](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L173) |

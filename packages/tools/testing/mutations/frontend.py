@@ -608,8 +608,9 @@ MUTATIONS = (
         "manual-e2e",
         "プロジェクトの移管が成功しても完了メッセージを出さない",
         "packages/frontend/src/web_app/components/workspace_views.py",
-        'ctx["message"] = label + "を移管しました"',
-        'if label != "プロジェクト":\n                ctx["message"] = label + "を移管しました"',
+        '\n        await go(url(root, "detail", destination))\n'
+        '        ctx["message"] = label + "を移管しました"',
+        '\n        await go(url(root, "detail", destination))',
         "tests/e2e/browser/test_workspace_console.py::test_project_transfer_keeps_usage_from_the_legacy_url",
         "project-transfer-continued-usage",
     ),
@@ -801,8 +802,11 @@ MUTATIONS = (
         "manual-e2e",
         "重複を解消して再移管した後に完了を表示しない",
         "packages/frontend/src/web_app/components/workspace_views.py",
-        'ctx["message"] = label + "を移管しました"',
-        "pass",
+        '            await organization_api.transfer_unit(endpoint(unit), {"destination": destination})\n'
+        '            await go(url(root, "detail", destination))\n'
+        '            ctx["message"] = label + "を移管しました"',
+        '            await organization_api.transfer_unit(endpoint(unit), {"destination": destination})\n'
+        '            await go(url(root, "detail", destination))',
         "tests/e2e/browser/test_workspace_console.py::test_department_transfer_preserves_roles_after_conflict",
         "department-transfer-retried",
     ),
@@ -1688,7 +1692,7 @@ MUTATIONS = (
         "frontend",
         "同じ問い合わせを再送するときに受付番号を振り直す",
         "packages/frontend/src/web_app/apis/messages.py",
-        'if state.get("draft") != question:',
+        'if state.get("draft") != question or state.get("draft_title", "") != title:',
         "if True:",
         "packages/frontend/tests/test_inquiry_form.py::test_retry_reuses_pending_inquiry_id",
         "inquiry-retry-kept",
