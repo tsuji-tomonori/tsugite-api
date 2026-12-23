@@ -1,6 +1,7 @@
-"""サンプル商品の接続確認が失敗した後、同じ公開申請を審査画面から再試行できることを確認する。"""
+"""提供者の公開申請から接続確認の失敗・復旧まで、同じ審査タスクを照合する。"""
 
 import re
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from playwright.sync_api import Page, Route, expect
@@ -42,16 +43,47 @@ __all__ = ["portal_session"]
 def test_retry_publication_check_from_task(
     portal_session: PortalSession, request: pytest.FixtureRequest, width: int, mode: str
 ) -> None:
-    """接続確認の502後、同じ申請の再試行と提供一覧・商品詳細・カタログでの公開版を照合する。"""
+    """提供者が画面から申請し、審査者が接続確認の502から復旧して同じ商品を一度だけ公開する。"""
     api, page, capture = portal_session
-    owner, reader = (headers(api, role) for role in ("provider", "consumer"))
+    owner, reader, auditor = (headers(api, role) for role in ("provider", "consumer", "auditor"))
     item = api.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
     path = "/api/apis/" + item["id"]
-    submitted = (
-        api.put(path + "/publication", params={"published": True}, headers=owner)
-        .raise_for_status()
-        .json()
-    )
+    browser = page.context.browser
+    assert browser is not None
+    viewport = {"width": width, "height": 844}
+    href = "#/api/" + item["id"]
+    provider = browser.new_page(viewport=viewport)
+    try:
+        open_portal(api, provider, "提供チーム")
+        provider.get_by_label("表示モード").select_option(mode)
+        expect(provider.locator("html")).to_have_attribute("data-mode", mode)
+        navigate(provider, "提供するAPI")
+        provider_link = provider.get_by_role("table", name="API一覧").get_by_role(
+            "link", name="在庫", exact=True
+        )
+        expect(provider_link).to_have_attribute("href", href)
+        provider_link.click()
+        submit = provider.get_by_role("button", name="公開申請する", exact=True)
+        expect(submit).to_be_visible()
+        with provider.expect_response(
+            lambda response: (
+                response.request.method == "PUT" and urlsplit(response.url).path == path + "/publication"
+            )
+        ) as submission:
+            submit.press("Enter")
+        assert submission.value.ok
+        assert parse_qs(urlsplit(submission.value.url).query).get("published") == ["true"]
+        submitted = submission.value.json()
+        assert submitted["id"] == item["id"] and submitted["publication_stage"]
+        assert not submitted["published"]
+        saved = api.get(path, headers=owner).raise_for_status().json()
+        assert saved["id"] == submitted["id"] and saved["revision"] == submitted["revision"]
+        assert not saved["published"] and not saved["releases"]
+        expect(provider).to_have_url(re.compile(re.escape(href) + r"(?:\?|$)"))
+        expect(provider.get_by_role("button", name="公開申請を取り下げる", exact=True)).to_be_visible()
+        capture(provider, "publication-retry-submitted", "提供者が同じ商品の公開申請を送信した直後")
+    finally:
+        provider.close()
     endpoint = path + "/publication-decisions"
     page.set_viewport_size({"width": width, "height": 844})
     open_portal(api, page, "管理者")
@@ -61,6 +93,10 @@ def test_retry_publication_check_from_task(
     pending = page.get_by_role("region", name="要対応", exact=True)
     card = pending.get_by_role("button", name=re.compile("公開承認依頼.*在庫"))
     card.click()
+    expect(page).to_have_url(re.compile(r"#/tasks/REV-[^?]+"))
+    task_path = urlsplit(page.url).fragment.removeprefix("/tasks/REV-")
+    ticket, _, source = task_path.partition("/")
+    assert ticket and source == "publication/" + item["id"]
     detail = page.get_by_role("region", name="タスク詳細")
     expect(detail.get_by_text(re.compile("成功した結果はまだ記録されていません"))).to_be_visible()
     reason = "検証環境の接続先と仕様を確認した"
@@ -83,6 +119,7 @@ def test_retry_publication_check_from_task(
         page.once("dialog", lambda dialog: dialog.accept())
         approve.press("Enter")
     assert failed.value.status == 502
+    assert failed.value.request.post_data_json["revision"] == submitted["revision"]
     expect(detail.get_by_role("alert"), "[publication-retry-failed-check]").to_have_text(alert)
     expect(field).to_have_value(reason)
     expect(detail).to_contain_text(item["id"])
@@ -92,13 +129,15 @@ def test_retry_publication_check_from_task(
         assert held[key] == submitted[key]
     expect(approve).to_be_enabled()
     capture_scene(request.node, page, 446, 12, "admin", detail.get_by_role("alert"))
+    audit = api.get("/api/audit", headers=auditor, params={"asset_id": item["id"]})
+    before_retry = audit.raise_for_status().json()
+    actions = {"publication.submit", "publication.approve", "publish"}
+    assert [
+        (entry["action"], entry["actor"]) for entry in before_retry if entry["action"] in actions
+    ] == [("publication.submit", "provider")]
     capture(page, "publication-check-failed", "接続確認の失敗と、再試行できる同じ申請・入力内容")
 
-    browser = page.context.browser
-    assert browser is not None
-    viewport = {"width": width, "height": 844}
     inventory, catalog = (browser.new_page(viewport=viewport) for _ in range(2))
-    href = "#/api/" + item["id"]
 
     def show_release(details: Page) -> tuple[str, str]:
         details.get_by_text("公開版の変更履歴", exact=True).click()
@@ -137,7 +176,7 @@ def test_retry_publication_check_from_task(
         winner = retried.value
         assert winner.ok and winner.request.post_data_json == failed.value.request.post_data_json
         assert winner.request.post_data_json["revision"] == submitted["revision"]
-        assert winner.json()["published"]
+        assert winner.json()["published"] and winner.json()["id"] == submitted["id"]
         published = api.get(path, headers=reader).raise_for_status().json()
         assert [row["number"] for row in published["releases"]] == [1]
         expect(card).to_have_count(0)
@@ -145,6 +184,13 @@ def test_retry_publication_check_from_task(
         finished = done.get_by_role("button", name=re.compile("公開承認依頼.*在庫"))
         expect(finished).to_have_count(1)
         expect(page.get_by_role("status").filter(has_text="公開時の接続確認：成功")).to_have_count(0)
+        expect(finished).to_have_attribute("id", "ticket-review-" + ticket)
+        audited = api.get("/api/audit", headers=auditor, params={"asset_id": item["id"]})
+        assert sorted(
+            (entry["action"], entry["actor"])
+            for entry in audited.raise_for_status().json()
+            if entry["action"] in actions
+        ) == [("publication.approve", "admin"), ("publication.submit", "provider"), ("publish", "admin")]
         capture(page, "publication-check-retried", "再試行した公開申請が完了列に一件だけ表示")
 
         navigate(inventory, "提供するAPI")

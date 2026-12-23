@@ -45,6 +45,21 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
 }
 
 FEATURE_CASES = {
+    "REQ-018/AC-04": "test_credential_timeline.py::test_personal_app_demo_scope_before_issue",
+    "REQ-041/AC-02": "test_chapter11_environment_policy.py::test_provider_saves_independent_environment_policy",
+    "REQ-043/AC-04": "test_project_quota_observation.py::test_provider_sees_real_quota_terminal_observations",
+    "REQ-048/AC-02": "test_scoped_operation_policy.py::test_provider_restricts_one_shared_project_operation",
+    "REQ-055/AC-03": "test_chapter11_environment_policy.py::test_provider_saves_independent_environment_policy",
+    "REQ-061/AC-02": "test_chapter17_attribute_assignment.py::test_admin_sets_one_attribute_value_visibility",
+    "REQ-002/AC-02": "test_leader_review_scene.py::test_leader_reviews_first_delegated_stage",
+    "REQ-028/AC-07": "test_dashboard_active_entitlements.py::test_chapter08_my_projects_and_product_totals",
+    "REQ-032/AC-03": "test_version_migration.py::test_provider_edits_description_and_schedules_successor",
+    "REQ-035/AC-02": "test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer",
+    "REQ-052/AC-02": "test_version_migration.py::test_cancel_deletion_of_old_version",
+    "REQ-056/AC-07": "test_audit_export_notice.py::test_audit_export_notice",
+    "REQ-067/AC-03": "test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer",
+    "REQ-067/AC-04": "test_provider_inquiry_scene.py::test_provider_reads_only_assigned_opt_in_inquiry",
+    "REQ-070/AC-03": "test_workspace_preflight.py::test_workspace_lifecycle_previews",
     "REQ-001/AC-01": "test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential",
     "REQ-001/AC-02": "test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential",
     "REQ-001/AC-03": "test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential",

@@ -122,3 +122,20 @@ def test_provider_reads_only_assigned_opt_in_inquiry(
     detail = page.get_by_role("region", name="提供元への問い合わせの詳細", exact=True)
     expect(detail.get_by_text("受付番号 " + key, exact=True)).to_be_visible(timeout=30_000)
     expect(detail.get_by_text(answer, exact=True)).to_be_visible()
+    expect(detail.get_by_text("利用者確認待ち", exact=True)).to_be_visible()
+    assert (
+        api.get(f"{path}/{key}", headers=headers(api, "provider")).json()["status"] == "利用者確認待ち"
+    )
+    with page.expect_response(
+        lambda response: (
+            urlsplit(response.url).path == f"{path}/{key}/confirmation"
+            and response.request.method == "PUT"
+        )
+    ) as confirmed:
+        detail.get_by_role("button", name="回答を確認して完了", exact=True).press("Enter")
+    assert confirmed.value.ok
+    record = confirmed.value.json()
+    assert record["inquiry_id"] == key and record["status"] == "完了"
+    expect(detail.get_by_text("受付番号 " + key, exact=True)).to_be_visible()
+    expect(detail.get_by_text("完了", exact=True)).to_be_visible()
+    expect(detail.get_by_role("button", name="回答を確認して完了", exact=True)).to_have_count(0)

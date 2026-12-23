@@ -339,6 +339,15 @@ MUTATIONS = (
         "demo-api-stop-state",
     ),
     Mutation(
+        "guide-article-roundtrip",
+        "操作条件の戻るリンクが元の記事ではなく目次へ戻る",
+        "packages/tools/design/guide_scope.py",
+        'href="/#/guide/{guide.id}">操作ガイドに戻る',
+        'href="/#/guide">操作ガイドに戻る',
+        "tests/e2e/browser/test_guide_entry_roundtrip.py::test_guide_entry_roundtrip",
+        "guide-reference-return-to-article",
+    ),
+    Mutation(
         "guide-preview-mode",
         "記事を開いたまま表示モードを変更しても別タブの表示版を更新しない",
         "packages/frontend/src/web_app/runtime/portal_shell.py",

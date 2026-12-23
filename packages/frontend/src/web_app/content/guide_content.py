@@ -163,7 +163,7 @@ GUIDES = (
                 ("#cred-name", "#cred-mode"),
             ),
             Step(
-                "対象APIと操作、有効期限を選びます。特定の環境に限定する場合は［API・承認済み環境・操作を選ぶ］で、商品ごとに使う環境を指定します。［更新を開始できる経過時間（分）］には発行から何分後に更新できるかを入力します。",
+                "対象APIと操作、有効期限を選びます。環境を限定する選択肢が使える場合は［API・承認済み環境・操作を選ぶ］で、商品ごとに使う環境を指定します。［更新を開始できる経過時間（分）］には発行から何分後に更新できるかを入力します。",
                 "credential",
                 "認証方式と利用条件",
                 ("#cred-scope", "#cred-ttl", "#cred-refresh"),
@@ -750,7 +750,7 @@ BY_ID = {guide.id: guide for guide in GUIDES}
 
 # These tasks also have entry points for other audiences. Conditions are explained in each guide.
 ADDITIONAL_ROLES = {
-    "notice": ("管理者",),
+    "notice": ("管理者", "利用者"),
     "alerts": ("管理者",),
     "metrics": ("利用者", "提供者"),
     "logs": ("利用者", "提供者"),
