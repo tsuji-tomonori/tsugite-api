@@ -279,12 +279,12 @@
 | [パッケージの単体テストを実行](../../../.github/workflows/check.yml#L309) | 対象パッケージのテストを独立したジョブで実行し、JUnitとカバレッジを記録する。 | `needs.plan.outputs.packages != '[]'` |
 | [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L320) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.packages != '[]'` かつ `${{ !cancelled() }}` |
 | [task types](../../../.github/workflows/check.yml#L350) | 各配布単位と開発ツールのPyright・mypy型検査が成功する。 | `needs.plan.outputs.types == 'true'` |
-| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 4 --index "$SHARD"](../../../.github/workflows/check.yml#L372) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
+| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --index "$SHARD"](../../../.github/workflows/check.yml#L372) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
 | [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L376) | 生のテスト証跡にも認証値を残さない。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` かつ `${{ !cancelled() }}` |
 | [task test:aws](../../../.github/workflows/check.yml#L422) | AWS上の連携をエミュレーターで検証する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only != 'true'` |
 | [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L425) | 画面だけの変更ではCognitoとの連携を確認する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only == 'true'` |
 | [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L428) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.aws == 'true'` かつ `${{ !cancelled() }}` |
-| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 4 --merge "$RUNNER_TEMP/verify-browser" --verify-collection](../../../.github/workflows/check.yml#L493) | 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
+| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --merge "$RUNNER_TEMP/verify-browser" --verify-collection](../../../.github/workflows/check.yml#L493) | 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
 | [python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L496) | 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
 | [python3 -m tests.architecture.frontend.test_scene_coverage](../../../.github/workflows/check.yml#L499) | 業務デモの全場面と同じ版の試験結果を照合し、観点別の未確認箇所を残す。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
 | [python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L502) | 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
@@ -425,8 +425,8 @@
 | 表の契約検査に失敗・中断・未実行があれば、集約の合格を許さない。 | — | [test_table_contract_failure_blocks_the_aggregate_job](../../../tests/architecture/core/test_ci_scope.py#L186) |
 | CIは単体テストの計測後にパッケージ別の行・分岐カバレッジを必須判定する。 | — | [test_verify_enforces_package_unit_coverage](../../../tests/architecture/core/test_ci_scope.py#L191) |
 | 本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。 | — | [test_release_policy_workflows](../../../tests/architecture/core/test_ci_scope.py#L206) |
-| ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。 | — | [test_browser_shards_are_required_before_acceptance](../../../tests/architecture/core/test_ci_scope.py#L249) |
-| コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。 | — | [test_native_cache_and_backend_parallelism_keep_required_checks](../../../tests/architecture/core/test_ci_scope.py#L281) |
+| ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。 | — | [test_browser_shards_are_required_before_acceptance](../../../tests/architecture/core/test_ci_scope.py#L259) |
+| コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。 | — | [test_native_cache_and_backend_parallelism_keep_required_checks](../../../tests/architecture/core/test_ci_scope.py#L291) |
 | 全実装のインポートを調べ、配布単位を越える未許可の依存を検出する。 | — | [test_runtime_dependencies_respect_layer_boundaries](../../../tests/architecture/core/test_dependencies.py#L7) |
 | エージェント・推論・画面・入力スキーマから責務外の通信や永続化に依存すると検出する。 | — | [test_io_adapters_stay_in_their_layer](../../../tests/architecture/core/test_dependencies.py#L20) |
 | ポータルのルートが業務状態を直接書き換えず、状態遷移をドメイン層に委譲する。 | — | [test_route_policy_declarations](../../../tests/architecture/core/test_development_policy.py#L17) |
@@ -1658,21 +1658,21 @@
 | 収集順が変わっても重複や漏れなく分割し、同じファイルの条件を同じ組に置く。 | — | [test_partition_is_complete_stable_and_keeps_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L41) |
 | 各組が全収集結果と選択結果を保存し、担当外のテストを実行しない。 | — | [test_collection_records_all_nodes_and_runs_only_its_shard](../../../packages/tools/tests/test_ci_browser_shards.py#L49) |
 | 両組のJUnit・実行分岐・画面証跡を再実行せずに既存形式へ合算する。 | — | [test_merge_preserves_all_nodes_arcs_and_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L63) |
-| 3組と4組で全条件・全分岐・画面を合算し、最後の組の欠落・異なるコミットを拒否する。 | 3組の結果を合算して欠落を拒否する<br>4組の結果を合算して欠落を拒否する | [test_three_shards_require_same_commit_and_keep_all_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L85) |
-| 収集済みの条件が欠落・重複しているJUnitを合格として集約しない。 | — | [test_missing_or_duplicate_junit_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L109) |
-| 組の欠落・異なる先端コミット・未収集の条件を拒否する。 | — | [test_missing_or_foreign_shard_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L126) |
-| 分岐のない計測・欠けた計測・異なる内容の同名画面証跡を拒否する。 | — | [test_coverage_and_artifact_collision_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L144) |
-| 分割実行でも既存のカバレッジ計測器とJUnit出力規約を使用する。 | — | [test_run_shard_uses_same_coverage_runner](../../../packages/tools/tests/test_ci_browser_shards.py#L165) |
-| 不正な分割数や番号を拒否し、正しい場合だけ同じ先端で実行または合算する。 | — | [test_cli_rejects_invalid_shards_and_dispatches](../../../packages/tools/tests/test_ci_browser_shards.py#L177) |
-| 誤った分割番号・分割数・重複収集・未識別JUnitを拒否する。 | — | [test_manifest_metadata_and_unidentified_junit_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L201) |
-| 件数順では同じ組になる長い二つのファイルを分け、全条件を一度ずつ割り当てる。 | — | [test_slowest_files_are_separated_without_losing_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L221) |
-| 新規ファイルと測定後に条件数が変わったファイルには現在の件数を使う。 | — | [test_unmeasured_files_use_the_current_condition_count](../../../packages/tools/tests/test_ci_browser_shards.py#L233) |
-| 識別子と件数が正しくてもスキップ・失敗・エラーは合算しない。 | — | [test_merge_rejects_failed_or_skipped_results](../../../packages/tools/tests/test_ci_browser_shards.py#L243) |
-| 参考値はすべて正とし、実行と合算の割当が異なるときは結果を拒否する。 | — | [test_timing_snapshot_cannot_exclude_files_or_change_the_merge_plan](../../../packages/tools/tests/test_ci_browser_shards.py#L257) |
-| 両組が同じテストを見落としても、独立して収集した一覧と照合して拒否する。 | — | [test_merge_requires_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L268) |
-| 全再利用・部分再利用と、定期／手動で再利用しない測定を区別する。 | すべての同一ツリー成果物があれば、測定を両方とも行わず再利用する。<br>通常層だけ再利用できれば、ブラウザーのみを測定する。<br>ブラウザーだけ再利用できれば、通常層のみを測定する。<br>再利用できる成果物がなければ、ブラウザーと通常層を測定する。<br>定期検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。<br>手動検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。 | [test_main_plan_separates_browser_and_preserves_fresh_nightly_measurement](../../../packages/tools/tests/test_ci_browser_shards.py#L344) |
-| 定期合算は予定された2組だけを受け付け、独立収集を比較対象に使う。 | — | [test_main_merge_dispatch_rejects_unexpected_set_and_uses_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L376) |
-| テストを実行せずに同じ設定で収集し、過去の名簿は使わない。 | — | [test_collect_nodes_records_complete_list_and_discards_manifest](../../../packages/tools/tests/test_ci_browser_shards.py#L402) |
+| 3組・4組・6組で条件と分岐と画面を合算し、最後の組の欠落と別コミットを拒否する。 | 3組の結果を合算して欠落を拒否する<br>4組の結果を合算して欠落を拒否する<br>定期とPRで使う6組の結果を合算して改版と欠落を拒否する | [test_three_shards_require_same_commit_and_keep_all_evidence](../../../packages/tools/tests/test_ci_browser_shards.py#L88) |
+| 収集済みの条件が欠落・重複しているJUnitを合格として集約しない。 | — | [test_missing_or_duplicate_junit_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L118) |
+| 組の欠落・異なる先端コミット・未収集の条件を拒否する。 | — | [test_missing_or_foreign_shard_is_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L135) |
+| 分岐のない計測・欠けた計測・異なる内容の同名画面証跡を拒否する。 | — | [test_coverage_and_artifact_collision_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L153) |
+| 分割実行でも既存のカバレッジ計測器とJUnit出力規約を使用する。 | — | [test_run_shard_uses_same_coverage_runner](../../../packages/tools/tests/test_ci_browser_shards.py#L174) |
+| 不正な分割数や番号を拒否し、正しい場合だけ同じ先端で実行または合算する。 | — | [test_cli_rejects_invalid_shards_and_dispatches](../../../packages/tools/tests/test_ci_browser_shards.py#L186) |
+| 誤った分割番号・分割数・重複収集・未識別JUnitを拒否する。 | — | [test_manifest_metadata_and_unidentified_junit_are_rejected](../../../packages/tools/tests/test_ci_browser_shards.py#L210) |
+| 件数順では同じ組になる長い二つのファイルを分け、全条件を一度ずつ割り当てる。 | — | [test_slowest_files_are_separated_without_losing_variants](../../../packages/tools/tests/test_ci_browser_shards.py#L230) |
+| 新規ファイルと測定後に条件数が変わったファイルには現在の件数を使う。 | — | [test_unmeasured_files_use_the_current_condition_count](../../../packages/tools/tests/test_ci_browser_shards.py#L242) |
+| 識別子と件数が正しくてもスキップ・失敗・エラーは合算しない。 | — | [test_merge_rejects_failed_or_skipped_results](../../../packages/tools/tests/test_ci_browser_shards.py#L252) |
+| 参考値はすべて正とし、実行と合算の割当が異なるときは結果を拒否する。 | — | [test_timing_snapshot_cannot_exclude_files_or_change_the_merge_plan](../../../packages/tools/tests/test_ci_browser_shards.py#L266) |
+| 両組が同じテストを見落としても、独立して収集した一覧と照合して拒否する。 | — | [test_merge_requires_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L277) |
+| 全再利用・部分再利用と、定期／手動で再利用しない測定を区別する。 | すべての同一ツリー成果物があれば、測定を両方とも行わず再利用する。<br>通常層だけ再利用できれば、ブラウザーのみを測定する。<br>ブラウザーだけ再利用できれば、通常層のみを測定する。<br>再利用できる成果物がなければ、ブラウザーと通常層を測定する。<br>定期検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。<br>手動検証は成果物が存在しても、ブラウザーと通常層を新たに測定する。 | [test_main_plan_separates_browser_and_preserves_fresh_nightly_measurement](../../../packages/tools/tests/test_ci_browser_shards.py#L353) |
+| 集約は予定された組だけを受け付け、独立収集を比較対象に使う。 | 従来の2組でも余分な成果物を拒否する<br>6組でも過不足を拒否し、独立収集と照合する | [test_main_merge_dispatch_rejects_unexpected_set_and_uses_independent_collection](../../../packages/tools/tests/test_ci_browser_shards.py#L392) |
+| テストを実行せずに同じ設定で収集し、過去の名簿は使わない。 | — | [test_collect_nodes_records_complete_list_and_discards_manifest](../../../packages/tools/tests/test_ci_browser_shards.py#L422) |
 | ccacheの導入を実行する回数と、準備に失敗した場合の終了状態を検証する。 | ccacheがすでにあればAPTを呼ばず統計だけを初期化する。<br>初回成功時は索引更新と導入が各1回だけ実行される。<br>Microsoftの索引403は更新だけ再試行し、導入は1回だけ実行する。<br>再試行でも403なら導入・統計初期化・環境登録へ進まない。<br>無関係の索引エラーは再試行せず失敗を返す。<br>GitHub Actions以外では同じ索引403でも再試行しない。 | [test_ccache_preparation_uses_shared_apt_retry](../../../packages/tools/tests/test_ci_ccache.py#L87) |
 | GitHubの特定APT障害だけを一度再試行し、永続する失敗は終了コードに残す。 | 初回で導入できれば余分な再試行をしない。<br>APT配布元のHTTP 403を検出し、同じ引数で再試行する。<br>二度目も失敗した場合は二度目の終了コードを返す。<br>無関係の依存不足は最初のエラーを返す。<br>GitHub Actions以外では同じエラーでも再試行しない。<br>索引ではない配布物のHTTP 403は再試行しない。<br>他の配布先のHTTP 403ではインストールをやり直さない。 | [test_chromium_install_retries_only_hosted_apt_fetch_failure](../../../packages/tools/tests/test_ci_chromium_install.py#L92) |
 | PR・main・配備後確認のブラウザー準備が同じシステム依存導入手順を使う。 | — | [test_all_hosted_chromium_system_dependency_installs_use_the_retry_wrapper](../../../packages/tools/tests/test_ci_chromium_install.py#L131) |
