@@ -139,6 +139,22 @@ def approve_in_browser(browser, owner, url, title, tokens=None, cookies=None):
     owner.reload()
 
 
+def invoke_existing_stock(page: Page, item: Locator, url: str, status: int) -> tuple[Locator, str]:
+    """開いた在庫操作で同じ SKU を送り、実際の HTTP 結果と表示された ID を照合する。"""
+    with page.expect_response(
+        lambda response: response.url == url and response.request.method == "GET"
+    ) as invoked:
+        item.get_by_role("button", name="認証して実行", exact=True).click()
+    response = invoked.value
+    assert response.status == status, "[stock-existing-grant-http]"
+    trace = response.headers.get("x-request-id")
+    assert trace
+    output = item.locator("pre[aria-live]")
+    expect(output).to_contain_text(f"HTTP {status}")
+    expect(output).to_contain_text(trace)
+    return output, trace
+
+
 def catalog_journey(
     url: str,
     case: pytest.Item,
@@ -317,8 +333,15 @@ def catalog_journey(
             navigate(consumer, "自分の申請")
             consumer.get_by_role("button", name="APIを開く").click()
             expect(consumer.get_by_role("button", name="申請する")).to_have_count(0)
-            consumer.get_by_role("button", name="認証して実行").click()
-            expect(consumer.get_by_text("HTTP 200", exact=False)).to_be_visible()
+            # 認証情報がある商品を開き直すと操作は閉じているため、同じ操作を明示的に開く。
+            summary = item.locator("summary").first
+            expect(summary).to_be_visible()
+            if item.get_attribute("open") is None:
+                summary.click()
+            item.get_by_label("sku（path）").fill("TS-01")
+            stock_url = url + "/api/invoke/stock-lookup/sandbox/finance/items/TS-01"
+            continued, continued_trace = invoke_existing_stock(consumer, item, stock_url, 200)
+            expect(continued).to_contain_text("TS-01")
         with when("提供者が権限を取り消す"):
             navigate(provider, "利用権限の管理")
             capture(provider, "07b-managed-grants", "提供商品に対する利用権限の一覧")
@@ -333,16 +356,14 @@ def catalog_journey(
             grant_row.get_by_role("button", name="権限を取り消す").click()
             expect(grant_row).to_have_count(0)
         with then("同じ利用画面からの再実行を拒否し、業務操作履歴に記録する"):
-            consumer.get_by_role("button", name="認証して実行").click()
-            expect(consumer.get_by_text("HTTP 403", exact=False)).to_be_visible()
-            capture(
-                consumer.get_by_text("HTTP 403", exact=False),
-                "08-revoked",
-                "権限を取り消した後、同じ利用者の呼び出しを拒否",
-            )
-            consumer.get_by_role("button", name="この実行の業務操作履歴").click()
-            expect(consumer.locator(".result-table tbody tr")).to_have_count(1)
-            expect(consumer.locator(".result-table tbody tr")).to_contain_text("呼び出し拒否")
+            rejected, rejected_trace = invoke_existing_stock(consumer, item, stock_url, 403)
+            assert rejected_trace != continued_trace
+            capture(rejected, "08-revoked", "権限を取り消した後、同じ利用者の呼び出しを拒否")
+            item.get_by_role("button", name="この実行の業務操作履歴", exact=True).click()
+            row = consumer.locator(".result-table tbody tr")
+            expect(row).to_have_count(1)
+            expect(row).to_contain_text("呼び出し拒否")
+            expect(row).to_contain_text(rejected_trace)
             capture(consumer, "08b-trace", "取消後の403からリクエストIDで特定した監査記録")
             navigate(provider, "業務操作履歴")
             expect(
