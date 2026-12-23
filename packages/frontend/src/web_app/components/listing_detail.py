@@ -6,19 +6,20 @@ from typing import Any
 from urllib.parse import urlencode
 
 from actions.listing_data import publication, review_publication
-from actions.listing_detail import change_suspension, delete_listing, save_policy
+from actions.listing_detail import change_suspension, delete_listing, save_policy, stop_confirmed_api
 from content.application_status import active_applications, application_targets
 from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
+from content.openapi_fields import resolve
 from content.portal_labels import LABEL
 from content.product_sdk import generate
-from js import window
+from js import document, window
 from puepy import t
 from puepy.core import Component
 from routing.inventory_selection import choose_inventory_detail, current_selection
 from routing.portal_navigation import go, load
 from runtime.portal_download import save_blob
-from runtime.portal_ui import ctx
+from runtime.portal_ui import action, ctx
 from runtime.request_history import console_url
 
 from components import api_docs, operation_views, product_views
@@ -26,6 +27,8 @@ from components.controls import btn, field, link
 from components.operation_area import operation_area
 from components.page_heading import page_heading
 from components.product_description import asset_description
+from components.published_version_compare import version_compare
+from components.review_flow import flow_preview
 from components.stop_reason import stop_reason_field, stop_reason_reference
 from components.traffic_limits import limits_form
 
@@ -115,8 +118,34 @@ def download_sdk(asset: dict[str, Any]) -> None:
     save_blob(window.Blob.new(parts), "tsugite_client.py")
 
 
+def draft_publication_preview(a: dict[str, Any]) -> None:
+    """保存した同じ下書きの仕様と、次回の公開承認経路を確定前に示す。"""
+    if not (policy := a.get("draft_publication_policy")) or a["published"] or a.get("publication_stage"):
+        return
+    spec = a.get("spec") or {}
+    operations = 0
+    for raw in spec.get("paths", {}).values():
+        item = resolve(spec, raw)
+        if isinstance(item, dict):
+            operations += sum(method in item for method in api_docs.METHODS)
+    environments = "・".join(LABEL.get(key, key) for key in a.get("environments", ()))
+    with t.section(classes="box", aria_label="保存した下書きの公開内容"):
+        t.h3("保存した下書きの公開内容")
+        t.p("対象環境　" + (environments or "未設定"))
+        t.p(f"版 {spec.get('info', {}).get('version') or '未設定'}")
+        t.p(f"OpenAPI {spec.get('openapi') or '未設定'} / {operations}操作")
+        if flow := policy.get("flow"):
+            t.h4("公開承認の経路")
+            flow_preview(flow, dict(product_views.approval_options()), show_diagram=False)
+        elif steps := policy.get("steps"):
+            t.h4("公開承認の経路")
+            t.p(" → ".join(product_views.step_label(step) for step in steps))
+        t.p("公開申請を送信すると、その時点の承認経路が記録されます。")
+
+
 def publication_actions(a: dict[str, Any]) -> None:
     """公開状態に応じた管理操作を表示する。"""
+    draft_publication_preview(a)
     with t.div(
         classes="btn-grouping publication-actions"
         if a["published"] and ctx.get("api_list_origin", "").partition("?")[0] == "inventory"
@@ -253,6 +282,45 @@ class CatalogDetailPanel(Component):
         ctx["catalog_detail_panel"] = self
 
 
+def api_stop_dialog(asset: dict[str, Any]) -> None:
+    """管理者に停止する商品版・全利用者への影響・理由を同じ確認画面で示す。"""
+    modal_id = "asset-stop-dialog"
+
+    def show(_event: Any) -> None:
+        if not ctx["busy"]:
+            document.getElementById(modal_id).showModal()
+            document.getElementById("stop-reason").focus()
+
+    def cancel(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            document.getElementById(modal_id).close()
+
+    def submit(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            action(stop_confirmed_api, asset)(event)
+
+    t.button("APIへのアクセスを一時停止", type="button", classes=button_classes("danger"), on_click=show)
+    with t.dialog(
+        id=modal_id,
+        classes="managed-grants-dialog",
+        aria_labelledby="asset-stop-title",
+        on_cancel=cancel,
+    ):
+        t.h3("APIへのアクセスを一時停止しますか？", id="asset-stop-title")
+        t.p("対象：" + asset["name"])
+        if version := (asset.get("spec") or {}).get("info", {}).get("version"):
+            t.p("API仕様の版：" + str(version))
+        t.p("対象のAPI版を使う、全環境のすべての利用者に影響します。")
+        t.p("掲載状態や個別の利用権は変更せず、通知も送信しません。")
+        with t.form(on_submit=submit):
+            stop_reason_field()
+            with t.div(classes="actions"):
+                t.button("キャンセル", type="button", on_click=cancel, classes=button_classes("view"))
+                t.button("停止する", type="submit", classes=button_classes("danger"))
+
+
 def detail_body(a: dict[str, Any]) -> None:
     """選択中の商品に対する既存の操作と詳細を表示する。"""
     asset_description(a["summary"])
@@ -263,15 +331,11 @@ def detail_body(a: dict[str, Any]) -> None:
             t.p("対象：このAPIの版を呼び出す、全環境のすべての利用者")
             t.p("停止中は、有効な利用権があっても呼び出せません。")
             t.p("掲載状態や個別の利用権は変更せず、通知も送信しません。")
-            if not a["suspended"]:
-                stop_reason_field()
             stop_reason_reference("asset", a["id"])
-            btn(
-                "APIへのアクセスを再開" if a["suspended"] else "APIへのアクセスを一時停止",
-                change_suspension,
-                a,
-                intent="danger" if not a["suspended"] else "execute",
-            )
+            if a["suspended"]:
+                btn("APIへのアクセスを再開", change_suspension, a, intent="execute")
+            else:
+                api_stop_dialog(a)
     t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
     t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
 
@@ -300,6 +364,7 @@ def detail_body(a: dict[str, Any]) -> None:
             link("同じ商品の新版を登録", "register?version_of=" + a["id"])
         if a.get("version_root"):
             link("旧版の提供終了を予約", "version-retirement/" + a["id"])
+        version_compare(a)
         product_views.publication_progress(a)
         publication_actions(a)
         policy_form(

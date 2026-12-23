@@ -16,7 +16,7 @@
 
 > Quint portalaccess.registerTest — 登録先の提供プロジェクトに権限を持つ場合だけ登録できる。
 > Quint products.editTest — 文言変更と構造変更の後の公開状態・付与済みの権利を照合する。
-> 実装検証 test_user_flow — 接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。
+> 実装検証 test_user_flow test_chapter10_validated_definition — 接続先の委任、保存されたOpenAPI、LambdaとHTTPSの転送内容を確認する。
 
 <!-- AC-02 -->
 提供チームは委任された環境別の接続先を選ぶ。Lambdaには呼び出し情報を渡し、HTTPSでは必要に応じてSecrets Managerの接続先用Bearerを使う。
@@ -38,6 +38,7 @@
 <!-- AC-05 -->
 提供者が提供一覧から新規登録を始めて入力を破棄する場合は、登録を送信せず、開始した一覧の検索条件、ページ、登録ボタンのフォーカスを復元する。破棄を拒否した場合は入力を保持する。直接開いた登録画面は通常の提供一覧に戻る。
 
+> 実装検証 test_product_identifier_retry — 表示のみ：提供一覧の登録操作から既存の登録画面へ移り、入力の確認・訂正では登録を送らない。第10編の登録開始を390・1280・1440pxの明暗で照合する。
 > 実装検証 test_product_registration_cancel_restores_inventory — 表示のみ：390・1280・1440px幅の明暗両方と320px幅の暗色で、入力保持と中止を確認する。更新要求がなく、同じ検索条件とページ、結果の行、登録ボタンのフォーカスに戻る。低い画面で登録ボタンの配置が切り替わってもフォーカスを保つ。
 
 <!-- AC-06 -->
@@ -49,6 +50,7 @@
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_chapter10_definition.py::test_chapter10_validated_definition` / `validated-openapi-preview.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_draft_keeps_settings_by_environment` / `environment-connections-before-save.png` / `environment-connections-reopened.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -64,6 +66,7 @@
 - 受入テスト `packages/frontend/tests/test_inventory_selection.py::test_inventory_pair_requires_current_page_and_scope`
 - 受入テスト `tests/e2e/browser/test_provider_edit_return.py::test_provider_edit_returns_to_selected_inventory_row` / `edit-return-compare.png` / `edit-return-before.png` / `edit-return-after.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 
+- 受入テスト `tests/e2e/browser/test_product_identifier_retry.py::test_product_identifier_retry` / `identifier-format.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory` / `registration-cancel-320.png` / `registration-cancel-390.png` / `registration-cancel-1440.png` / `registration-cancel-390-light.png` / `registration-cancel-1440-dark.png` / `registration-cancel-1280.png` / `registration-cancel-1280-dark.png`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `draft.png`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_lambda_adapter`
@@ -75,6 +78,10 @@
 入力途中の商品をカタログに掲載する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-01 規則変更なし：検証用接続先と同一レスポンスの版・変換済みYAML・実操作・明示入力例を6表示で照合する。旧定義を保持し、未申請の新しい下書きだけを保存する。
+
+- 2026-12-23 AC-05 規則変更なし：提供一覧から登録を開始する第10編の場面を三つの幅の明暗で照合する。登録画面と既存の保存先を変えず、入力の確認と訂正では作成を送信しない。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
 

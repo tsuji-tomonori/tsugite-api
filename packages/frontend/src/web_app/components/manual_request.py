@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from time import perf_counter
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -38,6 +39,7 @@ async def send(button: Any, output: Any) -> None:
         parts = urlsplit(url)
         saved_url = url if retain else parts.scheme + "://" + parts.netloc + parts.path
         saved_body = options.get("body", "") if retain else ""
+        started = perf_counter()
         try:
             response = await fetch(url, **options)
         except Exception as exc:
@@ -54,7 +56,17 @@ async def send(button: Any, output: Any) -> None:
             subject,
         )
         body = await response.string()
-        output.textContent = f"HTTP {response.status}\n{body[:12000]}"
+        result = f"HTTP {response.status}"
+        if (
+            parts.path.startswith(client.prefix + "/invoke/")
+            and str(getattr(getattr(window, "location", None), "origin", ""))
+            == f"{parts.scheme}://{parts.netloc}"
+        ):
+            elapsed_ms = (perf_counter() - started) * 1000
+            result += f"\n所要時間（ブラウザー計測）　{elapsed_ms:.1f} ms"
+            if trace := response.headers.get("x-request-id"):
+                result += f"\nリクエストID　{trace}"
+        output.textContent = f"{result}\n{body[:12000]}"
         if len(body) > 12000:
             output.textContent += "\n（先頭12,000文字まで表示）"
     except Exception as exc:

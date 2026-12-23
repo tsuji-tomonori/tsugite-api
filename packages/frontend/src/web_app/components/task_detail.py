@@ -6,7 +6,7 @@ from typing import Any
 from actions.decision_confirmation import confirmed_approval
 from actions.inquiries import reply_inquiry
 from actions.listing_data import review_publication
-from actions.requests import approve_access_stage, decide
+from actions.requests import confirm_access_stage, decide
 from actions.task_board import (
     choose_assignee,
     confirm_answer,
@@ -32,7 +32,7 @@ from components.product_views import (
     stage_is_actionable,
     step_label,
 )
-from components.request_progress import request_progress, request_status
+from components.request_progress import request_progress, request_status, reviewer
 
 
 def drag_start(event: Any) -> None:
@@ -69,28 +69,39 @@ def drop_task(event: Any) -> None:
             button.click()
 
 
-def submit(label: str, fn: Callable[..., Awaitable[None]], *args: Any) -> None:
+def submit(
+    label: str, fn: Callable[..., Awaitable[bool | None]], *args: Any, retain_approval: bool = False
+) -> None:
     """ドラッグとタップ・キーボードに共通の確定操作を置く。"""
     t.button(
         label,
         type="button",
         classes=button_classes("execute") + " task-submit",
-        on_click=action(process_card, ctx["board"], fn, *args),
+        on_click=action(confirm_access if retain_approval else process_card, ctx["board"], fn, *args),
         **({"data_approval_confirmation": "true"} if fn is approve_stage else {}),
     )
 
 
-async def approve_stage(row: dict[str, Any], publication: bool, field_id: str, node: int | None) -> None:
+async def confirm_access(
+    board: dict[str, Any], operation: Callable[..., Awaitable[bool | None]], *args: Any
+) -> None:
+    """利用審査の承認だけは、同じ最終判断を一覧内に引き継ぐ。"""
+    await process_card(board, operation, *args, approved_detail=approved_access_detail)
+
+
+async def approve_stage(
+    row: dict[str, Any], publication: bool, field_id: str, node: int | None
+) -> bool | None:
     """理由を入力した後、選択中の段階の承認を確認してから送信する。"""
     if not publication:
-        await approve_access_stage(row, field_id, node)
-        return
+        return await confirm_access_stage(row, field_id, node)
     reason = value(field_id)
     if not reason:
         raise client.FieldError({field_id: "公開判断の理由を入力してください。"})
     title = row.get("name") or row.get("asset_name") or row["id"]
     if confirmed_approval(review_kind(True), title, node, reason):
         await review_publication(row, True, field_id, node)
+    return None
 
 
 def drop_target() -> None:
@@ -178,6 +189,29 @@ def publication_material(row: dict[str, Any]) -> None:
     t.a("申請の詳細", href="#/api/" + row["id"])
 
 
+def _next_saved_access_stage(row: dict[str, Any], stage: dict[str, Any]) -> None:
+    """順次審査の保存済み担当だけを、判断理由の近くで示す。"""
+    evidence = row.get("application", {})
+    steps = evidence.get("steps", ())
+    index = stage.get("node")
+    if (
+        evidence.get("flow")
+        or row["status"] != "pending"
+        or not isinstance(steps, list)
+        or type(index) is not int
+        or not 0 <= index < len(steps) - 1
+        or index != len(evidence.get("decisions", ()))
+        or steps[index] != stage.get("reviewer")
+    ):
+        return
+    following = steps[index + 1]
+    if not isinstance(following, str) or not following:
+        return
+    t.p(f"次の承認担当　第{index + 2}段階　{reviewer(following)}")
+    if following == "provider" and index + 2 == len(steps):
+        t.p("提供者が最終承認すると利用を開始できます。", role="note")
+
+
 def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any]) -> None:
     """宛先と現在の段階を示し、担当者が判断できるカードを表示する。"""
     key = row["id"]
@@ -237,8 +271,11 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
 
             else:
                 field("判断理由", reason, required=input_rule("decision-reason"))
+                _next_saved_access_stage(row, stage)
                 with t.div(classes="btn-grouping"):
-                    submit("この段階を承認", approve_stage, row, False, reason, node)
+                    submit(
+                        "この段階を承認", approve_stage, row, False, reason, node, retain_approval=True
+                    )
                     with operation_area("申請の却下"):
                         btn(
                             "却下",
@@ -303,6 +340,13 @@ def history_detail(row: dict[str, Any]) -> None:
         t.p("自分の判断　" + ACTIONS[row["action"]])
         t.p(row["detail"], classes="chat-text")
         t.small(local_time(row["at"]))
+
+
+def approved_access_detail(row: dict[str, Any]) -> None:
+    """同じ受付の確定理由を再編集できない結果として表示する。"""
+    with t.section(aria_label="最終承認の結果"):
+        t.p("承認済み・完了", classes="task-completion-label")
+        history_detail(row)
 
 
 def review_kind(publication: bool) -> str:

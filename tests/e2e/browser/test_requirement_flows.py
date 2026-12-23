@@ -71,24 +71,26 @@ def test_withdraw_pending(portal_session: PortalSession) -> None:
     navigate(page, "自分の申請")
     reason = page.get_by_label("取下げ理由")
     withdraw = page.get_by_role("button", name="申請を取り下げる")
-    withdraw.press("Enter")
-    expect(reason).to_be_focused()
-    expect(reason).to_have_attribute("aria-invalid", "true")
-    expect(page.locator(f'[id="{reason.get_attribute("aria-describedby")}"]')).to_have_text(
-        "理由を入力してください。"
-    )
     guide_page(reason, "status-4")
-    reason.fill("利用計画変更")
-    page.once("dialog", lambda dialog: dialog.dismiss())
-    with page.expect_event("dialog"):
-        withdraw.press("Enter")
+    withdraw.press("Enter")
+    dialog = page.get_by_role("dialog", name="申請を取り下げますか？")
+    modal_reason = dialog.get_by_label("確定時に記録する理由")
+    confirm = dialog.get_by_role("button", name="取り下げる", exact=True)
+    expect(modal_reason).to_be_focused()
+    confirm.press("Enter")
+    expect(modal_reason).to_be_focused()
+    assert modal_reason.evaluate("(field) => field.validity.valueMissing")
+    expect(dialog).to_be_visible()
+    modal_reason.fill("利用計画変更")
+    dialog.get_by_role("button", name="キャンセル", exact=True).click()
+    expect(dialog).to_have_count(0)
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(reason).to_have_value("利用計画変更")
     expect(page.get_by_role("group", name="申請・利用権の変更").first).to_be_visible()
     expect(page.get_by_role("row").filter(has=reason)).to_contain_text("承認待ち")
-    page.once("dialog", lambda dialog: dialog.accept("計画を変更したため申請を終了"))
-    with page.expect_event("dialog"):
-        page.get_by_role("button", name="申請を取り下げる").click()
+    withdraw.press("Enter")
+    modal_reason.fill("計画を変更したため申請を終了")
+    confirm.press("Enter")
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(
         page.get_by_role("row").filter(has_text="finance · 検証").get_by_text("取下げ済み", exact=True)
@@ -393,14 +395,11 @@ def test_admin_stops_target_after_denial(portal_session: PortalSession) -> None:
     page.get_by_role("link", name="対象APIを開く").click()
     stop = page.get_by_role("button", name=re.compile(r"API.*一時停止|全アクセス.*停止"))
     expect(stop).to_be_visible()
-    page.get_by_label("停止理由").fill("合成の対象API保守")
-    page.on(
-        "dialog",
-        lambda dialog: (
-            dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
-        ),
-    )
     stop.click()
+    confirmation = page.get_by_role("dialog", name="APIへのアクセスを一時停止しますか？")
+    confirmation.get_by_label("停止理由").fill("合成の対象API保守")
+    confirmation.get_by_role("button", name="停止する", exact=True).click()
+    page.once("dialog", lambda dialog: dialog.accept())
     expect(page.get_by_role("button", name=re.compile("再開"))).to_be_visible()
     assert api.get(path, headers=call).status_code == 403
     assert api.get(other_path, headers=call).status_code == 200

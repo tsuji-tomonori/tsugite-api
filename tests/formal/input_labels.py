@@ -140,6 +140,7 @@ GROUPS = {
         "summary",
         "theme",
         "trial-history",
+        "version-compare-new",
     ),
     "conditional": (
         "api-slug",

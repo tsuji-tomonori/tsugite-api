@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from apis import client
 from apis import organization as organization_api
+from content.button_style import button_classes
 from js import document
 from puepy import t
-from runtime.portal_ui import ctx, route, value, viewer
+from runtime.portal_ui import ctx, route, run, value, viewer
 
 from components.controls import btn
 
@@ -36,6 +39,30 @@ def valid_impacts(data: Any) -> bool:
     return isinstance(data, dict) and all(
         type(count := data.get(key)) is int and count >= 0 for key, _ in IMPACTS
     )
+
+
+def impact_details(result: dict[str, Any], *, transfer: bool, compact: bool = False) -> None:
+    """既存の事前確認で取得できた内訳と確認時点の阻害理由だけを表示する。"""
+    if (impacts := result["impacts"]) is None:
+        t.p("影響件数：未確認")
+    else:
+        with t.dl(**({"classes": "managed-grants-fields"} if compact else {})):
+            for key, label in IMPACTS:
+                if key == "memberships":
+                    label = (
+                        "移管対象の所属記録（無効を含む）"
+                        if transfer
+                        else "削除を妨げる直接所属者（内部記録による既存判定）"
+                    )
+                t.dt(label)
+                t.dd(f"{impacts[key]}件")
+    if result["blockers"]:
+        t.p("現時点では" + ("移管" if transfer else "削除") + "できません。")
+        with t.ul():
+            for reason in result["blockers"]:
+                t.li(reason)
+    else:
+        t.p("確認時点で阻害理由はありません。")
 
 
 class LifecyclePreview:
@@ -133,6 +160,102 @@ class LifecyclePreview:
         ):
             result = None
         pending.update(result=result, operation="移管" if transfer else "削除", destination=destination)
+        self.state = pending
+
+    def project_removal_current(self) -> bool:
+        """現在の管理者が同じプロジェクト詳細を表示している場合だけ操作する。"""
+        subject = viewer()
+        return (
+            subject is not None
+            and (route(), subject, self.key) == self.context
+            and ctx.get("workspace") is self.workspace
+            and (self.workspace or {}).get("admin") is True
+            and (ctx.get("me") or {}).get("admin") is True
+        )
+
+    def project_removal(self, remove: Callable[[], Awaitable[None]]) -> None:
+        """同じプロジェクトの最新プレビューを読み、画面内で廃止を確かめる。"""
+        dialog_id = "project-retirement-dialog"
+        trigger_id = "project-retirement-open"
+        cancel_id = "project-retirement-cancel"
+
+        async def prepare(trigger: Any) -> None:
+            if ctx["busy"] or not self.project_removal_current():
+                return
+            await run(self.inspect, False, trigger=trigger)
+            # 読み取りで再描画するため、最新表示に属するダイアログだけを開く。
+            if (
+                self.project_removal_current()
+                and ctx.get("workspace_lifecycle") is self.state
+                and self.state.get("operation") == "削除"
+                and (modal := document.getElementById(dialog_id))
+                and not modal.open
+            ):
+                modal.showModal()
+                document.getElementById(cancel_id).focus()
+
+        def open_confirmation(event: Any) -> None:
+            asyncio.ensure_future(prepare(event.currentTarget))
+
+        def dismiss(event: Any) -> None:
+            event.preventDefault()
+            if not ctx["busy"]:
+                document.getElementById(dialog_id).close()
+                document.getElementById(trigger_id).focus()
+
+        async def commit() -> None:
+            if self.project_removal_current() and ctx.get("workspace_lifecycle") is self.state:
+                await remove()
+
+        def confirm(event: Any) -> None:
+            if ctx["busy"] or not document.getElementById(dialog_id).open:
+                return
+            document.getElementById(dialog_id).close()
+            document.getElementById(trigger_id).focus()
+            asyncio.ensure_future(run(commit))
+
+        t.button(
+            "プロジェクトを削除",
+            id=trigger_id,
+            type="button",
+            classes=button_classes("danger"),
+            on_click=open_confirmation,
+        )
+        with t.dialog(
+            id=dialog_id,
+            classes="managed-grants-dialog",
+            aria_labelledby="project-retirement-title",
+            on_cancel=dismiss,
+        ):
+            t.h3("プロジェクトの廃止を確認", id="project-retirement-title")
+            t.p(f"削除対象：{self.paths[self.key]}（{self.key}）")
+            result = self.state.get("result") if self.state.get("operation") == "削除" else None
+            t.p("現在の直接所属：" + member_count(result.get("source_member_count") if result else None))
+            if result is None:
+                t.p("影響件数：未確認。必要ならキャンセルして、もう一度確認してください。")
+            else:
+                with t.div(
+                    classes="project-retirement-impacts",
+                    role="region",
+                    aria_label="廃止の影響内訳",
+                    tabindex="0",
+                ):
+                    impact_details(result, transfer=False, compact=True)
+            t.p("廃止した識別子は再使用できません。確定時は最新の状態で再判定します。")
+            with t.div(classes="actions"):
+                t.button(
+                    "キャンセル",
+                    id=cancel_id,
+                    type="button",
+                    classes=button_classes("view"),
+                    on_click=dismiss,
+                )
+                t.button(
+                    "削除する",
+                    type="button",
+                    classes=button_classes("danger"),
+                    on_click=confirm,
+                )
 
     def controls(self) -> None:
         """既存の確定ボタンから分離して事前確認を表示する。"""
@@ -160,24 +283,5 @@ class LifecyclePreview:
                     if destination:
                         t.p("移管先の直接所属：" + member_count(result.get("destination_member_count")))
                     t.p("確認時点の件数です。確定時は最新の状態で再判定します。")
-                    if (impacts := result["impacts"]) is None:
-                        t.p("影響件数：未確認")
-                    else:
-                        with t.dl():
-                            for key, label in IMPACTS:
-                                if key == "memberships":
-                                    label = (
-                                        "移管対象の所属記録（無効を含む）"
-                                        if destination
-                                        else "削除を妨げる直接所属者（内部記録による既存判定）"
-                                    )
-                                t.dt(label)
-                                t.dd(f"{impacts[key]}件")
-                    if result["blockers"]:
-                        t.p(f"現時点では{operation}できません。")
-                        with t.ul():
-                            for reason in result["blockers"]:
-                                t.li(reason)
-                    else:
-                        t.p("確認時点で阻害理由はありません。")
+                    impact_details(result, transfer=bool(destination))
                 btn("確認を閉じる", self.close, intent="view")

@@ -251,11 +251,18 @@ def retirement_form(
         if row["kind"] == unit["kind"] and key not in {u["id"] for u in ancestors(row, by_id)}
     )
 
+    async def remove_confirmed() -> None:
+        scope = (route(), viewer()) if root == "projects" else None
+        await organization_api.delete_unit(endpoint(unit))
+        if scope is not None and (route(), viewer()) != scope:
+            return
+        await go(root)
+        if scope is None or (route(), viewer()) == (root, scope[1]):
+            ctx["message"] = label + "を削除しました"
+
     async def remove() -> None:
         if window.confirm(f"{unit['name']}（{key}）を削除しますか？"):
-            await organization_api.delete_unit(endpoint(unit))
-            await go(root)
-            ctx["message"] = label + "を削除しました"
+            await remove_confirmed()
 
     async def transfer() -> None:
         destination = value("unit-destination")
@@ -289,4 +296,7 @@ def retirement_form(
             preview.controls()
         btn(label + "を移管", transfer, intent="danger")
         t.p("所属者や利用中の設定がない組織は削除できます。廃止した識別子は再使用できません。")
-        btn(label + "を削除", remove, intent="danger")
+        if root == "projects" and preview:
+            preview.project_removal(remove_confirmed)
+        else:
+            btn(label + "を削除", remove, intent="danger")

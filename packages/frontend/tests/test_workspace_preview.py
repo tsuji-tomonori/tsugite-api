@@ -184,3 +184,86 @@ def test_deletion_keeps_internal_blocker_count_distinct_from_unknown_members(
     }
     assert totals["削除を妨げる直接所属者（内部記録による既存判定）"] == "0件"
     assert "接続設定を確認してください" in markup
+
+
+@pytest.mark.parametrize(
+    ("operation", "count", "blockers"),
+    [
+        pytest.param(
+            "削除",
+            None,
+            ["接続設定を確認してください"],
+            id="unknown-members",
+            marks=pytest.mark.case_detail("取得できない直接所属人数を未確認と表示する。"),
+        ),
+        pytest.param(
+            "削除",
+            0,
+            [],
+            id="known-zero",
+            marks=pytest.mark.case_detail("取得できた0人は確認済みの値として表示する。"),
+        ),
+        pytest.param(
+            "移管",
+            8,
+            [],
+            id="transfer-not-used-for-deletion",
+            marks=pytest.mark.case_detail("移管の人数を廃止確認に流用しない。"),
+        ),
+    ],
+)
+def test_project_retirement_dialog_shows_only_the_current_delete_preview(
+    portal_module: Callable[[str], ModuleType], operation: str, count: int | None, blockers: list[str]
+) -> None:
+    """別操作の集計は表示せず、把握できない所属数を0人にしない。"""
+    data = directory()
+    data["admin"] = True
+    screen(portal_module, "projects/detail/p", data)
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx["me"]["admin"] = True
+    module = portal_module("components.workspace_lifecycle")
+    ui.ctx["workspace_lifecycle"] = {
+        "context": ("projects/detail/p", "alice", "p"),
+        "operation": operation,
+        "destination": "other" if operation == "移管" else "",
+        "result": {
+            "source": "p",
+            "source_member_count": count,
+            "impacts": {key: 0 for key, _ in module.IMPACTS},
+            "blockers": blockers,
+        },
+    }
+    view = module.LifecyclePreview("p", {"p": "合成組織 / 計画"}, [])
+    assert view.project_removal_current()
+    dialog = render(view.project_removal, AsyncMock())[1].getElementsByTagName("dialog")[0].toxml()
+    assert "削除対象：合成組織 / 計画（p）" in dialog
+    assert "廃止した識別子は再使用できません。" in dialog
+    if operation == "移管":
+        assert "現在の直接所属：未確認" in dialog
+        assert "影響件数：未確認" in dialog and "8人" not in dialog and "<dd" not in dialog
+    else:
+        assert "削除を妨げる直接所属者（内部記録による既存判定）" in dialog and "<dd" in dialog
+        assert ("現在の直接所属：0人" in dialog) is (count == 0)
+        assert ("現在の直接所属：未確認" in dialog) is (count is None)
+        assert ("接続設定を確認してください" in dialog) is bool(blockers)
+
+
+def test_project_retirement_dialog_rejects_stale_workspace(
+    portal_module: Callable[[str], ModuleType],
+) -> None:
+    """管理者の切替や同じURLで一覧を読み直した時は、古い確認から操作しない。"""
+    data = directory()
+    data["admin"] = True
+    screen(portal_module, "projects/detail/p", data)
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx["me"]["admin"] = True
+    module = portal_module("components.workspace_lifecycle")
+    view = module.LifecyclePreview("p", {"p": "計画"}, [])
+    assert view.project_removal_current()
+    ui.ctx["workspace"] = {**data}
+    assert not view.project_removal_current()
+    ui.ctx["workspace"] = data
+    ui.ctx["me"]["admin"] = False
+    assert not view.project_removal_current()
+    ui.ctx["me"] = {"subject": "bob", "admin": True}
+    assert not view.project_removal_current()

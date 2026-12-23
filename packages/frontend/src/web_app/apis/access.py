@@ -23,9 +23,9 @@ async def apply(asset_id: str, data: dict[str, Any]) -> None:
     await client.api("/apis/" + asset_id + "/requests", "POST", data)
 
 
-async def review(key: str, data: dict[str, Any]) -> None:
-    """申請の判断結果を送信する。"""
-    await client.api("/requests/" + key, "POST", data)
+async def review(key: str, data: dict[str, Any]) -> dict[str, Any]:
+    """申請の判断を送信し、その対象と確定状態を受け取る。"""
+    return await client.request_object("/requests/" + key, "POST", data)
 
 
 async def request_list(incoming: bool) -> list[dict[str, Any]]:

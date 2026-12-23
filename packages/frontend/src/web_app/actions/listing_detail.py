@@ -12,6 +12,20 @@ from runtime.portal_ui import ctx, value
 from actions.stop_reason import entered_stop_reason
 
 
+async def apply_suspension(asset: dict[str, Any], suspended: bool, reason: str | None) -> None:
+    """確認した同じ商品版の状態と、確定時だけの理由を送る。"""
+    await products_api.suspend(asset["id"], suspended, reason)
+    ctx.pop("stop_reason_result", None)
+    await load()
+    verb = "一時停止" if suspended else "再開"
+    ctx["message"] = "APIへのアクセスを" + verb + "しました"
+
+
+async def stop_confirmed_api(asset: dict[str, Any]) -> None:
+    """画面内の確認で入力した理由を、既存の停止処理で保存する。"""
+    await apply_suspension(asset, True, entered_stop_reason())
+
+
 async def change_suspension(asset: dict[str, Any]) -> None:
     """商品の利用停止状態を切り替える。"""
     suspended = not asset["suspended"]
@@ -23,10 +37,7 @@ async def change_suspension(asset: dict[str, Any]) -> None:
         + action
         + "しますか？\n既存の利用権は保持され、設定を再変更できます。"
     ):
-        await products_api.suspend(asset["id"], suspended, reason)
-        ctx.pop("stop_reason_result", None)
-        await load()
-        ctx["message"] = "APIへのアクセスを" + action + "しました"
+        await apply_suspension(asset, suspended, reason)
     else:
         ctx["keep_form"] = True
 

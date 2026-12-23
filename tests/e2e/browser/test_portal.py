@@ -656,6 +656,9 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             capture(admin, "members", "管理者が追加した利用者と所属プロジェクト")
             row.get_by_role("link", name="権限・アカウントの詳細").click()
             admin.get_by_role("button", name="削除", exact=True).click()
+            admin.get_by_role("dialog", name="利用者の削除を確認").get_by_role(
+                "button", name="削除する", exact=True
+            ).click()
             expect(admin.get_by_role("heading", name="ユーザー管理", exact=True)).to_be_visible()
             expect(row).to_have_count(0)
             capture(admin, "member-removed", "catalog-reader@example.org の削除後のユーザー一覧")

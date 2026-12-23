@@ -2,6 +2,7 @@
 
 import re
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 import pytest
 from playwright.sync_api import Request, expect
@@ -66,14 +67,32 @@ def test_provider_review_reason_and_confirmation(
     purpose = "棚卸しの際に倉庫の在庫を照合する"
     decision_reason = "棚卸し業務の在庫を照合する用途のため承認します。"
 
-    def pending(name: str, slug: str) -> dict:
+    check_role_change = width == 1440 and theme == "dark"
+    manager = headers(api, "admin") if check_role_change else {}
+    if check_role_change:
+        api.put(
+            "/api/workspace/units/completion-review",
+            headers=manager,
+            json={"name": "完了確認の隔離用部署", "kind": "department"},
+        ).raise_for_status()
+        for subject, leader in (("provider", True), ("consumer", False)):
+            api.put(
+                "/api/workspace/memberships",
+                headers=manager,
+                json={"subject": subject, "unit_id": "completion-review", "leader": leader},
+            ).raise_for_status()
+
+    def pending(name: str, slug: str, environment: str, *, delegated: bool = False) -> dict:
+        offer = (
+            {"route": "custom", "steps": ["unit/completion-review", "provider"]}
+            if delegated
+            else {"route": "provider"}
+        )
         resource, _ = publish(
-            api,
-            owner,
-            {**FORM, "name": name, "slug": slug, "offers": {"sandbox": {"route": "provider"}}},
+            api, owner, {**FORM, "name": name, "slug": slug, "offers": {environment: offer}}
         )
         applicant = {
-            "environment": "sandbox",
+            "environment": environment,
             "project": "finance",
             "personal": False,
             "reason": purpose,
@@ -82,8 +101,19 @@ def test_provider_review_reason_and_confirmation(
         assert result["status"] == "pending"
         return result
 
-    original = pending(title, "stock-review-demo")
-    other_pending = pending(other, "catalog-review-neighbor")
+    original = pending(title, "stock-review-demo", "production")
+    other_pending = pending(other, "catalog-review-neighbor", "sandbox", delegated=check_role_change)
+    hidden_question = "運営だけに見える合成問い合わせ"
+    hidden = (
+        api.post(
+            "/api/inquiries",
+            headers=user,
+            json={"inquiry_id": str(uuid4()), "question": hidden_question},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert api.get("/api/tasks/INQ-" + hidden["inquiry_id"], headers=owner).status_code == 404
     page.set_viewport_size({"width": width, "height": 844})
     open_review_board(api, page, "提供チーム")
     page.get_by_label("表示モード").select_option(theme)
@@ -92,6 +122,9 @@ def test_provider_review_reason_and_confirmation(
     card = queue.get_by_role("button", name=re.compile(f"利用承認依頼.*{re.escape(title)}"))
     other_card = queue.get_by_role("button", name=re.compile(f"利用承認依頼.*{re.escape(other)}"))
     expect(other_card).to_be_visible()
+    waiting_count = page.locator('[id="task-filter-要対応"] .task-count')
+    expect(waiting_count).to_have_text("2件")
+    expect(page.get_by_text(hidden_question, exact=True)).to_have_count(0)
     tab_to(page, card)
     page.keyboard.press("Enter")
     detail = page.get_by_role("region", name="タスク詳細")
@@ -99,7 +132,8 @@ def test_provider_review_reason_and_confirmation(
     expect(detail.get_by_text("受付番号 " + original["id"], exact=True)).to_be_visible()
     task_key = urlsplit(page.url).fragment.split("/")[2]
     assert task_key.startswith("REV-")
-    expect(detail.get_by_text("申請元　finance · 検証", exact=True)).to_be_visible()
+    location = page.url
+    expect(detail.get_by_text("申請元　finance · 本番", exact=True)).to_be_visible()
     scope = detail.get_by_role("region", name="利用目的と承認範囲")
     expect(scope.get_by_text("利用目的　" + purpose, exact=True)).to_be_visible()
     expect(scope.get_by_text("承認した場合の対象　申請元プロジェクト全員", exact=True)).to_be_visible()
@@ -143,22 +177,61 @@ def test_provider_review_reason_and_confirmation(
     assert len(sent) == 1 and sent[0][0] == decision_path
     assert sent[0][1]["action"] == "approve" and sent[0][1]["reason"] == decision_reason
     assert sent[0][1]["revision"] == original["revision"]
-    expect(card).to_have_count(0)
-    expect(other_card).to_be_visible()
-    saved = {r["id"]: r for r in api.get("/api/requests", headers=user).raise_for_status().json()}
-    assert (saved[other_pending["id"]]["status"], saved[other_pending["id"]]["revision"]) == (
-        "pending",
-        other_pending["revision"],
+    assert (result["environment"], result["project"], result["subject"]) == (
+        "production",
+        "finance",
+        None,
     )
     completed = page.get_by_role("region", name="完了", exact=True).get_by_role(
         "button", name=re.compile(f"利用承認依頼.*{re.escape(title)}")
     )
-    tab_to(page, completed)
-    page.keyboard.press("Enter")
+    paired = page.get_by_role("region", name="タスクボードの一覧")
+    if width == 390:
+        expect(page).to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
+        expect(waiting_count).to_have_text("1件")
+        expect(other_card).to_be_visible()
+        tab_to(page, completed)
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(re.compile(f"/#/tasks/{re.escape(task_key)}$"))
+        expect(paired).to_have_count(0)
+        shot = detail.get_by_role("article")
+    else:
+        expect(page).to_have_url(location)
+        expect(paired).to_be_visible()
+        counts = paired.get_by_role("group", name="このページの件数")
+        expect(counts.get_by_text("要対応 1件", exact=True)).to_be_visible()
+        expect(counts.get_by_text("完了 1件", exact=True)).to_be_visible()
+        expect(other_card).to_be_visible()
+        expect(completed).to_have_attribute("aria-current", "page")
+        shot = detail.get_by_role("region", name="最終承認の結果")
+        expect(shot.get_by_text("承認済み・完了", exact=True)).to_be_visible()
+
+    expect(card).to_have_count(0)
     expect(detail.get_by_role("heading", name=title, exact=True)).to_be_visible()
     expect(detail.get_by_text("タスクキー " + task_key, exact=True)).to_be_visible()
-    assert urlsplit(page.url).fragment == "/tasks/" + task_key
-    expect(detail).to_contain_text(decision_reason)
+    expect(detail.get_by_text("自分の判断　承認", exact=True)).to_be_visible()
+    expect(detail.get_by_text("finance · 本番", exact=True)).to_be_visible()
+    expect(detail.get_by_text(decision_reason, exact=True)).to_be_visible()
+    expect(detail.get_by_role("button", name="この段階を承認", exact=True)).to_have_count(0)
+    expect(page.get_by_text(hidden_question, exact=True)).to_have_count(0)
+    history = api.get("/api/tasks/" + task_key, headers=owner).raise_for_status().json()
+    assert (history["id"], history["action"], history["final"], history["detail"]) == (
+        task_key.removeprefix("REV-"),
+        "approve",
+        True,
+        decision_reason,
+    )
+    assert api.get("/api/tasks/" + task_key, headers=user).status_code == 404
+    saved = {r["id"]: r for r in api.get("/api/requests", headers=user).raise_for_status().json()}
+    assert (saved[original["id"]]["status"], saved[original["id"]]["revision"]) == (
+        "approved",
+        original["revision"] + 1,
+    )
+    assert (saved[other_pending["id"]]["status"], saved[other_pending["id"]]["revision"]) == (
+        "pending",
+        other_pending["revision"],
+    )
+    capture_scene(request.node, page, 443, 17.5, "provider", shot)
     capture_image(
         request.node,
         f"task-review-demo/{request.node.callspec.id}",
@@ -166,6 +239,40 @@ def test_provider_review_reason_and_confirmation(
         "approved-same-receipt",
         "確定後に同じ受付の判断理由を表示し、別申請は要対応のまま",
     )
+    tab_to(page, page.get_by_role("link", name="タスクボードへ戻る"))
+    page.keyboard.press("Enter")
+    expect(detail).to_have_count(0)
+    expect(other_card).to_be_visible()
+    expect(completed).to_be_focused()
+    if width == 1280:
+        # 共有URLを直接開くと同じ本人判断だけが表示され、一覧は並ばない。
+        page.goto(location)
+        expect(detail.get_by_text("タスクキー " + task_key, exact=True)).to_be_visible()
+        expect(detail.get_by_text(decision_reason, exact=True)).to_be_visible()
+        expect(paired).to_have_count(0)
+    if check_role_change:
+        # 同一の提供者が担当権限だけを失ったとき、古い欄を履歴から再表示しない。
+        api.put(
+            "/api/workspace/memberships",
+            headers=manager,
+            json={"subject": "provider", "unit_id": "completion-review", "leader": False},
+        ).raise_for_status()
+        identity = api.get("/api/me", headers=owner).raise_for_status().json()
+        assert identity["subject"] == "provider" and "completion-review" not in identity["leads"]
+        page.go_forward()
+        expect(page).to_have_url(location)
+        expect(detail.get_by_text(decision_reason, exact=True)).to_be_visible()
+        expect(paired).to_have_count(0)
+        expect(page.get_by_text(other, exact=True)).to_have_count(0)
+        page.go_back()
+        expect(detail).to_have_count(0)
+        expect(other_card).to_have_count(0)
+        latest = api.get("/api/requests", headers=user).raise_for_status().json()
+        assert (
+            next(row["revision"] for row in latest if row["id"] == other_pending["id"])
+            == other_pending["revision"]
+        )
+    assert len(sent) == 1
 
 
 @pytest.mark.parametrize(("width", "theme"), VIEWS)

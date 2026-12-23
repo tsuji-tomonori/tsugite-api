@@ -211,7 +211,7 @@ def test_quality_counterexamples_cover_priority_domains():
     report = render_quality_report(findings)
     assert "確定違反 7件、要件判断待ち 0件" in report
     assert "未知の業務目的が完全であることは保証しない" in report
-    assert "受入条件 283件（有限状態モデル 97件、実装適合性 186件）" in report
+    assert "受入条件 285件（有限状態モデル 97件、実装適合性 188件）" in report
     assert "名前付きケース 67件、37領域、429状態" in report
     assert all(item.identifier in report for item in findings)
     if destination := os.getenv("FORMAL_QUALITY_REPORT"):
@@ -230,13 +230,23 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
         scope.formal_cases,
         scope.formal_domains,
         scope.formal_states,
-    ) == (283, 97, 186, 113, 67, 37, 429)
+    ) == (285, 97, 188, 113, 67, 37, 429)
     assert all(row.conditions and row.cases and row.states >= 2 for row in scope.domains)
+    department = next(item for item in items if item.identifier == "REQ-005/AC-02")
+    assert department.kind == VerificationKind.EXECUTABLE_CONTRACT
+    assert set(department.targets) == {
+        "test_department_leader_scope_and_utc_trend",
+        "test_department_trend_checks_complete_ordered_utc_hours",
+        "test_department_trend_distinguishes_unavailable_and_records",
+        "test_department_scope_counts_only_direct_known_members",
+        "test_department_trend_keeps_current_scope_when_read_fails",
+    }
     investigation = next(item for item in items if item.identifier == "REQ-028/AC-05")
     assert investigation.kind == VerificationKind.EXECUTABLE_CONTRACT
     assert investigation.targets == (
         "test_dashboard_project_investigation",
         "test_dashboard_follows_selected_failure_to_personal_log",
+        "test_chapter08_opens_empty_production_log_inquiry",
     )
     entitlements = next(item for item in items if item.identifier == "REQ-028/AC-06")
     assert entitlements.kind == VerificationKind.EXECUTABLE_CONTRACT
@@ -258,7 +268,10 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     }
     cancellation = next(item for item in items if item.identifier == "REQ-040/AC-05")
     assert cancellation.kind == VerificationKind.EXECUTABLE_CONTRACT
-    assert cancellation.targets == ("test_product_registration_cancel_restores_inventory",)
+    assert cancellation.targets == (
+        "test_product_identifier_retry",
+        "test_product_registration_cancel_restores_inventory",
+    )
     inventory = next(item for item in items if item.identifier == "REQ-040/AC-06")
     assert inventory.kind == VerificationKind.EXECUTABLE_CONTRACT
     assert set(inventory.targets) == {
@@ -280,6 +293,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     assert set(auth_progress.targets) == {
         "test_login_route_baseline",
         "test_login_progress_marks_current_step",
+        "test_chapter01_signin_and_initial_password",
     }
 
     chat_index = next(item for item in items if item.identifier == "REQ-033/AC-05")

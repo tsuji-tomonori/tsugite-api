@@ -112,7 +112,9 @@ def screen_headers() -> dict[str, str]:
     return {"X-Tsugite-Screen": page} if page else {}
 
 
-async def api(path: str, method: str = "GET", data: object | None = None) -> Any:
+async def api(
+    path: str, method: str = "GET", data: object | None = None, *, success_status: int | None = None
+) -> Any:
     """認証情報を付けてポータルAPIを呼び出す。"""
     headers = screen_headers()
     token = store.getItem("access")
@@ -196,6 +198,8 @@ async def api(path: str, method: str = "GET", data: object | None = None) -> Any
             ),
             status=result.status,
         )
+    if success_status is not None and result.status != success_status:
+        raise ResponseError("操作の確定結果を確認できませんでした。", status=result.status)
     if isinstance(value, list) and (total := result.headers.get("x-total-count")):
         return NumberedRows(value, int(total))
     return value

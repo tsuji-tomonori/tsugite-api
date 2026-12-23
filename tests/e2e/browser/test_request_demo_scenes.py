@@ -122,26 +122,32 @@ def test_request_demo_scenes(
     withdraw.scroll_into_view_if_needed()
     expect(withdraw).to_be_in_viewport()
     capture_scene(request.node, page, 439, 0, "consumer", withdraw)
-    reason.fill("利用計画を変更したため")
     withdraw_path = "/api/requests/" + pending["id"]
     updates = watch_posts(page, withdraw_path)
-    page.once("dialog", lambda dialog: dialog.dismiss())
-    with page.expect_event("dialog"):
-        withdraw.press("Enter")
+    withdraw.press("Enter")
+    dialog = page.get_by_role("dialog", name="申請を取り下げますか？")
+    modal_reason = dialog.get_by_label("確定時に記録する理由")
+    expect(modal_reason).to_be_focused()
+    expect(modal_reason).to_have_value("")
+    expect(dialog).to_contain_text("finance · 本番 · プロジェクト申請")
+    expect(dialog).to_contain_text("この申請の審査を終了します")
+    if width == 390:
+        assert dialog.evaluate("(element) => element.getBoundingClientRect().width < innerWidth")
+    capture_scene(request.node, page, 439, 4, "consumer", dialog)
+    modal_reason.fill("利用計画を変更したため")
+    modal_reason.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(withdraw).to_be_focused()
     expect(reason).to_have_value("利用計画を変更したため")
     assert not updates
-    page.once(
-        "dialog",
-        lambda dialog: (
-            dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
-        ),
-    )
+    withdraw.press("Enter")
+    expect(modal_reason).to_have_value("利用計画を変更したため")
     with page.expect_response(
         lambda response: (
             response.request.method == "POST" and urlsplit(response.url).path == withdraw_path
         )
     ) as withdrawn:
-        withdraw.press("Enter")
+        dialog.get_by_role("button", name="取り下げる", exact=True).press("Enter")
     assert withdrawn.value.ok and withdrawn.value.json()["id"] == pending["id"]
     expect(mine.get_by_text("取下げ済み", exact=True)).to_be_visible()
     assert len(updates) == 1

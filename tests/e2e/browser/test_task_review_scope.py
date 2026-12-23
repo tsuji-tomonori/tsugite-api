@@ -174,6 +174,10 @@ def test_task_review_shows_requested_scope(portal_session: PortalSession, width:
         drag.drag_to(drop, source_position={"x": 7, "y": 7})
     assert reason in confirmation.value.message
     assert accepted.value.ok and accepted.value.json()["status"] == "approved"
+    if width >= 1100:
+        expect(detail.get_by_role("region", name="最終承認の結果")).to_contain_text(reason)
+        expect(lane.locator(f'[id="ticket-access-{issues["project"]}-0"]')).to_be_visible()
+        page.get_by_role("link", name="タスクボードへ戻る").press("Enter")
     expect(detail).to_have_count(0)
     expect(lane.locator(f'[id="ticket-access-{issues["project"]}-0"]')).to_be_visible()
     rows = api.get("/api/requests", headers=user).raise_for_status().json()

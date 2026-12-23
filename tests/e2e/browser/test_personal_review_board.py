@@ -54,6 +54,10 @@ def finish_review(page: Page, detail: Locator, reason: str, operation: str) -> N
     ) as response:
         detail.get_by_role("button", name=operation, exact=True).click()
     assert response.value.ok
+    viewport = page.viewport_size
+    if viewport and viewport["width"] >= 1100 and response.value.json()["status"] == "approved":
+        expect(detail.get_by_role("region", name="最終承認の結果")).to_contain_text(reason)
+        page.get_by_role("link", name="タスクボードへ戻る").press("Enter")
     expect(page).to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
     expect(detail).to_have_count(0)
 

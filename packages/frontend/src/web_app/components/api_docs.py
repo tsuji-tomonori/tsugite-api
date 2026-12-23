@@ -22,7 +22,8 @@ from js import document, window
 from puepy import t
 from routing.audit_navigation import trace_lookup
 from routing.portal_navigation import go
-from runtime.portal_ui import action, ctx
+from runtime.console_path import create_path_handoff
+from runtime.portal_ui import action, ctx, viewer
 from runtime.request_history import console_url, remember
 
 METHODS = ("get", "post", "put", "patch", "delete", "head", "options", "trace")
@@ -403,7 +404,18 @@ def try_operation(
             if not selected:
                 raise client.InputError("利用するプロジェクトと環境を選んでください")
             _, env, project, _ = bindings[int(selected)]
-            await go(console_url(asset["id"], method.upper() + " " + path, env, project))
+            operation = method.upper() + " " + path
+            target = console_url(asset["id"], operation, env, project)
+            path_values = {
+                param["name"]: value(prefix + f"-param-{index}")
+                for index, param in enumerate(params)
+                if param["in"] == "path"
+            }
+            handoff = create_path_handoff(viewer(), asset, operation, env, project, path_values)
+            if handoff is None:
+                await go(target)
+            else:
+                await go(target, console_path=handoff)
 
         t.button(
             "この操作をAPIクライアントで試す",
@@ -597,7 +609,8 @@ def try_operation(
         action(trace_lookup, str(event.currentTarget.dataset.trace))(event)
 
     t.button(submit_label, type="button", classes=button_classes("execute"), on_click=submit)
-    t.pre("", id=prefix + "-response", classes="code", aria_live="polite")
+    response = "まだ送信していません。" if draft.get("from_specification") else ""
+    t.pre(response, id=prefix + "-response", classes="code", aria_live="polite")
     with t.section(id=prefix + "-replay", hidden=True):
         t.h4("今回のcurlコマンド")
         t.p("シェル変数 ACCESS_TOKEN に、この認証情報の有効なアクセストークンを設定してください。")
@@ -711,6 +724,8 @@ def view(
         if info.get("description"):
             t.p(info["description"])
         t.h3("API操作一覧")
+        if bindings:
+            t.p("利用する操作を選ぶと、説明と呼び出し欄が表示されます。", classes="muted")
         index = 0
         for path, raw in spec["paths"].items():
             item = resolve(spec, raw)
@@ -734,7 +749,7 @@ def view(
                 operation = item[method]
                 params = parameters(spec, item, operation)
                 body = resolve(spec, operation.get("requestBody", {}))
-                with t.details(classes="doc-operation", open=index == 0):
+                with t.details(classes="doc-operation", open=index == 0 and not bindings):
                     summary = operation.get("summary") or operation.get("operationId", "")
                     with t.summary(aria_label=f"{name}　{summary}".rstrip()):
                         t.span(method.upper(), classes="method-badge")

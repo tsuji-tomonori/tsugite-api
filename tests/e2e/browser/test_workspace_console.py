@@ -443,13 +443,21 @@ def test_unused_unit_retirement_and_blockers(portal_session: PortalSession) -> N
     assert decision.status_code == 200 and decision.json()["status"] == "approved"
 
     open_portal(api, page, "管理者")
-    confirmations = []
 
-    def confirm(dialog):
-        confirmations.append(dialog.message)
-        dialog.accept()
+    def delete_selected(label: str, name: str, key: str) -> None:
+        """プロジェクトは画面内、部署は元の標準確認で同じ対象だけを確定する。"""
+        button = page.get_by_role("button", name=label + "を削除", exact=True)
+        if label == "プロジェクト":
+            button.click()
+            dialog = page.get_by_role("dialog", name="プロジェクトの廃止を確認", exact=True)
+            expect(dialog.get_by_text(f"削除対象：{name}（{key}）", exact=True)).to_be_visible()
+            dialog.get_by_role("button", name="削除する", exact=True).click()
+        else:
+            page.once("dialog", lambda dialog: dialog.accept())
+            with page.expect_event("dialog") as observed:
+                button.click()
+            assert observed.value.message == f"{name}（{key}）を削除しますか？"
 
-    page.on("dialog", confirm)
     for label, path, key, message in (
         (
             "部署",
@@ -485,12 +493,16 @@ def test_unused_unit_retirement_and_blockers(portal_session: PortalSession) -> N
             ),
             "[unit-retirement-rule-visible]",
         ).to_be_visible()
+        name = next(
+            unit["name"]
+            for unit in api.get("/api/workspace", headers=admin).json()["units"]
+            if unit["id"] == key
+        )
         with page.expect_response(
             lambda r: r.url.endswith(units + key) and r.request.method == "DELETE"
         ) as blocked:
-            page.get_by_role("button", name=label + "を削除", exact=True).click()
+            delete_selected(label, name, key)
         assert blocked.value.status == 409 and blocked.value.json()["detail"] == message
-        assert f"（{key}）" in confirmations[-1]
         expect(page.get_by_role("alert").filter(has_text=message)).to_be_visible()
         expect(page).to_have_url(re.compile(rf"#/{path}/detail/{key}$"))
     capture(page, "unit-retirement-blocked", "利用権が残るプロジェクトでは削除できず、理由が表示される")
@@ -510,9 +522,8 @@ def test_unused_unit_retirement_and_blockers(portal_session: PortalSession) -> N
         with page.expect_response(
             lambda r: r.url.endswith(units + key) and r.request.method == "DELETE"
         ) as deleted:
-            page.get_by_role("button", name=label + "を削除", exact=True).click()
+            delete_selected(label, name, key)
         assert deleted.value.ok and deleted.value.json()["removed"]
-        assert confirmations[-1] == f"{name}（{key}）を削除しますか？"
         expect(
             page.get_by_role("status").filter(has_text=label + "を削除しました"),
             "[unit-retirement-confirmed]",

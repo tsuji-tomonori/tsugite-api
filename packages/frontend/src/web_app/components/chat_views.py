@@ -186,6 +186,8 @@ def home(
                 turn["receipt"] = receipt
             else:
                 state["receipt"] = receipt
+                if inquiry_only and path.startswith("logs/"):
+                    state["sent_log_inquiry"] = (receipt, question)
                 turns.append(
                     {
                         "question": question,
@@ -227,9 +229,18 @@ def home(
     if inquiry_only:
         with t.section(classes="box"):
             t.h2("この呼び出しについて問い合わせる")
+            if path.startswith("logs/"):
+                t.p("送信先：運営")
             t.p(prefix, classes="mono")
+            if path.startswith("logs/"):
+                t.p("このリクエストIDを添えて送信します。")
             if receipt := state.get("receipt"):
                 t.p("受付番号 " + receipt, role="status")
+                if path.startswith("logs/") and (sent := state.get("sent_log_inquiry")):
+                    if sent[0] == receipt:
+                        with t.section(aria_label="送信済みの問い合わせ"):
+                            t.h3("送信済みの問い合わせ")
+                            t.p(sent[1], classes="chat-text")
                 t.a("自分の問い合わせ", href="#/inquiries")
             inquiry_form(state, submit_inquiry, max_length=2000 - len(prefix))
         return

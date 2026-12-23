@@ -18,7 +18,7 @@
 
 > Quint slug.reservedTest — 作成・改名・削除・再登録時の識別名の予約を検査する。
 > 実装検証 test_api_slug_is_unique_and_fixed test_api_slug_openapi_matches_http test_existing_api_keeps_grants_when_named test_user_flow — 識別名の一意制約、使用文字、既存URLとの互換性をDB・HTTPで確認する。
-> 実装検証 test_product_identifier_retry — 形式の案内と送信前の欄別エラーを確認する。提供者が重複した識別名を訂正し、同じ利用者で再ログインして説明を含む入力を保持し、下書きを一度だけ保存する。
+> 実装検証 test_product_identifier_retry — 三つの幅の明暗で、提供一覧から新規登録を開き、欄直下で形式の修正理由を読み、識別名を訂正して他の入力を保つ。訂正時は作成を送らず、重複の拒否と同じ提供者での再ログインを経て下書きを一件だけ保存し、既存商品を変えないことを確認する。
 
 ### 受入テスト
 
@@ -30,13 +30,15 @@
 - 公開操作 `portal/previewListingChange` → `packages/backend/tests/test_catalog.py::test_api_slug_openapi_matches_http`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_existing_api_keeps_grants_when_named`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_user_flow` / `06-invoked.png`
-- 受入テスト `tests/e2e/browser/test_product_identifier_retry.py::test_product_identifier_retry` / `identifier-format.png` / `duplicate-identifier.png` / `identifier-resumed.png` / `identifier-fixed.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_product_identifier_retry.py::test_product_identifier_retry` / `identifier-format.png` / `duplicate-identifier.png` / `identifier-resumed.png` / `identifier-fixed.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 ## 却下した方針
 
 表示上の名称をURLに直接使うと、名称変更で呼び出し先が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：第10編の欄直下の形式エラーと訂正を、一覧から開いた既存の登録画面で390・1280・1440pxの明暗で照合する。未送信と他の入力の保持、重複拒否、再ログイン、下書きの再取得と既存商品の不変を続けて確認する。
 
 - 2026-12-19 規則変更なし：共通の操作試験では、届いた利用申請で対象・段階・理由を確認してから承認する。要件の既存の判定と保存結果は変更しない。
 

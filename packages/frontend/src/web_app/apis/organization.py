@@ -40,7 +40,9 @@ async def add_member(data: dict[str, Any]) -> dict[str, Any]:
 
 async def remove_member(subject: str) -> None:
     """対象者のログインを停止する。"""
-    await client.api("/members/" + quote(subject, safe=""), "DELETE")
+    result = await client.api("/members/" + quote(subject, safe=""), "DELETE", success_status=200)
+    if not isinstance(result, dict) or result.get("deleted") is not True:
+        raise client.ResponseError("削除の確定結果を確認できませんでした。名簿を確認してください。")
 
 
 async def save_affiliation(data: dict[str, Any]) -> None:

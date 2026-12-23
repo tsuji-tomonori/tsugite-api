@@ -21,10 +21,11 @@
 新しい確認画面では、管理者が対象API版の停止を確定するときに、空白を除き1〜500文字の停止理由を入力する。停止していない状態から停止に変わるときにだけ、その操作と同じトランザクションで専用の記録を残す。理由なしの既存クライアントは引き続き使え、その理由は未記録とし、過去分も補わない。取消・処理失敗・再開・同じ状態の指定では新たな停止理由を残さない。理由を表示するのは、対象と停止イベントの識別子が専用記録と一致するときだけとする。直近の停止イベントに理由がなければ以前の理由を表示しない。理由を取得できるのは管理者・監査担当に限る。通常の監査、通知、通常ログとエクスポートには理由を出さない。従来の停止と再開の権限・効果は変えない。
 
 > Quint stopreasons.stopReasonTest — 停止への遷移だけが専用記録を増やし、現在の役割と担当に応じて専用読取に限り理由を返すことを照合する。
-> 実装検証 test_limited_stop_reason test_stop_reasons_follow_confirmed_transitions test_stop_reason_is_never_in_standard_records test_stop_reason_legacy_events_do_not_reuse_older_text test_suspension_controls_all_environments test_cancel_confirmation_leaves_publication_and_grants — 停止確認の取消、理由の保存と未記録、対象別の限定取得および通常の記録への非露出を確認する。
+> 実装検証 test_limited_stop_reason test_stop_reasons_follow_confirmed_transitions test_stop_reason_is_never_in_standard_records test_stop_reason_legacy_events_do_not_reuse_older_text test_suspension_controls_all_environments test_asset_stop_dialog_does_not_open_close_or_send_while_busy test_asset_stop_action_requires_reason_and_preserves_failure test_cancel_confirmation_leaves_publication_and_grants — 停止確認の取消、理由の保存と未記録、対象別の限定取得および通常の記録への非露出を確認する。
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_admin_api_stop_scene.py::test_admin_confirms_exact_api_version_stop` / `api-stop-confirmation.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_stop_scope_preview.py::test_stop_scope_before_confirmation` / `api-before-stop.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_admin_stops_target_after_denial` / `suspended.png`
 - 受入テスト `packages/backend/tests/test_catalog.py::test_lifecycle`
@@ -34,6 +35,8 @@
 - 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_is_never_in_standard_records`
 - 受入テスト `packages/backend/tests/test_stop_reasons.py::test_stop_reason_legacy_events_do_not_reuse_older_text`
 - 受入テスト `packages/backend/tests/test_quint_stop_reasons.py::test_stop_reason_history`
+- 受入テスト `packages/frontend/tests/test_asset_stop_dialog.py::test_asset_stop_dialog_does_not_open_close_or_send_while_busy`
+- 受入テスト `packages/frontend/tests/test_asset_stop_dialog.py::test_asset_stop_action_requires_reason_and_preserves_failure`
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_suspension_controls_all_environments`
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_cancel_confirmation_leaves_publication_and_grants`
 - 公開操作 `portal/set_suspension` → `packages/backend/tests/test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions`
@@ -44,6 +47,12 @@
 検知後に通知するだけで人が停止できない運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 AC-02 規則変更なし：test_asset_stop_dialog_does_not_open_close_or_send_while_busy と test_asset_stop_action_requires_reason_and_preserves_failure で、処理中の再操作・空の理由を拒み、通信失敗時は成功を表示せず、同じ対象への確定だけを送ることを確かめる。
+
+- 2026-12-22 AC-01・02 規則変更なし：test_admin_confirms_exact_api_version_stop で対象と全環境への影響・理由・取消・確定を同じ画面で照合する。test_stop_scope_before_confirmation、test_limited_stop_reason、test_admin_stops_target_after_denial は確認操作の変更に追従し、既存の限定保存・監査と対象外の版を維持する。
+
+- 2026-12-22 AC-01・02 規則変更なし：test_stop_scope_before_confirmation と test_limited_stop_reason の共用シナリオでプロジェクトの確認画面に追従する。商品版の停止前表示・取消・限定取得の検証は変更しない。
 
 - 2026-12-21 規則変更なし：既存受入テスト test_stop_scope_before_confirmation、test_admin_stops_target_after_denial は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
 

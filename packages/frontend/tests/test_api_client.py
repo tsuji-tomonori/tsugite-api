@@ -262,3 +262,70 @@ def test_manual_legacy_key_uses_id(
         "X-Tsugite-Key-Id": "selected",
         "X-Tsugite-Screen": "console",
     }
+
+
+@pytest.mark.parametrize(
+    ("origin", "url", "visible"),
+    (
+        pytest.param(
+            "https://portal.test",
+            "https://portal.test/api/invoke/stock/production/finance/items",
+            True,
+            marks=pytest.mark.case_detail("同じポータルの実行応答だけIDと計測時間を表示する。"),
+        ),
+        pytest.param(
+            "https://portal.test",
+            "https://outside.test/api/invoke/stock/production/finance/items",
+            False,
+            marks=pytest.mark.case_detail("他オリジンの同名ヘッダーは診断として表示しない。"),
+        ),
+        pytest.param(
+            None,
+            "https://portal.test/api/invoke/stock/production/finance/items",
+            False,
+            marks=pytest.mark.case_detail("オリジンが不明な応答でも本文と状態は失わない。"),
+        ),
+        pytest.param(
+            "https://portal.test",
+            "https://portal.test/api/stock",
+            False,
+            marks=pytest.mark.case_detail("同じオリジンでも実行経路の外では補足表示しない。"),
+        ),
+    ),
+)
+def test_manual_response_shows_only_local_invocation_diagnostics(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    origin: str | None,
+    url: str,
+    visible: bool,
+) -> None:
+    """現在の応答の既存IDだけを、安全に判別できる実行経路に限定する。"""
+    manual = portal_module("components.manual_request")
+    fields = {"url": url, "method": "GET"}
+    document = SimpleNamespace(
+        getElementById=lambda key: SimpleNamespace(value=fields.get(key[7:], ""), checked=False)
+    )
+    monkeypatch.setattr(manual, "document", document)
+    local = SimpleNamespace(location=SimpleNamespace(origin=origin)) if origin else SimpleNamespace()
+    monkeypatch.setattr(manual, "window", local)
+    response = SimpleNamespace(
+        status=200,
+        string=AsyncMock(return_value='{"stock":12}'),
+        headers={"x-request-id": "observed-id", "x-unrelated": "not-in-result"},
+    )
+    monkeypatch.setattr(manual, "fetch", AsyncMock(return_value=response))
+    monkeypatch.setattr(manual, "remember", Mock())
+    monkeypatch.setattr(manual, "perf_counter", Mock(side_effect=(10.0, 10.125)))
+    button, output = Mock(disabled=True), Mock()
+    asyncio.run(manual.send(button, output))
+    result = output.textContent
+    if visible:
+        assert (
+            result
+            == 'HTTP 200\n所要時間（ブラウザー計測）　125.0 ms\nリクエストID　observed-id\n{"stock":12}'
+        )
+    else:
+        assert result == 'HTTP 200\n{"stock":12}'
+    assert button.disabled is False
+    assert "observed-id" not in str(manual.remember.call_args)

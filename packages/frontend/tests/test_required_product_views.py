@@ -1142,3 +1142,32 @@ def test_catalog_recommends_guides_and_distinguishes_empty_inventory(
     )
     text = visible(show())
     assert "サンプルAPI" in text and catalog.LABEL["approved"] in text
+
+
+def test_draft_publication_preview_distinguishes_policy_and_data(portal_module: Module) -> None:
+    """保存済み下書きの実仕様・経路と記録のタイミングを区別する。"""
+    views = portal_module("components.listing_detail")
+    asset = {
+        "published": False,
+        "environments": ["sandbox"],
+        "spec": {
+            "openapi": "3.1.0",
+            "info": {"version": "1.0.0"},
+            "paths": {"/items": {"get": {}, "post": {}}},
+        },
+        "draft_publication_policy": {
+            "flow": [{"reviewer": "admin", "after": []}, {"reviewer": "provider", "after": [0]}]
+        },
+    }
+    _, dom = render(views.draft_publication_preview, asset)
+    html = dom.toxml()
+    assert "版 1.0.0" in html and "OpenAPI 3.1.0 / 2操作" in html
+    assert "申請 → 管理者" in html and "1 → 提供プロジェクトのメンバー" in html, (
+        "[draft-preview-shows-policy]"
+    )
+    assert "その時点の承認経路が記録されます" in html
+    assert not dom.getElementsByTagName("img")
+    assert (
+        "保存した下書きの公開内容"
+        not in render(views.draft_publication_preview, {**asset, "published": True})[1].toxml()
+    )

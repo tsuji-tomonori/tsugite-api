@@ -14,7 +14,7 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 <!-- AC-01 -->
 利用者は本人の有効な個人キーや利用可能な共有キーを名前とプロジェクトで選べる。従来方式では本人のログイントークンとキーIDを使い、短期Bearer・アプリ・システム認証では選択した認証情報を短期トークンに交換する。送信時の利用権と失効状態はゲートウェイが検査する。
 
-> 実装検証 test_manual_key_eligibility test_openapi_key_console — 本人が選べる候補と、キーの選択から応答・失効後の拒否までを確認する。
+> 実装検証 test_manual_key_eligibility test_openapi_key_console test_chapter07_manual_production_stock_result — 本人が選べる候補と、キーの選択から応答・失効後の拒否までを確認する。
 
 <!-- AC-02 -->
 キーは初期状態では未選択とする。選択中は本人が開いているポータルの呼び出しURLにだけ認証を付ける。外部URLや手入力した認証ヘッダーとの重複は送信前に知らせる。
@@ -24,6 +24,7 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_api_docs.py::test_chapter07_manual_production_stock_result` / `manual-stock-result.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 
 - 受入テスト `packages/frontend/tests/test_api_client.py::test_manual_key_eligibility`
@@ -37,6 +38,8 @@ APIクライアントの「URLを直接指定」で、利用者は接続先の�
 任意の外部URLへのポータル認証情報の送信。
 
 ### 変更履歴
+
+- 2026-12-22 規則変更なし：承認済みの商品仕様で操作を初めに閉じ、既存の画面操作試験では対象操作を明示的に展開する。実行権限・送信契約は変更しない。 隔離された本番設定の応答IDとブラウザーの実測時間を表示し、失効拒否の転送なしを照合する。外部・不明のオリジンでは状態と本文だけを表示する。
 
 - 2026-12-21 AC-01・AC-02 規則変更なし：既存のブラウザー受入で直接入力の初期未選択と発行済みキーの選択後の状態を3画面幅の明暗で照合する。
 - 2026-12-17 AC-02 規則変更なし：test_manual_key_warns_before_sending で、未選択と送信前の案内、修正後の成功を幅390px・通常幅の明暗両方で照合する。

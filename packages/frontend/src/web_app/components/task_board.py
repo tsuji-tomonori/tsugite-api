@@ -173,6 +173,19 @@ def task_board() -> None:
     board_list(board)
 
 
+def completion_counts(
+    board: dict[str, Any], counts: dict[str, int], scope: str, *, paired: bool
+) -> None:
+    """選択中の完了詳細に添える一覧件数を、元の絞り込みの範囲で表示する。"""
+    if paired and board.get("selected") and board["selected"] is board.get("confirmed_selection"):
+        with t.div(aria_label="このページの件数", role="group", classes="task-completion-counts"):
+            t.small(f"要対応 {counts['要対応']}件")
+            if counts["担当中"]:
+                t.small(f"担当中 {counts['担当中']}件")
+            if scope != "actionable":
+                t.small(f"完了 {counts['完了']}件")
+
+
 def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
     """同じページ・表示条件のカードを、専用一覧または詳細の横に表示する。"""
     admin = ctx["me"]["admin"]
@@ -248,6 +261,8 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                     t.span(label)
                     if label in counts:
                         t.span(str(counts[label]) + "件", classes="task-count")
+
+    completion_counts(board, counts, scope, paired=paired)
 
     def visible_lane(title: str) -> bool:
         return lane == title or (lane == "すべて" and counts[title] > 0)

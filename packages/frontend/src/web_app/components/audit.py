@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from actions.audit import audit_export_selection, audit_filter, audit_page, download_audit
+from actions.logs import audit_return_selection
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.portal_labels import ACTIONS, DEVICE_TIME, LABEL
 from puepy import t
+from routing.audit_navigation import return_to_access_log
 from runtime.portal_download import download_notice
 from runtime.portal_ui import action, ctx
 
@@ -42,6 +44,13 @@ def audit_view() -> None:
         ):
             audit_search(ctx["audit_id"], ctx["audit_action"])
         audit_download_button()
+        if audit_return_selection() is not None:
+            t.button(
+                "同じIDでアクセスログに戻る",
+                type="button",
+                classes=button_classes("view"),
+                on_click=action(return_to_access_log),
+            )
     if ctx["audit_id"]:
         t.p(
             f"照合中のリクエストID：{ctx['audit_id']}。利用申請の承認や公開審査は、実行とは別のIDで検索します。",

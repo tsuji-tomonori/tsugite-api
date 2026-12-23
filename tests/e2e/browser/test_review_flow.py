@@ -1,14 +1,17 @@
 """管理者と提供者が図で組み立てた経路を保存して再表示する。"""
 
+import json
 import os
 import re
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 import httpx
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Request, expect, sync_playwright
 
 from tests.e2e.browser.test_publication_policy_snapshot import approve_publication
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal
+from tests.e2e.browser.test_requirement_flows import portal_session as portal_session
 from tests.support.catalog import FORM, SPEC, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
@@ -37,6 +40,93 @@ VIEWPORTS = (
         1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("1440pxの暗色で経路を操作する。")
     ),
 )
+
+
+@pytest.mark.parametrize(("width", "mode"), VIEWPORTS)
+def test_unsaved_parallel_publication_convergence(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
+    """環境を限定しない二つの審査が合流する順序を、管理者が保存せずに確認する。"""
+    api, page, _ = portal_session
+    admin = headers(api, "admin")
+    for key, name in (
+        ("review-quality", "品質管理"),
+        ("review-security", "セキュリティ"),
+        ("review-release", "公開責任者"),
+    ):
+        api.put(
+            "/api/workspace/units/" + key,
+            headers=admin,
+            json={"name": name, "kind": "project"},
+        ).raise_for_status()
+    endpoint = "/api/publication-policy"
+    baseline = api.get(endpoint, headers=admin).raise_for_status().json()
+    page.set_viewport_size({"width": width, "height": 940})
+    open_portal(api, page, "管理者")
+    page.get_by_label("表示モード", exact=True).select_option(mode)
+    expect(page.locator("html")).to_have_attribute("data-mode", mode)
+    writes: list[tuple[str, str]] = []
+
+    def observe(out: Request) -> None:
+        path = urlsplit(out.url).path
+        if path.startswith("/api/") and out.method in {"PUT", "POST", "PATCH", "DELETE"}:
+            writes.append((out.method, path))
+
+    page.on("request", observe)
+    navigate(page, "自分の対応待ち")
+    page.get_by_role("link", name="公開条件・承認経路を編集", exact=True).press("Enter")
+    expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/inbox?settings=publication")
+    page.get_by_label("公開承認の編集方法", exact=True).select_option("flow")
+    assignee = page.get_by_label("この段階の承認担当")
+    stage = page.get_by_label("編集する段階")
+    parents = page.get_by_label("先行段階", exact=False)
+    condition = page.get_by_label("実行条件")
+
+    assignee.select_option("member/review-quality")
+    page.get_by_role("button", name="選択段階と並列に追加", exact=True).press("Enter")
+    assignee.select_option("member/review-security")
+    page.get_by_role("button", name="選択段階の次に追加", exact=True).press("Enter")
+    assignee.select_option("unit/review-release")
+    parents.select_option(["0", "1"])
+    expect(parents).to_have_values(["0", "1"])
+    stage.select_option("1")
+    expect(assignee).to_have_value("member/review-security")
+    expect(condition).to_have_value("")
+    expect(parents).to_have_values([])
+    expect(page.get_by_role("button", name="提供ガイドラインと承認順を保存")).to_be_enabled()
+
+    diagram = page.locator("#publication-diagram")
+    expect(diagram).to_be_visible()
+    data = page.locator("#publication-flow").get_attribute("data-flow")
+    assert data is not None
+    nodes = json.loads(data)
+    assert [(node["reviewer"], node["after"], node.get("when")) for node in nodes] == [
+        ("member/review-quality", [], None),
+        ("member/review-security", [], None),
+        ("unit/review-release", [0, 1], None),
+    ], "[publication-unconditional-convergence]"
+    source = diagram.get_attribute("src")
+    assert source is not None
+    svg = unquote(source)
+    for label in ("品質管理", "セキュリティ", "公開責任者", "常に実行", "全承認で完了"):
+        assert label in svg
+    assert svg.count("<path ") == 5
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if width == 390:
+        settings = page.locator("#publication-flow .flow-stage-settings")
+        graph_box, settings_box = diagram.bounding_box(), settings.bounding_box()
+        assert graph_box and settings_box
+        assert graph_box["y"] + graph_box["height"] <= settings_box["y"]
+    assert not writes
+    assert api.get(endpoint, headers=admin).raise_for_status().json() == baseline
+    capture_scene(request.node, page, 453, 8.5, "admin", diagram)
+    capture_image(
+        request.node,
+        f"approval/{request.node.callspec.id}",
+        page,
+        "unconditional-convergence",
+        "未保存の全環境並列審査と合流",
+    )
 
 
 @pytest.mark.parametrize(("width", "mode"), VIEWPORTS)
@@ -137,7 +227,13 @@ def test_design_review_flow(tmp_path, request, width, mode):
         page.get_by_label("この段階の承認担当").select_option("unit/review-release")
         page.get_by_label("先行段階", exact=False).select_option(["0", "1"])
         expect(page.get_by_label("先行段階", exact=False)).to_have_values(["0", "1"])
-        capture_scene(request.node, page, 453, 8.5, "admin", page.get_by_label("先行段階", exact=False))
+        capture_image(
+            request.node,
+            f"approval/{request.node.callspec.id}",
+            page,
+            "conditional-convergence-before-trial",
+            "本番に限定した並列段階の合流。全環境を対象にするデモ場面とは別の試験。",
+        )
         before_trial = saved_revision.inner_text()
         writes: list[tuple[str, str]] = []
 
@@ -562,11 +658,20 @@ def test_owner_reads_future_graph_after_closed_review(tmp_path, request, width, 
                 timeout=30_000
             )
             expect(page.get_by_role("heading", name="公開申請の進捗")).to_have_count(0)
-            expect(
-                page.get_by_text("1 → 提供プロジェクトのリーダー（対象環境 ＝ production）")
-            ).to_be_visible()
-            expect(page.get_by_text("1 → 提供プロジェクトのメンバー", exact=True)).to_be_visible()
-            expect(page.get_by_role("img", name="承認経路図")).to_be_visible()
+            next_heading = page.get_by_role("heading", name="次回の公開申請の承認経路")
+            next_graph = next_heading.locator("xpath=following-sibling::div[1]")
+            next_list = next_heading.locator("xpath=following-sibling::ol[1]")
+            saved = page.get_by_role("region", name="保存した下書きの公開内容")
+            for route_list in (next_list, saved.get_by_role("list")):
+                expect(
+                    route_list.get_by_text(
+                        "1 → 提供プロジェクトのリーダー（対象環境 ＝ production）", exact=True
+                    )
+                ).to_be_visible()
+                expect(
+                    route_list.get_by_text("1 → 提供プロジェクトのメンバー", exact=True)
+                ).to_be_visible()
+            expect(next_graph.get_by_role("img", name="承認経路図")).to_be_visible()
             capture_image(
                 request.node, evidence, page, f"graph-next-{suffix}", "次回の公開申請の承認経路"
             )

@@ -1,6 +1,7 @@
 """通知・利用上限・操作履歴とユーザー管理を、ポータルの利用手順と各APIの公開契約から検証する。"""
 
 import asyncio
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -372,24 +373,56 @@ def test_invite_and_show_members(portal_module: Module, monkeypatch: pytest.Monk
 def test_confirm_member_removal(
     portal_module: Module, monkeypatch: pytest.MonkeyPatch, confirm: bool
 ) -> None:
-    """管理者が確認した場合だけ、選択した対象者の在籍終了を反映する。"""
+    """管理者が画面内で確認した場合だけ、選択した対象者の在籍終了を反映する。"""
     actions = portal_module("actions.members")
+    view = portal_module("components.members")
     service = portal_module("apis.organization")
-    prompt = Mock(return_value=confirm)
-    monkeypatch.setattr(portal_module("js").window, "confirm", prompt, raising=False)
-    monkeypatch.setattr(actions, "load", AsyncMock())
+    row = person("former", "suzuki", "former@example.test")
+    view.ctx["managed_member"] = row
+    monkeypatch.setattr(actions, "route", lambda: "members/manage/former")
     monkeypatch.setattr(actions, "go", AsyncMock())
     delete = AsyncMock(return_value={})
     monkeypatch.setattr(service, "remove_member", delete)
-    asyncio.run(actions.member_remove(person("former", "suzuki", "former@example.test")))
-    prompt.assert_called_once()
-    message = prompt.call_args.args[0]
-    assert "suzuki を削除" in message
-    assert "発行済みの個人トークンも使えなくなります。" in message
-    assert "既存の利用権は復元されません" in message
+    opened = SimpleNamespace(open=True, close=Mock())
+    nodes = {"member-remove-dialog": opened, "member-remove-open": SimpleNamespace(focus=Mock())}
+    monkeypatch.setattr(view, "document", SimpleNamespace(getElementById=nodes.__getitem__))
+    submitted = Mock()
+    monkeypatch.setattr(view, "action", lambda fn, *args: submitted)
+    page, dom = render(view.member_remove_dialog, row)
+    body = content(dom)
+    assert "suzuki" in body
+    assert "発行済みの個人トークンも使えなくなります。" in body
+    assert "既存の利用権は復元されません" in body
+    events = {
+        (tag.attrs.get("id"), event): callback
+        for tag in page.refs.values()
+        for _, event, callback in tag._added_event_listeners
+    }
+    signal = Mock()
+    opened.open = False
+    events["member-remove-form", "submit"](signal)
+    submitted.assert_not_called()
+    opened.open = True
+    view.ctx["busy"] = True
+    events["member-remove-form", "submit"](signal)
+    events["member-remove-cancel", "click"](signal)
+    submitted.assert_not_called()
+    opened.close.assert_not_called()
+    view.ctx["busy"] = False
+    view.ctx["managed_member"] = {"subject": "another"}
+    events["member-remove-form", "submit"](signal)
+    submitted.assert_not_called()
+    view.ctx["managed_member"] = row
     if confirm:
+        events["member-remove-form", "submit"](signal)
+        submitted.assert_called_once_with(signal)
+        asyncio.run(actions.member_remove(row))
         delete.assert_awaited_once_with("former")
     else:
+        events["member-remove-cancel", "click"](signal)
+        opened.close.assert_called_once()
+        nodes["member-remove-open"].focus.assert_called_once()
+        submitted.assert_not_called()
         delete.assert_not_awaited()
 
 

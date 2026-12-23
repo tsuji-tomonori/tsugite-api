@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlencode
 from apis import messages as messages_api
 from apis import session as session_api
 from js import window
+from runtime.console_path import ConsolePathHandoff, apply_path_handoff, clear_path_handoff
 from runtime.portal_ui import ctx, discard_grant_comparison, route, viewer
 
 from routing.inventory_selection import enter_inventory_detail
@@ -91,6 +92,7 @@ async def go(
     query: str | None = None,
     show_section: bool = False,
     focus_heading: bool = False,
+    console_path: ConsolePathHandoff | None = None,
 ) -> None:
     """画面履歴を更新して遷移する。"""
     if page != route() and not can_leave():
@@ -103,7 +105,14 @@ async def go(
     if target != route() and (browser := getattr(window, "portalUX", None)):
         browser.loading()
     window.history.pushState(None, "", "#/" + target)
-    await load()
+    if console_path is None:
+        await load()
+    else:
+        try:
+            await load(console_path=console_path)
+        finally:
+            if ctx.get("console_path_pending") is console_path:
+                ctx.pop("console_path_pending")
     if show_section:
         ctx.update(section_open=True, navigation_focus="group")
     if focus_heading:
@@ -111,8 +120,13 @@ async def go(
     window.scrollTo(0, 0)
 
 
-async def load(*, restore_history: bool = False) -> None:
+async def load(*, restore_history: bool = False, console_path: ConsolePathHandoff | None = None) -> None:
     """現在のURLに対応する画面データを取得する。"""
+    generation = object()
+    ctx["navigation_read_generation"] = generation
+    clear_path_handoff(ctx)
+    if console_path is not None:
+        ctx["console_path_pending"] = console_path
     discard_grant_comparison()
     ctx.pop("managed_grants_needs_read", None)
     if not ctx["me"]:
@@ -133,10 +147,16 @@ async def load(*, restore_history: bool = False) -> None:
     try:
         user, badge = await asyncio.gather(session_api.me(), messages_api.unread())
     except Exception:
+        if ctx.get("navigation_read_generation") is not generation:
+            return
         if ctx["me"] is previous:
             ctx["me"] = {**previous, "allowed_screens": []}
         raise
-    if str(window.location.hash) != target_hash or not ctx["me"]:
+    if (
+        ctx.get("navigation_read_generation") is not generation
+        or str(window.location.hash) != target_hash
+        or not ctx["me"]
+    ):
         return
     ctx["me"] = user
     ctx["badge"] = badge["unread"]
@@ -220,3 +240,9 @@ async def load(*, restore_history: bool = False) -> None:
             ctx["board"] = {"scope": "actionable", "lane": "すべて"}
         if screen.visible(user) and screen.load_data:
             await screen.load_data(page)
+            if (
+                console_path is not None
+                and str(window.location.hash) == target_hash
+                and ctx.get("me") is user
+            ):
+                apply_path_handoff(ctx, console_path, page)

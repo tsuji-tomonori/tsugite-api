@@ -5,16 +5,23 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import urlencode
 
-from actions.requests import approve_access_stage, decide, save_guidelines
+from actions.requests import (
+    WITHDRAW_EFFECT,
+    approve_access_stage,
+    decide,
+    save_guidelines,
+    withdraw_from_dialog,
+    withdrawal_target,
+)
 from actions.task_board import task_path
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from content.input_rules import input_rule
-from content.portal_labels import ACTIONS, LABEL, REQUEST_ACTIONS
+from content.portal_labels import ACTIONS, LABEL, REQUEST_ACTIONS, WITHDRAW
 from js import document
 from puepy import t
 from routing.portal_navigation import go
-from runtime.portal_ui import ctx, route_params
+from runtime.portal_ui import action, ctx, route_params
 
 from components import product_views
 from components.controls import btn, field
@@ -60,6 +67,51 @@ def pending_review(row: dict[str, Any], viewer: str) -> dict[str, Any] | None:
         reviewable = [node for node in row.get("reviewable", []) if node in allowed]
         return {**row, "reviewable": reviewable} if reviewable else None
     return row
+
+
+def withdrawal_dialog(row: dict[str, Any]) -> None:
+    """本人の申請を選んだまま、取下げの対象と理由を画面内で確認する。"""
+    dialog_id = "withdraw-confirm-" + row["id"]
+    draft_id = "reason-" + row["id"]
+    reason_id = "withdraw-reason-" + row["id"]
+    title_id = dialog_id + "-title"
+
+    def open_dialog(event: Any) -> None:
+        if ctx["busy"]:
+            return
+        event.preventDefault()
+        document.getElementById(reason_id).value = document.getElementById(draft_id).value
+        document.getElementById(dialog_id).showModal()
+        document.getElementById(reason_id).focus()
+
+    def cancel(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            document.getElementById(draft_id).value = document.getElementById(reason_id).value
+            document.getElementById(dialog_id).close()
+
+    def submit(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            action(withdraw_from_dialog, row, reason_id)(event)
+
+    t.button(WITHDRAW.button, type="button", classes=button_classes("danger"), on_click=open_dialog)
+    with t.dialog(
+        id=dialog_id,
+        classes="managed-grants-dialog",
+        aria_labelledby=title_id,
+        on_cancel=cancel,
+    ):
+        t.h3("申請を取り下げますか？", id=title_id)
+        t.p(withdrawal_target(row))
+        t.p(WITHDRAW_EFFECT)
+        with t.form(on_submit=submit):
+            field(
+                "確定時に記録する理由", reason_id, textarea=True, required=input_rule("decision-reason")
+            )
+            with t.div(classes="actions"):
+                t.button("キャンセル", type="button", classes=button_classes("view"), on_click=cancel)
+                t.button("取り下げる", type="submit", classes=button_classes("danger"))
 
 
 def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | None = None) -> None:
@@ -153,7 +205,9 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                             )
                         with operation_area("申請・利用権の変更"):
                             for op in acts:
-                                if op != "approve":
+                                if op == "withdraw":
+                                    withdrawal_dialog(row)
+                                elif op != "approve":
                                     btn(
                                         REQUEST_ACTIONS[op].button,
                                         decide,

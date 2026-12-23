@@ -17,6 +17,7 @@ def test_workspace_actions_and_manual_destinations():
     unit = "/api/workspace/units/{key}"
     save = (unit, "PUT")
     usage = (unit + "/usage", "GET")
+    metrics = ("/api/metrics", "GET")
     summaries = ("/api/workspace/unit-summaries", "GET")
     preview = (unit + "/lifecycle-preview", "GET")
     for root in ("departments", "projects"):
@@ -26,8 +27,10 @@ def test_workspace_actions_and_manual_destinations():
             assert calls[page] == {load, save}
             assert roles[page, save] == {ADMIN}
         monitor = root + "/monitor/"
-        assert calls[monitor] == {load, usage}
+        assert calls[monitor] == ({load, usage, metrics} if root == "departments" else {load, usage})
         assert roles[monitor, usage] == {ADMIN, LEAD}
+        if root == "departments":
+            assert roles[monitor, metrics] == {LEAD}
         member = root + "/member/"
         assert calls[member] == {load, ("/api/members", "GET"), ("/api/workspace/memberships", "PUT")}
         detail = root + "/"
@@ -43,6 +46,7 @@ def test_workspace_actions_and_manual_destinations():
     assert not {usage, summaries, preview} & calls["attributes/"]
     assert calls["workspace"] == {load, summaries}
     assert roles["workspace", summaries] == {ADMIN}
+    assert all(metrics not in calls[name] for name in ("departments", "departments/", "workspace"))
     assert ("/api/requests", "GET") in calls["catalog"] - calls["inventory"]
     assert ("/api/credentials", "POST") in calls["console"] & calls["api/"]
     assert ("/api/task-assignment", "PUT") in calls["tasks"] & calls["tasks/"]

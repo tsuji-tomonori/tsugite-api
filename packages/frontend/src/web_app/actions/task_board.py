@@ -2,18 +2,42 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from copy import deepcopy
 from typing import Any
 from urllib.parse import quote, unquote
 
 from apis import access, client, messages, products
 from js import document, window
 from routing.portal_navigation import load
-from runtime.portal_ui import ctx, value
+from runtime.portal_ui import ctx, value, viewer
 
 
 async def load_board(_page: str) -> None:
     """閲覧者に許可された申請と問い合わせを一緒に取得する。"""
     await fetch_board(ctx.get("active_board_offsets", {}))
+
+
+def board_location() -> str:
+    """表示中のタスクが操作開始時と同じかを調べる。"""
+    return str(getattr(getattr(window, "location", None), "hash", ""))
+
+
+def review_viewer() -> dict[str, Any]:
+    """一覧を取得した利用者の識別子と、審査・問い合わせの閲覧範囲を記録する。"""
+    me = ctx.get("me") or {}
+    keys = (
+        "subject",
+        "admin",
+        "auditor",
+        "allowed_screens",
+        "projects",
+        "owners",
+        "leads",
+        "departments",
+        "titles",
+        "metadata",
+    )
+    return deepcopy({key: me.get(key) for key in keys})
 
 
 def task_path(key: str, source: str = "") -> str:
@@ -34,8 +58,12 @@ async def review_material(board: dict[str, Any], source: str) -> None:
 async def load_ticket(page: str) -> None:
     """直接開いたタスクを現在の閲覧権限で取得する。"""
     if "active_board_offsets" in ctx:
-        await load_board("tasks")
-        return
+        view = ctx.get("active_board_view")
+        if not view or (view[0], view[1]) == (board_location(), viewer()):
+            if view:
+                ctx["board"] = {"lane": view[2], "scope": view[3]}
+            await load_board("tasks")
+            return
     key, _, source_path = page.removeprefix("tasks/").partition("/")
     source = unquote(source_path)
     board: dict[str, Any] = {"offsets": {}}
@@ -69,6 +97,13 @@ async def copy_task(path: str, summary: str) -> None:
 async def fetch_board(offsets: dict[str, int]) -> None:
     """同じ時点で要求した各列のページをまとめて表示に反映する。"""
     incoming = bool(ctx["me"]["admin"])
+    active = bool(ctx.get("active_board_view"))
+    if active:
+        generation, identity, location = (
+            ctx.get("navigation_read_generation"),
+            review_viewer(),
+            board_location(),
+        )
     grants, publications, inquiries, reviews = await asyncio.gather(
         access.request_list(True),
         products.publication_requests(),
@@ -83,6 +118,12 @@ async def fetch_board(offsets: dict[str, int]) -> None:
         ),
         messages.task_reviews(offsets.get("review", 0)),
     )
+    if active and (
+        ctx.get("navigation_read_generation") is not generation
+        or review_viewer() != identity
+        or board_location() != location
+    ):
+        return
     if "awaiting_count" in inquiries:
         last = max(0, inquiries["awaiting_count"] - 1) // 20 * 20
         if offsets.get("awaiting", 0) > last:
@@ -105,15 +146,82 @@ async def board_page(source: str, offset: int) -> None:
     await fetch_board({**ctx["board"]["offsets"], source: offset})
 
 
+async def keep_approved_access(
+    board: dict[str, Any],
+    updated: dict[str, Any],
+    origin: str,
+    subject: str | None,
+    detail: Callable[..., None],
+) -> bool:
+    """広い一覧内で選んだ利用審査に限り、本人の同じ最終判断を表示する。"""
+    path = board.get("share_path")
+    if (
+        not subject
+        or not board.get("selected")
+        or not board.get("anchor")
+        or origin != path
+        or not window.matchMedia("(min-width: 1100px)").matches
+    ):
+        return False
+    key, _, source = path.removeprefix("#/tasks/").partition("/")
+    if not key.startswith("REV-") or not source.startswith("access/"):
+        return False
+    review_id = key.removeprefix("REV-")
+    generation = ctx.get("navigation_read_generation")
+    identity = review_viewer()
+    row = next((item for item in updated["reviews"] if item.get("id") == review_id), None)
+    if row is None:
+        try:
+            row = await messages.shared_task(key, "")
+        except client.ResponseError:
+            return False
+    if (
+        ctx.get("board") is not updated
+        or ctx.get("navigation_read_generation") is not generation
+        or review_viewer() != identity
+        or viewer() != subject
+        or board_location() != origin
+        or row.get("id") != review_id
+        or row.get("action") != "approve"
+        or row.get("final") is not True
+    ):
+        return False
+    selection = (detail, (row,))
+    key = "review-" + review_id
+    _, top, scroll = board["anchor"]
+    updated.update(
+        selected=selection,
+        last_detail=selection,
+        confirmed_selection=selection,
+        confirmed_viewer=identity,
+        anchor=(key, top, scroll),
+        summary=row["name"],
+    )
+    window.history.replaceState("ticket-" + key, "", path)
+    return True
+
+
 async def process_card(
-    board: dict[str, Any], operation: Callable[..., Awaitable[None]], *args: Any
+    board: dict[str, Any],
+    operation: Callable[..., Awaitable[bool | None]],
+    *args: Any,
+    approved_detail: Callable[..., None] | None = None,
 ) -> None:
     """他の担当者の確定や権限変更を受けたら、現在のページで操作できるカードを読み直す。"""
     if ctx.get("board") is not board:
         return
+    origin, subject = board_location(), viewer()
     ctx["active_board_offsets"] = board["offsets"]
+    if approved_detail is not None:
+        ctx["active_board_view"] = (
+            origin,
+            subject,
+            board.get("lane", "すべて"),
+            board.get("scope", "all"),
+        )
+    approved = False
     try:
-        await operation(*args)
+        approved = await operation(*args) is True
     except client.ResponseError as exc:
         if exc.status not in (403, 409):
             raise
@@ -129,8 +237,10 @@ async def process_card(
             ctx.update(message=f"{exc}　最新のタスクを表示しました。", error=True)
     finally:
         ctx.pop("active_board_offsets", None)
-        updated = ctx.get("board")
-        if updated is not None and updated is not board and "anchor" in board:
+        ctx.pop("active_board_view", None)
+        updated: dict[str, Any] | None = ctx.get("board")
+        stays_here = origin == board_location() and viewer() == subject
+        if updated is not None and updated is not board and "anchor" in board and stays_here:
             updated.update(
                 lane=board.get("lane", "すべて"),
                 scope=board.get("scope", "all"),
@@ -138,10 +248,21 @@ async def process_card(
                 list_hash=board.get("list_hash", "#/tasks"),
                 share_path=board.get("share_path", "#/tasks"),
             )
-            if ctx["message"]:
-                updated["return_notice"] = (ctx["message"], ctx["error"])
-            window.history.back()
-        elif updated is not None and updated is not board and "remote_task" in board:
+            if approved_detail is not None:
+                updated["confirmed_viewer"] = review_viewer()
+            kept = (
+                approved
+                and approved_detail is not None
+                and await keep_approved_access(board, updated, origin, subject, approved_detail)
+            )
+            if kept:
+                ctx["navigation_focus"] = "heading"
+            elif ctx.get("board") is updated and origin == board_location() and viewer() == subject:
+                if ctx["message"]:
+                    current: dict[str, Any] = ctx["board"]
+                    current["return_notice"] = (ctx["message"], ctx["error"])
+                window.history.back()
+        elif updated is not None and updated is not board and "remote_task" in board and stays_here:
             origin = ctx.get("ticket_origin", "tasks")
             if origin == "inbox":
                 window.history.replaceState(None, "", "#/inbox")
@@ -215,8 +336,11 @@ def restore_board_history() -> bool:
     if not board or not (anchor := board.get("anchor")):
         return False
     key, top, scroll = anchor
-    target = str(window.location.hash)
+    target = board_location()
     path = board.get("share_path", "#/tasks")
+    if (saved := board.get("confirmed_viewer")) and saved != review_viewer():
+        ctx.pop("board", None)
+        return False
     if target == path and window.history.state == "ticket-" + key and "last_detail" in board:
         board["selected"] = board["last_detail"]
         window.scrollTo(0, 0)
@@ -257,7 +381,7 @@ async def open_ticket(
     if anchor:
         window.history.replaceState("ticket-" + key, "", path)
     else:
-        board["list_hash"] = str(window.location.hash)
+        board["list_hash"] = board_location()
         window.history.replaceState(None, "", window.location.hash)
         window.history.pushState("ticket-" + key, "", path)
     ctx["loaded_hash"] = path

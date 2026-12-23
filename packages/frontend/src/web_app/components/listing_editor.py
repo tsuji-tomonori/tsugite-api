@@ -83,6 +83,14 @@ def listing_identity(item: dict[str, Any], definition: DefinitionEditor | None =
     tag_picker(item.get("tags", []), ctx.get("policy_directory", {}).get("product_tags", {}), definition)
 
 
+def show_definition_summary(text: str) -> None:
+    """現在の検証結果のみをテキストで表示する。"""
+    panel = document.getElementById("spec-result")
+    if panel:
+        panel.hidden = not text
+        document.getElementById("spec-result-text").textContent = text
+
+
 def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any] = ctx) -> None:
     """商品情報と環境別の利用条件を入力する欄を表示する。"""
     item = asset or {}
@@ -113,7 +121,7 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
 
     with t.div(classes="box", data_editor="true", on_input=dirty, on_change=dirty):
         t.section(id="listing-errors", tabindex="-1", hidden=True, aria_label="入力エラー")
-        definition = DefinitionEditor()
+        definition = DefinitionEditor(show_definition_summary)
         listing_identity(item, definition)
         with t.label(classes="field"):
             t.span("公開責任者（空欄の場合は提供プロジェクト）")
@@ -135,31 +143,37 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
                 "listing-owner",
                 options=[("", "選択してください")] + [(o, o) for o in owners],
             )
-        with t.div(id="definition-editor"):
-            with t.label(classes="field"):
-                t.span("OpenAPIファイル（YAML・JSON、500KB以内）")
-                t.input(
-                    id="spec-file",
-                    type="file",
-                    accept=".yaml,.yml,.json",
-                    required=input_rule("spec-file"),
-                    classes="form-control",
-                    aria_describedby="spec-status",
-                    on_change=definition.changed,
+        with t.div(classes="definition-layout"):
+            with t.div(id="definition-editor"):
+                with t.label(classes="field"):
+                    t.span("OpenAPIファイル（YAML・JSON、500KB以内）")
+                    t.input(
+                        id="spec-file",
+                        type="file",
+                        accept=".yaml,.yml,.json",
+                        required=input_rule("spec-file"),
+                        classes="form-control",
+                        aria_describedby="spec-status",
+                        on_change=definition.changed,
+                    )
+                with t.label(classes="field"):
+                    t.span("OpenAPI定義（貼り付け・修正）")
+                    t.textarea(
+                        item.get("yaml_text", SAMPLE if state["config"]["demo"] else ""),
+                        id="spec",
+                        required=input_rule("spec"),
+                        classes="form-control",
+                        aria_describedby="spec-status",
+                        on_input=definition.changed,
+                        on_change=definition.changed,
+                    )
+                t.small(
+                    "パス・クエリの各入力と本文の各形式に、呼び出しに使える入力例を指定してください。"
                 )
-            with t.label(classes="field"):
-                t.span("OpenAPI定義（貼り付け・修正）")
-                t.textarea(
-                    item.get("yaml_text", SAMPLE if state["config"]["demo"] else ""),
-                    id="spec",
-                    required=input_rule("spec"),
-                    classes="form-control",
-                    aria_describedby="spec-status",
-                    on_input=definition.changed,
-                    on_change=definition.changed,
-                )
-            t.small("パス・クエリの各入力と本文の各形式に、呼び出しに使える入力例を指定してください。")
-            t.p(id="spec-status", role="status", aria_live="polite")
+                t.p(id="spec-status", role="status", aria_live="polite")
+            with t.section(id="spec-result", aria_label="定義の検証結果", hidden=True):
+                t.h3("定義の検証結果")
+                t.pre(id="spec-result-text")
         bindings = item.get("bindings", {})
         with t.details(id="connection-settings"):
             t.summary(

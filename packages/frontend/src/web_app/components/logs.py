@@ -11,11 +11,12 @@ from actions.logs import (
     can_audit,
     detail_path,
     download_logs,
+    inquiry_labels,
     log_export_selection,
     log_page,
 )
 from content.access_log_display import detail_fields, local_time, result_label
-from content.portal_labels import DEVICE_TIME
+from content.portal_labels import DEVICE_TIME, LABEL
 from puepy import t
 from routing.audit_navigation import trace_lookup
 from routing.portal_navigation import go, load
@@ -145,6 +146,8 @@ def detail_view() -> None:
         return
     path, row, unit, view = detail
     key = row["request_id"]
+    if not audit and view in ("", "inquiry"):
+        personal_log_tabs(key, unit, view)
     if view in ("inquiry", "chat"):
         label = "監査履歴の詳細へ戻る" if audit else "アクセスログの詳細へ戻る"
         t.a(label, href="#/" + detail_path(key, unit, audit=audit))
@@ -174,18 +177,36 @@ def detail_view() -> None:
         log_detail_body(row, unit, audit=audit)
 
 
+def personal_log_tabs(key: str, unit: str, current: str) -> None:
+    """同じ本人ログの詳細と問い合わせを、既存のURLで切り替える。"""
+    with t.nav(classes="personal-log-tabs", aria_label="アクセスログ詳細の表示"):
+        for label, view in (("リクエスト", ""), ("問い合わせ", "inquiry")):
+            attrs = {"aria_current": "page"} if view == current else {}
+            t.a(label, href="#/" + detail_path(key, unit, view), **attrs)
+
+
 def inquiry_log_summary(row: dict[str, Any]) -> None:
     """本人が問い合わせる呼び出しを、すでに表示できる項目だけで示す。"""
     fields = dict(detail_fields(row))
+    product, project = inquiry_labels(row)
     title = "問い合わせ対象の呼び出し"
     with t.section(classes="box log-detail", aria_label=title):
         t.h2(title)
         with t.table(aria_label=title):
             with t.tbody():
-                for label in ("リクエストID", "結果", "応答", "処理時間"):
+                for label, value in (
+                    ("商品", product),
+                    ("リクエストID", fields["リクエストID"]),
+                    ("結果", fields["結果"]),
+                    ("操作", f"{fields['HTTPメソッド']} {fields['操作パス']}"),
+                    ("所属（利用プロジェクト）", project),
+                    ("環境", LABEL.get(fields["環境"], "未確認")),
+                    ("応答", fields["応答"]),
+                    ("処理時間", fields["処理時間"]),
+                ):
                     with t.tr():
                         t.th(label, scope="row")
-                        t.td(fields[label])
+                        t.td(value)
 
 
 def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:

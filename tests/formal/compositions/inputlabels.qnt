@@ -130,7 +130,8 @@ module inputlabels {
     "spec-file",
     "summary",
     "theme",
-    "trial-history"
+    "trial-history",
+    "version-compare-new"
   ]
   pure val conditional = [
     "api-slug",

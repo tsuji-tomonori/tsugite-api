@@ -93,10 +93,11 @@ def diagram(nodes: list[Node], names: dict[str, str], selected: int = -1) -> str
     return "data:image/svg+xml," + quote("".join(parts) + "</svg>")
 
 
-def flow_preview(nodes: list[Node], names: dict[str, str]) -> None:
+def flow_preview(nodes: list[Node], names: dict[str, str], *, show_diagram: bool = True) -> None:
     """保存済みの経路を図と段階ごとの説明で示す。"""
-    with t.div(classes="flow-canvas"):
-        t.img(src=diagram(nodes, names), alt="承認経路図")
+    if show_diagram:
+        with t.div(classes="flow-canvas"):
+            t.img(src=diagram(nodes, names), alt="承認経路図")
     with t.ol():
         for node in nodes:
             parents = "・".join(str(i + 1) for i in node["after"]) or "申請"

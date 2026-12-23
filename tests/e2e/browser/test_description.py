@@ -2,13 +2,15 @@
 
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 DESCRIPTION_200 = """## 倉庫別の在庫照会
 出荷担当者が、注文を受けた商品をどの倉庫から出荷できるか確認するためのAPIです。
@@ -110,3 +112,119 @@ def test_product_description_round_trip(tmp_path: Path, request: pytest.FixtureR
         expect(field).to_have_attribute("aria-invalid", "true")
         expect(field).to_have_value(DESCRIPTION_1000 + "。")
         browser.close()
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390px・明色で入力と縦のプレビューを照合。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("390px・暗色で入力と縦のプレビューを照合。"),
+        ),
+        pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280px・明色で入力と横のプレビューを照合。"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280px・暗色で入力と横のプレビューを照合。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("1440px・明色で入力と横のプレビューを照合。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("1440px・暗色で入力と横のプレビューを照合。"),
+        ),
+    ),
+)
+def test_chapter10_previews_unsaved_markdown(
+    tmp_path: Path, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
+    """同じ未保存の原文から見出し・箇条書き・強調を描画し、書き込みをしない。"""
+    assert (request.node.callspec.id, width, mode) in DEFAULT_CAPTURE_CASES
+    env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "portal.db")}
+    with serve_portal(env) as url, sync_playwright() as pw:
+        with pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None) as browser:
+            page = browser.new_page(viewport={"width": width, "height": 900})
+            page.goto(url)
+            page.get_by_role("button", name="提供チーム", exact=True).click()
+            page.get_by_label("表示モード").select_option(mode)
+            expect(page.locator("html")).to_have_attribute("data-mode", mode)
+            navigate(page, "提供するAPI")
+            page.get_by_role("button", name="APIを登録", exact=True).press("Enter")
+            expect(page).to_have_url(url + "/#/register")
+            name = page.locator("#name")
+            slug = page.locator("#api-slug")
+            field = page.get_by_role("textbox", name="用途・説明", exact=True)
+            name.fill("倉庫在庫API")
+            slug.fill("warehouse-preview")
+            written: list[str] = []
+
+            def writes(outgoing) -> None:
+                path = urlsplit(outgoing.url).path
+                if outgoing.method in {"POST", "PUT", "PATCH", "DELETE"} and (
+                    path == "/api/apis" or path.startswith("/api/apis/")
+                ):
+                    written.append(path)
+
+            page.on("request", writes)
+            panel = page.locator(".paired-layout.input-preview").filter(has=field)
+            preview = panel.locator(".description-preview")
+            preview.get_by_text("説明のプレビュー", exact=True).press("Enter")
+            field.fill("""## 倉庫の在庫
+- **引当数**を照会します。""")
+            expect(preview.get_by_role("heading", name="倉庫の在庫", level=2)).to_be_visible()
+            entry = preview.locator("ul > li")
+            expect(entry).to_have_count(1)
+            expect(entry.locator("strong")).to_have_text("引当数")
+            source = """## 棚卸時の在庫
+- **利用可能数**を確認します。
+- 出荷予定を照合します。"""
+            field.fill(source)
+            expect(preview.get_by_role("heading", name="棚卸時の在庫", level=2)).to_be_visible()
+            expect(preview.get_by_role("heading", name="倉庫の在庫")).to_have_count(0)
+            expect(entry).to_have_text(["利用可能数を確認します。", "出荷予定を照合します。"])
+            expect(entry.locator("strong")).to_have_text("利用可能数")
+            expect(preview.get_by_text(f"{len(source)} / 1,000文字", exact=True)).to_be_visible()
+            expect(field).to_have_value(source)
+            expect(name).to_have_value("倉庫在庫API")
+            expect(slug).to_have_value("warehouse-preview")
+            editor_box, preview_box = field.bounding_box(), preview.bounding_box()
+            assert editor_box and preview_box
+            if width == 390:
+                assert editor_box["y"] + editor_box["height"] <= preview_box["y"]
+            else:
+                assert editor_box["x"] + editor_box["width"] <= preview_box["x"]
+            assert written == []
+            capture_image(
+                request.node,
+                f"publication/{width}-{mode}",
+                page,
+                "unsaved-markdown-preview",
+                "未保存のMarkdownと同じプレビュー",
+            )
+            capture_scene(request.node, page, 444, 17, "provider", panel)
+            request.node.user_properties.append(
+                (
+                    "finding",
+                    "新規登録の同一フォーム内で未保存の原文を反映。原本は独立したウィザード段階で、配置は同一でない。",
+                )
+            )
