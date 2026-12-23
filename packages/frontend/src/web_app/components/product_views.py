@@ -5,14 +5,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from apis import access as access_api
 from apis import client
 from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document
 from puepy import t
-from runtime.portal_ui import ctx
+from runtime.portal_ui import ctx, value
 
-from components.controls import field
+from components.controls import btn, field
 from components.review_flow import STATUS, flow_editor, flow_preview, read_flow
 
 ENV = {"sandbox": "基本版（検証）", "staging": "準本番", "production": "本番"}
@@ -220,12 +221,133 @@ def serial_flow(steps: list[str]) -> list[dict[str, Any]]:
     return [{"reviewer": step, "after": [i - 1] if i else []} for i, step in enumerate(steps)]
 
 
+def manual_route_label(rule: dict[str, Any]) -> str:
+    """条件に一致しない申請に使う既存の手動審査順を説明する。"""
+    route = rule.get("route", "legacy")
+    if route in ("custom", "flow"):
+        return ROUTES[route]
+    return ROUTES["provider"] if route in ("auto", "legacy") else ROUTES[route]
+
+
+def effective_project_lifetime(
+    data: dict[str, Any], asset_id: str, value: str
+) -> tuple[int, int] | None:
+    """既存の発行条件に含まれる同一商品の値だけから、未保存の環境上限の最小値を求める。"""
+    affiliation = min([60, *(row["minutes"] for row in data["limits"])])
+    shared = next((row["max_minutes"] for row in data["assets"] if row["id"] == asset_id), None)
+    if not asset_id:
+        shared = affiliation
+    if shared is None:
+        return None
+    return affiliation, min(shared, int(value)) if value else shared
+
+
+def project_lifetime_preview(
+    prefix: str, asset_id: str, units: list[dict[str, Any]], projects: list[str]
+) -> None:
+    """自分の所属で取得できた実際の上限だけを使い、現在の入力で適用する値を試算する。"""
+    if not projects:
+        return
+    names = {row["id"]: row["name"] for row in units if row["id"] in projects}
+    choice = prefix + "-preview-project"
+    output = prefix + "-preview-lifetime"
+    cap_id = prefix + "-token-lifetime"
+
+    async def preview() -> None:
+        panel = document.getElementById(output)
+        project, current = value(choice), value(cap_id)
+        ctx["keep_form"] = True
+        if project not in projects:
+            panel.textContent = "上限を確認する自身のプロジェクトを選んでください。"
+            return
+        panel.textContent = "上限を確認しています。"
+        data = await access_api.options(project)
+        if not panel.isConnected or (value(choice), value(cap_id)) != (project, current):
+            if panel.isConnected:
+                panel.textContent = "設定を変更したので、もう一度確認してください。"
+            return
+        result = effective_project_lifetime(data, asset_id, current)
+        if result is None:
+            panel.textContent = "この商品について、選んだ所属先の上限は未確認です。"
+            return
+        affiliation, applied = result
+        label = "適用する上限" if asset_id else "登録前の上限の試算"
+        panel.textContent = f"所属先の上限：{affiliation}分。{label}：{applied}分。"
+
+    def invalidate(_event: Any) -> None:
+        document.getElementById(output).textContent = ""
+
+    field(
+        "上限を確認する自身のプロジェクト",
+        choice,
+        options=[("", "選択してください"), *((p, names.get(p, p)) for p in sorted(projects))],
+        rule="offer-preview-project",
+        on_change=invalidate,
+    )
+    btn("適用する上限を確認", preview, intent="view")
+    t.p(id=output, role="status")
+
+
+def environment_settings(
+    env: str,
+    rule: dict[str, Any],
+    units: list[dict[str, Any]],
+    asset_id: str,
+    projects: list[str],
+    *,
+    can_edit_lifetime: bool,
+) -> None:
+    """指定環境の部署条件とアクセストークン上限だけを入力する。"""
+    prefix = "offer-" + env
+    departments = [(row["id"], row["name"]) for row in units if row["kind"] == "department"]
+    with t.fieldset(id=prefix + "-automatic", aria_label="属性で自動承認"):
+        t.legend("属性で自動承認")
+        field(
+            "自動承認する申請者の部署",
+            prefix + "-auto-department",
+            options=[("", "部署条件なし（承認フローに従う）"), *departments],
+            text=rule.get("auto_department") or "",
+            rule="offer-auto-department",
+        )
+        t.p("指定した部署の直接所属なら自動承認し、不一致の申請は設定済みの手動審査に回します。")
+        t.p("規約への同意と必須の回答は、自動承認の場合も必要です。")
+
+    def clear_lifetime_preview(_event: Any) -> None:
+        if panel := document.getElementById(prefix + "-preview-lifetime"):
+            panel.textContent = ""
+
+    with t.fieldset(id=prefix + "-lifetime", aria_label="トークンの有効期間"):
+        t.legend("トークンの有効期間")
+        field(
+            "この環境のトークン上限",
+            prefix + "-token-lifetime",
+            options=[
+                ("", "環境の上限なし（共通設定を使用）"),
+                *((str(n), f"{n}分") for n in range(1, 61)),
+            ],
+            text=str(rule.get("token_lifetime_minutes") or ""),
+            rule="inherited-token-limit",
+            on_change=clear_lifetime_preview,
+            disabled=not can_edit_lifetime,
+        )
+        t.p("商品共通・所属先・対象環境で設定されたうち、最も短い上限を適用します。")
+        t.p("短縮した上限は、発行済みのトークンの次回呼び出しにも適用されます。")
+        if can_edit_lifetime:
+            project_lifetime_preview(prefix, asset_id, units, projects)
+        else:
+            t.small("環境の上限は互換版の確認後に変更できます。保存済みの上限は適用されます。")
+
+
 def offer_editor(
     env: str,
     rule: dict[str, Any],
     field: Callable[..., None],
     existing: bool,
     units: list[dict[str, Any]],
+    *,
+    asset_id: str = "",
+    projects: list[str] | None = None,
+    can_edit_lifetime: bool = False,
 ) -> None:
     """環境別の利用条件編集欄を描画する。"""
     prefix = "offer-" + env
@@ -244,6 +366,10 @@ def offer_editor(
             textarea=True,
             text=rule.get("terms", ""),
             rule="offer-terms",
+        )
+
+        environment_settings(
+            env, rule, units, asset_id, projects or [], can_edit_lifetime=can_edit_lifetime
         )
 
         def switch_flow(event: Any) -> None:
@@ -320,7 +446,10 @@ def read_offer(env: str, value: Callable[[str], str]) -> dict[str, Any]:
             }
         )
     steps = document.getElementById(prefix + "-steps").querySelectorAll("select")
+    cap = value(prefix + "-token-lifetime")
     return {
+        "auto_department": value(prefix + "-auto-department") or None,
+        "token_lifetime_minutes": int(cap) if cap else None,
         "steps": [selected_step(steps.item(i)) for i in range(steps.length)]
         if value(prefix + "-route") == "custom"
         else [],
@@ -332,10 +461,54 @@ def read_offer(env: str, value: Callable[[str], str]) -> dict[str, Any]:
     }
 
 
+def saved_environment_settings(
+    asset: dict[str, Any], policy: dict[str, Any], units: list[dict[str, Any]]
+) -> None:
+    """提供元に保存済みの設定を環境ごとに読み取り専用で示す。"""
+    offers = asset.get("offers", {})
+    visible = [
+        env
+        for env in asset["environments"]
+        if offers.get(env, {}).get("auto_department")
+        or offers.get(env, {}).get("token_lifetime_minutes")
+    ]
+    if not visible:
+        return
+    names = {row["id"]: row["name"] for row in units}
+    with t.details(classes="box", id="saved-environment-settings"):
+        t.summary("保存済みの環境別利用設定")
+        t.p("公開範囲は商品共通です。")
+        for env in visible:
+            item = offers[env]
+            with t.section(aria_label=ENV[env] + "の保存済み利用設定"):
+                t.h3(ENV[env] + "の利用設定（保存済み）")
+                audience = [
+                    names.get(unit, "未確認")
+                    for key in ("departments", "projects", "metadata_values")
+                    for unit in policy.get(key, [])
+                ]
+                t.p(
+                    "公開範囲："
+                    + (
+                        "全員"
+                        if policy.get("visibility") == "all"
+                        else "・".join(audience) or "限定公開"
+                    )
+                )
+                t.p("規約への同意：" + ("必須" if item.get("terms") else "規約なし"))
+                if department := item.get("auto_department"):
+                    t.p("自動承認：" + names.get(department, "部署名は未確認") + "に所属")
+                t.p("手動審査：" + manual_route_label(item))
+                if cap := item.get("token_lifetime_minutes"):
+                    t.p(f"この環境の有効期間上限：{cap}分")
+
+
 def requirements(asset: dict[str, Any], env: str, field: Callable[..., None], first: bool) -> None:
     """環境別の利用条件と規約を表示する。"""
     rule = asset.get("offers", {}).get(env, {})
     with t.div(id="requirements-" + env, hidden=not first):
+        if rule.get("conditional_approval"):
+            t.p("部署条件に一致しない申請は手動で審査します。")
         t.p("承認フロー　" + ROUTES[rule.get("route", "legacy")])
         if rule.get("flow"):
             flow_preview(rule["flow"], dict(approval_options()))

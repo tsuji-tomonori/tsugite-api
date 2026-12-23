@@ -240,6 +240,9 @@ def inventory_form(asset: dict[str, Any] | None = None, *, state: dict[str, Any]
                         field,
                         bool(asset),
                         state["policy_directory"]["units"],
+                        asset_id=item.get("id", ""),
+                        projects=state["me"].get("projects", []),
+                        can_edit_lifetime=state["me"].get("scoped_write_available") is True,
                     )
         field(
             "この版の変更内容",

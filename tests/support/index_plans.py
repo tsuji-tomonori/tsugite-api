@@ -14,6 +14,38 @@ TRIAGE_ORDER = (
 )
 TRIAGE_INDEX = "SCAN provider_inquiries USING INDEX ix_provider_inquiries_at_id"
 
+ALERT_OBSERVATION_QUERY = (
+    "SELECT alert_rules.id, alert_rules.asset_id, alert_rules.project, "
+    "alert_rules.environment, alert_rules.threshold, alert_rules.minutes, alert_rules.stop, "
+    "alert_rules.enabled, alert_rules.window, alert_rules.calls, "
+    "alert_rules.observation_generation, alert_rules.trigger_request_id, "
+    "alert_rules.trigger_window, assets.name, assets.owner, CASE WHEN "
+    "(alert_rules.observation_generation IS NOT NULL AND alert_rules.observation_generation "
+    "!= ? AND assets.owner IN (?) AND alert_rules.trigger_window = CAST(floor(? / "
+    "((alert_rules.minutes * ?) + 0.0)) AS INTEGER)) THEN (SELECT invocation_logs.status FROM "
+    "invocation_logs WHERE invocation_logs.asset_id = alert_rules.asset_id AND "
+    "invocation_logs.project = alert_rules.project AND invocation_logs.environment = "
+    "alert_rules.environment AND invocation_logs.request_id = alert_rules.trigger_request_id) "
+    "END AS anon_1, CASE WHEN (alert_rules.observation_generation IS NOT NULL AND "
+    "alert_rules.observation_generation != ? AND assets.owner IN (?)) THEN EXISTS (SELECT "
+    "invocation_logs.request_id FROM invocation_logs WHERE invocation_logs.asset_id = "
+    "alert_rules.asset_id AND invocation_logs.project = alert_rules.project AND "
+    "invocation_logs.environment = alert_rules.environment AND "
+    "invocation_logs.period_rejection_ref = (alert_rules.observation_generation || ? || "
+    "CAST(CAST(floor(? / ((alert_rules.minutes * ?) + 0.0)) AS INTEGER) AS VARCHAR)) AND "
+    "invocation_logs.status = ?) ELSE ? END AS anon_2 FROM alert_rules JOIN assets ON "
+    "assets.id = alert_rules.asset_id WHERE assets.removed_at IS NULL AND (assets.owner IN "
+    "(?) OR alert_rules.project IN (?)) ORDER BY assets.name, alert_rules.project"
+)
+ALERT_OBSERVATION_SHAPE = ALERT_OBSERVATION_QUERY.partition(" FROM ")[2]
+ALERT_REQUEST_SEARCH = (
+    "SEARCH invocation_logs USING INDEX sqlite_autoindex_invocation_logs_1 (request_id=?)"
+)
+ALERT_PERIOD_SEARCH = (
+    "SEARCH invocation_logs USING INDEX ix_invocation_logs_period_rejection_ref (period_rejection_ref=?)"
+)
+ALERT_PLAN_ERROR = "監視設定の観測は、既存の一覧1回と呼び出し履歴の二つの索引検索で取得してください"
+
 
 class QueryPlans:
     def __init__(self):
@@ -52,6 +84,14 @@ def plan_errors(plans, reviewed):
             TRIAGE_INDEX not in details or any("USE TEMP" in detail for detail in details)
         ):
             yield "提供元受付の管理者一覧は、全件整列せず時刻・IDの索引順で取得する必要があります"
+        if shape == ALERT_OBSERVATION_SHAPE and (
+            re.sub(r"\?(?:, \?)+", "?", normalized) != ALERT_OBSERVATION_QUERY
+            or details.count("SCAN alert_rules") != 1
+            or ALERT_REQUEST_SEARCH not in details
+            or ALERT_PERIOD_SEARCH not in details
+            or any("DISTINCT" in detail for detail in details)
+        ):
+            yield ALERT_PLAN_ERROR
         for detail in details:
             index = re.search(r" USING (?:COVERING )?INDEX (\w+)", detail)
             if index:
@@ -88,6 +128,7 @@ def main():
             "packages/backend/tests/test_required_products.py::test_project_transfer_with_established_usage",
             "packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation",
             "packages/backend/tests/test_provider_inquiries.py::test_deleting_product_revokes_assigned_inquiry",
+            "packages/backend/tests/test_operation_policy.py::test_scoped_operation_persisted_lifecycle",
         ],
         plugins=[observation],
     )

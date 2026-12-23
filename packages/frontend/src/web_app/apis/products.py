@@ -23,9 +23,10 @@ async def publication(asset_id: str, published: bool) -> None:
     await client.api("/apis/" + asset_id + "/publication?published=" + str(published).lower(), "PUT")
 
 
-async def operations(asset_id: str) -> dict[str, Any]:
-    """操作権限を取得する。"""
-    return await client.request_object("/apis/" + asset_id + "/operation-policy")
+async def operations(asset_id: str, scope: dict[str, str] | None = None) -> dict[str, Any]:
+    """商品全体、または承認済み共有利用先の操作権限を取得する。"""
+    query = ("?" + urlencode(scope)) if scope else ""
+    return await client.request_object("/apis/" + quote(asset_id, safe="") + "/operation-policy" + query)
 
 
 async def save_operations(asset_id: str, data: dict[str, Any]) -> None:

@@ -18,6 +18,7 @@ class AccessLog(Base):
     __tablename__ = "invocation_logs"
     __table_args__ = (
         Index("ix_invocation_logs_at", "at"),
+        Index("ix_invocation_logs_period_rejection_ref", "period_rejection_ref"),
         Index("ix_invocation_logs_actor_at_request_id", "actor", "at", "request_id"),
     )
     #: 呼び出しのリクエスト識別子
@@ -46,6 +47,8 @@ class AccessLog(Base):
     duration_ms: Mapped[int]
     #: 呼び出し時のログ重要度・発生画面・運用作業
     diagnostics: Mapped[str | None] = mapped_column(Text)
+    #: プロジェクト別上限の拒否にだけ記録する内部の世代・期間参照
+    period_rejection_ref: Mapped[str | None] = mapped_column(String(64))
     #: 転送を確定した時に照合できたOpenAPIの公開版
     spec_release_number: Mapped[int | None]
     #: 呼び出し時に照合した公開OpenAPI仕様のinfo.version

@@ -6,7 +6,7 @@ PUT `/api/workspace/product-tags`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `save_asset_tags_api_workspace_product_tags_put` · [save_asset_tags:68](../../../packages/backend/src/app/apis/organization/metadata.py#L68)
+共通 · `save_asset_tags_api_workspace_product_tags_put` · [save_asset_tags:102](../../../packages/backend/src/app/apis/organization/metadata.py#L102)
 
 ## 入力
 
@@ -98,14 +98,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_asset_tags:74](../../../packages/backend/src/app/apis/organization/metadata.py#L74) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [save_asset_tags:69](../../../packages/backend/src/app/apis/organization/metadata.py#L69) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_asset_tags:108](../../../packages/backend/src/app/apis/organization/metadata.py#L108) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [save_asset_tags:103](../../../packages/backend/src/app/apis/organization/metadata.py#L103) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_asset_tags:78](../../../packages/backend/src/app/apis/organization/metadata.py#L78) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_asset_tags:112](../../../packages/backend/src/app/apis/organization/metadata.py#L112) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

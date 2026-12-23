@@ -81,7 +81,9 @@ def authorize_event(event, fields):
             )
             fields["operation"] = pattern
             if pattern:
-                check_operation(db, asset, actor, method + " " + pattern, project)
+                check_operation(
+                    db, asset, actor, method + " " + pattern, project, environment=environment
+                )
         except HTTPException as exc:
             fields["exception"] = exc
             if isinstance(exc, OperationalRepair):

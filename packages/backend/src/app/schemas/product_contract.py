@@ -28,6 +28,12 @@ class PublishedOffer(TypedDict, total=False):
     terms: str
     #: 申請の承認経路
     route: str
+    #: 部署に応じた自動承認条件があるか
+    conditional_approval: bool
+    #: 自動承認する申請者の部署（同じ提供元だけに返す）
+    auto_department: str
+    #: この環境のトークン有効期間上限（分、同じ提供元だけに返す）
+    token_lifetime_minutes: int
     #: 承認担当の順序
     steps: list[str]
     #: 追加の申請項目

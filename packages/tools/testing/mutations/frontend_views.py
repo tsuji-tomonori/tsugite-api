@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "environment-token-summary",
+        "提供者が保存した環境別上限を要約に表示しない",
+        "packages/frontend/src/web_app/components/product_views.py",
+        't.p(f"この環境の有効期間上限：{cap}分")',
+        't.p("この環境の有効期間上限は未確認です")',
+        "tests/e2e/browser/test_chapter11_environment_policy.py::test_provider_saves_independent_environment_policy[mobile-light]",
+        "environment-token-rule-kept",
+    ),
+    Mutation(
         "audit-return-dimensions",
         "監査復帰の古い絞り込み候補を受信後に棄却しない",
         "packages/frontend/src/web_app/actions/activity.py",

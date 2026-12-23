@@ -28,6 +28,16 @@ class Rule(Input):
 
 
 #: 呼び出し件数の監視設定と実績
+class RuleObservation(Input):
+    #: この期間に対象ルールが通知を記録した
+    threshold_notice_recorded: bool
+    #: その呼び出しの実応答。まだ応答が記録されていなければnull
+    threshold_response_status: int | None
+    #: この期間に対象ルール自身が429を返した
+    project_period_rejection_observed: bool
+
+
+#: 呼び出し件数の監視設定と実績
 class RuleResult(Rule):
     #: API名
     name: str
@@ -35,6 +45,8 @@ class RuleResult(Rule):
     calls: int
     #: 現在のUTC固定集計区間が終了する時刻（この時刻を含まない）
     window_ends_at_utc: datetime
+    #: 所有者が閲覧する、現在の世代・期間について記録済みの事実
+    observation: RuleObservation | None = None
 
 
 #: 商品・環境の送信枠

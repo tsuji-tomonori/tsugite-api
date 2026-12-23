@@ -6,7 +6,7 @@ GET `/api/alerts`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `rules_api_alerts_get` · [rules:67](../../../packages/backend/src/app/apis/organization/alerts.py#L67)
+共通 · `rules_api_alerts_get` · [rules:71](../../../packages/backend/src/app/apis/organization/alerts.py#L71)
 
 ## 入力
 
@@ -41,6 +41,10 @@ GET `/api/alerts`
 | API名 | [].name | 必須 | 文字列 |
 | 呼び出し件数 | [].calls | 必須 | 整数 |
 | 現在のUTC固定集計区間が終了する時刻（この時刻を含まない） | [].window_ends_at_utc | 必須 | 文字列、形式 `"date-time"` |
+| 所有者が閲覧する、現在の世代・期間について記録済みの事実 | [].observation | 任意 | [呼び出し件数の監視設定と実績（RuleObservation）](../db/schemas.md#ruleobservation) または 空値 |
+| この期間に対象ルールが通知を記録した | [].observation(RuleObservation).threshold_notice_recorded | 必須 | 真偽値 |
+| その呼び出しの実応答。まだ応答が記録されていなければnull | [].observation(RuleObservation).threshold_response_status | 必須 | 整数 または 空値 |
+| この期間に対象ルール自身が429を返した | [].observation(RuleObservation).project_period_rejection_observed | 必須 | 真偽値 |
 
 ### 403 application/json の項目
 
@@ -72,14 +76,16 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | テーブルを結合 | join | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
-| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [rules:69](../../../packages/backend/src/app/apis/organization/alerts.py#L69) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | テーブルを結合 | join | [rules:105](../../../packages/backend/src/app/apis/organization/alerts.py#L105) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [rules:105](../../../packages/backend/src/app/apis/organization/alerts.py#L105) |
+| [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [rules:105](../../../packages/backend/src/app/apis/organization/alerts.py#L105) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [rules:105](../../../packages/backend/src/app/apis/organization/alerts.py#L105) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [rules:89](../../../packages/backend/src/app/apis/organization/alerts.py#L89) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [rules:95](../../../packages/backend/src/app/apis/organization/alerts.py#L95) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

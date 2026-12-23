@@ -17,10 +17,21 @@
 > Quint credentials.operationsTest — 利用者と認証情報の両方が許可した操作だけを実行する。
 > 実装検証 test_person_operation_console test_subscriber_operation_policy_is_scoped_and_resettable — 全操作を外した状態と個別設定がなく承認範囲を継承する状態を、390px・通常幅の明暗の画面で再読込後も区別する。アプリの設定は変えない。
 
+<!-- AC-02 -->
+対象の商品版・提供環境・承認済み共有利用プロジェクト・本人の組み合わせで、既存の実効操作に追加制限を設定できる。追加制限は権限を増やさず、空の選択では対象に何も許可しない。解除後は既存の全体制限を保つ。二つの呼び出し経路で制限を同じように判定し、互換版を確認できるまでは新しい条件を保存しない。
+
+> Quint scopedoperations.scopedOperationTest — 業務上の許可と観測を固定例の操作列で確認する。
+> 実装検証 test_scoped_operation_formal_replay test_scoped_operation_rule_intersects_without_changing_shared_grants_or_keys test_scoped_operation_keeps_legacy_global_values_and_guards_writes test_scoped_operation_persisted_lifecycle test_provider_restricts_one_shared_project_operation — 指定した操作と既存の挙動を同じ合成データの正規APIで照合する。
+
 ### 受入テスト
 
+- 受入テスト `packages/backend/tests/test_quint_scoped_operations.py::test_scoped_operation_formal_replay`
+- 受入テスト `tests/e2e/browser/test_scoped_operation_policy.py::test_provider_restricts_one_shared_project_operation` / `scoped-project-selected.png` / `scoped-one-operation-removed.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/backend/tests/test_operation_policy.py::test_scoped_operation_keeps_legacy_global_values_and_guards_writes`
+- 受入テスト `packages/backend/tests/test_operation_policy.py::test_scoped_operation_persisted_lifecycle`
 - 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `selected.png` / `individual-zero-390-light.png` / `approval-inherited-390-light.png` / `individual-zero-390-dark.png` / `approval-inherited-390-dark.png` / `individual-zero-1440-light.png` / `approval-inherited-1440-light.png` / `individual-zero-1440-dark.png` / `approval-inherited-1440-dark.png`
 - 受入テスト `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
+- 受入テスト `packages/backend/tests/test_operation_policy.py::test_scoped_operation_rule_intersects_without_changing_shared_grants_or_keys`
 - 公開操作 `portal/set_operations_api_apis__key__operation_policy_put` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 公開操作 `portal/get_operations_api_apis__key__operation_policy_get` → `packages/backend/tests/test_operation_policy.py::test_subscriber_operation_policy_is_scoped_and_resettable`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
@@ -30,6 +41,12 @@
 本人を識別できない共有キーで個別の制限を回避する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：承認済みの同じ商品の本番共有利用先2件を並べ、本人の3操作のうち1操作を外して保存しても、ほかの2操作と別共有利用先が使えることを実行して確認する。
+
+- 2026-12-23 AC-02 規則変更なし：承認済みの同じ対象に対する操作の登録・参照・変更・解除を、実HTTPと確定した範囲別操作の行で照合する。
+
+- 2026-12-23 AC-02：対象の商品版・提供環境・承認済み共有利用プロジェクト・本人の組み合わせで、既存の実効操作に追加制限を設定できる。追加制限は権限を増やさず、空の選択では対象に何も許可しない。解除後は既存の全体制限を保つ。二つの呼び出し経路で制限を同じように判定し、互換版を確認できるまでは新しい条件を保存しない。
 
 - 2026-12-22 規則変更なし：許可された操作のみを明示的に開いて実行する。隔離HTTPS試験に合成在庫GETの受け口を追加しても、この操作別の許可範囲と拒否は変わらない。
 

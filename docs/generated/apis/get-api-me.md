@@ -6,7 +6,7 @@ GET `/api/me`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `me` · [me:17](../../../packages/backend/src/app/apis/organization/me.py#L17)
+共通 · `me` · [me:18](../../../packages/backend/src/app/apis/organization/me.py#L18)
 
 ## 入力
 
@@ -31,6 +31,7 @@ GET `/api/me`
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 対象範囲を指定する新しい設定を書き込めるか | scoped_write_available | 任意 | 真偽値 |
 | 閲覧できる画面ルート | allowed_screens | 必須 | 配列 / 文字列 |
 | 商品利用状況の閲覧権限 | can_view_interest | 任意 | 真偽値 |
 | ナビゲーションに表示するメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](../db/schemas.md#metadatafield) |
@@ -39,6 +40,7 @@ GET `/api/me`
 | 業務機能で使用中のデータパーツか | metadata_fields[].builtin | 必須 | 真偽値 |
 | 値の名称を全利用者に公開するか | metadata_fields[].public_values | 必須 | 真偽値 |
 | 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | metadata_fields[].leader_field | 必須 | 文字列 |
+| 管理者だけが参照できる個別値の公開範囲 | metadata_fields[].value_scopes | 任意 | オブジェクト（キーに対応する値は文字列） |
 | 本人のメタデータ（項目キーごとの値の識別子） | metadata | 必須 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 管理者が参照できるプロジェクト | known_projects | 必須 | 配列 / 文字列 |
 | 管理者が参照できるプロジェクトの識別子と表示名の対応 | known_project_labels | 任意 | オブジェクト（キーに対応する値は文字列） |
@@ -128,7 +130,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.config.targets`
+- `app.core.metadata.effective_field`
 - `app.core.metadata.metadata_fields`
+- `app.core.metadata.metadata_for_viewer`
+- `app.core.scoped_release.scoped_write_available`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

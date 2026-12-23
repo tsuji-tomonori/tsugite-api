@@ -166,6 +166,7 @@ def affected(path, suites):
                     "/components/delivery.py",
                     "/components/storage.py",
                     "/components/functions.py",
+                    "/components/scope_compatibility.py",
                 )
             )
             else {INFRA, "aws", "audit"}

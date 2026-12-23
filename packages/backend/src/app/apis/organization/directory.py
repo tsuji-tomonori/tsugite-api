@@ -12,7 +12,14 @@ from app.core.member_profiles import (
     directory_profiles,
     excluded_directory_members,
 )
-from app.core.metadata import BUILTIN_FIELDS, PROJECT, metadata_fields, parent_kind
+from app.core.metadata import (
+    BUILTIN_FIELDS,
+    PROJECT,
+    metadata_fields,
+    metadata_for_viewer,
+    parent_kind,
+    value_visibility,
+)
 from app.core.product_tags import tag_dictionary
 from app.core.workspace import ancestry, private_project, related_affiliations, retired_units, units
 from app.dependencies import DB, User
@@ -120,18 +127,30 @@ def workspace(actor: User, db: DB):
         for kind, field in fields_by_key.items()
         if not actor.admin and field["leader_field"] in led_kinds
     }
-    current_groups = PROJECT in relations or PROJECT in relations.values()
+    effective = {key: value_visibility(fields_by_key[unit["kind"]], key) for key, unit in tree.items()}
+    value_relations = {
+        key: relation if not actor.admin and relation in led_kinds else ""
+        for key, (_, relation) in effective.items()
+        if key in fields_by_key[tree[key]["kind"]].get("value_scopes", {})
+    }
+    current_groups = (
+        PROJECT in relations or PROJECT in relations.values() or PROJECT in value_relations.values()
+    )
     people, rows = roster(db, current_groups=current_groups)
     if current_groups:
         for member in federated_members(db, tree, None, rows):
             rows.append(member)
             people.setdefault(member["subject"], member["username"])
-    related = related_affiliations(tree, rows, actor.metadata_leads, relations)
+    related = related_affiliations(tree, rows, actor.metadata_leads, relations, value_relations)
     own_units = set(actor.projects).union(*actor.metadata.values())
-    public = {key for key, unit in tree.items() if fields_by_key[unit["kind"]]["public_values"]}
+    public = {key for key, (is_public, _) in effective.items() if is_public}
     visible_values = own_units | managed | public | {key for _, key in related}
     visible_units = [
-        {**unit, "parent": unit["parent"] if unit["parent"] in visible_values else ""}
+        {
+            **unit,
+            "parent": unit["parent"] if unit["parent"] in visible_values else "",
+            **({"public_value": effective[key][0]} if unit["kind"] not in BUILTIN_FIELDS else {}),
+        }
         for key, unit in tree.items()
         if key in visible_values
     ]
@@ -151,7 +170,7 @@ def workspace(actor: User, db: DB):
     return {
         **({"product_tags": tag_dictionary(db).model_dump()} if actor.admin or actor.owners else {}),
         "admin": actor.admin,
-        "metadata_fields": list(fields_by_key.values()),
+        "metadata_fields": metadata_for_viewer(fields_by_key, actor.admin),
         "units": visible_units,
         "leads": sorted(key for key in managed if tree[key]["kind"] in BUILTIN_FIELDS),
         "my_units": sorted(own_units),

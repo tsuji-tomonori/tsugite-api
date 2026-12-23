@@ -5,6 +5,7 @@ from typing import Any
 
 from app.core.publication import assigned, reviewable
 from app.core.review_flow import pending_nodes, start_flow
+from app.core.scoped_release import require_scoped_write_release
 from app.core.workspace import delegated
 from fastapi import HTTPException
 from tsugite_db.models import now
@@ -14,9 +15,38 @@ def configured(asset):
     return json.loads(asset.offers or "{}")
 
 
+def normalize_offers(offers):
+    """部署条件がある場合、旧版が無条件自動承認や商品共通の規則に倒れないよう保存する。"""
+    for rule in offers.values():
+        if rule.get("auto_department") and rule.get("route") in {"auto", "legacy"}:
+            rule["route"] = "provider"
+    return offers
+
+
+def require_environment_lifetime_writes(previous, offers, targets):
+    """有効化前は新規上限の構成変更だけを拒み、既にある上限の読取と適用を継続する。"""
+    for env in targets:
+        before = previous.get(env, {}).get("token_lifetime_minutes")
+        after = offers.get(env, {}).get("token_lifetime_minutes")
+        if before != after:
+            require_scoped_write_release()
+            return
+
+
+def environment_lifetime(asset, environment):
+    """指定された提供環境の上限だけを求める。旧設定に上限は追加しない。"""
+    return configured(asset).get(environment, {}).get("token_lifetime_minutes") if environment else None
+
+
 def describe(offer, revision, owner=False):
     public: dict[str, Any] = dict(offer, version=str(revision))
+    if public.get("auto_department"):
+        public["conditional_approval"] = True
     if not owner:
+        public.pop("auto_department", None)
+        public.pop("token_lifetime_minutes", None)
+        if public.get("conditional_approval") and public.get("route") in {"auto", "legacy"}:
+            public["route"] = "provider"
         public["fields"] = [
             {"label": f["label"], "required": f["required"]} for f in offer.get("fields", [])
         ]
@@ -41,6 +71,11 @@ def submission(asset, data, actor):
         if answer and f["allowed_values"] and answer not in f["allowed_values"]:
             raise HTTPException(422, f["label"] + "の許可情報を確認してください")
     route = offer.get("route", "legacy")
+    if department := offer.get("auto_department"):
+        if department in actor.metadata.get("department", ()):
+            route = "auto"
+        elif route in {"auto", "legacy"}:
+            route = "provider"
     steps = {
         "department_provider": ["department", "provider"],
         "provider": ["provider"],

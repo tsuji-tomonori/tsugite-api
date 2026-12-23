@@ -16,6 +16,7 @@
 .filter-grid { gap: var(--action-gap); margin: 0 0 var(--section-space); align-items: end; }
 .filter-grid .field { margin: 0; min-width: 0; }
 details[open] > summary + .field { margin-top: var(--action-gap); }
+#operation-scope-choices { padding-block: var(--action-gap); }
 
 .chart-scroll { overflow-x: auto; }
 .chart-series { min-width: calc(var(--buckets) * 24px + 1px); }

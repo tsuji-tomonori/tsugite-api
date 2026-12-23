@@ -140,3 +140,129 @@ def test_configurable_visibility_fields(portal):
     visible = values(outsider)
     assert "hidden-parent" not in visible and visible["announced"]["parent"] == ""
     assert "announced" not in portal.get("/api/me", headers=outsider).json()["projects"]
+
+
+def test_individual_metadata_visibility_keeps_siblings_and_rosters_separate(portal):
+    """個別値の名称公開を選択した値に限定し、名簿・既存権限・旧設定と分ける。"""
+    admin, lead, provider, outsider = (
+        headers(portal, name) for name in ("admin", "consumer", "provider", "auditor")
+    )
+    base = "/api/workspace"
+
+    def put(path, **body):
+        return portal.put(base + path, headers=admin, json=body)
+
+    def read(auth):
+        return portal.get(base, headers=auth).raise_for_status().json()
+
+    def values(auth):
+        return {unit["id"]: unit for unit in read(auth)["units"]}
+
+    def memberships(auth, unit):
+        return {row["subject"] for row in read(auth)["memberships"] if row["unit_id"] == unit}
+
+    put("/metadata/role-area", label="担当領域", public_values=True).raise_for_status()
+    put("/metadata/company", label="所属会社").raise_for_status()
+    for unit, kind in (("warehouse", "role-area"), ("delivery", "role-area"), ("vendor", "company")):
+        put("/units/" + unit, name=unit, kind=kind).raise_for_status()
+    for subject, unit, leader in (
+        ("consumer", "vendor", True),
+        ("provider", "vendor", False),
+        ("provider", "warehouse", False),
+    ):
+        put("/memberships", subject=subject, unit_id=unit, leader=leader).raise_for_status()
+    before = portal.get("/api/me", headers=provider).json()
+    selection = {"label": "担当領域", "value_id": "warehouse", "value_scope": "assigned"}
+    assert portal.put(base + "/metadata/role-area", headers=provider, json=selection).status_code == 403
+    assert (
+        put("/metadata/role-area", label="担当領域", value_id="vendor", value_scope="all").status_code
+        == 422
+    )
+    assert put("/metadata/role-area", label="担当領域", value_id="warehouse").status_code == 422
+    result = put("/metadata/role-area", **selection).raise_for_status().json()
+    assert result["public_values"] and result["value_scopes"] == {"warehouse": "assigned"}
+    # 旧版は metadata の保存値の public_values/leader_field だけから公開を判断する。
+    import json
+
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import DirectoryTree
+    from tsugite_db.session import engine
+
+    with Session(engine()) as db:
+        raw = json.loads(db.get(DirectoryTree, "metadata").units)["role-area"]
+        assert raw["public_values"] is False and raw["leader_field"] == "", "[metadata-legacy-deny]"
+        assert raw["value_default"] == {"public_values": True, "leader_field": ""}
+    assert "warehouse" not in values(outsider) and "delivery" in values(outsider), (
+        "[metadata-only-selected-private]"
+    )
+    assert "warehouse" in values(provider)
+    assert memberships(outsider, "delivery") == set()
+    for auth in (lead, provider, outsider):
+        assert all("value_scopes" not in f for f in read(auth)["metadata_fields"]), (
+            "[metadata-hidden-settings]"
+        )
+        assert all(
+            "value_scopes" not in f
+            for f in portal.get("/api/me", headers=auth).json()["metadata_fields"]
+        )
+    assert memberships(admin, "warehouse") == {"provider"}
+    asset = (
+        "/api/apis/"
+        + portal.post("/api/apis", headers=provider, json=FORM).raise_for_status().json()["id"]
+    )
+    publish_asset(portal, asset, provider).raise_for_status()
+
+    def audience(ids):
+        revision = portal.get(asset, headers=provider).json()["revision"]
+        return portal.put(
+            asset + "/policy",
+            headers=provider,
+            params={"revision": revision},
+            json={"visibility": "restricted", "metadata_values": ids},
+        )
+
+    assert audience(["warehouse"]).status_code == 422
+    audience(["delivery"]).raise_for_status()
+    # 他の項目に所属する担当者の関連閲覧も値単位に選択し、無関係な所属を開放しない。
+    put("/metadata/role-area", **{**selection, "value_scope": "leader:company"}).raise_for_status()
+    assert "warehouse" in values(lead) and memberships(lead, "warehouse") == {"provider"}
+    assert "warehouse" not in values(outsider)
+    put("/metadata/role-area", **{**selection, "value_scope": "all"}).raise_for_status()
+    assert values(outsider)["warehouse"]["public_value"] is True
+    assert memberships(outsider, "warehouse") == set()
+    put("/metadata/role-area", label="担当領域", public_values=False).raise_for_status()
+    assert "warehouse" in values(outsider) and "delivery" not in values(outsider)
+    put("/metadata/role-area", **{**selection, "value_scope": "inherit"}).raise_for_status()
+    assert "warehouse" not in values(outsider)
+    after = portal.get("/api/me", headers=provider).json()
+    assert all(
+        after[name] == before[name] for name in ("projects", "owners", "leads", "admin", "metadata")
+    )
+
+
+def test_metadata_value_release_preserves_reads_and_regular_edit(portal, monkeypatch):
+    """新しい範囲の書込停止中も、保存済み範囲の評価と項目名の通常変更を維持する。"""
+    from app.core import scoped_release
+
+    admin, user = (headers(portal, role) for role in ("admin", "consumer"))
+    field = "/api/workspace/metadata/warehouse-area"
+    initial = {"label": "倉庫区分", "public_values": False}
+    portal.put(field, headers=admin, json=initial).raise_for_status()
+    portal.put(
+        "/api/workspace/units/synthetic-warehouse",
+        headers=admin,
+        json={"name": "合成倉庫", "kind": "warehouse-area"},
+    ).raise_for_status()
+    selection = {"value_id": "synthetic-warehouse", "value_scope": "all"}
+    portal.put(field, headers=admin, json={**initial, **selection}).raise_for_status()
+    monkeypatch.setattr(scoped_release, "local_demo", lambda: False)
+    monkeypatch.delenv("TSUGITE_SCOPE_WRITE_FLOOR", raising=False)
+    blocked = portal.put(field, headers=admin, json={**initial, **selection, "value_scope": "assigned"})
+    assert blocked.status_code == 503
+    assert (
+        portal.get("/api/me", headers=admin).raise_for_status().json()["scoped_write_available"] is False
+    )
+    latest = portal.put(field, headers=admin, json={**initial, "label": "倉庫エリア"})
+    assert latest.raise_for_status().json()["value_scopes"] == {"synthetic-warehouse": "all"}
+    units = portal.get("/api/workspace", headers=user).raise_for_status().json()["units"]
+    assert {unit["id"] for unit in units} >= {"synthetic-warehouse"}

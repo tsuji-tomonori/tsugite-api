@@ -7,12 +7,13 @@ from app.core.catalog import asset_tags, event, listing, record
 from app.core.change_preview import definition_changes, edit_scope
 from app.core.diagnostics import asset_object
 from app.core.grant_decisions import close_grant
+from app.core.offers import normalize_offers, require_environment_lifetime_writes
 from app.core.product_tags import classify, tag_dictionary, validate_manual_tags
 from app.core.provider_inquiry_assignments import revoke_for_asset
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
 from app.core.spec_validation import parse_source, validate_definition
-from app.core.workspace import resolve_target, workspace_targets
+from app.core.workspace import resolve_target, units, workspace_targets
 from app.dependencies import DB, User
 from app.integrations.spec_archive import archive_spec, canonical
 from app.outputs.common import Deleted
@@ -47,6 +48,11 @@ def validated_spec(data, db):
     if data.responsible:
         data.responsible = resolve_person(db, data.responsible)
     if data.offers is not None:
+        departments = {offer.auto_department for offer in data.offers.values() if offer.auto_department}
+        if departments:
+            tree = units(db)
+            if any(tree.get(key, {}).get("kind") != "department" for key in departments):
+                raise HTTPException(422, "自動承認する申請者の部署を選んでください")
         for offer in data.offers.values():
             validate_flow(db, offer.flow)
             offer.steps = validate_steps(db, offer.steps)
@@ -94,6 +100,8 @@ def preview_tags(data: TagPreviewSource, actor: User, db: DB):
 def register(data: NewListing, request: Request, actor: User, db: DB):
     validate_manual_tags(db, data.tags)
     spec = validated_spec(data, db)
+    offers = normalize_offers(data.model_dump(exclude_none=True).get("offers") or {})
+    require_environment_lifetime_writes({}, offers, data.targets)
     row = Asset(
         id=uuid5(NAMESPACE_URL, f"tsugite:asset:{data.owner}/{data.slug}").hex,
         name=data.name,
@@ -104,7 +112,7 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
         base_path=data.base_path,
         targets=json.dumps(data.targets),
         spec=spec,
-        offers=json.dumps(data.model_dump(exclude_none=True).get("offers") or {}, ensure_ascii=False),
+        offers=json.dumps(offers, ensure_ascii=False),
         release_note=data.release_note,
         published=False,
     )
@@ -130,7 +138,7 @@ def register(data: NewListing, request: Request, actor: User, db: DB):
 @router.post(
     "/apis/{key}/change-preview",
     response_model=ChangePreview,
-    responses=domain_errors(403, 404, 409),
+    responses=domain_errors(403, 404, 409, 503),
     operation_id="previewListingChange",
 )
 def preview_change(

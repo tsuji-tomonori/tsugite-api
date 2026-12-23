@@ -543,3 +543,38 @@ def test_invalid_alert_threshold_does_not_call_api(
         "alert-threshold": "しきい値は1から100000000までの整数で入力してください。"
     }
     submit.assert_not_awaited()
+
+
+def test_quota_observation_is_exact_to_managed_row(portal_module: Module) -> None:
+    """未記録と明示的な通知・応答・拒否を分け、別の商品に誤って表示しない。"""
+    ui = portal_module("runtime.portal_ui")
+    alerts = portal_module("components.alerts")
+    base = dict(target(), minutes=5, threshold=10, calls=10, stop=True, enabled=True)
+    ui.ctx.update(
+        me={"owners": ["supply"], "admin": False},
+        targets=[dict(target(), id="/".join((base["asset_id"], base["project"], base["environment"])))],
+    )
+
+    def report(observation: dict[str, int | bool | None] | None, *, exact: bool = True) -> str:
+        item = {**base, "observation": observation}
+        if not exact:
+            item["asset_id"] = "other-asset"
+        ui.ctx["rules"] = [item]
+        return content(render(alerts.alerts_view)[1])
+
+    absent = report(None)
+    assert "実行の観測：未記録" in absent and "HTTP 429 を確認" not in absent
+    observed: dict[str, int | bool | None] = {
+        "threshold_notice_recorded": True,
+        "threshold_response_status": None,
+        "project_period_rejection_observed": False,
+    }
+    assert "到達時の実応答：未記録" in report(observed)
+    combined = report(
+        {**observed, "threshold_response_status": 200, "project_period_rejection_observed": True}
+    )
+    assert "到達時の呼び出しの実応答：HTTP 200" in combined
+    assert "プロジェクト別期間上限による HTTP 429 を確認しました" in combined
+    assert "HTTP 200" not in report({**observed, "threshold_response_status": 200}, exact=False)
+    idle = report({**observed, "threshold_notice_recorded": False})
+    assert "上限到達通知を記録しました" not in idle

@@ -211,8 +211,8 @@ def test_quality_counterexamples_cover_priority_domains():
     report = render_quality_report(findings)
     assert "確定違反 7件、要件判断待ち 0件" in report
     assert "未知の業務目的が完全であることは保証しない" in report
-    assert "受入条件 295件（有限状態モデル 101件、実装適合性 194件）" in report
-    assert "名前付きケース 71件、41領域、465状態" in report
+    assert "受入条件 301件（有限状態モデル 107件、実装適合性 194件）" in report
+    assert "名前付きケース 76件、46領域、496状態" in report
     assert all(item.identifier in report for item in findings)
     if destination := os.getenv("FORMAL_QUALITY_REPORT"):
         Path(destination).write_text(report, encoding="utf-8")
@@ -230,7 +230,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
         scope.formal_cases,
         scope.formal_domains,
         scope.formal_states,
-    ) == (295, 101, 194, 117, 71, 41, 465)
+    ) == (301, 107, 194, 123, 76, 46, 496)
     assert all(row.conditions and row.cases and row.states >= 2 for row in scope.domains)
     department = next(item for item in items if item.identifier == "REQ-005/AC-02")
     assert department.kind == VerificationKind.EXECUTABLE_CONTRACT
@@ -254,6 +254,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
         "test_active_entitlements_follow_current_project_and_person",
         "test_active_entitlements_follow_effective_lifecycle",
         "test_active_entitlements_ignores_unsupported_legacy_environment",
+        "test_active_entitlements_intersects_scoped_operations_without_mixing_environments",
         "test_dashboard_active_entitlements",
     }
     limits = next(item for item in items if item.identifier == "REQ-043/AC-03")

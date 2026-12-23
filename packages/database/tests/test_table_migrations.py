@@ -33,6 +33,14 @@ AUDIT_SNAPSHOT_COLUMNS = {
 }
 
 
+SCOPED_OPERATION_REVISION = "028"
+QUOTA_OBSERVATION_REVISION = "029"
+QUOTA_OBSERVATION_COLUMNS = {
+    "alert_rules": {"trigger_request_id", "trigger_window"},
+    "invocation_logs": {"period_rejection_ref"},
+}
+
+
 DIALECTS = [pytest.param("sqlite", marks=pytest.mark.case_detail("SQLiteで全移行を検証する"))]
 if os.environ.get("TABLE_TEST_POSTGRES_URL"):
     DIALECTS.append(
@@ -261,6 +269,18 @@ def test_each_revision_preserves_data_and_restores_schema(database):
             assert "provider_inquiries" not in before_schema and "provider_inquiries" in upgraded
             fill_new_fields(db, before_schema, leave_empty="provider_inquiries")
             assert rows(db)["provider_inquiries"] == []
+        elif step.revision == SCOPED_OPERATION_REVISION:
+            fill_new_fields(db, before_schema, leave_empty="scoped_operation_rules")
+            assert rows(db)["scoped_operation_rules"] == []
+        elif step.revision == QUOTA_OBSERVATION_REVISION:
+            fill_new_fields(db, before_schema, retain_null=QUOTA_OBSERVATION_COLUMNS)
+            observed = rows(db)
+            assert all(
+                row[name] is None
+                for table, columns in QUOTA_OBSERVATION_COLUMNS.items()
+                for row in observed[table]
+                for name in columns
+            )
         else:
             fill_new_fields(db, before_schema)
         command.downgrade(cfg, step.down_revision or "base")
@@ -420,3 +440,32 @@ def test_provider_inquiry_history_prevents_a_destructive_downgrade(database):
         assert (
             conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == PROVIDER_INQUIRY_REVISION
         )
+
+
+def test_scoped_operation_rule_refuses_downgrade_without_changes(database):
+    """対象範囲で有効な制限がある間は、表も既存値も残す。"""
+    cfg, db, _ = database
+    command.upgrade(cfg, SCOPED_OPERATION_REVISION)
+    with db.begin() as conn:
+        conn.exec_driver_sql(
+            "INSERT INTO scoped_operation_rules (asset_id, environment, project, subject, ops, revision) "
+            "VALUES ('synthetic', 'sandbox', 'finance', 'consumer', '[]', 1)"
+        )
+    before = schema(db), rows(db)
+    with pytest.raises(RuntimeError, match="適用中の操作制限がある"):
+        command.downgrade(cfg, str(int(SCOPED_OPERATION_REVISION) - 1).zfill(3))
+    assert (schema(db), rows(db)) == before
+
+
+def test_quota_observation_refuses_downgrade_without_changes(database):
+    """確定した期間上限の観測がある間は、列も既存値も残す。"""
+    cfg, db, _ = database
+    command.upgrade(cfg, str(int(QUOTA_OBSERVATION_REVISION) - 1).zfill(3))
+    fill_new_fields(db, {})
+    command.upgrade(cfg, QUOTA_OBSERVATION_REVISION)
+    with db.begin() as conn:
+        conn.exec_driver_sql("UPDATE alert_rules SET trigger_window=10")
+    before = schema(db), rows(db)
+    with pytest.raises(RuntimeError, match="上限の観測記録がある"):
+        command.downgrade(cfg, str(int(QUOTA_OBSERVATION_REVISION) - 1).zfill(3))
+    assert (schema(db), rows(db)) == before

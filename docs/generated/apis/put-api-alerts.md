@@ -6,7 +6,7 @@ PUT `/api/alerts`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `save_rule_api_alerts_put` · [save_rule:27](../../../packages/backend/src/app/apis/organization/alerts.py#L27)
+共通 · `save_rule_api_alerts_put` · [save_rule:28](../../../packages/backend/src/app/apis/organization/alerts.py#L28)
 
 ## 入力
 
@@ -91,13 +91,16 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [save_rule:33](../../../packages/backend/src/app/apis/organization/alerts.py#L33) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [save_rule:34](../../../packages/backend/src/app/apis/organization/alerts.py#L34) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | C | レコードを追加 | db.add | [save_rule:45](../../../packages/backend/src/app/apis/organization/alerts.py#L45) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [save_rule:42](../../../packages/backend/src/app/apis/organization/alerts.py#L42) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 指定されたカラムの値を更新 | setattr による属性更新 | [save_rule:47](../../../packages/backend/src/app/apis/organization/alerts.py#L47) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 現在の集計区間の呼び出し件数を設定 | calls に代入 | [save_rule:48](../../../packages/backend/src/app/apis/organization/alerts.py#L48) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 現在の集計区間の番号を設定 | window に代入 | [save_rule:48](../../../packages/backend/src/app/apis/organization/alerts.py#L48) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | C | レコードを追加 | db.add | [save_rule:46](../../../packages/backend/src/app/apis/organization/alerts.py#L46) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [save_rule:43](../../../packages/backend/src/app/apis/organization/alerts.py#L43) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 指定されたカラムの値を更新 | setattr による属性更新 | [save_rule:48](../../../packages/backend/src/app/apis/organization/alerts.py#L48) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 現在の集計区間の呼び出し件数を設定 | calls に代入 | [save_rule:49](../../../packages/backend/src/app/apis/organization/alerts.py#L49) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 現在の集計区間の番号を設定 | window に代入 | [save_rule:49](../../../packages/backend/src/app/apis/organization/alerts.py#L49) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 管理者または提供者が条件を保存するたびに変わる観測世代を設定 | observation_generation に代入 | [save_rule:50](../../../packages/backend/src/app/apis/organization/alerts.py#L50) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 到達通知と同じコミットに記録した実行の内部識別子を設定 | trigger_request_id に代入 | [save_rule:51](../../../packages/backend/src/app/apis/organization/alerts.py#L51) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 通知を作ったUTC期間を設定 | trigger_window に代入 | [save_rule:52](../../../packages/backend/src/app/apis/organization/alerts.py#L52) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:26](../../../packages/backend/src/app/core/catalog.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |

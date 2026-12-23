@@ -279,7 +279,7 @@ APP_VIEWS = [
 def test_personal_app_demo_scope_before_issue(
     portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
 ) -> None:
-    """本人アプリの同一商品で、一覧と商品別照会だけを選択し、発行せずに戻る。"""
+    """選択した環境と操作を発行前・発行結果で照合し、受領の秘密は表示しない。"""
     api, page, capture = portal_session
     provider, consumer = (headers(api, role) for role in ("provider", "consumer"))
     paths = ("/items", "/items/{sku}", "/warehouses", "/low-stock", "/stock-total")
@@ -367,22 +367,41 @@ def test_personal_app_demo_scope_before_issue(
     page.get_by_label("表示モード", exact=True).select_option(theme)
     expect(page.locator("html")).to_have_attribute("data-mode", theme)
     navigate(page, "APIキー")
-    page.get_by_role("link", name="APIキーを作成", exact=True).press("Enter")
-    page.get_by_label("発行先プロジェクト", exact=True).select_option("finance")
-    with page.expect_response("**/api/credentials/options?project=finance") as options:
-        page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
-    rows = options.value.json()["assets"]
-    assert options.value.ok and set(
-        next(row["operations"] for row in rows if row["id"] == product["id"])
-    ) == {"GET " + p for p in paths}
-    page.get_by_label("APIキーの名前", exact=True).fill("棚卸しビューア（合成）")
-    mode = page.get_by_label("認証方式", exact=True)
+
+    def prepare(mode_value):
+        page.get_by_role("link", name="APIキーを作成", exact=True).press("Enter")
+        page.get_by_label("発行先プロジェクト", exact=True).select_option("finance")
+        with page.expect_response("**/api/credentials/options?project=finance") as result:
+            page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+        assert result.value.ok
+        options = next(r for r in result.value.json()["assets"] if r["id"] == product["id"])
+        assert set(options["operations"]) == {"GET " + p for p in paths}
+        assert options["approved_environments"] == ["production"]
+        mode = page.get_by_label("認証方式", exact=True)
+        mode.select_option(mode_value)
+        expect(mode).to_have_value(mode_value)
+        expect(page.get_by_label("APIキーの所有者", exact=True)).to_have_value("personal")
+        page.get_by_label("対象APIの選び方", exact=True).select_option("environment")
+        item = page.locator("#cred-api-list").get_by_label("合成倉庫在庫", exact=True)
+        item.check()
+        env = page.get_by_label("合成倉庫在庫：本人が使う環境", exact=True)
+        env.select_option("production")
+        expect(env).to_have_value("production")
+        return mode, env
+
+    mode, environment = prepare("bearer")
+    name = page.get_by_label("APIキーの名前", exact=True)
+    name.focus()
+    expect(name).to_have_value("")
+    expect(name).to_be_focused()
+    check_timeline(page.get_by_role("region", name="トークンの時間軸"), 60, 45)
+    assert not writes
+    capture_scene(request.node, page, 440, 0, "consumer", environment)
+    capture(page, "scoped-bearer-before-issue", "同じ商品の本番環境を指定した本人限定キー。発行前。")
     mode.select_option("app")
     expect(mode).to_have_value("app")
-    expect(page.get_by_label("APIキーの所有者", exact=True)).to_have_value("personal")
-    page.get_by_label("対象APIの選び方", exact=True).select_option("selected")
-    item = page.locator("#cred-api-list").get_by_label("合成倉庫在庫", exact=True)
-    item.check()
+    expect(environment).to_have_value("production")
+    name.fill("棚卸しビューア（合成）")
     page.get_by_label("合成倉庫在庫で許可する操作", exact=True).select_option("selected")
     operations = [page.get_by_role("checkbox", name="GET " + path, exact=True) for path in paths]
     operations[0].press("Space")
@@ -412,3 +431,135 @@ def test_personal_app_demo_scope_before_issue(
     expect(page).to_have_url(re.compile("/#/keys$"))
     assert not writes
     assert api.get("/api/keys", headers=consumer).raise_for_status().json() == keys_before
+
+    for mode_value in ("bearer", "app"):
+        prepare(mode_value)
+        page.get_by_label("APIキーの名前", exact=True).fill("棚卸し（合成） " + mode_value)
+        if mode_value == "app":
+            page.get_by_label("合成倉庫在庫で許可する操作", exact=True).select_option("selected")
+            operations[0].press("Space")
+            operations[1].press("Space")
+        with page.expect_response(
+            lambda res: res.request.method == "POST" and urlsplit(res.url).path == "/api/credentials"
+        ) as issued:
+            page.get_by_role("button", name="APIキーを発行", exact=True).press("Enter")
+        assert issued.value.status == 201
+        sent = issued.value.request.post_data_json
+        assert sent["environments"] == {product["id"]: "production"}
+        assert sent["operations"] == (
+            {product["id"]: ["GET /items", "GET /items/{sku}"]} if mode_value == "app" else {}
+        )
+        receipt = page.get_by_role("region", name="発行・取得結果", exact=True)
+        expect(receipt.get_by_text("許可した環境　本番", exact=True)).to_be_visible()
+        expect(receipt.get_by_role("button", name="秘密の値を表示")).to_be_visible()
+        expect(receipt.locator("#credential-value-token, #credential-value-secret")).to_have_count(0)
+        if mode_value == "bearer":
+            target = receipt.get_by_text(re.compile("^更新できる最初の時刻"))
+            expect(target).to_be_visible()
+            expect(receipt.get_by_text(re.compile("^有効期限　"))).to_be_visible()
+            capture_scene(request.node, page, 440, 8, "consumer", target)
+            capture(page, "scoped-bearer-receipt", "期限と更新開始を秘密なしで確認する。")
+        else:
+            expect(receipt.locator("#credential-value-client-id")).to_be_visible()
+            expect(receipt.get_by_role("listitem")).to_have_text(["GET /items", "GET /items/{sku}"])
+            capture_scene(request.node, page, 440, 19.5, "consumer", receipt.get_by_role("list"))
+            capture(page, "scoped-app-receipt", "二つの操作と本番環境を秘密なしで確認する。")
+        receipt.get_by_role("button", name="秘密の表示を閉じる").press("Enter")
+        expect(receipt).to_have_count(0)
+    assert writes == [("POST", "/api/credentials"), ("POST", "/api/credentials")]
+
+
+def test_selected_environment_updates_credential_limit(portal_session: PortalSession) -> None:
+    """承認済み環境の切替・解除だけで期限を更新し、同じ上限で一度だけ発行する。"""
+    api, page, capture = portal_session
+    provider, consumer = (headers(api, role) for role in ("provider", "consumer"))
+    products = {}
+    for slug, limits, environments in (
+        ("cap-left", {"sandbox": 2, "production": 5}, ("production",)),
+        ("cap-right", {"sandbox": 4, "production": 7}, ("sandbox", "production")),
+    ):
+        offers = {
+            env: {"route": "auto", "token_lifetime_minutes": limit} for env, limit in limits.items()
+        }
+        asset = (
+            api.post(
+                "/api/apis",
+                headers=provider,
+                json={**FORM, "slug": slug, "name": slug, "offers": offers},
+            )
+            .raise_for_status()
+            .json()
+        )
+        resource = "/api/apis/" + asset["id"]
+        publish_asset(api, resource, provider).raise_for_status()
+        products[slug] = asset["id"]
+        for env in environments:
+            grant = (
+                api.post(
+                    resource + "/requests",
+                    headers=consumer,
+                    json={"project": "finance", "environment": env, "reason": "上限確認"},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert grant["status"] == "approved"
+
+    writes = []
+    page.on(
+        "request",
+        lambda request: (
+            writes.append(request.post_data_json)
+            if request.method == "POST" and urlsplit(request.url).path == "/api/credentials"
+            else None
+        ),
+    )
+    open_portal(api, page, "利用チーム")
+    navigate(page, "APIキー")
+    page.get_by_role("link", name="APIキーを作成", exact=True).click()
+    page.get_by_label("発行先プロジェクト").select_option("finance")
+    with page.expect_response("**/api/credentials/options?project=finance") as response:
+        page.get_by_role("button", name="発行条件を確認").click()
+    assert response.value.ok
+    scope = page.get_by_label("対象APIの選び方")
+    scope.select_option("environment")
+    cap = page.locator("#cred-policy-cap")
+    ttl = page.get_by_label("トークンの有効期限（分）")
+    left = page.get_by_label("cap-left", exact=True)
+    right = page.get_by_label("cap-right", exact=True)
+    left_env = page.get_by_label("cap-left：本人が使う環境")
+    right_env = page.get_by_label("cap-right：本人が使う環境")
+    left.check()
+    expect(cap).not_to_contain_text("最長")
+    expect(left_env.locator("option[value=sandbox]")).to_have_count(0)
+    left_env.select_option("production")
+    expect(ttl).to_have_attribute("max", "5")
+    expect(cap).to_contain_text("最長5分")
+    right.check()
+    expect(cap).not_to_contain_text("最長")
+    right_env.select_option("sandbox")
+    expect(ttl).to_have_attribute("max", "4")
+    expect(cap).to_contain_text("最長4分")
+    right_env.select_option("production")
+    expect(ttl).to_have_attribute("max", "5")
+    left.uncheck()
+    expect(ttl).to_have_attribute("max", "7")
+    right_env.select_option("sandbox")
+    expect(ttl).to_have_attribute("max", "4")
+    left.check()
+    expect(ttl).to_have_attribute("max", "4")
+    assert writes == []
+    capture(cap, "credential-selected-environment-limit", "承認済み環境の変更を反映した期限上限")
+    page.get_by_label("APIキーの名前").fill("環境限定上限試験")
+    ttl.fill("4")
+    page.get_by_label("更新を開始できる経過時間（分）").fill("1")
+    issued = page.get_by_role("button", name="APIキーを発行", exact=True)
+    with page.expect_response(
+        lambda resp: resp.request.method == "POST" and urlsplit(resp.url).path == "/api/credentials"
+    ) as result:
+        issued.click()
+    assert result.value.ok and result.value.json()["expires_in"] == 240
+    assert [(write["ttl_minutes"], write["environments"]) for write in writes] == [
+        (4, {products["cap-left"]: "production", products["cap-right"]: "sandbox"})
+    ]
+    expect(page.locator("#credential-value-token")).to_have_count(0)

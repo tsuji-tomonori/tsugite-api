@@ -4,7 +4,7 @@ import json
 
 from app.core.catalog import listing, record
 from app.core.catalog_activity import capture
-from app.core.credential_policy import individual
+from app.core.credential_policy import individual, operations
 from app.core.diagnostics import asset_object
 from app.core.metadata import DEPARTMENT, PROJECT
 from app.core.offers import configured, describe
@@ -26,8 +26,17 @@ from app.dependencies import DB, User
 from app.schemas.catalog.listings import Detail, ProviderVersionStatus
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
-from sqlalchemy import func, select
-from tsugite_db.models import Access, Affiliation, Asset, Event, Member, MemberProfile, now
+from sqlalchemy import and_, func, select
+from tsugite_db.models import (
+    Access,
+    Affiliation,
+    Asset,
+    Event,
+    Member,
+    MemberProfile,
+    ScopedOperationRule,
+    now,
+)
 
 router = APIRouter()
 
@@ -245,6 +254,34 @@ def detail(
         if a.owner in actor.owners and a.version_root
         else None
     )
+    global_ops = individual(db, key, actor.subject)
+    allowed = set(operations(a)) if global_ops is None else set(global_ops)
+    scoped_ops = [
+        {
+            "project": rule.project,
+            "environment": rule.environment,
+            "operations": sorted(allowed.intersection(json.loads(rule.ops))),
+        }
+        for rule in db.scalars(
+            select(ScopedOperationRule)
+            .join(
+                Access,
+                and_(
+                    Access.asset_id == ScopedOperationRule.asset_id,
+                    Access.project == ScopedOperationRule.project,
+                    Access.environment == ScopedOperationRule.environment,
+                ),
+            )
+            .where(
+                ScopedOperationRule.asset_id == key,
+                ScopedOperationRule.subject == actor.subject,
+                ScopedOperationRule.project.in_(actor.projects),
+                Access.status == "approved",
+                Access.subject.is_(None),
+            )
+            .order_by(ScopedOperationRule.project, ScopedOperationRule.environment)
+        )
+    ]
     result = Detail(
         provider_version_status=version_status,
         **(review_progress(pending, actor, a.owner) if can_review or a.owner in actor.owners else {}),
@@ -272,7 +309,8 @@ def detail(
         },
         release_note=a.release_note or "",
         releases=history(db, a),
-        allowed_operations=individual(db, key, actor.subject),
+        allowed_operations=global_ops,
+        scoped_allowed_operations=scoped_ops,
         base_path=a.base_path or "",
         bindings=asset_object(a, "targets") if a.owner in actor.owners else {},
     )

@@ -36,7 +36,7 @@ def metadata(k):
         "project": k.project,
         "kind": k.kind,
         "creator": k.creator,
-        "api_ids": json.loads(k.scopes),
+        "api_ids": credential_policy.stored_scope(k)[0],
         "revoked": k.revoked,
     }
 

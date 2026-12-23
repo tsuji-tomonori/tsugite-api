@@ -336,14 +336,17 @@ def test_nested_contracts_preserve_legacy_records_and_follow_field_annotations()
 
 
 def test_unit_transfer_and_delete_crud():
-    """移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。"""
+    """移管する5表の取得・追加・削除と、単純削除の範囲別ルール・互換マーカーの後処理を照合する。"""
     index = SourceIndex()
     prefix = "app.apis.organization.unit_lifecycle."
     transfer = index.trace([prefix + "transfer_unit"])
     delete = index.trace([prefix + "delete_unit"])
     preview = index.trace([prefix + "lifecycle_preview"])
-    tables = {"access_rights", "affiliations", "alert_rules", "credential_rules"}
+    scoped = "scoped_operation_rules"
+    legacy = {"access_rights", "affiliations", "alert_rules", "credential_rules"}
+    tables = legacy | {scoped}
     moving = tables - {"affiliations"}
+    guard = "app.core.scoped_operation_compat.update_legacy_guard"
     assert not transfer.unresolved and not delete.unresolved and not preview.unresolved
     assert {
         (table, action)
@@ -358,8 +361,11 @@ def test_unit_transfer_and_delete_crud():
     assert {
         (table, action)
         for _, table, action, func, *_ in preview.effects
-        if func == prefix + "existing_destination"
-    } == {(table, "R") for table in moving}
+        if func == prefix + "existing_destination" and table != scoped
+    } == {(table, "R") for table in legacy - {"affiliations"}}
+    # 範囲別ルールの移管先照会は generator 式の行型を解析器が追えていない。
+    # 元の行型の読取と全経路の読取専用を固定し、実際の重複阻止はHTTP試験でも照合する。
+    assert ("SQL", scoped, "R", prefix + "lifecycle_preview") in {e[:4] for e in preview.effects}
     assert {action for kind, _table, action, *_ in preview.effects if kind == "SQL"} == {"R"}
     assert {
         action
@@ -367,9 +373,18 @@ def test_unit_transfer_and_delete_crud():
         if table == "affiliations" and func == prefix + "migrate_references"
     } >= set("RCD")
     assert prefix + "move_record" not in delete.calls
-    assert {(table, action) for _, table, action, *_ in delete.effects if table in tables} == {
-        (table, "R") for table in tables
-    }
+    # 旧4表は移管用の書込みをせず、単純廃止で元の範囲別ルールだけを削除する。
+    assert {
+        (table, action)
+        for _, table, action, func, *_ in delete.effects
+        if table in tables and func != guard
+    } == {(table, "R") for table in tables} | {(scoped, "D")}
+    assert {
+        (table, action)
+        for kind, table, action, func, *_ in delete.effects
+        if kind == "SQL" and func == guard
+    } == {(scoped, "R")} | {("credential_rules", action) for action in "CRUD"}
+    assert ("SQL", scoped, "D", prefix + "migrate_references") in {e[:4] for e in delete.effects}
     assert ("SQL", "audit_events", "C") in {e[:3] for e in delete.effects}
 
 

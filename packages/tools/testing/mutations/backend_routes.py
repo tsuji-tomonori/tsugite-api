@@ -31,6 +31,15 @@ MUTATIONS = (
         "inquiry-sender-mine-hidden",
     ),
     Mutation(
+        "credential-environment",
+        "発行条件に環境の実効上限ではなく商品全体の上限を表示する",
+        "packages/backend/src/app/apis/consumer/credential_settings.py",
+        "env: min(scoped_cap, environment_lifetime(row, env) or 60)",
+        "env: scoped_cap",
+        "packages/backend/tests/test_credential_lifecycle.py::test_environment_scoped_credentials_mint_with_shortest_selected_limit",
+        "credential-selected-option-limit",
+    ),
+    Mutation(
         "version-sdk-quota",
         "版をまたいだ照合で再試行待ち時間を一秒長く報告する",
         "packages/backend/src/app/core/upstream_limits.py",

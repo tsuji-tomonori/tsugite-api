@@ -6,7 +6,7 @@ POST `/api/apis`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `register` · [register:94](../../../packages/backend/src/app/apis/provider/register.py#L94)
+共通 · `register` · [register:100](../../../packages/backend/src/app/apis/provider/register.py#L100)
 
 ## 入力
 
@@ -45,6 +45,8 @@ POST `/api/apis`
 | 申請者に表示する案内 | offers[任意のキー].instructions | 任意 | 文字列、最大文字数 `4000`、既定値 `""` |
 | 利用規約の本文 | offers[任意のキー].terms | 任意 | 文字列、最大文字数 `8000`、既定値 `""` |
 | 申請の承認経路 | offers[任意のキー].route | 任意 | 文字列、既定値 `"provider"`、指定値 従来方式（`legacy`）、自動承認（`auto`）、提供者（`provider`）、部署（`department`）、部署承認後に提供者が承認（`department_provider`）、個別指定の承認経路（`custom`）、図で定義した承認経路（`flow`） |
+| この環境で自動承認する申請者の部署（未設定は既存経路に従う） | offers[任意のキー].auto_department | 任意 | 文字列、最小文字数 `1`、最大文字数 `63` または 空値 |
+| この環境の呼び出しに適用するトークン有効期間の上限（分） | offers[任意のキー].token_lifetime_minutes | 任意 | 整数、最小値 `1.0`、最大値 `60.0` または 空値 |
 | 承認担当の順序 | offers[任意のキー].steps | 任意 | 配列 / 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"`、最大要素数 `12` |
 | 追加の申請項目 | offers[任意のキー].fields | 任意 | 配列 / [利用申請の追加質問（ApplicationField）](../db/schemas.md#applicationfield)、最大要素数 `20` |
 | 申請画面の質問名 | offers[任意のキー].fields[].label | 必須 | 文字列、最小文字数 `1`、最大文字数 `100` |
@@ -138,10 +140,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:41](../../../packages/backend/src/app/apis/provider/register.py#L41) |
-| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:121](../../../packages/backend/src/app/apis/provider/register.py#L121) |
+| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:42](../../../packages/backend/src/app/apis/provider/register.py#L42) |
+| [APIカタログ](../db/database.md#assets) | assets | C | レコードを追加 | db.add | [register:129](../../../packages/backend/src/app/apis/provider/register.py#L129) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 並行提供する版が共有する元商品の識別子を設定 | version_root に代入 | [register:117](../../../packages/backend/src/app/apis/provider/register.py#L117) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 並行提供する版が共有する元商品の識別子を設定 | version_root に代入 | [register:125](../../../packages/backend/src/app/apis/provider/register.py#L125) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:26](../../../packages/backend/src/app/core/catalog.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |
@@ -193,12 +195,16 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.settings`
 - `app.core.config.targets`
 - `app.core.diagnostics.asset_object`
+- `app.core.offers.normalize_offers`
+- `app.core.offers.require_environment_lifetime_writes`
 - `app.core.openapi.path_items`
 - `app.core.product_tags.tag_dictionary`
 - `app.core.product_tags.validate_manual_tags`
 - `app.core.publication.resolve_person`
 - `app.core.publication.validate_flow`
 - `app.core.publication.validate_steps`
+- `app.core.scoped_release.require_scoped_write_release`
+- `app.core.scoped_release.scoped_write_available`
 - `app.core.spec_examples.check_examples`
 - `app.core.spec_examples.input_examples`
 - `app.core.spec_examples.resolved`

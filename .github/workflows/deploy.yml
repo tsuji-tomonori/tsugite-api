@@ -142,6 +142,12 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
           role-session-name: gha-tsugite-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: 互換版の事前配備と既存の下限を検査する
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash packages/tools/ci/check_scoped_release.sh
+
       - name: Deploy the CDK stack and run its database migration
         if: steps.current.outputs.deploy == 'true'
         env:

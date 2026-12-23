@@ -22,6 +22,7 @@ from .components.identity import PortalIdentity
 from .components.ownership import CatalogSynthesizer, preserve_logical_ids
 from .components.releases import live_alias, record_releases
 from .components.runtime import ApiRuntime
+from .components.scope_compatibility import check_source, read_registry
 
 
 class CatalogStack(Stack):
@@ -91,6 +92,10 @@ class CatalogStack(Stack):
             alerts.group,
         )
         schema.node.add_dependency(chat)
+        floors = read_registry(ROOT)
+        check_source(floors)
+        if floors:
+            runtime.api.add_environment("TSUGITE_SCOPE_WRITE_FLOOR", str(floors["backend"]["version"]))
         runtime.api.node.add_dependency(schema)
         runtime.authorizer.node.add_dependency(schema)
         gateway = CatalogGateway(

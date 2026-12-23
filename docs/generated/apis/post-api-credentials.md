@@ -6,7 +6,7 @@ POST `/api/credentials`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `issue_api_credentials_post` · [issue:117](../../../packages/backend/src/app/apis/consumer/credentials.py#L117)
+共通 · `issue_api_credentials_post` · [issue:133](../../../packages/backend/src/app/apis/consumer/credentials.py#L133)
 
 ## 入力
 
@@ -35,6 +35,7 @@ POST `/api/credentials`
 | 発行から更新可能になるまでの時間（分） | refresh_minutes | 任意 | 整数、最小値 `1.0`、最大値 `60.0` または 空値 |
 | 対象のAPI操作 | operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | users | 任意 | 配列 / 文字列 |
+| 商品IDと、その認証情報が使える環境の対応。未指定の既存クライアントは従来通り。 | environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） または 空値 |
 
 ## レスポンス
 
@@ -43,6 +44,7 @@ POST `/api/credentials`
 | 201 | 正常に処理できました | application/json | [発行した認証情報と短期トークン（IssuedBearer）](../db/schemas.md#issuedbearer) または [発行した認証情報とクライアントシークレット（IssuedClient）](../db/schemas.md#issuedclient) |
 | 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 503 | Service Unavailable | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
@@ -55,6 +57,7 @@ POST `/api/credentials`
 | 発行から更新可能になるまでの時間（分） | (IssuedBearer).refresh_minutes | 任意 | 整数 |
 | 対象のAPI操作 | (IssuedBearer).operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | (IssuedBearer).users | 任意 | 配列 / 文字列 |
+| この認証情報が選択した商品ごとに使用できる環境 | (IssuedBearer).environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） |
 | ポータルからトークンを取得できるか | (IssuedBearer).can_portal_exchange | 任意 | 真偽値 |
 | 認証情報の識別子 | (IssuedBearer).id | 必須 | 文字列 |
 | 認証情報の表示名 | (IssuedBearer).name | 必須 | 文字列 |
@@ -74,6 +77,7 @@ POST `/api/credentials`
 | 発行から更新可能になるまでの時間（分） | (IssuedClient).refresh_minutes | 任意 | 整数 |
 | 対象のAPI操作 | (IssuedClient).operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | (IssuedClient).users | 任意 | 配列 / 文字列 |
+| この認証情報が選択した商品ごとに使用できる環境 | (IssuedClient).environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） |
 | ポータルからトークンを取得できるか | (IssuedClient).can_portal_exchange | 任意 | 真偽値 |
 | 認証情報の識別子 | (IssuedClient).id | 必須 | 文字列 |
 | 認証情報の表示名 | (IssuedClient).name | 必須 | 文字列 |
@@ -96,6 +100,12 @@ POST `/api/credentials`
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 503 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 ### 422 application/json の項目
@@ -127,27 +137,29 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [credential_assets:70](../../../packages/backend/src/app/apis/consumer/keys.py#L70) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:50](../../../packages/backend/src/app/core/credential_policy.py#L50) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:96](../../../packages/backend/src/app/core/credential_policy.py#L96) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_environments:111](../../../packages/backend/src/app/core/credential_policy.py#L111) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:72](../../../packages/backend/src/app/apis/organization/directory.py#L72) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:168](../../../packages/backend/src/app/apis/consumer/credentials.py#L168) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:190](../../../packages/backend/src/app/apis/consumer/credentials.py#L190) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [credential_assets:78](../../../packages/backend/src/app/apis/consumer/keys.py#L78) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:80](../../../packages/backend/src/app/apis/consumer/credentials.py#L80) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:68](../../../packages/backend/src/app/apis/consumer/credentials.py#L68) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [effective:143](../../../packages/backend/src/app/core/credential_policy.py#L143) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:96](../../../packages/backend/src/app/apis/consumer/credentials.py#L96) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:84](../../../packages/backend/src/app/apis/consumer/credentials.py#L84) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:80](../../../packages/backend/src/app/core/credential_policy.py#L80) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [excluded_directory_members:56](../../../packages/backend/src/app/core/member_profiles.py#L56) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -156,7 +168,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:304](../../../packages/backend/src/app/apis/organization/directory.py#L304) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:323](../../../packages/backend/src/app/apis/organization/directory.py#L323) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
@@ -164,6 +176,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.consumer.credential_settings.members_for`
 - `app.apis.consumer.credentials.issue`
 - `app.apis.consumer.credentials.mint`
+- `app.apis.consumer.credentials.scoped_lifetime_cap`
 - `app.apis.consumer.credentials.secret_for`
 - `app.apis.consumer.credentials.unavailable`
 - `app.apis.consumer.keys.credential_assets`
@@ -198,15 +211,22 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.credential_policy.approved_assets`
+- `app.core.credential_policy.approved_environments`
 - `app.core.credential_policy.clock`
 - `app.core.credential_policy.effective`
 - `app.core.credential_policy.minutes`
 - `app.core.credential_policy.operations`
+- `app.core.credential_policy.selected_environments`
+- `app.core.credential_policy.stored_scope`
 - `app.core.credential_policy.unit_bounds`
 - `app.core.diagnostics.asset_object`
 - `app.core.member_profiles.directory_profiles`
 - `app.core.member_profiles.excluded_directory_members`
+- `app.core.offers.configured`
+- `app.core.offers.environment_lifetime`
 - `app.core.openapi.path_items`
+- `app.core.scoped_release.require_scoped_write_release`
+- `app.core.scoped_release.scoped_write_available`
 - `app.core.spec_yaml.load_spec`
 - `app.core.workspace.allowed_audience`
 - `app.core.workspace.ancestry`

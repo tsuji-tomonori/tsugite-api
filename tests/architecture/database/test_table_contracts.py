@@ -53,9 +53,17 @@ def test_table_verification_blocks_merge():
 
 def test_query_plan_regressions():
     """監査履歴の索引を外すと全件走査と索引の利用漏れを検出し、別の検索の許可では通過しない。"""
+    import json
     import sqlite3
 
-    from tests.support.index_plans import plan_errors
+    from tests.support.index_plans import (
+        ALERT_OBSERVATION_QUERY,
+        ALERT_OBSERVATION_SHAPE,
+        ALERT_PERIOD_SEARCH,
+        ALERT_PLAN_ERROR,
+        ALERT_REQUEST_SEARCH,
+        plan_errors,
+    )
 
     query = "SELECT id FROM audit_events WHERE request_id = ?"
     name = "ix_audit_events_request_id"
@@ -77,6 +85,39 @@ def test_query_plan_regressions():
         detected = errors()
         assert any("未審査の走査: SCAN audit_events" in error for error in detected)
         assert f"受入操作で使われない索引: {name}" in detected
+
+    reviewed = json.loads((ROOT / "tests/support/reviewed_index_scans.json").read_text(encoding="utf-8"))
+    assert set(reviewed[ALERT_OBSERVATION_SHAPE]) == {"SCAN alert_rules"}
+    indexed = [
+        "SCAN alert_rules",
+        "SEARCH assets USING INDEX sqlite_autoindex_assets_1 (id=?)",
+        "CORRELATED SCALAR SUBQUERY 1",
+        ALERT_REQUEST_SEARCH,
+        "CORRELATED SCALAR SUBQUERY 2",
+        ALERT_PERIOD_SEARCH,
+        "USE TEMP B-TREE FOR ORDER BY",
+    ]
+
+    def alert_errors(details, query=ALERT_OBSERVATION_QUERY):
+        return list(plan_errors({query: details}, reviewed))
+
+    baseline = alert_errors(indexed)
+    assert ALERT_PLAN_ERROR not in baseline
+    assert not any("未審査の走査" in error for error in baseline)
+    for lookup in (ALERT_REQUEST_SEARCH, ALERT_PERIOD_SEARCH):
+        assert ALERT_PLAN_ERROR in alert_errors([step for step in indexed if step != lookup])
+    assert ALERT_PLAN_ERROR in alert_errors([*indexed, "SCAN alert_rules"])
+    assert ALERT_PLAN_ERROR in alert_errors([*indexed, "USE TEMP B-TREE FOR DISTINCT"])
+    assert any(
+        "未審査の走査: SCAN invocation_logs" in error
+        for error in alert_errors([*indexed, "SCAN invocation_logs"])
+    )
+    assert any(
+        "未審査の走査: SCAN alert_rules" in error
+        for error in alert_errors(indexed, ALERT_OBSERVATION_QUERY + " LIMIT ?")
+    )
+    changed_projection = ALERT_OBSERVATION_QUERY.replace("SELECT ", "SELECT 1, ", 1)
+    assert ALERT_PLAN_ERROR in alert_errors(indexed, changed_projection)
 
 
 def test_database_scale_gate():

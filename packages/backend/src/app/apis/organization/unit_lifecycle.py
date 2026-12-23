@@ -6,6 +6,7 @@ from app.apis.organization.directory import audit, roster, save_tree
 from app.apis.organization.unit_summaries import summaries
 from app.core.catalog import right_id
 from app.core.provider_inquiry_assignments import revoke_for_asset
+from app.core.scoped_operation_compat import update_legacy_guard
 from app.core.workspace import ancestry, configured_projects, project_ids, retired_units, units
 from app.dependencies import DB, User
 from app.outputs.workspace import Removed, UnitTransferResult
@@ -21,6 +22,7 @@ from tsugite_db.models import (
     CredentialRule,
     DirectoryTree,
     PortalKey,
+    ScopedOperationRule,
 )
 
 router = APIRouter()
@@ -116,7 +118,12 @@ def asset_references(db, source, target):
                 asset.policy = json.dumps(policy, ensure_ascii=False)
         offers = json.loads(asset.offers or "{}")
         for offer in offers.values():
-            if move_review_route(offer, source, target):
+            moved = move_review_route(offer, source, target)
+            if offer.get("auto_department") == source:
+                require_destination(target, "APIの公開・承認条件")
+                offer["auto_department"] = target
+                moved = True
+            if moved:
                 asset.offers = json.dumps(offers, ensure_ascii=False)
     return moved_products
 
@@ -152,6 +159,20 @@ def migrate_references(db, source, target):
     moved_products = asset_references(db, source, target)
     moved_approved_grants = 0
     pending_steps(db, source, target)
+    guarded = set()
+    for scoped_rule in db.scalars(
+        select(ScopedOperationRule).where(ScopedOperationRule.project == source)
+    ):
+        if not target:
+            guarded.add((scoped_rule.asset_id, scoped_rule.subject))
+            db.delete(scoped_rule)
+            continue
+        identity = (scoped_rule.asset_id, scoped_rule.environment, target, scoped_rule.subject)
+        move_record(db, scoped_rule, identity, project=target)
+    if guarded:
+        db.flush()
+        for asset_id, subject in sorted(guarded):
+            update_legacy_guard(db, asset_id, subject)
     for grant in db.scalars(select(Access).where(Access.project == source)):
         if not movable_grant(grant):
             continue
@@ -342,8 +363,13 @@ def preview_assets(db, source, needed):
             needed("APIの公開・承認条件")
             assets.add(asset.id)
         for environment, offer in json.loads(asset.offers or "{}").items():
-            if approval(offer, ("offer", asset.id, environment)):
+            identifier = ("offer", asset.id, environment)
+            if approval(offer, identifier):
                 assets.add(asset.id)
+            if offer.get("auto_department") == source:
+                needed("APIの公開・承認条件")
+                assets.add(asset.id)
+                routes.add(identifier)
     return len(assets), len(routes)
 
 
@@ -467,6 +493,13 @@ def lifecycle_preview(
     assets, routes = preview_assets(db, key, needed)
     pending, approved, pending_routes = preview_grants(db, key, destination, needed, block)
     monitoring, credentials, limits = preview_settings(db, key, destination, needed, block)
+    if valid_destination:
+        scoped_rules = select(ScopedOperationRule).where(ScopedOperationRule.project == key)
+        if any(
+            existing_destination(db, row, (row.asset_id, row.environment, destination, row.subject))
+            for row in db.scalars(scoped_rules)
+        ):
+            block("移管先に同じ設定があります。重複を解消してください")
     affiliations = preview_affiliations(db, key, destination, block)
     return {
         **identity,

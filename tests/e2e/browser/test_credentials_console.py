@@ -131,6 +131,8 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                     )
                 page.get_by_role("button", name="APIキーを発行", exact=True).click()
                 output = page.locator("#credential-value-" + ("token" if mode == "bearer" else "secret"))
+                expect(output).to_have_count(0)
+                page.get_by_role("button", name="秘密の値を表示", exact=True).click()
                 expect(output).to_be_visible()
                 if mode == "bearer":
                     value = output.inner_text()
@@ -167,6 +169,8 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                         "rotate-1",
                     )
                     record.get_by_role("button", name="アクセストークンを取得・更新").click()
+                    expect(output).to_have_count(0)
+                    page.get_by_role("button", name="秘密の値を表示", exact=True).click()
                     expect(output).to_be_visible()
                     assert (
                         hashlib.sha256(output.inner_text().encode()).digest()
@@ -178,6 +182,8 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             )
             guide_page(client.get_by_role("button", name="シークレットを更新"), "rotate-2")
             client.get_by_role("button", name="シークレットを更新").click()
+            expect(page.locator("#credential-value-secret")).to_have_count(0)
+            page.get_by_role("button", name="秘密の値を表示", exact=True).click()
             expect(page.locator("#credential-value-secret")).to_be_visible()
             page.get_by_role("button", name="秘密の表示を閉じる").click()
             expect(page.locator("#credential-value-secret")).to_have_count(0)
@@ -198,6 +204,8 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             # Exercise the selected one-minute interval using the server's real clock.
             time.sleep(max(0, 61 - (time.monotonic() - issued_at)))
             live.get_by_role("button", name="アクセストークンを取得・更新").click()
+            expect(display).to_have_count(0)
+            page.get_by_role("button", name="秘密の値を表示", exact=True).click()
             expect(display).to_be_visible()
             renewed = display.inner_text()
             assert hashlib.sha256(renewed.encode()).digest() != hashlib.sha256(value.encode()).digest()

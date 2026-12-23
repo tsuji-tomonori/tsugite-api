@@ -676,7 +676,11 @@ MUTATIONS = (
         "manual-e2e",
         "商品の公開条件で新たに選べる公開済みの値を表示しない",
         "packages/frontend/src/web_app/components/listing_detail.py",
-        'choices = selected | {key for key, u in values.items() if u["kind"] in field_labels}',
+        "choices = selected | {\n"
+        "            key\n"
+        "            for key, u in values.items()\n"
+        '            if u["kind"] in field_labels and u.get("public_value", defaults[u["kind"]])\n'
+        "        }",
         "choices = selected",
         "tests/e2e/browser/test_metadata_product_audience.py::test_metadata_value_becomes_catalog_audience[mobile-dark]",
         "metadata-product-choice",
@@ -1531,7 +1535,13 @@ MUTATIONS = (
         "manual-e2e",
         "メタデータの名称を見られる全利用者の選択肢を隠す",
         "packages/frontend/src/web_app/components/metadata.py",
+        '            "metadata-scope",\n'
+        "            options=[\n"
+        '                ("assigned", "所属者・管理者"),\n'
         '                ("all", "全利用者"),',
+        '            "metadata-scope",\n'
+        "            options=[\n"
+        '                ("assigned", "所属者・管理者"),\n'
         '                ("all", "公開"),',
         "tests/e2e/browser/test_metadata_console.py::test_metadata_supervisor_console",
         "metadata-public-scope-label",

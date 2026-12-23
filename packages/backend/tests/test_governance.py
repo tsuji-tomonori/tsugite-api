@@ -437,3 +437,68 @@ def test_inquiry_badge_independent_of_read_state(portal):
     assert counts(admin)["actionable"] == 0 and counts(user)["actionable"] == 1
     portal.put("/api/inquiries/" + key + "/confirmation", headers=user).raise_for_status()
     assert counts(user) == {"unread": 1, "actionable": 0}
+
+
+def test_project_period_observation_follows_terminal_response_and_generation(portal, monkeypatch):
+    """所有者の同じ世代・期間にだけ実際の通知、200、固有の429を結ぶ。"""
+    from app.apis.organization import alerts
+    from sqlalchemy import event
+    from tsugite_db.session import engine
+
+    database = engine()
+    now = 600
+    monkeypatch.setattr(alerts, "time", lambda: now)
+    owner, user = (headers(portal, r) for r in ("provider", "consumer"))
+    asset, _, path = approved(portal, owner, user)
+    actor = invocation_headers(portal, user)
+    rule = {
+        "asset_id": asset,
+        "project": "finance",
+        "environment": "sandbox",
+        "threshold": 1,
+        "minutes": 1,
+        "stop": True,
+    }
+
+    def read(auth):
+        reads = []
+
+        def observe(_connection, _cursor, statement, _parameters, _context, _many):
+            if "FROM alert_rules" in " ".join(statement.split()):
+                reads.append(statement)
+
+        event.listen(database, "before_cursor_execute", observe)
+        try:
+            result = portal.get("/api/alerts", headers=auth).raise_for_status().json()[0]
+        finally:
+            event.remove(database, "before_cursor_execute", observe)
+        assert len(reads) == 1
+        return result
+
+    def observation():
+        return read(owner)["observation"]
+
+    portal.put("/api/alerts", headers=owner, json=rule).raise_for_status()
+    assert observation() == {
+        "threshold_notice_recorded": False,
+        "threshold_response_status": None,
+        "project_period_rejection_observed": False,
+    }
+    assert read(user)["observation"] is None
+    assert portal.get(path, headers=actor).status_code == 200
+    assert observation() == {
+        "threshold_notice_recorded": True,
+        "threshold_response_status": 200,
+        "project_period_rejection_observed": False,
+    }
+    assert portal.get(path, headers=actor).status_code == 429
+    assert observation()["project_period_rejection_observed"]
+    assert read(owner)["window_ends_at_utc"].startswith("1970-01-01T00:11:")
+    portal.put("/api/alerts", headers=owner, json=rule).raise_for_status()
+    assert not observation()["project_period_rejection_observed"]
+    assert observation()["threshold_response_status"] is None
+    assert portal.get(path, headers=actor).status_code == 200
+    now = 660
+    assert not observation()["threshold_notice_recorded"]
+    assert observation()["threshold_response_status"] is None
+    assert not observation()["project_period_rejection_observed"]

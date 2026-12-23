@@ -6,7 +6,7 @@ GET `/api/apis/{key}/operation-policy`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `get_operations_api_apis__key__operation_policy_get` · [get_operations:67](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L67)
+共通 · `get_operations_api_apis__key__operation_policy_get` · [get_operations:81](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L81)
 
 ## 入力
 
@@ -15,6 +15,8 @@ GET `/api/apis/{key}/operation-policy`
 | 場所 | 項目の和名 | 物理名 | 指定 | 型・制約 | シリアライズ形式 / 展開（style / explode） | 補足 |
 | --- | --- | --- | --- | --- | --- | --- |
 | パス | カタログ掲載APIの識別子 | key | 必須 | 文字列 | simple / false | — |
+| クエリ | 共有利用に限定した運用の対象プロジェクト | project | 任意 | 文字列 または 空値 | form / true | — |
+| クエリ | 共有利用に限定した運用の対象環境 | environment | 任意 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） または 空値 | form / true | — |
 
 ### リクエストボディ
 
@@ -27,6 +29,7 @@ GET `/api/apis/{key}/operation-policy`
 | 200 | 正常に処理できました | application/json | [APIの利用者別操作権限（OperationPolicy）](../db/schemas.md#operationpolicy) |
 | 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
 ### 200 application/json の項目
@@ -39,6 +42,9 @@ GET `/api/apis/{key}/operation-policy`
 | ログイン名 | members[].username | 必須 | 文字列 |
 | 氏名 | members[].full_name | 必須 | 文字列 または 空値 |
 | 利用者ごとに許可されたAPI操作 | permissions | 必須 | オブジェクト（キーに対応する値は配列 / 文字列） |
+| 提供者だけが選べる共有利用先 | shared_scopes | 任意 | 配列 / [利用者別の操作を設定する共有利用先（OperationScope）](../db/schemas.md#operationscope) |
+| 利用権を承認されたプロジェクト | shared_scopes[].project | 必須 | 文字列 |
+| 利用権を承認された提供環境 | shared_scopes[].environment | 必須 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
 
 ### 403 application/json の項目
 
@@ -53,13 +59,25 @@ GET `/api/apis/{key}/operation-policy`
 | 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
+### 422 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 入力エラーの明細一覧 | (HTTPValidationError).detail | 任意 | 配列 / [入力エラーの項目別明細（ValidationError）](../db/schemas.md#validationerror) |
+| 入力エラーの発生箇所 | (HTTPValidationError).detail[].loc | 必須 | 配列 / 文字列 または 整数 |
+| 入力エラーの説明 | (HTTPValidationError).detail[].msg | 必須 | 文字列 |
+| 入力エラーの分類コード | (HTTPValidationError).detail[].type | 必須 | 文字列 |
+| エラーになった入力値 | (HTTPValidationError).detail[].input | 任意 | 任意の型 |
+| 入力エラーの補足情報 | (HTTPValidationError).detail[].ctx | 任意 | オブジェクト |
+| 利用者に表示するエラー内容 | (ErrorDetail).detail | 必須 | 文字列 |
+
 ### 401 application/json の項目
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
-実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 503。
+実装・認証依存で送出し得るHTTPエラー（エラーの詳細を示す `detail` を含むJSON）　401, 403, 404, 422, 503。
 
 AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugite-Origin` を付与します。共通ミドルウェアは通常のAPI応答にリクエスト識別子 `X-Request-ID` とキャッシュへの保存を禁止する `Cache-Control: no-store` を付けます。Lambdaのオリジン検証に失敗すると403、DBの競合は409、DB操作エラーは409または503です。
 
@@ -69,32 +87,38 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [subscribers:56](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L56) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [get_operations:131](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L131) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [scoped_members:70](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L70) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [subscribers:62](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L62) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:72](../../../packages/backend/src/app/apis/organization/directory.py#L72) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [get_operations:78](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L78) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [get_operations:115](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L115) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [actual_global_rule:17](../../../packages/backend/src/app/core/scoped_operation_compat.py#L17) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [excluded_directory_members:56](../../../packages/backend/src/app/core/member_profiles.py#L56) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | R | 検索 | select | [get_operations:98](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L98) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:304](../../../packages/backend/src/app/apis/organization/directory.py#L304) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:323](../../../packages/backend/src/app/apis/organization/directory.py#L323) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.consumer.credential_settings.get_operations`
 - `app.apis.consumer.credential_settings.members_for`
+- `app.apis.consumer.credential_settings.owner`
+- `app.apis.consumer.credential_settings.scoped_members`
 - `app.apis.consumer.credential_settings.subscribers`
 - `app.apis.organization.directory.federated_members`
 - `app.apis.organization.directory.roster`
@@ -118,6 +142,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.browser_session.binding`
 - `app.core.browser_session.require_binding`
 - `app.core.catalog.record`
+- `app.core.catalog.right_id`
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
@@ -126,6 +151,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.member_profiles.directory_profiles`
 - `app.core.member_profiles.excluded_directory_members`
 - `app.core.openapi.path_items`
+- `app.core.scoped_operation_compat.actual_global_rule`
+- `app.core.scoped_operation_compat.marker_keys`
 - `app.core.spec_yaml.load_spec`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

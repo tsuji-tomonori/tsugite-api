@@ -66,6 +66,9 @@ def migrate(event):
         )
         conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON portal_member_profiles TO tsugite_app")
         conn.exec_driver_sql(
+            "GRANT SELECT, INSERT, UPDATE, DELETE ON scoped_operation_rules TO tsugite_app"
+        )
+        conn.exec_driver_sql(
             "GRANT DELETE ON access_rights, affiliations, alert_rules, credential_rules, upstream_limits TO tsugite_app"
         )
         if chat_arn:

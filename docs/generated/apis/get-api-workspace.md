@@ -6,7 +6,7 @@ GET `/api/workspace`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `workspace_api_workspace_get` · [workspace:109](../../../packages/backend/src/app/apis/organization/directory.py#L109)
+共通 · `workspace_api_workspace_get` · [workspace:116](../../../packages/backend/src/app/apis/organization/directory.py#L116)
 
 ## 入力
 
@@ -41,6 +41,7 @@ GET `/api/workspace`
 | 業務機能で使用中のデータパーツか | metadata_fields[].builtin | 必須 | 真偽値 |
 | 値の名称を全利用者に公開するか | metadata_fields[].public_values | 必須 | 真偽値 |
 | 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | metadata_fields[].leader_field | 必須 | 文字列 |
+| 管理者だけが参照できる個別値の公開範囲 | metadata_fields[].value_scopes | 任意 | オブジェクト（キーに対応する値は文字列） |
 | 全体管理者か | admin | 必須 | 真偽値 |
 | 部署・プロジェクトの一覧 | units | 必須 | 配列 / [部署・プロジェクトの登録情報（Unit）](../db/schemas.md#unit) |
 | この所属の商品利用状況を閲覧できる人 | units[].interest_access | 任意 | 文字列 |
@@ -49,6 +50,7 @@ GET `/api/workspace`
 | 部署・プロジェクト名 | units[].name | 必須 | 文字列 |
 | 親部署の識別子 | units[].parent | 必須 | 文字列 |
 | 組織の利用を停止中か | units[].stopped | 必須 | 真偽値 |
+| 任意属性の当該値の名称が全利用者に公開されているか | units[].public_value | 任意 | 真偽値 |
 | 管理権限を持つ組織 | leads | 必須 | 配列 / 文字列 |
 | 自分が所属する組織 | my_units | 必須 | 配列 / 文字列 |
 | 利用者と組織の所属関係 | memberships | 必須 | 配列 / [利用者の所属情報（Affiliation）](../db/schemas.md#affiliation) |
@@ -98,7 +100,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:72](../../../packages/backend/src/app/apis/organization/directory.py#L72) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
@@ -108,7 +110,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [directory_accounts:44](../../../packages/backend/src/app/core/member_profiles.py#L44) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [excluded_directory_members:56](../../../packages/backend/src/app/core/member_profiles.py#L56) |
@@ -118,7 +120,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:304](../../../packages/backend/src/app/apis/organization/directory.py#L304) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:323](../../../packages/backend/src/app/apis/organization/directory.py#L323) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
@@ -153,7 +155,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.member_profiles.directory_fields`
 - `app.core.member_profiles.directory_profiles`
 - `app.core.member_profiles.excluded_directory_members`
+- `app.core.metadata.effective_field`
 - `app.core.metadata.metadata_fields`
+- `app.core.metadata.metadata_for_viewer`
+- `app.core.metadata.value_visibility`
 - `app.core.product_tags.tag_dictionary`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

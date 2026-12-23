@@ -26,6 +26,7 @@
 | [利用者プロフィール](#portal_member_profiles) | portal_member_profiles | 利用者1人のプロフィール | MemberProfile |
 | [ポータル利用者](#portal_members) | portal_members | 利用者アカウント | Member |
 | [明示共有した提供元への問い合わせ](#provider_inquiries) | provider_inquiries | 提供元へ明示共有した受付とその回答 | ProviderInquiry |
+| [共有利用先に限定した本人の操作制限](#scoped_operation_rules) | scoped_operation_rules | 商品全体の本人別ルールに追加する操作制限。 | ScopedOperationRule |
 | [商品別API仕様の公開履歴](#spec_releases) | spec_releases | 商品API仕様の公開版 | SpecRelease |
 | [限定閲覧の停止理由](#stop_reasons) | stop_reasons | 既存の確定停止イベントに対応する対象別の理由。 | StopReason |
 | [上流への送信枠](#upstream_limits) | upstream_limits | 商品・環境全体で共有する送信枠 | UpstreamLimit |
@@ -112,6 +113,9 @@
 | 監視ルールが有効か | enabled | BOOLEAN | — | 不可 |
 | 現在の集計区間の番号 | window | INTEGER | — | 不可 |
 | 現在の集計区間の呼び出し件数 | calls | INTEGER | — | 不可 |
+| 管理者または提供者が条件を保存するたびに変わる観測世代 | observation_generation | VARCHAR(32) | — | 可 |
+| 到達通知と同じコミットに記録した実行の内部識別子 | trigger_request_id | VARCHAR(64) | — | 可 |
+| 通知を作ったUTC期間 | trigger_window | INTEGER | — | 可 |
 
 <a id="api_keys"></a>
 
@@ -335,6 +339,7 @@
 | HTTPステータスコード | status | INTEGER | — | 不可 |
 | 応答時間（ミリ秒） | duration_ms | INTEGER | — | 不可 |
 | 呼び出し時のログ重要度・発生画面・運用作業 | diagnostics | TEXT | — | 可 |
+| プロジェクト別上限の拒否にだけ記録する内部の世代・期間参照 | period_rejection_ref | VARCHAR(64) | — | 可 |
 | 転送を確定した時に照合できたOpenAPIの公開版 | spec_release_number | INTEGER | — | 可 |
 | 呼び出し時に照合した公開OpenAPI仕様のinfo.version | spec_api_version | TEXT | — | 可 |
 | 転送を許可した利用権の承認根拠（手動または自動） | approval_basis | VARCHAR(16) | — | 可 |
@@ -452,6 +457,25 @@
 | 回答日時 | answered_at | DATETIME | — | 可 |
 | 本人の回答確認状態 | confirmed | BOOLEAN | — | 不可 |
 | 同時確定の照合に使う受付版 | revision | INTEGER | — | 不可 |
+
+<a id="scoped_operation_rules"></a>
+
+## 共有利用先に限定した本人の操作制限（scoped_operation_rules）
+
+[テーブルの形式仕様](../../../tests/formal/tables/scoped_operation_rules.qnt)
+
+**1レコードの意味**　商品版・提供環境・共有利用プロジェクト・本人の組み合わせごとに1行を保持します。
+
+レコード名は「商品全体の本人別ルールに追加する操作制限。」です。
+
+| カラムの和名 | 物理名 | SQL型 | 主キー | NULL |
+| --- | --- | --- | --- | --- |
+| 対象の商品版 | asset_id | VARCHAR(32) | ○ | 不可 |
+| 対象の提供環境 | environment | VARCHAR(16) | ○ | 不可 |
+| 共有利用プロジェクト | project | VARCHAR(64) | ○ | 不可 |
+| 対象の利用者 | subject | VARCHAR(180) | ○ | 不可 |
+| 許可する操作のJSON配列 | ops | TEXT | — | 不可 |
+| 更新の競合検出に使う版番号 | revision | INTEGER | — | 不可 |
 
 <a id="spec_releases"></a>
 

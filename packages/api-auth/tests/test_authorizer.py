@@ -14,7 +14,9 @@ def test_allow_operation(incoming, policy):
         "isAuthorized": True,
         "context": {"subject": "reader", "project": "project"},
     }
-    authorizer.check_operation.assert_called_once_with(db, asset, actor, "GET /items", "project")
+    authorizer.check_operation.assert_called_once_with(
+        db, asset, actor, "GET /items", "project", environment="sandbox"
+    )
 
 
 def test_reject_invalid_event_before_database(incoming, monkeypatch):

@@ -255,3 +255,28 @@ def test_snapshot_expiry_matches_gateway_at_inclusive_boundary(monkeypatch):
         assert version_lifecycle.expired_at_snapshot(asset, "sandbox", at=instant) is expected
         assert version_lifecycle.expired(asset, "production") is False
         assert version_lifecycle.expired_at_snapshot(asset, "production", at=instant) is False
+
+
+def test_active_entitlements_intersects_scoped_operations_without_mixing_environments(portal):
+    """本人の操作を除いた環境だけを集計から外し、別環境と商品はそのまま残す。"""
+    owner, consumer = (headers(portal, role) for role in ("provider", "consumer"))
+    product = publish(portal, owner, "scoped-availability")
+    request_access(portal, consumer, owner, product, env="sandbox")
+    request_access(portal, consumer, owner, product, env="production")
+    rule = {"subject": "consumer", "environment": "sandbox", "project": "finance"}
+
+    def count():
+        result = (
+            portal.get(COUNT, headers=consumer, params={"project": "finance"}).raise_for_status().json()
+        )
+        return result["active_count"], result["active_product_count"]
+
+    assert count() == (2, 1)
+    portal.put(
+        product + "/operation-policy", headers=owner, json={**rule, "operations": []}
+    ).raise_for_status()
+    assert count() == (1, 1)
+    portal.put(
+        product + "/operation-policy", headers=owner, json={**rule, "operations": None}
+    ).raise_for_status()
+    assert count() == (2, 1)

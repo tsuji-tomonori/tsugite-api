@@ -6,7 +6,7 @@ GET `/api/credentials/options`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `options_api_credentials_options_get` · [options:183](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L183)
+共通 · `options_api_credentials_options_get` · [options:279](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L279)
 
 ## 入力
 
@@ -39,6 +39,9 @@ GET `/api/credentials/options`
 | API名 | assets[].name | 必須 | 文字列 |
 | 対象のAPI操作 | assets[].operations | 必須 | 配列 / 文字列 |
 | トークンの有効期間上限（分） | assets[].max_minutes | 必須 | 整数 |
+| 本人用の認証情報に選べる承認済み環境 | assets[].approved_environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 共有の認証情報に選べる承認済み環境 | assets[].shared_environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 本人が承認済みの環境で選べる実効有効期間上限（分） | assets[].environment_max_minutes | 必須 | オブジェクト（キーに対応する値は整数） |
 | 対象の利用者一覧 | members | 必須 | 配列 / [権限設定の候補に表示する氏名（NamedMember）](../db/schemas.md#namedmember) |
 | 対象利用者の識別子 | members[].subject | 必須 | 文字列 |
 | ログイン名 | members[].username | 必須 | 文字列 |
@@ -91,19 +94,20 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [credential_assets:70](../../../packages/backend/src/app/apis/consumer/keys.py#L70) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:50](../../../packages/backend/src/app/core/credential_policy.py#L50) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:96](../../../packages/backend/src/app/core/credential_policy.py#L96) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_environments:111](../../../packages/backend/src/app/core/credential_policy.py#L111) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:72](../../../packages/backend/src/app/apis/organization/directory.py#L72) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [credential_assets:78](../../../packages/backend/src/app/apis/consumer/keys.py#L78) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [options:198](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L198) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [options:294](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L294) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:80](../../../packages/backend/src/app/core/credential_policy.py#L80) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [excluded_directory_members:56](../../../packages/backend/src/app/core/member_profiles.py#L56) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
@@ -112,7 +116,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:304](../../../packages/backend/src/app/apis/organization/directory.py#L304) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:323](../../../packages/backend/src/app/apis/organization/directory.py#L323) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
@@ -147,12 +151,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.credential_policy.approved_assets`
+- `app.core.credential_policy.approved_environments`
 - `app.core.credential_policy.minutes`
 - `app.core.credential_policy.operations`
 - `app.core.credential_policy.unit_bounds`
 - `app.core.diagnostics.asset_object`
 - `app.core.member_profiles.directory_profiles`
 - `app.core.member_profiles.excluded_directory_members`
+- `app.core.offers.configured`
+- `app.core.offers.environment_lifetime`
 - `app.core.openapi.path_items`
 - `app.core.spec_yaml.load_spec`
 - `app.core.workspace.allowed_audience`

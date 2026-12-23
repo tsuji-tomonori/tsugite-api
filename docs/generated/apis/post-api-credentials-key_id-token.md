@@ -6,7 +6,7 @@ POST `/api/credentials/{key_id}/token`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `portal_token_api_credentials__key_id__token_post` · [portal_token:178](../../../packages/backend/src/app/apis/consumer/credentials.py#L178)
+共通 · `portal_token_api_credentials__key_id__token_post` · [portal_token:200](../../../packages/backend/src/app/apis/consumer/credentials.py#L200)
 
 ## 入力
 
@@ -69,19 +69,20 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:50](../../../packages/backend/src/app/core/credential_policy.py#L50) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [approved_assets:96](../../../packages/backend/src/app/core/credential_policy.py#L96) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [portal_token:187](../../../packages/backend/src/app/apis/consumer/credentials.py#L187) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [portal_token:209](../../../packages/backend/src/app/apis/consumer/credentials.py#L209) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:80](../../../packages/backend/src/app/apis/consumer/credentials.py#L80) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:68](../../../packages/backend/src/app/apis/consumer/credentials.py#L68) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:81](../../../packages/backend/src/app/apis/consumer/credentials.py#L81) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [effective:143](../../../packages/backend/src/app/core/credential_policy.py#L143) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:96](../../../packages/backend/src/app/apis/consumer/credentials.py#L96) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:84](../../../packages/backend/src/app/apis/consumer/credentials.py#L84) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン有効期限（UNIX秒）を設定 | expires に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行時の認証情報の版番号を設定 | generation に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークン発行時刻（UNIX秒）を設定 | issued に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | 発行したトークンを区別する一意値を設定 | nonce に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | U | トークンを更新できる時刻（UNIX秒）を設定 | refresh_at に代入 | [mint:97](../../../packages/backend/src/app/apis/consumer/credentials.py#L97) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:80](../../../packages/backend/src/app/core/credential_policy.py#L80) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -98,6 +99,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.consumer.credentials.mint`
 - `app.apis.consumer.credentials.portal_token`
+- `app.apis.consumer.credentials.scoped_lifetime_cap`
 - `app.apis.consumer.credentials.unavailable`
 - `app.apis.organization.directory.audit`
 - `app.apis.organization.directory.manages`
@@ -129,7 +131,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.credential_policy.clock`
 - `app.core.credential_policy.effective`
 - `app.core.credential_policy.minutes`
+- `app.core.credential_policy.stored_scope`
 - `app.core.credential_policy.unit_bounds`
+- `app.core.offers.configured`
+- `app.core.offers.environment_lifetime`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`
