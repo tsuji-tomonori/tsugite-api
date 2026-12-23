@@ -18,7 +18,7 @@
 
 ### 受入テスト
 
-- 受入テスト `tests/e2e/browser/test_portal.py::test_mfa_registration_codes` / `mfa-qr.png`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_mfa_registration_codes` / `mfa-qr.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 - 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_registration_qr_matches_manual_code`
 
@@ -28,6 +28,7 @@
 
 ### 変更履歴
 
+- 2026-12-23 AC-01 規則変更なし：test_mfa_registration_codes で、同じ合成認証の登録手順を3画面幅の明暗で照合する。QR・設定コード・入力値は証跡に含めない。実AWSや実機の試験ではない。
 - 2026-12-14 AC-01 規則変更なし：test_login_route_baseline で狭幅の同時表示を、test_mfa_registration_codes で撮影の登録情報マスクを明記し、QR・コピーの動作を保つ。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。

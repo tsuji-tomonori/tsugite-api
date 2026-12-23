@@ -1,5 +1,8 @@
 """リーダーが発行したシステム認証の更新と失効を、合成データの同期した画面で確認する。"""
 
+import re
+from urllib.parse import urlsplit
+
 import httpx
 import pytest
 from playwright.sync_api import Locator, expect
@@ -7,7 +10,7 @@ from playwright.sync_api import Locator, expect
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import approved, headers
 from tests.support.catalog_journey import navigate
-from tests.support.screenshots import PRIVATE_CONTEXTS
+from tests.support.screenshots import PRIVATE_CONTEXTS, capture_scene
 
 __all__ = ["portal_session"]
 
@@ -140,3 +143,113 @@ def test_project_leader_rotates_and_retires_system_credential(
     assert retired_exchange_status == 401
     assert retired_invocation_status in (401, 403)
     capture(page, "system-credential-retired", "失効後に一覧で状態を確認")
+
+
+@pytest.mark.parametrize(
+    ("width", "theme"),
+    [
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390pxの明色で発行前画面を開く。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("390pxの暗色で発行前画面を開く。"),
+        ),
+        pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280pxの明色で発行前画面を開く。"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280pxの暗色で発行前画面を開く。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("1440pxの明色で発行前画面を開く。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("1440pxの暗色で発行前画面を開く。"),
+        ),
+    ],
+)
+def test_leader_prepares_approved_system_credential_without_issuing(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """承認済みの合成商品のプロジェクト認証をリーダーが準備し、発行はしない。"""
+    api, page, capture = portal_session
+    provider, user, admin = (headers(api, role) for role in ("provider", "consumer", "admin"))
+    asset, _, _ = approved(api, provider, user)
+    approved_rows = api.get("/api/requests", headers=user).raise_for_status().json()
+    assert any(
+        (row["asset_id"], row["environment"], row["project"], row["status"], row.get("subject"))
+        == (asset, "sandbox", "finance", "approved", None)
+        for row in approved_rows
+    )
+    api.put(
+        "/api/workspace/memberships",
+        headers=admin,
+        json={"unit_id": "finance", "subject": "consumer", "title": "担当", "leader": True},
+    ).raise_for_status()
+    keys_before = api.get("/api/keys", headers=user).raise_for_status().json()
+    writes: list[str] = []
+    page.on(
+        "request",
+        lambda req: (
+            writes.append(req.method)
+            if req.method != "GET"
+            and re.match(r"/api/(?:keys|credentials|auth/token)(?:/|$)", urlsplit(req.url).path)
+            else None
+        ),
+    )
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード").select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "APIキー")
+    page.get_by_role("link", name="APIキーを作成", exact=True).press("Enter")
+    project = page.get_by_label("発行先プロジェクト", exact=True)
+    project.select_option("finance")
+    with page.expect_response("**/api/credentials/options?project=finance") as loaded:
+        page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+    options = loaded.value.json()
+    assert loaded.value.ok and options["may_manage"]
+    assert any((row["id"], row["name"]) == (asset, "在庫") for row in options["assets"])
+    mode = page.get_by_label("認証方式", exact=True)
+    mode.select_option("system")
+    expect(mode).to_have_value("system")
+    owner = page.get_by_label("APIキーの所有者", exact=True)
+    expect(owner).to_have_value("shared")
+    expect(owner).to_be_disabled()
+    page.get_by_label("対象APIの選び方", exact=True).select_option("selected")
+    product = page.locator("#cred-api-list").get_by_label("在庫", exact=True)
+    product.check()
+    expect(product).to_be_checked()
+    field = page.get_by_label("APIキーの名前", exact=True)
+    field.focus()
+    expect(field).to_be_focused()
+    expect(field).to_have_value("")
+    expect(page.locator("#cred-note-system")).to_contain_text("必要なときにアクセストークンを取得")
+    expect(page.get_by_role("button", name="APIキーを発行", exact=True)).to_be_visible()
+    assert not writes and page.locator('[id^="credential-value-"]').count() == 0
+    if width == 390:
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    capture_scene(request.node, page, 449, 12, "leader", field)
+    capture(page, "leader-system-before-issue", "最終承認後の同じ商品でシステム認証を準備する。未発行。")
+    page.get_by_role("link", name="キャンセル", exact=True).press("Enter")
+    expect(page).to_have_url(re.compile("/#/keys$"))
+    assert not writes
+    assert api.get("/api/keys", headers=user).raise_for_status().json() == keys_before

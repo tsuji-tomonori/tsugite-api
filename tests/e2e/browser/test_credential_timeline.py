@@ -233,3 +233,182 @@ def test_bearer_demo_refresh_before_issue(
     expect(page.locator('[id^="credential-value-"]')).to_have_count(0)
     assert not credential_writes
     assert api.get("/api/keys", headers=consumer).raise_for_status().json() == keys_before
+
+
+APP_VIEWS = [
+    pytest.param(
+        390,
+        "light",
+        id="mobile-light",
+        marks=pytest.mark.case_detail("390pxの明色で本人アプリの操作を確認する。"),
+    ),
+    pytest.param(
+        390,
+        "dark",
+        id="mobile-dark",
+        marks=pytest.mark.case_detail("390pxの暗色で本人アプリの操作を確認する。"),
+    ),
+    pytest.param(
+        1280,
+        "light",
+        id="standard-light",
+        marks=pytest.mark.case_detail("1280pxの明色で本人アプリの操作を確認する。"),
+    ),
+    pytest.param(
+        1280,
+        "dark",
+        id="standard-dark",
+        marks=pytest.mark.case_detail("1280pxの暗色で本人アプリの操作を確認する。"),
+    ),
+    pytest.param(
+        1440,
+        "light",
+        id="wide-light",
+        marks=pytest.mark.case_detail("1440pxの明色で本人アプリの操作を確認する。"),
+    ),
+    pytest.param(
+        1440,
+        "dark",
+        id="wide-dark",
+        marks=pytest.mark.case_detail("1440pxの暗色で本人アプリの操作を確認する。"),
+    ),
+]
+
+
+@pytest.mark.parametrize(("width", "theme"), APP_VIEWS)
+def test_personal_app_demo_scope_before_issue(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """本人アプリの同一商品で、一覧と商品別照会だけを選択し、発行せずに戻る。"""
+    api, page, capture = portal_session
+    provider, consumer = (headers(api, role) for role in ("provider", "consumer"))
+    paths = ("/items", "/items/{sku}", "/warehouses", "/low-stock", "/stock-total")
+    response = {"200": {"description": "成功"}}
+    spec = {
+        "openapi": "3.0.3",
+        "info": {"title": "合成倉庫在庫", "version": "1.0"},
+        "paths": {
+            path: {
+                "get": {
+                    "responses": response,
+                    **(
+                        {
+                            "parameters": [
+                                {
+                                    "name": "sku",
+                                    "in": "path",
+                                    "required": True,
+                                    "schema": {"type": "string"},
+                                    "example": "SKU-01",
+                                }
+                            ]
+                        }
+                        if path == "/items/{sku}"
+                        else {}
+                    ),
+                }
+            }
+            for path in paths
+        },
+    }
+    product = (
+        api.post(
+            "/api/apis",
+            headers=provider,
+            json={
+                **FORM,
+                "name": "合成倉庫在庫",
+                "targets": {"production": "sample-production"},
+                "spec": spec,
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    product_url = "/api/apis/" + product["id"]
+    publish_asset(api, product_url, provider).raise_for_status()
+    assert api.get(product_url, headers=consumer).raise_for_status().json()["environments"] == [
+        "production"
+    ]
+    grant = (
+        api.post(
+            product_url + "/requests",
+            headers=consumer,
+            json={"environment": "production", "project": "finance", "reason": "棚卸し確認"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert grant["environment"] == "production"
+    granted = (
+        api.post(
+            "/api/requests/" + grant["id"],
+            headers=provider,
+            json={"action": "approve", "revision": grant["revision"], "reason": "検証用の合成利用権"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert (granted["id"], granted["status"]) == (grant["id"], "approved")
+    keys_before = api.get("/api/keys", headers=consumer).raise_for_status().json()
+    assert not keys_before
+    writes: list[tuple[str, str]] = []
+    page.on(
+        "request",
+        lambda req: (
+            writes.append((req.method, urlsplit(req.url).path))
+            if req.method != "GET"
+            and re.match(r"/api/(?:credentials|keys|auth/token)(?:/|$)", urlsplit(req.url).path)
+            else None
+        ),
+    )
+    page.set_viewport_size({"width": width, "height": 844})
+    open_portal(api, page, "利用チーム")
+    page.get_by_label("表示モード", exact=True).select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "APIキー")
+    page.get_by_role("link", name="APIキーを作成", exact=True).press("Enter")
+    page.get_by_label("発行先プロジェクト", exact=True).select_option("finance")
+    with page.expect_response("**/api/credentials/options?project=finance") as options:
+        page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+    rows = options.value.json()["assets"]
+    assert options.value.ok and set(
+        next(row["operations"] for row in rows if row["id"] == product["id"])
+    ) == {"GET " + p for p in paths}
+    page.get_by_label("APIキーの名前", exact=True).fill("棚卸しビューア（合成）")
+    mode = page.get_by_label("認証方式", exact=True)
+    mode.select_option("app")
+    expect(mode).to_have_value("app")
+    expect(page.get_by_label("APIキーの所有者", exact=True)).to_have_value("personal")
+    page.get_by_label("対象APIの選び方", exact=True).select_option("selected")
+    item = page.locator("#cred-api-list").get_by_label("合成倉庫在庫", exact=True)
+    item.check()
+    page.get_by_label("合成倉庫在庫で許可する操作", exact=True).select_option("selected")
+    operations = [page.get_by_role("checkbox", name="GET " + path, exact=True) for path in paths]
+    operations[0].press("Space")
+    expect(operations[0]).to_be_checked()
+    for operation in operations[1:]:
+        expect(operation).to_be_visible()
+        expect(operation).not_to_be_checked()
+    assert not writes
+    assert page.locator('[id^="credential-value-"]').count() == 0
+    capture_scene(request.node, page, 440, 11.5, "consumer", mode)
+    capture(page, "personal-app-before-issue", "本人アプリで同じ商品と一覧の操作を選ぶ。発行前。")
+    operations[1].press("Space")
+    expect(operations[1]).to_be_focused()
+    expect(operations[1]).to_be_checked()
+    expect(operations[0]).to_be_checked()
+    for operation in operations[2:]:
+        expect(operation).not_to_be_checked()
+    if width == 390:
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    assert not writes
+    assert page.locator('[id^="credential-value-"]').count() == 0
+    capture_scene(request.node, page, 440, 15.5, "consumer", operations[1].locator(".."))
+    capture(
+        page, "personal-app-operation-selection", "同じ商品の一覧と商品別照会だけを選んだ発行前の状態。"
+    )
+    page.get_by_role("link", name="キャンセル", exact=True).press("Enter")
+    expect(page).to_have_url(re.compile("/#/keys$"))
+    assert not writes
+    assert api.get("/api/keys", headers=consumer).raise_for_status().json() == keys_before

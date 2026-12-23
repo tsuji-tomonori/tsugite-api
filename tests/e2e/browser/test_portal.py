@@ -929,14 +929,66 @@ def test_old_browser_session_requires_sign_in(demo_url: str, request: pytest.Fix
         browser.close()
 
 
-def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -> None:
+@pytest.mark.parametrize(
+    ("width", "theme"),
+    [
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390pxの明色で登録情報を伏せる。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("390pxの暗色で登録情報を伏せる。"),
+        ),
+        pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280pxの明色で登録情報を伏せる。"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280pxの暗色で登録情報を伏せる。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("1440pxの明色で登録情報を伏せる。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("1440pxの暗色で登録情報を伏せる。"),
+        ),
+    ],
+)
+def test_mfa_registration_codes(
+    demo_url: str, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
     """登録用QRを先に表示し、設定コードを開いてコピー・再収納してから登録できる。"""
     from playwright.sync_api import expect, sync_playwright
 
     secret = "JBSWY3DPEHPK3PXP"  # このテスト専用の固定値
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page = browser.new_page(viewport={"width": width, "height": 844})
+        page.add_init_script(f"localStorage.setItem('visual-mode', '{theme}');")
+
+        def only_local(route: Route) -> None:
+            if route.request.url.startswith(demo_url + "/"):
+                route.continue_()
+            else:
+                route.abort()
+
+        page.context.route("**/*", only_local)
         page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=demo_url)
         token = page.request.post(demo_url + "/api/demo/consumer").json()["access_token"]
         page.route(
@@ -967,7 +1019,7 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
             ),
         )
         page.route("**/identity", identity)
-        page.goto(demo_url + "/#/catalog")
+        page.goto(demo_url + "/#/home")
         page.get_by_label("ユーザー名", exact=True).fill("qr+demo@example.test")
         page.get_by_label("パスワード", exact=True).fill("example-password")
         page.get_by_role("button", name="ログイン", exact=True).click()
@@ -980,12 +1032,22 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
         copy = page.get_by_role("button", name="設定コードをコピー")
         expect(key).to_be_hidden()
         expect(copy).to_be_hidden()
+        expect(page.locator("html")).to_have_attribute("data-mode", theme)
+        expect(page.get_by_label("確認コード")).to_have_value("")
+        assert operations == ["InitiateAuth", "AssociateSoftwareToken"]
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        submit = page.get_by_role("button", name="登録してログイン", exact=True)
         mask = page.add_style_tag(
             content=".auth-qr, .auth-manual, .auth-form input {visibility: hidden}"
         )
         try:
+            capture_scene(request.node, page, 435, 6.5, "preauth", submit)
             capture_image(
-                request.node, "login", page, "mfa-qr", "認証アプリ登録の初期表示（登録情報をマスク）"
+                request.node,
+                f"login-{width}-{theme}",
+                page,
+                "mfa-qr",
+                "認証アプリ登録の初期表示（登録情報をマスク）",
             )
         finally:
             mask.evaluate("style => style.remove()")
@@ -999,8 +1061,8 @@ def test_mfa_registration_codes(demo_url: str, request: pytest.FixtureRequest) -
         expect(key).to_be_hidden()
         expect(copy).to_be_hidden()
         expect(page.get_by_label("確認コード")).to_have_value("012345")
-        page.get_by_role("button", name="登録してログイン").click()
-        expect(page.get_by_role("heading", name="APIカタログ", exact=True)).to_be_visible()
+        submit.press("Enter")
+        expect(page.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
         expect(qr).to_have_count(0)
         assert operations == list(responses)
         browser.close()

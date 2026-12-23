@@ -328,12 +328,15 @@ def detail_body(a: dict[str, Any]) -> None:
         t.p("タグ　" + "、".join(a["tags"]))
     if ctx["me"]["admin"]:
         with operation_area("呼び出しの停止・再開"):
+            t.p("状態：" + ("一時停止中" if a["suspended"] else "稼働中"))
             t.p("対象：このAPIの版を呼び出す、全環境のすべての利用者")
             t.p("停止中は、有効な利用権があっても呼び出せません。")
             t.p("掲載状態や個別の利用権は変更せず、通知も送信しません。")
             stop_reason_reference("asset", a["id"])
             if a["suspended"]:
                 btn("APIへのアクセスを再開", change_suspension, a, intent="execute")
+                t.p("周知は停止とは別の操作です。送信する場合は通知画面で宛先を確認してください。")
+                link("通知画面を開く", "notifications", button=True)
             else:
                 api_stop_dialog(a)
     t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")

@@ -1559,6 +1559,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-23 AC-07 規則変更なし：初回公開の受領表示の REQ-065 AC-05 を業務目的との照合対象に加え、98要件・286受入条件を漏れなく数える。
+
 - 2026-12-23 AC-07 規則変更なし：同じ仕様のパス入力を一時的に引き継ぐREQ-007 AC-04を業務目的との照合に加え、既存条件を維持する。
 
 - 2026-12-23 AC-07 規則変更なし：担当部署のUTC実績を追加したREQ-005 AC-02を業務目的の確認対象に加え、既存要件や運用判断の区分を維持する。
@@ -2324,6 +2326,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-23 AC-01 規則変更なし：初回公開の受領表示の REQ-065 AC-05 を実装適合性に加え、全286受入条件の分類と実装適合性189条件を照合する。有限状態モデルと既存の証明は維持する。
+
 - 2026-12-23 AC-01 規則変更なし：同じ仕様のパス入力を一時的に引き継ぐREQ-007 AC-04を実装適合性に加え、有限状態モデルと既存の証明を維持する。
 
 - 2026-12-23 AC-01 規則変更なし：REQ-040 AC-05 の登録開始を確かめる観測先を加え、登録破棄の既存観測先とあわせて照合する。有限仕様と受入条件の件数は変えない。
@@ -2579,6 +2583,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_project_leader_rotates_and_retires_system_credential` / `system-issue-ready.png` / `system-credential-actions.png` / `system-credential-rotated.png` / `system-credential-retired.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_leader_prepares_approved_system_credential_without_issuing` / `leader-system-before-issue.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_exchange_contract`
@@ -2588,6 +2593,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""固定の失効日がないクライアント資格を業務APIのBearerとして送る方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：test_leader_prepares_approved_system_credential_without_issuing で、同じ検証用利用権の最終承認後にシステム認証を設定し、発行前に戻る画面を3画面幅の明暗で照合する。
 
 - 2026-12-20 AC-03 規則変更なし：担当プロジェクトのリーダーが狭幅・通常幅の明暗でクライアント認証情報と短期トークンの説明・期間を確認し、発行・更新・失効の同じ合成試験を行う。秘密表示中は失敗時も撮影せず、閉じてから証跡を残す。
 
@@ -3653,12 +3660,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png` / `app-scope.png` / `app-scope-mobile.png` / `app-revoked.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_personal_app_demo_scope_before_issue` / `personal-app-operation-selection.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png` / `app-scope.png` / `app-scope-mobile.png` / `app-revoked.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`""",
         rejected=r"""アプリの設定で発行者本人の利用権を広げる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：test_personal_app_demo_scope_before_issue で、同一商品の5操作から一覧と商品別照会だけを選択する発行前の状態を、3画面幅の明暗で観測する。
 
 - 2026-12-22 規則変更なし：許可された操作のみを明示的に開いて実行する。隔離HTTPS試験に合成在庫GETの受け口を追加しても、この操作別の許可範囲と拒否は変わらない。
 
@@ -5209,13 +5219,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_mfa_registration_codes` / `mfa-qr.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_mfa_registration_codes` / `mfa-qr.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 - 受入テスト `packages/frontend/tests/test_required_guide_home.py::test_registration_qr_matches_manual_code`""",
         rejected=r"""設定コードを最初から文字列で表示する方式。
 
 ### 変更履歴
 
+- 2026-12-23 AC-01 規則変更なし：test_mfa_registration_codes で、同じ合成認証の登録手順を3画面幅の明暗で照合する。QR・設定コード・入力値は証跡に含めない。実AWSや実機の試験ではない。
 - 2026-12-14 AC-01 規則変更なし：test_login_route_baseline で狭幅の同時表示を、test_mfa_registration_codes で撮影の登録情報マスクを明記し、QR・コピーの動作を保つ。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -6415,6 +6426,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""応答喪失時の入力保持と同じ受付番号の再送を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_inquiry_demo_receipt_and_answer",),
+                        r"""新規問い合わせの送信後、本人にだけ同じ新受付と以前の受付を表示し、新受付を一覧内で選んで確認する。""",
+                    ),
                 ),
             ),
         ),
@@ -6423,7 +6439,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_inquiry_form.py::test_retry_reuses_pending_inquiry_id`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
+- 受入テスト `tests/e2e/browser/test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer` / `inquiry-demo-selected.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：新規問い合わせの送信後、本人にだけ同じ新受付と以前の受付を表示し、新受付を一覧内で選んで確認する。
 
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-13 AC-01 規則変更なし：新規問い合わせの応答で受付番号が欠けた場合や別の番号が返った場合も、本文と送信時の番号を維持して重複を防ぐ。
@@ -6505,7 +6525,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_personal_app_demo_scope_before_issue` / `personal-app-before-issue.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_exchange_contract`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `app-personal` `app-for-members`
@@ -6513,6 +6534,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""アプリの資格だけで利用者本人として実行する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：test_personal_app_demo_scope_before_issue で、本人と商品を選んだアプリ認証の発行前の状態だけを、3画面幅の明暗で観測する。資格情報を発行せず、キーの環境指定ではない。
 
 - 2026-12-14 規則変更なし：共通の test_credentials_console で発行後の秘密を閉じ、390px幅でアプリの利用者・許可操作と有効期間を確認する。既存の発行・失効・認可の試験は維持する。
 
@@ -9085,6 +9108,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         (
                             "test_admin_stops_target_after_denial",
+                            "test_admin_confirms_exact_api_version_stop",
                             "test_lifecycle",
                             "test_stop_scope_before_confirmation",
                         ),
@@ -9137,6 +9161,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""検知後に通知するだけで人が停止できない運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：合成の呼び出し拒否を監査の同じIDからたどって対象版を開く。停止確定後は同じ版の状態と、周知が送信を伴わない別画面への導線であることを6条件で確認する。
 
 - 2026-12-22 AC-02 規則変更なし：test_asset_stop_dialog_does_not_open_close_or_send_while_busy と test_asset_stop_action_requires_reason_and_preserves_failure で、処理中の再操作・空の理由を拒み、通信失敗時は成功を表示せず、同じ対象への確定だけを送ることを確かめる。
 
@@ -10069,6 +10095,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_operations_inquiry_list_resolves_conflict",),
                         r"""運営あて一覧の未回答を同じ受付番号で選ぶ。回答の送信中に押し直しても送信を増やさず、別の管理者が先に確定したときはその回答だけを再表示する。未確定の競合では入力を維持する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_inquiry_demo_receipt_and_answer",),
+                        r"""運営が同じ受付にだけ回答し、本人の詳細で回答待ちから利用者確認待ちへ変わる。幅と明暗の6条件で照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -10098,7 +10129,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 - 公開操作 `portal/reply_to_inquiry_api_inquiries__inquiry_id__reply_put` → `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
+- 受入テスト `tests/e2e/browser/test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer` / `inquiry-demo-answered.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+
 ### 変更履歴
+
+- 2026-12-23 AC-01・AC-02 規則変更なし：運営が同じ受付にだけ回答し、本人の詳細で回答待ちから利用者確認待ちへ変わる。幅と明暗の6条件で照合する。
 
 - 2026-12-22 AC-02 規則変更なし：一覧内で同じ受付を開き、同じページと操作へ戻る。直リンクを先にたどれる順序、別ページに移った後の古い応答、問い合わせを操作しないことを検証する。
 
