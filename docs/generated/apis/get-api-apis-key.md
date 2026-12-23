@@ -6,7 +6,7 @@ GET `/api/apis/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `detail` · [detail:144](../../../packages/backend/src/app/apis/discover/detail.py#L144)
+共通 · `detail` · [detail:163](../../../packages/backend/src/app/apis/discover/detail.py#L163)
 
 ## 入力
 
@@ -160,24 +160,24 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:153](../../../packages/backend/src/app/apis/discover/detail.py#L153) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:218](../../../packages/backend/src/app/apis/discover/detail.py#L218) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [provider_version_status:83](../../../packages/backend/src/app/apis/discover/detail.py#L83) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [effective_grant_record:52](../../../packages/backend/src/app/apis/discover/detail.py#L52) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:172](../../../packages/backend/src/app/apis/discover/detail.py#L172) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [detail:237](../../../packages/backend/src/app/apis/discover/detail.py#L237) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [provider_version_status:77](../../../packages/backend/src/app/apis/discover/detail.py#L77) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [provider_version_status:90](../../../packages/backend/src/app/apis/discover/detail.py#L90) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [provider_version_status:108](../../../packages/backend/src/app/apis/discover/detail.py#L108) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [provider_version_status:96](../../../packages/backend/src/app/apis/discover/detail.py#L96) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:183](../../../packages/backend/src/app/apis/discover/detail.py#L183) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:198](../../../packages/backend/src/app/apis/discover/detail.py#L198) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:202](../../../packages/backend/src/app/apis/discover/detail.py#L202) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [detail:217](../../../packages/backend/src/app/apis/discover/detail.py#L217) |
 | [商品への関心とポータル利用](../db/database.md#catalog_activity) | catalog_activity | C | レコードを追加 | insert | [capture:32](../../../packages/backend/src/app/core/catalog_activity.py#L32) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [publication_policy:18](../../../packages/backend/src/app/core/publication.py#L18) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [detail:170](../../../packages/backend/src/app/apis/discover/detail.py#L170) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [detail:169](../../../packages/backend/src/app/apis/discover/detail.py#L169) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [effective_grant_record:47](../../../packages/backend/src/app/apis/discover/detail.py#L47) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 主キーで取得 | db.get | [detail:189](../../../packages/backend/src/app/apis/discover/detail.py#L189) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [detail:188](../../../packages/backend/src/app/apis/discover/detail.py#L188) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [provider_version_status:88](../../../packages/backend/src/app/apis/discover/detail.py#L88) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 | [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [history:79](../../../packages/backend/src/app/core/releases.py#L79) |

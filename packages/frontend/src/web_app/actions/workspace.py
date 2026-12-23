@@ -44,7 +44,7 @@ def attribute_menu(user: dict[str, Any]) -> list[tuple[str, str]]:
     ]
 
 
-async def _product_count(key: str) -> tuple[str, int | None]:
+async def _asset_count(key: str) -> tuple[str, int | None]:
     try:
         result = await activity_api.active_access_right_count(key)
     except client.ResponseError as exc:
@@ -84,7 +84,7 @@ async def load_workspace(page: str) -> None:
         _, _, shown = directory.directory_slice(rows, directory_page(parts) or 1)
         eligible = set(data["my_units"]) & set((ctx.get("me") or {}).get("projects", ()))
         keys = tuple(row["id"] for row in shown if row["id"] in eligible)
-        counts = dict(await asyncio.gather(*(_product_count(key) for key in keys)))
+        counts = dict(await asyncio.gather(*(_asset_count(key) for key in keys)))
         if not current():
             return
         ctx["workspace_product_counts"] = (page, subject, counts)

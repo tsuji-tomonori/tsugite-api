@@ -17,7 +17,6 @@ from app.core.workspace import (
     ancestry,
     configured_projects,
     private_project,
-    project_ids,
     resolve_target,
     retired_units,
     units,
@@ -33,24 +32,19 @@ from tsugite_db.models import Access, Affiliation, Asset, Event, Member, MemberP
 router = APIRouter()
 
 
-def effective_grant_record(db, tree, project, subject):
+def effective_grant_record(tree, retired, configured, project, subject, account, affiliations):
     """判明した内部状態を使い、外部所属だけでは判定できない場合は未確認とする。"""
 
     def stopped(ids):
         return any(tree.get(key, {}).get("stopped") for key in ancestry(tree, ids))
 
-    if project in retired_units(db) or stopped({project}):
+    if project in retired or stopped({project}):
         return False
     if subject is None:
         # 共有レコードはプロジェクトに付与された権利。所属者の実行可否は別に判定する。
         return True if tree.get(project, {}).get("kind") == PROJECT else None
-    account = db.get(Member, subject)
     if account is not None and account.deleted:
         return False
-    affiliations = {
-        r.unit_id: r.active
-        for r in db.scalars(select(Affiliation).where(Affiliation.subject == subject))
-    }
     departments = {
         key
         for key, active in affiliations.items()
@@ -64,8 +58,8 @@ def effective_grant_record(db, tree, project, subject):
         return None
     if project in affiliations:
         return affiliations[project]
-    if account and account.project and account.project not in configured_projects():
-        if project in project_ids(db, [account.project]):
+    if account and account.project and account.project not in configured:
+        if project == retired.get(account.project, account.project):
             return True
     # Cognito などが管理する所属を、DBに存在しないだけで無効とは判定しない。
     return None
@@ -86,6 +80,23 @@ def provider_version_status(db, asset, environments, counts):
     ):
         if env in groups:
             groups[env].append((project, subject))
+    subjects = {subject for grants in groups.values() for _, subject in grants if subject is not None}
+    accounts = {}
+    member_affiliations: dict[str, dict[str, bool]] = {}
+    if subjects:
+        accounts = {
+            row.subject: row for row in db.scalars(select(Member).where(Member.subject.in_(subjects)))
+        }
+        for row in db.scalars(select(Affiliation).where(Affiliation.subject.in_(subjects))):
+            member_affiliations.setdefault(row.subject, {})[row.unit_id] = row.active
+    successor_ids = {retirements[env]["successor"] for env in environments if retirements.get(env)}
+    successors = {}
+    if successor_ids:
+        successors = {
+            row.id: row for row in db.scalars(select(Asset).where(Asset.id.in_(successor_ids)))
+        }
+    retired = retired_units(db)
+    configured = configured_projects()
     classified = {}
     result = {}
     for env in environments:
@@ -101,11 +112,19 @@ def provider_version_status(db, asset, environments, counts):
             for project, subject in groups[env]:
                 key = (project, subject)
                 if key not in classified:
-                    classified[key] = effective_grant_record(db, tree, project, subject)
+                    classified[key] = effective_grant_record(
+                        tree,
+                        retired,
+                        configured,
+                        project,
+                        subject,
+                        accounts.get(subject),
+                        member_affiliations.get(subject, {}),
+                    )
                 statuses.append(classified[key])
             retained = None if None in statuses else statuses.count(True)
         window = retirements.get(env)
-        successor = db.get(Asset, window["successor"]) if window else None
+        successor = successors.get(window["successor"]) if window else None
         published = None
         successor_id = None
         if (

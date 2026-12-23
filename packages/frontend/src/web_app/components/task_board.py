@@ -186,6 +186,91 @@ def completion_counts(
                 t.small(f"完了 {counts['完了']}件")
 
 
+def review_ticket(
+    row: dict[str, Any], publication: bool, stage: dict[str, Any], names: dict[str, str]
+) -> None:
+    """種別ごとの審査カードへ申請元・担当・受付の情報を表示する。"""
+    kind = "publication" if publication else "access"
+    if publication:
+        owner = row.get("owner")
+        environments = "・".join(LABEL.get(env, env) for env in row.get("environments", ()))
+        scope = f"提供元 {names.get(owner, owner)}" if owner else ""
+        if environments:
+            scope += (" ／ " if scope else "") + "設定環境 " + environments
+    else:
+        scope = f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}"
+    ticket(
+        f"{kind}-{row['id']}-{stage.get('node', 0)}",
+        review_kind(publication),
+        row["name"] if publication else row["asset_name"],
+        review_detail,
+        row,
+        publication,
+        stage,
+        path=task_path("REV-" + stage["task_id"], kind + "/" + row["id"])
+        if stage.get("task_id")
+        else "#/tasks",
+        status=review_owner(stage),
+        context=" ／ ".join(
+            filter(
+                None,
+                (
+                    scope,
+                    f"申請者 {row['applicant']}" if row.get("applicant") else "",
+                    received(row.get("submitted_at") or row.get("application", {}).get("submitted_at")),
+                ),
+            )
+        ),
+    )
+
+
+def board_toolbar(
+    board: dict[str, Any],
+    scope: str,
+    projects: list[str],
+    names: dict[str, str],
+    counts: dict[str, int],
+    lane: str,
+) -> None:
+    """一覧にだけ表示する操作・審査対象・状態件数を配置する。"""
+    with t.div(classes="task-toolbar"):
+        field(
+            "審査タスクの表示",
+            "review-scope",
+            options=[
+                ("all", "すべての宛先"),
+                ("mine", "自分の担当"),
+                ("actionable", "自分が対応できるタスク"),
+                *[("project/" + key, names.get(key, key)) for key in projects],
+            ],
+            text=scope,
+            on_change=action(change_review_scope),
+        )
+        with t.div(classes="btn-grouping"):
+            if ctx.get("task_from_notifications"):
+                t.a("通知一覧に戻る", href="#/notifications")
+            btn("再読み込み", fetch_board, board["offsets"], intent="view")
+            if (ctx.get("me") or {}).get("owners"):
+                link(
+                    "提供元への問い合わせ：自分の担当のみ",
+                    "provider-inquiries?scope=assigned",
+                    button=True,
+                )
+    t.p("状態で絞り込み（このページの件数）", id="task-filter-label", classes="task-filter-label")
+    with t.div(role="group", aria_labelledby="task-filter-label", classes="task-filters"):
+        for label in ("すべて", *counts):
+            with t.button(
+                type="button",
+                id="task-filter-" + label,
+                classes=button_classes("view") + " task-filter",
+                aria_pressed=str(lane == label).lower(),
+                on_click=action(show_lane, label),
+            ):
+                t.span(label)
+                if label in counts:
+                    t.span(str(counts[label]) + "件", classes="task-count")
+
+
 def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
     """同じページ・表示条件のカードを、専用一覧または詳細の横に表示する。"""
     admin = ctx["me"]["admin"]
@@ -239,42 +324,7 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
     counts["完了"] = len(completed[:20]) + len(finals)
     lane = board.get("lane", "すべて")
     if not paired:
-        with t.div(classes="task-toolbar"):
-            field(
-                "審査タスクの表示",
-                "review-scope",
-                options=[
-                    ("all", "すべての宛先"),
-                    ("mine", "自分の担当"),
-                    ("actionable", "自分が対応できるタスク"),
-                    *[("project/" + key, names.get(key, key)) for key in projects],
-                ],
-                text=scope,
-                on_change=action(change_review_scope),
-            )
-            with t.div(classes="btn-grouping"):
-                if ctx.get("task_from_notifications"):
-                    t.a("通知一覧に戻る", href="#/notifications")
-                btn("再読み込み", fetch_board, board["offsets"], intent="view")
-                if (ctx.get("me") or {}).get("owners"):
-                    link(
-                        "提供元への問い合わせ：自分の担当のみ",
-                        "provider-inquiries?scope=assigned",
-                        button=True,
-                    )
-        t.p("状態で絞り込み（このページの件数）", id="task-filter-label", classes="task-filter-label")
-        with t.div(role="group", aria_labelledby="task-filter-label", classes="task-filters"):
-            for label in ("すべて", *counts):
-                with t.button(
-                    type="button",
-                    id="task-filter-" + label,
-                    classes=button_classes("view") + " task-filter",
-                    aria_pressed=str(lane == label).lower(),
-                    on_click=action(show_lane, label),
-                ):
-                    t.span(label)
-                    if label in counts:
-                        t.span(str(counts[label]) + "件", classes="task-count")
+        board_toolbar(board, scope, projects, names, counts, lane)
 
     completion_counts(board, counts, scope, paired=paired)
 
@@ -305,43 +355,7 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                         )
                         t.small("回答待ち")
                 for row, publication, stage in cards:
-                    kind = "publication" if publication else "access"
-                    if publication:
-                        owner = row.get("owner")
-                        environments = "・".join(
-                            LABEL.get(env, env) for env in row.get("environments", ())
-                        )
-                        scope = f"提供元 {names.get(owner, owner)}" if owner else ""
-                        if environments:
-                            scope += (" ／ " if scope else "") + "設定環境 " + environments
-                    else:
-                        scope = f"申請元 {names.get(row['project'], row['project'])} ／ {LABEL[row['environment']]}"
-                    ticket(
-                        f"{kind}-{row['id']}-{stage.get('node', 0)}",
-                        review_kind(publication),
-                        row["name"] if publication else row["asset_name"],
-                        review_detail,
-                        row,
-                        publication,
-                        stage,
-                        path=task_path("REV-" + stage["task_id"], kind + "/" + row["id"])
-                        if stage.get("task_id")
-                        else "#/tasks",
-                        status=review_owner(stage),
-                        context=" ／ ".join(
-                            filter(
-                                None,
-                                (
-                                    scope,
-                                    f"申請者 {row['applicant']}" if row.get("applicant") else "",
-                                    received(
-                                        row.get("submitted_at")
-                                        or row.get("application", {}).get("submitted_at")
-                                    ),
-                                ),
-                            )
-                        ),
-                    )
+                    review_ticket(row, publication, stage, names)
                 for row in incoming:
                     inquiry_ticket(row, True)
         if not admin and visible_lane("回答待ち"):
