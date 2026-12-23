@@ -113,6 +113,15 @@ MUTATIONS = (
         "stale-review-refresh",
     ),
     Mutation(
+        "task-board",
+        "担当を外れた本人が元の一覧に戻ったときに再取得の通知だけを引き継がない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        '            and notice\n        ):\n            ctx["message"], ctx["error"] = notice',
+        "            and notice\n        ):\n            pass",
+        "packages/frontend/tests/test_task_board.py::test_role_change_discards_board_but_keeps_same_return_conflict_notice[same-return]",
+        "review-role-return-notice",
+    ),
+    Mutation(
         "manual-e2e",
         "本人ログ画面の日時指定を31日から32日に緩める",
         "packages/frontend/src/web_app/components/activity_filters.py",

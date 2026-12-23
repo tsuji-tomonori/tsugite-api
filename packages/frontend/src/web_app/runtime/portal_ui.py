@@ -133,6 +133,7 @@ def expire_session(snapshot: Any) -> None:
     ctx.pop("managed_grants_needs_read", None)
     clear_path_handoff(ctx)
     ctx.update(me=None, badge=0, actionable=0)
+    ctx.pop("board", None)
     ctx.pop("keep_form", None)
     ctx.pop("nav_open", None)
 

@@ -339,6 +339,130 @@ def test_task_detail_history(
     asyncio.run(traverse())
 
 
+@pytest.mark.parametrize(
+    ("subject", "target", "loaded", "history_state", "recovered", "expired", "expected"),
+    [
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            True,
+            False,
+            True,
+            id="same-return",
+            marks=pytest.mark.case_detail("同じ利用者が元の一覧へ戻る場合だけ通知を保持する。"),
+        ),
+        pytest.param(
+            "other",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            True,
+            False,
+            False,
+            id="other-subject",
+            marks=pytest.mark.case_detail("閲覧者が変わった場合に通知を破棄する。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks?scope=actionable",
+            "#/tasks/key",
+            None,
+            True,
+            False,
+            False,
+            id="different-list",
+            marks=pytest.mark.case_detail("異なる絞り込みへ移動した場合に通知を破棄する。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/other",
+            None,
+            True,
+            False,
+            False,
+            id="different-detail",
+            marks=pytest.mark.case_detail("異なる詳細から戻った場合に通知を破棄する。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            "other",
+            True,
+            False,
+            False,
+            id="different-state",
+            marks=pytest.mark.case_detail("選択中の別タスクの履歴には通知を出さない。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            False,
+            False,
+            False,
+            id="ordinary-notice",
+            marks=pytest.mark.case_detail("更新競合以外の通知を引き継がない。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            True,
+            True,
+            False,
+            id="same-subject-after-expiration",
+            marks=pytest.mark.case_detail("失効後に同じ利用者で入り直しても、前の通知を表示しない。"),
+        ),
+    ],
+)
+def test_role_change_discards_board_but_keeps_same_return_conflict_notice(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    subject: str,
+    target: str,
+    loaded: str,
+    history_state: str | None,
+    recovered: bool,
+    expired: bool,
+    expected: bool,
+) -> None:
+    """役割の変わった古い一覧を捨て、本人の同じ復帰だけに再取得通知を一度引き継ぐ。"""
+    actions = portal_module("actions.task_board")
+    message = "承認できません　最新のタスクを表示しました。"
+    actions.ctx.update(me={"subject": subject, "leads": []}, loaded_hash=loaded, message="", error=False)
+    actions.ctx["board"] = {
+        "anchor": ("key", 20, 100),
+        "share_path": "#/tasks/key",
+        "list_hash": "#/tasks",
+        "confirmed_viewer": {"subject": "leader", "leads": ["review"]},
+        "selected": ("prior detail", ()),
+        "grants": ["prior row"],
+        "return_notice": (message, True),
+        "recovered_conflict": recovered,
+    }
+    window = Mock()
+    window.location.hash = target
+    window.history.state = history_state
+    monkeypatch.setattr(actions, "window", window)
+    if expired:
+        portal_module("runtime.portal_ui").expire_session(None)
+        assert actions.ctx["me"] is None
+        actions.ctx["me"] = {"subject": subject, "leads": []}
+    assert not actions.restore_board_history()
+    assert "board" not in actions.ctx
+    assert actions.ctx["message"] == (message if expected else ""), "[review-role-return-notice]"
+    assert actions.ctx["error"] is expected
+    actions.ctx.update(message="", error=False)
+    assert not actions.restore_board_history()
+    assert not actions.ctx["message"]
+
+
 def test_conflict_notice_on_return(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
 ) -> None:

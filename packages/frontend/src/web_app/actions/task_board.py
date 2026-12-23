@@ -219,7 +219,7 @@ async def process_card(
             board.get("lane", "すべて"),
             board.get("scope", "all"),
         )
-    approved = False
+    approved = recovered_conflict = False
     try:
         approved = await operation(*args) is True
     except client.ResponseError as exc:
@@ -234,6 +234,7 @@ async def process_card(
                 message=f"{exc}　最新のタスクを取得できません。再読み込みしてください。", error=True
             )
         else:
+            recovered_conflict = True
             ctx.update(message=f"{exc}　最新のタスクを表示しました。", error=True)
     finally:
         ctx.pop("active_board_offsets", None)
@@ -261,6 +262,8 @@ async def process_card(
                 if ctx["message"]:
                     current: dict[str, Any] = ctx["board"]
                     current["return_notice"] = (ctx["message"], ctx["error"])
+                    if recovered_conflict:
+                        current["recovered_conflict"] = True
                 window.history.back()
         elif updated is not None and updated is not board and "remote_task" in board and stays_here:
             origin = ctx.get("ticket_origin", "tasks")
@@ -338,18 +341,30 @@ def restore_board_history() -> bool:
     key, top, scroll = anchor
     target = board_location()
     path = board.get("share_path", "#/tasks")
+    returning = (
+        target == board.get("list_hash", "#/tasks")
+        and ctx.get("loaded_hash") == path
+        and not window.history.state
+    )
     if (saved := board.get("confirmed_viewer")) and saved != review_viewer():
+        notice = board.pop("return_notice", None)
+        recovered = board.pop("recovered_conflict", False)
         ctx.pop("board", None)
+        if (
+            recovered
+            and returning
+            and (subject := viewer())
+            and saved.get("subject") == subject
+            and notice
+        ):
+            ctx["message"], ctx["error"] = notice
         return False
     if target == path and window.history.state == "ticket-" + key and "last_detail" in board:
         board["selected"] = board["last_detail"]
         window.scrollTo(0, 0)
-    elif (
-        target == board.get("list_hash", "#/tasks")
-        and ctx.get("loaded_hash") == path
-        and not window.history.state
-    ):
+    elif returning:
         board.pop("selected", None)
+        board.pop("recovered_conflict", None)
         if notice := board.pop("return_notice", None):
             ctx["message"], ctx["error"] = notice
         asyncio.get_running_loop().call_soon(focus_ticket, key, top, scroll)

@@ -922,7 +922,7 @@
 | 200/403/404を照合し、対象・競合・全影響・既存の確定処理の再判定を実HTTPで確認する。 | — | [test_workspace_lifecycle_preview_http](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L103) |
 | 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L169) |
 
-### フロントエンド（445項目）
+### フロントエンド（446項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1343,21 +1343,22 @@
 | 未読み込み時に復旧操作を示し、無効な絞り込みでも途中判断と旧履歴を表示する。 | — | [test_empty_board_and_intermediate_history](../../../packages/frontend/tests/test_task_board.py#L219) |
 | 確認待ち・完了・途中判断と旧版履歴をそれぞれ選べるチケットとして表示する。 | — | [test_board_history_tickets](../../../packages/frontend/tests/test_task_board.py#L243) |
 | 戻る・進むを繰り返しても同じページ、絞り込み、カードの画面内位置を維持する。 | — | [test_task_detail_history](../../../packages/frontend/tests/test_task_board.py#L292) |
-| 競合から再取得した一覧に履歴が戻るときだけ、更新結果の通知を復元する。 | — | [test_conflict_notice_on_return](../../../packages/frontend/tests/test_task_board.py#L342) |
-| 共有文面にはキーと件名と絶対URLを入れ、拒否されたときは手動コピーを案内する。 | — | [test_shared_task_clipboard](../../../packages/frontend/tests/test_task_board.py#L379) |
-| 直接開くたびに一件を再取得し、閲覧できなくなったタスクの表示とコピー操作を消す。 | — | [test_shared_task_refresh](../../../packages/frontend/tests/test_task_board.py#L398) |
-| 確認待ちが減ると存在する最終ページだけが表示され、完了列の位置を維持する。 | — | [test_awaiting_page_disappears_during_refresh](../../../packages/frontend/tests/test_task_board.py#L419) |
-| 未回答は運営だけが回答でき、回答後は確認待ちの本人だけに完了操作が出る。 | — | [test_inquiry_detail_controls_follow_state](../../../packages/frontend/tests/test_task_board.py#L444) |
-| プロジェクト担当の候補と未割当を表示し、個人・役割宛てには変更欄を出さない。 | — | [test_assignment_choices_and_direct_reviewer](../../../packages/frontend/tests/test_task_board.py#L461) |
-| 処理中はボードの再取得に委ね、空の共有キーでは他のタスクを取得しない。 | — | [test_shared_task_refresh_uses_board_only_with_offsets](../../../packages/frontend/tests/test_task_board.py#L477) |
-| 日・時間・分単位の経過を区別し、0件の列は選択した場合だけ開く。 | — | [test_task_age_and_empty_lanes](../../../packages/frontend/tests/test_task_board.py#L495) |
-| 公開審査では閲覧可能な商品だけを受け取り、担当者、未割当、審査待ちを区別する。 | — | [test_review_material_and_current_owner](../../../packages/frontend/tests/test_task_board.py#L511) |
-| 要対応への切替と解除でURLと一覧を更新し、他の絞り込みでは取得済みの列を保つ。 | — | [test_actionable_scope_history](../../../packages/frontend/tests/test_task_board.py#L545) |
-| 共有リンクの種類に応じて審査・問い合わせ・履歴の該当レコードだけを表示する。 | — | [test_shared_task_opens_matching_detail](../../../packages/frontend/tests/test_task_board.py#L567) |
-| 本人の申請を先に表示し、他の申請者が所属先に取得した利用権を別に示す。 | — | [test_personal_requests_groups_own_before_shared](../../../packages/frontend/tests/test_task_board.py#L596) |
-| 受信一覧は他人の担当を閲覧だけにし、混合段階では未割当と本人だけを選べる。 | — | [test_inbox_review_controls_match_current_assignee](../../../packages/frontend/tests/test_task_board.py#L614) |
-| 確定した同じIDの最終承認だけを、現在の一覧条件と履歴へ引き継ぐ。 | — | [test_keep_only_confirmed_own_access_review](../../../packages/frontend/tests/test_task_board.py#L669) |
-| 履歴ページにない完了を同じキーで取得し、役割変更後・別人・別受付・中間判断を表示しない。 | — | [test_ignore_late_or_unmatched_review_response](../../../packages/frontend/tests/test_task_board.py#L730) |
+| 役割の変わった古い一覧を捨て、本人の同じ復帰だけに再取得通知を一度引き継ぐ。 | 同じ利用者が元の一覧へ戻る場合だけ通知を保持する。<br>閲覧者が変わった場合に通知を破棄する。<br>異なる絞り込みへ移動した場合に通知を破棄する。<br>異なる詳細から戻った場合に通知を破棄する。<br>選択中の別タスクの履歴には通知を出さない。<br>更新競合以外の通知を引き継がない。<br>失効後に同じ利用者で入り直しても、前の通知を表示しない。 | [test_role_change_discards_board_but_keeps_same_return_conflict_notice](../../../packages/frontend/tests/test_task_board.py#L424) |
+| 競合から再取得した一覧に履歴が戻るときだけ、更新結果の通知を復元する。 | — | [test_conflict_notice_on_return](../../../packages/frontend/tests/test_task_board.py#L466) |
+| 共有文面にはキーと件名と絶対URLを入れ、拒否されたときは手動コピーを案内する。 | — | [test_shared_task_clipboard](../../../packages/frontend/tests/test_task_board.py#L503) |
+| 直接開くたびに一件を再取得し、閲覧できなくなったタスクの表示とコピー操作を消す。 | — | [test_shared_task_refresh](../../../packages/frontend/tests/test_task_board.py#L522) |
+| 確認待ちが減ると存在する最終ページだけが表示され、完了列の位置を維持する。 | — | [test_awaiting_page_disappears_during_refresh](../../../packages/frontend/tests/test_task_board.py#L543) |
+| 未回答は運営だけが回答でき、回答後は確認待ちの本人だけに完了操作が出る。 | — | [test_inquiry_detail_controls_follow_state](../../../packages/frontend/tests/test_task_board.py#L568) |
+| プロジェクト担当の候補と未割当を表示し、個人・役割宛てには変更欄を出さない。 | — | [test_assignment_choices_and_direct_reviewer](../../../packages/frontend/tests/test_task_board.py#L585) |
+| 処理中はボードの再取得に委ね、空の共有キーでは他のタスクを取得しない。 | — | [test_shared_task_refresh_uses_board_only_with_offsets](../../../packages/frontend/tests/test_task_board.py#L601) |
+| 日・時間・分単位の経過を区別し、0件の列は選択した場合だけ開く。 | — | [test_task_age_and_empty_lanes](../../../packages/frontend/tests/test_task_board.py#L619) |
+| 公開審査では閲覧可能な商品だけを受け取り、担当者、未割当、審査待ちを区別する。 | — | [test_review_material_and_current_owner](../../../packages/frontend/tests/test_task_board.py#L635) |
+| 要対応への切替と解除でURLと一覧を更新し、他の絞り込みでは取得済みの列を保つ。 | — | [test_actionable_scope_history](../../../packages/frontend/tests/test_task_board.py#L669) |
+| 共有リンクの種類に応じて審査・問い合わせ・履歴の該当レコードだけを表示する。 | — | [test_shared_task_opens_matching_detail](../../../packages/frontend/tests/test_task_board.py#L691) |
+| 本人の申請を先に表示し、他の申請者が所属先に取得した利用権を別に示す。 | — | [test_personal_requests_groups_own_before_shared](../../../packages/frontend/tests/test_task_board.py#L720) |
+| 受信一覧は他人の担当を閲覧だけにし、混合段階では未割当と本人だけを選べる。 | — | [test_inbox_review_controls_match_current_assignee](../../../packages/frontend/tests/test_task_board.py#L738) |
+| 確定した同じIDの最終承認だけを、現在の一覧条件と履歴へ引き継ぐ。 | — | [test_keep_only_confirmed_own_access_review](../../../packages/frontend/tests/test_task_board.py#L793) |
+| 履歴ページにない完了を同じキーで取得し、役割変更後・別人・別受付・中間判断を表示しない。 | — | [test_ignore_late_or_unmatched_review_response](../../../packages/frontend/tests/test_task_board.py#L854) |
 | 選択者の既知の部署とプロジェクトだけを表示し、見えない所属や他人の情報を混ぜない。 | — | [test_workspace_affiliation_shows_only_visible_rows](../../../packages/frontend/tests/test_workspace_affiliation_preview.py#L11) |
 | 所属や階層の取得がない場合も0件と断定せず、選択前の案内と区別する。 | — | [test_workspace_affiliation_empty_means_not_visible](../../../packages/frontend/tests/test_workspace_affiliation_preview.py#L50) |
 | 管理者の現在ページのみ取得し、未知を人数ゼロやリーダーなしと混同しない。 | — | [test_summary_counts_use_only_the_admin_current_page](../../../packages/frontend/tests/test_workspace_preview.py#L16) |

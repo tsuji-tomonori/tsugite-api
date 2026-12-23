@@ -6889,7 +6889,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_inbox_review_controls_match_current_assignee",
                             "test_review_role_change_reloads_old_detail",
                         ),
-                        r"""利用審査の割当先を変更し、本人以外の画面に承認を表示せず、担当の解除から同じ審査を引き継げることを確認する。幅390pxと通常幅の明暗で、別画面で担当を変更すると前の版は確定せず、最新の担当と審査待ちを表示し、変更前の担当にはボードと届いた申請の双方で判断操作を表示しない。担当資格の解除では旧画面からの判断が拒否され、同じ申請の版と審査段階を保ち、自分の要対応としては表示しない。""",
+                        r"""利用審査の割当先を変更し、本人以外の画面に承認を表示せず、担当の解除から同じ審査を引き継げることを確認する。幅390pxと通常幅の明暗で、別画面で担当を変更すると前の版は確定せず、最新の担当と審査待ちを表示し、変更前の担当にはボードと届いた申請の双方で判断操作を表示しない。担当資格の解除では旧画面からの判断が拒否され、同じ申請の版と審査段階を保ち、自分の要対応としては表示しない。同じ利用者の権限を読み直し、同じ一覧への復帰時だけ再取得の通知を示す。""",
                     ),
                 ),
             ),
@@ -7012,6 +7012,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_task_board.py::test_inbox_review_controls_match_current_assignee`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_review_handoff_refreshes_stale_detail` / `review-handoff-before.png` / `review-handoff-assignee.png` / `review-handoff-after.png` / `review-handoff-inbox.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_personal_review_board.py::test_review_role_change_reloads_old_detail` / `review-role-before.png` / `review-role-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/frontend/tests/test_task_board.py::test_role_change_discards_board_but_keeps_same_return_conflict_notice`
 
 - 配備後テスト `tests/e2e/deployed/test_portal.py::test_consumer_inquiry_board`
 
@@ -7052,6 +7053,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-18 AC-02 規則変更なし：同じ申請を2画面で開き、先に確定した後の承認が競合になること、最新の完了列に先の判断だけが表示されることを確認する。
 
 - 2026-12-19 AC-02 規則変更なし：審査の応答を待つ間に続けて確定キーを押しても、同じ判断を一度だけ送信することを照合する。
+
+- 2026-12-23 AC-05 規則変更なし：担当資格を失った本人が古い画面から判断すると、拒否後に権限を再取得して旧一覧を破棄する。同じ復帰中の案内だけを一度表示し、別の画面・利用者や失効後の再ログインへは引き継がない。審査の状態や権限は変更しない。
 
 - 2026-12-19 AC-05 規則変更なし：担当資格が解除されてから古い画面で判断すると、申請を変更せず最新のボードに戻ることを幅と配色別に照合する。
 
