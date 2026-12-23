@@ -1,0 +1,152 @@
+name: Verify final UI guide popup links (#670)
+on:
+  push:
+    branches: [verify-ui-guide-links-670]
+    paths: [.github/workflows/verify-ui-guide-links-670.yml]
+permissions:
+  contents: read
+  actions: read
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: verify-ui-guide-links-670
+  cancel-in-progress: false
+jobs:
+  guide-popup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 56deda6ad3a5dc35fe8fdaafe283ec831269b7cb
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - name: 固定した検証済みソースと依存を照合する
+        run: |
+          test "$(git rev-parse HEAD)" = 56deda6ad3a5dc35fe8fdaafe283ec831269b7cb
+          test "$(git rev-parse HEAD^{tree})" = c2ccc2e50f05804e2b2b20f9d9f492e0338326b0
+          printf '%s  uv.lock\n' 50da5fea440246e87ebe6fc5a74bd472e2c38ab3112574fe5350c3751d35ace4 | sha256sum -c -
+          git diff --exit-code HEAD -- .
+      - name: 公式 Verify の同一ソースから確定した207 HTMLだけを取得する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/51441403002" > "$RUNNER_TEMP/guide-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17712032390" > "$RUNNER_TEMP/guide-artifact.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17712032390/zip" > "$RUNNER_TEMP/guide-pages.zip"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, zipfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          sha = "56deda6ad3a5dc35fe8fdaafe283ec831269b7cb"
+          digest = "6c6023cc8923eb399c4b4123f52a08fd3095dac43e2c1492e5b719ade529b957"
+          run = json.loads((root / "guide-run.json").read_text())
+          artifact = json.loads((root / "guide-artifact.json").read_text())
+          assert run["id"] == 51441403002 and run["name"] == "Verify"
+          assert run["head_sha"] == sha and run["conclusion"] == "success"
+          assert artifact["id"] == 17712032390 and artifact["name"] == "guide-pages"
+          assert artifact["expired"] is False and artifact["workflow_run"]["id"] == run["id"]
+          assert artifact["workflow_run"]["head_sha"] == sha
+          assert artifact["digest"] == "sha256:" + digest
+          archive = root / "guide-pages.zip"
+          assert archive.stat().st_size == artifact["size_in_bytes"] == 425255
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == digest
+          folder = root / "official-guide-pages"
+          folder.mkdir()
+          hashes = {}
+          with zipfile.ZipFile(archive) as z:
+              entries = z.infolist()
+              assert len(entries) == len({e.filename for e in entries}) == 207
+              for e in entries:
+                  name = pathlib.PurePosixPath(e.filename)
+                  assert name.name == str(name) and name.suffix == ".html" and not e.is_dir()
+                  data = z.read(e)
+                  (folder / name).write_bytes(data)
+                  hashes[name.name] = hashlib.sha256(data).hexdigest()
+          proof = root / "guide-proof"
+          proof.mkdir()
+          (proof / "artifact.json").write_text(json.dumps({
+              "head_sha": sha, "verify_run": run["id"], "artifact": artifact["id"],
+              "zip_sha256": digest, "html": hashes
+          }, sort_keys=True, indent=2) + "\n")
+          PY
+      - name: CI標準ブラウザーと固定ソースの配布物を準備する
+        run: |
+          bash packages/tools/ci/retry_microsoft_apt.sh uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+          uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
+          uv run --locked --all-packages python - <<'PY'
+          import os
+          from pathlib import Path
+          from tests.architecture.frontend.test_guide_coverage import check_pages
+          check_pages(Path(os.environ["RUNNER_TEMP"]) / "official-guide-pages")
+          PY
+      - name: 20記事の実リンクを別タブで開く合成ブラウザー試験
+        env:
+          TSUGITE_VERIFIED_GUIDE_PAGES: ${{ runner.temp }}/official-guide-pages
+        run: |
+          uv run --locked --all-packages python -m pytest -q -x --tb=short \
+            --basetemp "$RUNNER_TEMP/guide-browser" \
+            --junitxml "$RUNNER_TEMP/guide-proof/junit.xml" \
+            tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough
+      - name: 証跡から認証値を伏せる
+        id: mask
+        if: ${{ !cancelled() }}
+        run: python3 -m packages.tools.testing.evidence_mask "$RUNNER_TEMP/guide-proof"
+      - name: 実クリックの69件と記事・手順・パス・ソースを厳密照合する
+        run: |
+          uv run --locked --all-packages python - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          from collections import Counter
+          from xml.etree import ElementTree
+          from packages.frontend.src.web_app.content.guide_content import GUIDES
+          head = "56deda6ad3a5dc35fe8fdaafe283ec831269b7cb"
+          tree = "c2ccc2e50f05804e2b2b20f9d9f492e0338326b0"
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == head
+          assert subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip() == tree
+          proof = pathlib.Path(os.environ["RUNNER_TEMP"]) / "guide-proof"
+          pages = json.loads((proof / "artifact.json").read_text())
+          assert pages["head_sha"] == head and pages["artifact"] == 17712032390
+          wanted_articles = {g.id for g in GUIDES}
+          wanted = {
+              (g.id, n, f"/guide-pages/{g.id}-{n}.html#guide-target", head)
+              for g in GUIDES for n in range(1, len(g.walkthrough) + 1)
+          }
+          assert len(GUIDES) == len(wanted_articles) == 20 and len(wanted) == 69
+          report = proof / "junit.xml"
+          cases = list(ElementTree.parse(report).iter("testcase"))
+          assert len(cases) == 20
+          actual, articles = [], []
+          prefix = "tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough["
+          for case in cases:
+              assert all(case.find(tag) is None for tag in ("failure", "error", "skipped"))
+              properties = case.findall("properties/property")
+              ids = [p.get("value") for p in properties if p.get("name") == "nodeid"]
+              assert len(ids) == 1 and ids[0].startswith(prefix) and ids[0].endswith("]")
+              article = ids[0][len(prefix):-1]
+              articles.append(article)
+              rows = [json.loads(p.get("value")) for p in properties if p.get("name") == "guide_popup"]
+              assert rows
+              for row in rows:
+                  assert set(row) == {"article", "step", "path", "sha"}
+                  assert row["article"] == article and type(row["step"]) is int
+                  actual.append((row["article"], row["step"], row["path"], row["sha"]))
+          assert Counter(articles) == Counter(wanted_articles)
+          assert len(actual) == 69 and Counter(actual) == Counter(wanted)
+          rows = [{"article": a, "step": n, "path": p, "sha": s} for a, n, p, s in sorted(actual)]
+          (proof / "popup-receipt.json").write_text(json.dumps({
+              "head_sha": head, "tree": tree, "verify_run": pages["verify_run"],
+              "artifact": pages["artifact"], "zip_sha256": pages["zip_sha256"],
+              "article_count": len(articles), "actual_popup_count": len(actual),
+              "masked_junit_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
+              "rows": rows,
+          }, sort_keys=True, indent=2) + "\n")
+          print("20 articles; 69 distinct actual guide popup clicks verified.")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() && steps.mask.outcome == 'success' }}
+        with:
+          name: verified-guide-popup-links-670
+          path: ${{ runner.temp }}/guide-proof/
+          if-no-files-found: error
