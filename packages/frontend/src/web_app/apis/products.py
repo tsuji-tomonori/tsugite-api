@@ -104,6 +104,19 @@ async def decide_publication(key: str, data: dict[str, Any]) -> None:
     await client.api("/apis/" + quote(key, safe="") + "/publication-decisions", "POST", data)
 
 
+async def decide_publication_for_receipt(key: str, data: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    """対象の初回公開判断だけ、同じ応答の商品とリクエストIDを返す。"""
+    ids: list[str] = []
+    result: dict[str, Any] = await client.api(
+        "/apis/" + quote(key, safe="") + "/publication-decisions",
+        "POST",
+        data,
+        success_status=200,
+        receive_request_id=ids.append,
+    )
+    return result, next(iter(ids), "")
+
+
 async def change_preview(key: str, revision: int, data: dict[str, Any]) -> dict[str, Any]:
     """編集中の版に対する保存前の影響を取得する。"""
     return await client.request_object(

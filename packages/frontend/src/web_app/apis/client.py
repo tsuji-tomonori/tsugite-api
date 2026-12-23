@@ -113,7 +113,12 @@ def screen_headers() -> dict[str, str]:
 
 
 async def api(
-    path: str, method: str = "GET", data: object | None = None, *, success_status: int | None = None
+    path: str,
+    method: str = "GET",
+    data: object | None = None,
+    *,
+    success_status: int | None = None,
+    receive_request_id: Callable[[str], None] | None = None,
 ) -> Any:
     """認証情報を付けてポータルAPIを呼び出す。"""
     headers = screen_headers()
@@ -200,6 +205,8 @@ async def api(
         )
     if success_status is not None and result.status != success_status:
         raise ResponseError("操作の確定結果を確認できませんでした。", status=result.status)
+    if receive_request_id is not None:
+        receive_request_id(str(result.headers.get("x-request-id") or ""))
     if isinstance(value, list) and (total := result.headers.get("x-total-count")):
         return NumberedRows(value, int(total))
     return value

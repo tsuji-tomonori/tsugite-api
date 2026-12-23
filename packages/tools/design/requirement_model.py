@@ -9814,6 +9814,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_stale_publication_tab_keeps_one_release",),
                         r"""390pxと通常幅の明暗で、二つのタブから同じ改訂を通常の確認操作で承認する。古い方は成功を表示せず最新のタスクに戻り、先の判断理由・公開版・改訂だけが残ることを照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_first_publication_shows_verified_receipt",),
+                        r"""実際のHTTPS接続確認の失敗後、同じ公開審査を再試行する。同じ応答の商品・改訂・リクエストIDと読み戻した最初の公開版を照合し、その操作に限り一時的な成功を表示する。再読込後や履歴から成功を推測しない。""",
+                    ),
                 ),
             ),
             Policy(
@@ -9859,6 +9864,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""検証の自動承認と本番の段階承認を提供者の画面で指定・読み戻しし、同じ商品の各申請が環境別に進むことを照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_provider_previews_department_then_provider",),
+                        r"""検証では未保存の承認順を画面で選べる。保存後は本番の設定を保ち、同じ申請について所属部署のリーダー、提供者の順に判断した後だけ検証で呼び出せることを照合する。""",
+                    ),
                 ),
             ),
         ),
@@ -9867,9 +9877,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_provider_sees_next_review_after_termination` / `withdrawn-restarted.png` / `rejected-restarted.png`
 - 受入テスト `tests/e2e/browser/test_publication_retry.py::test_retry_publication_check_from_task` / `publication-check-failed.png` / `publication-check-retried.png` / `publication-check-one-release.png` / `publication-retry-inventory-pending.png` / `publication-retry-detail-unlisted.png` / `publication-retry-catalog-unlisted.png` / `publication-retry-inventory-published.png` / `publication-retry-detail-release.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_stale_approval.py::test_stale_publication_tab_keeps_one_release` / `publication-stale-before.png` / `publication-stale-refreshed.png` / `publication-stale-history.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_publication_first_receipt.py::test_first_publication_shows_verified_receipt` / `first-publication-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_review_material.py::test_publication_task_shows_only_matching_review_material` / `review-material-matching.png` / `review-material-stale.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_publication_policy_snapshot.py::test_publication_keeps_submitted_order` / `saved-next-review-policy.png` / `old-review-order-kept.png` / `original-order-published.png`
 - 受入テスト `tests/e2e/browser/test_usage_review_policy.py::test_provider_keeps_distinct_review_routes` / `saved-environment-routes.png`
+- 受入テスト `tests/e2e/browser/test_usage_review_policy.py::test_provider_previews_department_then_provider` / `department-provider-before-save.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_integrations.py::test_failed_probe_keeps_draft`
 
 - 受入テスト `packages/backend/tests/test_quint_publication.py::test_publication_review`
@@ -9878,6 +9890,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 AC-03 規則変更なし：test_provider_previews_department_then_provider で、検証の承認順を選択しても保存前は更新せず、保存後は本番の設定を保ち、所属部署のリーダーから提供者へ実際に引き継ぐことを確認する。
+- 2026-12-23 AC-04 規則変更なし：実HTTPSの接続に成功して同じ初回公開版を読み戻せたときだけ、公開判断のリクエストIDと版を一時的に表示する。デモの接続処理、再読込や完了履歴から成功を表示しないことを別々に照合する。
 - 2026-12-19 AC-04 規則変更なし：test_stale_publication_tab_keeps_one_release で古い審査タブを最新の一覧に戻し、先の判断理由と単一の公開版が保たれることを照合する。
 - 2026-12-19 AC-01 規則変更なし：test_publication_task_shows_only_matching_review_material で同じ改訂の定義版と対象環境を示し、再申請の資料を前の改訂のタスクへ混ぜないことを確認する。
 - 2026-12-21 AC-04 規則変更なし：test_retry_publication_check_from_task の承認理由と合成接続エラーの再試行を、3画面幅の明暗で撮影し、同じ提供商品の公開まで照合する。

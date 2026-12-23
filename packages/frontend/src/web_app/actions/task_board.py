@@ -11,6 +11,8 @@ from js import document, window
 from routing.portal_navigation import load
 from runtime.portal_ui import ctx, value, viewer
 
+from actions.publication_receipt import show_publication_notice
+
 
 async def load_board(_page: str) -> None:
     """閲覧者に許可された申請と問い合わせを一緒に取得する。"""
@@ -367,6 +369,7 @@ def restore_board_history() -> bool:
         board.pop("recovered_conflict", None)
         if notice := board.pop("return_notice", None):
             ctx["message"], ctx["error"] = notice
+        show_publication_notice(board)
         asyncio.get_running_loop().call_soon(focus_ticket, key, top, scroll)
     else:
         return False

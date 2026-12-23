@@ -922,7 +922,7 @@
 | 200/403/404を照合し、対象・競合・全影響・既存の確定処理の再判定を実HTTPで確認する。 | — | [test_workspace_lifecycle_preview_http](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L103) |
 | 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L169) |
 
-### フロントエンド（446項目）
+### フロントエンド（450項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1081,6 +1081,10 @@
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
 | 氏名を空にしても編集中の表示名を残し、保存せずに氏名欄へエラーを返す。 | — | [test_profile_preview_and_invalid_name](../../../packages/frontend/tests/test_profile_screen.py#L56) |
 | プロフィール更新で読み込み時の版を送り、空に戻した表示名を解除する。 | — | [test_profile_save_preserves_revision_and_clears_blank_names](../../../packages/frontend/tests/test_profile_screen.py#L82) |
+| 公開審査の資料とする前に、動作・画面・版・閲覧者の条件をすべて満たす。 | 一覧からの同じ初回申請に限る<br>却下で成功を表示しない<br>商品詳細では一時受領票を作らない<br>デモで接続成功を表示しない<br>環境不明で成功を表示しない<br>別の画面で受領票を作らない<br>本人が不明なら表示しない<br>セッションがなければ表示しない<br>一覧から選んだ経路がなければ表示しない<br>選択済みの審査でなければ表示しない<br>資料が別の商品なら表示しない<br>改訂が型不正なら表示しない<br>別改訂の資料で成功を表示しない<br>すでに掲載中なら表示しない<br>既刊版の再公開は初回表示と混ぜない<br>資料がないときに成功を推測しない | [test_receipt_starts_only_for_initial_selected_review](../../../packages/frontend/tests/test_publication_receipt.py#L74) |
+| リクエストIDと同じ対象・改訂・仕様の初回掲載だけに成功の表示を認める。 | 同じ応答と第1版を表示する<br>中間承認で成功を表示しない<br>リクエストIDなしなら表示しない<br>応答名義が違えば表示しない<br>同じ改訂を古い応答として拒否する<br>掲載済みでも審査段階が残れば表示しない<br>別タスクへ移動した状態で読み取らない<br>同じ本人の再ログイン前の結果を表示しない<br>後着の応答を別の一覧に混ぜない<br>再読込前の審査結果を表示しない<br>資料が権限外なら表示しない<br>読取中の権限変更後は表示しない<br>読取商品の名義が違えば表示しない<br>読取で未掲載に変われば表示しない<br>読取商品が別改訂なら表示しない<br>同じ版名でも仕様が違えば表示しない<br>履歴のない成功は表示しない<br>複数版は初回表示に使わない<br>第1版でなければ表示しない<br>定義の版と履歴が違えば表示しない<br>履歴のAPI版が違えば表示しない | [test_receipt_requires_correlated_publish_and_readback](../../../packages/frontend/tests/test_publication_receipt.py#L164) |
+| 公開判断の応答ヘッダーだけが受領票のリクエストIDになる。 | — | [test_decision_records_only_the_post_response_trace](../../../packages/frontend/tests/test_publication_receipt.py#L232) |
+| 一覧へ戻るまでにセッションが変わったら以前の通知を消し、再使用しない。 | 元の本人の操作直後に一度だけ表示する<br>戻る間の再ログイン後には表示しない<br>本人の審査権限が変われば表示しない<br>帰る前に画面を変えたら保存しない<br>確認できた結果がなければ保存しない<br>一覧の再取得に失敗したら保存しない | [test_return_to_board_shows_receipt_once_to_original_session](../../../packages/frontend/tests/test_publication_receipt.py#L284) |
 | 同一提供元・商品・環境で、現在公開中の別版だけを比較できる。 | — | [test_version_compare_scope_checks_identity_ownership_release_and_environment](../../../packages/frontend/tests/test_published_version_compare.py#L55) |
 | 実定義から変更・追加・削除を区別し、公開記録に存在する版と説明を表示する。 | — | [test_version_compare_uses_actual_definition_values_and_release_metadata](../../../packages/frontend/tests/test_published_version_compare.py#L84) |
 | 現在の提供一覧と本人に限定し、選び直し・権限離脱後のデータを描かない。 | — | [test_version_compare_reads_only_matching_live_inventory_selection](../../../packages/frontend/tests/test_published_version_compare.py#L115) |
@@ -1420,7 +1424,7 @@
 | 停止理由がある移行022は、スキーマ・全データ・版番号を変更せずに取消を拒否する。 | — | [test_recorded_stop_reasons_refuse_downgrade_without_changing_database](../../../packages/database/tests/test_table_migrations.py#L265) |
 | 公開版と承認を記録した移行023は、各行・スキーマ・版を保ったまま取消を拒否する。 | — | [test_recorded_invocation_snapshot_refuses_downgrade_without_changes](../../../packages/database/tests/test_table_migrations.py#L296) |
 
-### ブラウザーE2E（258項目）
+### ブラウザーE2E（260項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1580,6 +1584,7 @@
 | 提供商品を比較し、非先頭の商品を編集せずに閉じると同じ検索・環境・ページと選択行に戻る。 | 狭幅・暗色で編集から選んだ行へ戻る<br>狭幅・明色で編集から選んだ行へ戻る<br>通常幅・暗色で編集から選んだ行へ戻る<br>通常幅・明色で編集から選んだ行へ戻る | [test_provider_edit_returns_to_selected_inventory_row](../../../tests/e2e/browser/test_provider_edit_return.py#L128) |
 | 絞り込んだ一覧の一時障害で件数を出さず、再試行後も条件を失わない。 | 通常幅の明色表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_provider_inventory_states](../../../tests/e2e/browser/test_provider_inventory_states.py#L31) |
 | 未承認の公開仕様だけから、倉庫在庫と返品査定で異なる例・型・申請先を確認できる。 | 通常幅のライト表示<br>通常幅のダーク表示<br>スマートフォン幅のライト表示<br>スマートフォン幅のダーク表示 | [test_public_docs_parameter_examples_before_approval](../../../tests/e2e/browser/test_public_docs_parameter_examples.py#L65) |
+| 実接続回復後、同じ申請と第1版の受領表示を出し、再読込・履歴には残さない。 | — | [test_first_publication_shows_verified_receipt](../../../tests/e2e/browser/test_publication_first_receipt.py#L183) |
 | 別々の二段階を承認すると後続が開き、条件対象外の段階は待たずに公開できる。 | — | [test_publication_waits_for_required_reviewers](../../../tests/e2e/browser/test_publication_join.py#L13) |
 | 設定変更前の申請は指名者から管理者の順、変更後の申請は管理者だけで審査できる。 | — | [test_publication_keeps_submitted_order](../../../tests/e2e/browser/test_publication_policy_snapshot.py#L35) |
 | 接続確認の502後、同じ申請の再試行と提供一覧・商品詳細・カタログでの公開版を照合する。 | 狭幅の明色で復旧する。<br>狭幅の暗色で復旧する。<br>幅1280pxの明色で復旧する。<br>幅1280pxの暗色で復旧する。<br>通常幅の明色で復旧する。<br>通常幅の暗色で復旧する。 | [test_retry_publication_check_from_task](../../../tests/e2e/browser/test_publication_retry.py#L42) |
@@ -1656,7 +1661,8 @@
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L22) |
 | 端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L134) |
 | 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L251) |
-| 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L14) |
+| 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L18) |
+| 提供者が検証の承認順を未保存で確認し、保存後に部署リーダーから提供者へ順に審査する。 | — | [test_provider_previews_department_then_provider](../../../tests/e2e/browser/test_usage_review_policy.py#L179) |
 | 利用者は通知から新版に申請し、390pxの明色表示で期限後も承認済みの新版を利用できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L20) |
 | 利用者は通常幅の暗色表示で新版へ移行し、確定した版ごとの結果を確認できる。 | — | [test_migrate_to_new_version_desktop_dark](../../../tests/e2e/browser/test_version_migration.py#L25) |
 | 利用者は390pxの暗色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_mobile_dark](../../../tests/e2e/browser/test_version_migration.py#L30) |

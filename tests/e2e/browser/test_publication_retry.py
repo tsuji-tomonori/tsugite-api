@@ -144,6 +144,7 @@ def test_retry_publication_check_from_task(
         done = page.get_by_role("region", name="完了", exact=True)
         finished = done.get_by_role("button", name=re.compile("公開承認依頼.*在庫"))
         expect(finished).to_have_count(1)
+        expect(page.get_by_role("status").filter(has_text="公開時の接続確認：成功")).to_have_count(0)
         capture(page, "publication-check-retried", "再試行した公開申請が完了列に一件だけ表示")
 
         navigate(inventory, "提供するAPI")
