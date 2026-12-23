@@ -41,6 +41,7 @@ def cdk_test_assets(tmp_path, monkeypatch):
         root / "packages/model/src/manifest.json",
     )
     (root / "deploy/rollback.json").write_text("{}")
+    (root / "deploy/config/scope-compatibility.toml").write_text("")
     monkeypatch.setattr(releases, "ROOT", root)
     monkeypatch.setattr(bindings, "ROOT", root)
     monkeypatch.setattr(stack, "ROOT", root)

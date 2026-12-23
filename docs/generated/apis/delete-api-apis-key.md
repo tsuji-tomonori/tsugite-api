@@ -6,7 +6,7 @@ DELETE `/api/apis/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `delete_api_apis__key__delete` · [delete:247](../../../packages/backend/src/app/apis/provider/register.py#L247)
+共通 · `delete_api_apis__key__delete` · [delete:255](../../../packages/backend/src/app/apis/provider/register.py#L255)
 
 ## 入力
 
@@ -85,14 +85,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:237](../../../packages/backend/src/app/apis/provider/register.py#L237) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:245](../../../packages/backend/src/app/apis/provider/register.py#L245) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_grant:91](../../../packages/backend/src/app/core/grant_decisions.py#L91) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_grant:93](../../../packages/backend/src/app/core/grant_decisions.py#L93) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_grant:94](../../../packages/backend/src/app/core/grant_decisions.py#L94) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログから削除した日時を設定 | removed_at に代入 | [delete:260](../../../packages/backend/src/app/apis/provider/register.py#L260) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [delete:261](../../../packages/backend/src/app/apis/provider/register.py#L261) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログから削除した日時を設定 | removed_at に代入 | [delete:268](../../../packages/backend/src/app/apis/provider/register.py#L268) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [delete:269](../../../packages/backend/src/app/apis/provider/register.py#L269) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:26](../../../packages/backend/src/app/core/catalog.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |

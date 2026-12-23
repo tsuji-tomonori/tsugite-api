@@ -51,6 +51,7 @@ POST `/api/keys`
 | 発行から更新可能になるまでの時間（分） | refresh_minutes | 任意 | 整数 |
 | 対象のAPI操作 | operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | users | 任意 | 配列 / 文字列 |
+| この認証情報が選択した商品ごとに使用できる環境 | environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） |
 | ポータルからトークンを取得できるか | can_portal_exchange | 任意 | 真偽値 |
 | 認証情報の識別子 | id | 必須 | 文字列 |
 | 認証情報の表示名 | name | 必須 | 文字列 |
@@ -113,7 +114,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:126](../../../packages/backend/src/app/apis/consumer/keys.py#L126) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [issue:94](../../../packages/backend/src/app/apis/consumer/keys.py#L94) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -154,6 +155,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.credential_policy.clock`
+- `app.core.credential_policy.stored_scope`
 - `app.core.workspace.allowed_audience`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

@@ -20,8 +20,8 @@
   "affiliations WHERE affiliations.unit_id = ?": {
     "SCAN affiliations": "組織の移管時に所属を列挙する。通常の所属判定は主キーの先頭列を使う。"
   },
-  "alert_rules JOIN assets ON assets.id = alert_rules.asset_id WHERE assets.removed_at IS NULL AND (assets.owner IN (?) OR alert_rules.project IN (?)) ORDER BY assets.name, alert_rules.project": {
-    "SCAN alert_rules": "組織の移管または監視設定の一覧に使う。呼び出しごとの判定は主キーを使う。"
+  "invocation_logs WHERE invocation_logs.asset_id = alert_rules.asset_id AND invocation_logs.project = alert_rules.project AND invocation_logs.environment = alert_rules.environment AND invocation_logs.request_id = alert_rules.trigger_request_id) END AS anon_1, CASE WHEN (alert_rules.observation_generation IS NOT NULL AND alert_rules.observation_generation != ? AND assets.owner IN (?)) THEN EXISTS (SELECT invocation_logs.request_id FROM invocation_logs WHERE invocation_logs.asset_id = alert_rules.asset_id AND invocation_logs.project = alert_rules.project AND invocation_logs.environment = alert_rules.environment AND invocation_logs.period_rejection_ref = (alert_rules.observation_generation || ? || CAST(CAST(floor(? / ((alert_rules.minutes * ?) + 0.0)) AS INTEGER) AS VARCHAR)) AND invocation_logs.status = ?) ELSE ? END AS anon_2 FROM alert_rules JOIN assets ON assets.id = alert_rules.asset_id WHERE assets.removed_at IS NULL AND (assets.owner IN (?) OR alert_rules.project IN (?)) ORDER BY assets.name, alert_rules.project": {
+    "SCAN alert_rules": "既存の監視設定一覧と同じ閲覧対象の設定表を一度読む。呼び出し履歴には要求IDの主キーと期間拒否参照の索引だけで対応し、期間拒否は存在確認で止める。追加の設定走査や履歴の全走査は許さない。"
   },
   "alert_rules WHERE alert_rules.project = ? AND alert_rules.enabled IS 1": {
     "SCAN alert_rules": "組織の移管または監視設定の一覧に使う。呼び出しごとの判定は主キーを使う。"

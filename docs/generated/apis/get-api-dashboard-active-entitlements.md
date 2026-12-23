@@ -84,12 +84,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [active_access_right_count:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [active_access_right_count:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [actual_global_rule:17](../../../packages/backend/src/app/core/scoped_operation_compat.py#L17) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | R | 主キーで取得 | db.get | [scoped_individual:66](../../../packages/backend/src/app/core/credential_policy.py#L66) |
 
 ### AWSサービス
 
@@ -127,8 +128,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.targets`
 - `app.core.credential_policy.individual`
 - `app.core.credential_policy.operations`
+- `app.core.credential_policy.scoped_individual`
 - `app.core.diagnostics.asset_object`
 - `app.core.openapi.path_items`
+- `app.core.scoped_operation_compat.actual_global_rule`
+- `app.core.scoped_operation_compat.marker_keys`
 - `app.core.spec_yaml.load_spec`
 - `app.core.version_lifecycle.expired_at_snapshot`
 - `app.core.workspace.allowed_audience`

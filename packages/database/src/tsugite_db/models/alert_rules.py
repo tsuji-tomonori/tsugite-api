@@ -34,3 +34,9 @@ class AlertRule(Base):
     window: Mapped[int] = mapped_column(default=-1)
     #: 現在の集計区間の呼び出し件数
     calls: Mapped[int] = mapped_column(default=0)
+    #: 管理者または提供者が条件を保存するたびに変わる観測世代
+    observation_generation: Mapped[str | None] = mapped_column(String(32))
+    #: 到達通知と同じコミットに記録した実行の内部識別子
+    trigger_request_id: Mapped[str | None] = mapped_column(String(64))
+    #: 通知を作ったUTC期間
+    trigger_window: Mapped[int | None]

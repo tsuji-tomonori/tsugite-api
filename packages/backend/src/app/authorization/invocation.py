@@ -1,7 +1,5 @@
 """ゲートウェイと転送直前の双方で最新の利用権をCedarに照合する。"""
 
-import json
-
 from cedarpy import Schema, is_authorized
 from fastapi import HTTPException
 from tsugite_db.models import Access, PortalKey
@@ -9,6 +7,7 @@ from tsugite_db.models import Access, PortalKey
 from app.authorization.load import policies
 from app.core.auth import check_member
 from app.core.catalog import right_id
+from app.core.credential_policy import stored_scope
 from app.core.version_lifecycle import expired
 from app.core.workspace import allowed_audience, private_project, stopped
 
@@ -28,9 +27,13 @@ def authorize(db, asset, project, environment, actor):
     grant = db.get(Access, right_id(asset.id, project, environment))
     if actor.key_id:
         k = db.get(PortalKey, actor.key_id)
-        scopes = json.loads(k.scopes) if k else []
-        if not k or k.revoked or k.project != project or (scopes and asset.id not in scopes):
+        if not k or k.revoked or k.project != project:
             raise HTTPException(403, "このAPIはキーの対象外です")
+        scopes, scoped = stored_scope(k)
+        if scopes and asset.id not in scopes:
+            raise HTTPException(403, "このAPIはキーの対象外です")
+        if scoped is not None and scoped.get(asset.id) != environment:
+            raise HTTPException(403, "この認証情報では対象環境を利用できません")
     effective = grant if grant is not None and grant.status == "approved" else None
     if effective is None and not actor.machine and not actor.key_shared:
         own = db.get(Access, right_id(asset.id, project, environment, actor.subject))

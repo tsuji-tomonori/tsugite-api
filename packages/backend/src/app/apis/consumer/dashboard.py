@@ -7,7 +7,7 @@ from app.apis.organization.directory import visible
 from app.apis.tasks.notifications import unread
 from app.authorization.invocation import permits_access_right
 from app.core.access_visibility import own_grants
-from app.core.credential_policy import individual, operations
+from app.core.credential_policy import individual, operations, scoped_individual
 from app.core.diagnostics import asset_object
 from app.core.metadata import PROJECT
 from app.core.version_lifecycle import expired_at_snapshot
@@ -116,18 +116,27 @@ def active_access_right_count(
     active_products: set[str] = set()
     previous = ""
     can_use = False
+    effective_operations: set[str] = set()
     for asset, environment in rows:
         if asset.id != previous:
             previous = asset.id
             can_use = permits_access_right(
                 asset, project, actor, approved=True, organization_stopped=organization_stopped
             )
+            effective_operations = set()
             if can_use:
                 allowed = individual(db, asset.id, actor.subject)
-                available = operations(asset)
-                can_use = bool(available) if allowed is None else not set(available).isdisjoint(allowed)
+                effective_operations = set(operations(asset))
+                if allowed is not None:
+                    effective_operations.intersection_update(allowed)
+        scoped = (
+            scoped_individual(db, asset.id, environment, project, actor.subject)
+            if effective_operations
+            else None
+        )
         if (
-            can_use
+            effective_operations
+            and (scoped is None or not effective_operations.isdisjoint(scoped))
             and not expired_at_snapshot(asset, environment, at=as_of)
             and resolve_target(
                 targets, asset_object(asset, "targets").get(environment), asset.owner, environment

@@ -88,6 +88,8 @@ def test_project_leader_rotates_and_retires_system_credential(
         PRIVATE_CONTEXTS.add(page.context)
         try:
             trigger.click()
+            expect(secret).to_have_count(0)
+            page.get_by_role("button", name="秘密の値を表示", exact=True).click()
             expect(secret).to_be_visible()
             value = secret.inner_text()
             client = (
@@ -189,7 +191,7 @@ def test_project_leader_rotates_and_retires_system_credential(
 def test_leader_prepares_approved_system_credential_without_issuing(
     portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
 ) -> None:
-    """承認済みの合成商品のプロジェクト認証をリーダーが準備し、発行はしない。"""
+    """同じ承認済み環境でシステム認証を準備し、取消後に発行結果を秘密なしで確認する。"""
     api, page, capture = portal_session
     provider, user, admin = (headers(api, role) for role in ("provider", "consumer", "admin"))
     asset, _, _ = approved(api, provider, user)
@@ -234,10 +236,13 @@ def test_leader_prepares_approved_system_credential_without_issuing(
     owner = page.get_by_label("APIキーの所有者", exact=True)
     expect(owner).to_have_value("shared")
     expect(owner).to_be_disabled()
-    page.get_by_label("対象APIの選び方", exact=True).select_option("selected")
+    page.get_by_label("対象APIの選び方", exact=True).select_option("environment")
     product = page.locator("#cred-api-list").get_by_label("在庫", exact=True)
     product.check()
     expect(product).to_be_checked()
+    environment = page.get_by_label("在庫：共有で使う環境", exact=True)
+    environment.select_option("sandbox")
+    expect(environment).to_have_value("sandbox")
     field = page.get_by_label("APIキーの名前", exact=True)
     field.focus()
     expect(field).to_be_focused()
@@ -253,3 +258,27 @@ def test_leader_prepares_approved_system_credential_without_issuing(
     expect(page).to_have_url(re.compile("/#/keys$"))
     assert not writes
     assert api.get("/api/keys", headers=user).raise_for_status().json() == keys_before
+
+    page.get_by_role("link", name="APIキーを作成", exact=True).press("Enter")
+    project.select_option("finance")
+    page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+    mode.select_option("system")
+    page.get_by_label("対象APIの選び方", exact=True).select_option("environment")
+    product.check()
+    environment.select_option("sandbox")
+    field.fill("夜間集計（合成）")
+    with page.expect_response(
+        lambda res: res.request.method == "POST" and urlsplit(res.url).path == "/api/credentials"
+    ) as issued:
+        page.get_by_role("button", name="APIキーを発行", exact=True).press("Enter")
+    assert issued.value.status == 201
+    assert issued.value.request.post_data_json["environments"] == {asset: "sandbox"}
+    receipt = page.get_by_role("region", name="発行・取得結果", exact=True)
+    expect(receipt.get_by_text("許可した環境　検証", exact=True)).to_be_visible()
+    ttl = receipt.get_by_text(re.compile("^設定した有効期間"))
+    expect(ttl).to_contain_text("60分")
+    expect(receipt.get_by_role("button", name="秘密の値を表示")).to_be_visible()
+    expect(receipt.locator("#credential-value-secret, #credential-value-token")).to_have_count(0)
+    assert writes == ["POST"]
+    capture_scene(request.node, page, 449, 17, "leader", ttl)
+    capture(page, "scoped-system-receipt", "設定した短期トークンの有効期間と検証環境。秘密は伏せる。")

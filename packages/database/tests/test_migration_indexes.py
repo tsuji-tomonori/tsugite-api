@@ -62,3 +62,59 @@ def test_provider_inquiry_uses_dsql_index_jobs():
         'CREATE INDEX ASYNC IF NOT EXISTS "ix_provider_inquiries_asset_owner" ON "provider_inquiries" ("asset_id", "owner")',
         'CREATE INDEX ASYNC IF NOT EXISTS "ix_provider_inquiries_at_id" ON "provider_inquiries" ("at", "id")',
     ]
+
+
+def test_scope_and_quota_revisions_use_resumable_dsql_indexes(monkeypatch):
+    """DB移行が中断から再開した場合も、固定した3索引の有効化を待つ。"""
+    import importlib.util
+    from pathlib import Path
+    from unittest.mock import call
+
+    versions = Path("packages/database/migrations/versions")
+
+    def migration(pattern):
+        selected = tuple(versions.glob(pattern))
+        assert len(selected) == 1
+        spec = importlib.util.spec_from_file_location(selected[0].stem, selected[0])
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    scope = migration("v*_scoped_operation_rules.py")
+    quota = migration("v*_alert_observations.py")
+    op = Mock()
+    conn = op.get_bind.return_value
+    conn.dialect.name = "auroradsql"
+    build = Mock()
+    for module in (scope, quota):
+        monkeypatch.setattr(module, "op", op)
+        monkeypatch.setattr(module, "ensure_dsql_index", build)
+    monkeypatch.setattr(
+        quota,
+        "column_names",
+        lambda *_: {
+            "observation_generation",
+            "trigger_request_id",
+            "trigger_window",
+            "period_rejection_ref",
+        },
+    )
+
+    scope.upgrade()
+    quota.upgrade()
+
+    op.create_index.assert_not_called()
+    op.add_column.assert_not_called()
+    assert build.call_args_list == [
+        call(
+            conn,
+            "ix_scoped_operation_rules_asset_subject",
+            "scoped_operation_rules",
+            ("asset_id", "subject"),
+        ),
+        call(conn, "ix_scoped_operation_rules_project", "scoped_operation_rules", ("project",)),
+        call(
+            conn, "ix_invocation_logs_period_rejection_ref", "invocation_logs", ("period_rejection_ref",)
+        ),
+    ]

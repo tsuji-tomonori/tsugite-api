@@ -6,7 +6,7 @@ PUT `/api/workspace/metadata/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `save_field_api_workspace_metadata__key__put` · [save_field:26](../../../packages/backend/src/app/apis/organization/metadata.py#L26)
+共通 · `save_field_api_workspace_metadata__key__put` · [save_field:28](../../../packages/backend/src/app/apis/organization/metadata.py#L28)
 
 ## 入力
 
@@ -31,6 +31,8 @@ PUT `/api/workspace/metadata/{key}`
 | 画面に表示する項目名 | label | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | 値の名称を全利用者に公開するか | public_values | 任意 | 真偽値、既定値 `false` |
 | 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 任意 | 文字列、最大文字数 `63`、既定値 `""` |
+| 個別の属性値を設定するときだけ指定する値の識別子 | value_id | 任意 | 文字列、正規表現 `"^[a-z][a-z0-9-]{0,62}$"` または 空値 |
+| 個別値の設定。inherit は項目の設定に戻す | value_scope | 任意 | 文字列、正規表現 `"^(inherit\|assigned\|all\|leader:[a-z][a-z0-9-]{0,62})$"` または 空値 |
 
 ## レスポンス
 
@@ -40,6 +42,7 @@ PUT `/api/workspace/metadata/{key}`
 | 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
 | 409 | Conflict | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
+| 503 | Service Unavailable | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
@@ -52,6 +55,7 @@ PUT `/api/workspace/metadata/{key}`
 | 業務機能で使用中のデータパーツか | builtin | 必須 | 真偽値 |
 | 値の名称を全利用者に公開するか | public_values | 必須 | 真偽値 |
 | 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 必須 | 文字列 |
+| 管理者だけが参照できる個別値の公開範囲 | value_scopes | 任意 | オブジェクト（キーに対応する値は文字列） |
 
 ### 403 application/json の項目
 
@@ -67,6 +71,12 @@ PUT `/api/workspace/metadata/{key}`
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 ### 409 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 503 application/json の項目
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
@@ -102,13 +112,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_field:40](../../../packages/backend/src/app/apis/organization/metadata.py#L40) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [save_field:37](../../../packages/backend/src/app/apis/organization/metadata.py#L37) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_field:42](../../../packages/backend/src/app/apis/organization/metadata.py#L42) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [save_field:39](../../../packages/backend/src/app/apis/organization/metadata.py#L39) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_field:54](../../../packages/backend/src/app/apis/organization/metadata.py#L54) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_field:81](../../../packages/backend/src/app/apis/organization/metadata.py#L81) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
@@ -144,6 +154,10 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.metadata.effective_field`
+- `app.core.metadata.protected_field`
+- `app.core.scoped_release.require_scoped_write_release`
+- `app.core.scoped_release.scoped_write_available`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.populate`

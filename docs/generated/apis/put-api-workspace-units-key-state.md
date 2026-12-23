@@ -6,7 +6,7 @@ PUT `/api/workspace/units/{key}/state`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `change_state_api_workspace_units__key__state_put` · [change_state:260](../../../packages/backend/src/app/apis/organization/directory.py#L260)
+共通 · `change_state_api_workspace_units__key__state_put` · [change_state:279](../../../packages/backend/src/app/apis/organization/directory.py#L279)
 
 ## 入力
 
@@ -51,6 +51,7 @@ PUT `/api/workspace/units/{key}/state`
 | 部署・プロジェクト名 | name | 必須 | 文字列 |
 | 親部署の識別子 | parent | 必須 | 文字列 |
 | 組織の利用を停止中か | stopped | 必須 | 真偽値 |
+| 任意属性の当該値の名称が全利用者に公開されているか | public_value | 任意 | 真偽値 |
 
 ### 403 application/json の項目
 
@@ -95,15 +96,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_tree:168](../../../packages/backend/src/app/apis/organization/directory.py#L168) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | C | レコードを追加 | db.add | [save_tree:187](../../../packages/backend/src/app/apis/organization/directory.py#L187) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_tree:169](../../../packages/backend/src/app/apis/organization/directory.py#L169) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | U | 項目定義、値の階層または移管先のデータ（JSON）を設定 | units に代入 | [save_tree:188](../../../packages/backend/src/app/apis/organization/directory.py#L188) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
-| [限定閲覧の停止理由](../db/database.md#stop_reasons) | stop_reasons | C | レコードを追加 | db.add | [change_state:275](../../../packages/backend/src/app/apis/organization/directory.py#L275) |
+| [限定閲覧の停止理由](../db/database.md#stop_reasons) | stop_reasons | C | レコードを追加 | db.add | [change_state:294](../../../packages/backend/src/app/apis/organization/directory.py#L294) |
 
 ### AWSサービス
 

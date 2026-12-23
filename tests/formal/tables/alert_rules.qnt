@@ -9,13 +9,20 @@ module alert_rules {
     "stop|BOOLEAN|required",
     "enabled|BOOLEAN|required",
     "window|INTEGER|required",
-    "calls|INTEGER|required"
+    "calls|INTEGER|required",
+    "observation_generation|VARCHAR(32)|nullable",
+    "trigger_request_id|VARCHAR(64)|nullable",
+    "trigger_window|INTEGER|nullable"
   ]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U", "D")
   pure val createdAt = 3
-  pure val additions: List[(int, str)] = []
+  pure val additions: List[(int, str)] = [
+    (29, "observation_generation"),
+    (29, "trigger_request_id"),
+    (29, "trigger_window")
+  ]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"
 

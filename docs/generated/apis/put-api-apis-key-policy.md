@@ -109,7 +109,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開範囲と承認条件（JSON）を設定 | policy に代入 | [configure:62](../../../packages/backend/src/app/apis/provider/policies.py#L62) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開範囲と承認条件（JSON）を設定 | policy に代入 | [configure:66](../../../packages/backend/src/app/apis/provider/policies.py#L66) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:26](../../../packages/backend/src/app/core/catalog.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [metadata_fields:16](../../../packages/backend/src/app/core/metadata.py#L16) |
@@ -150,7 +150,9 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.metadata.effective_field`
 - `app.core.metadata.metadata_fields`
+- `app.core.metadata.value_visibility`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`
 - `app.core.workspace.policy`

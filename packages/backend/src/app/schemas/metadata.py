@@ -16,6 +16,12 @@ class MetadataSettings(Input):
     public_values: bool = False
     #: 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目
     leader_field: str = Field("", max_length=63)
+    #: 個別の属性値を設定するときだけ指定する値の識別子
+    value_id: str | None = Field(None, pattern=r"^[a-z][a-z0-9-]{0,62}$")
+    #: 個別値の設定。inherit は項目の設定に戻す
+    value_scope: str | None = Field(
+        None, pattern=r"^(inherit|assigned|all|leader:[a-z][a-z0-9-]{0,62})$"
+    )
 
 
 #: 商品の自動分類に使うメタデータ

@@ -245,6 +245,19 @@ def test_alert_period_and_history_reason(portal_session: PortalSession, width: i
     boundary = (start + timedelta(days=1)).strftime("%Y-%m-%d 00:00:00 UTC")
     expect(table.get_by_text(f"{start_text} ～ {boundary}", exact=True)).to_be_visible()
     expect(rollover).to_have_text(f"この個別上限による解除予定：{boundary}")
+    expect(table.get_by_text("この期間の上限到達通知を記録しました。", exact=True)).to_be_visible()
+    expect(table.get_by_text("到達時の呼び出しの実応答：HTTP 200", exact=True)).to_be_visible()
+    expect(
+        table.get_by_text("このプロジェクト別期間上限による HTTP 429 を確認しました。", exact=True)
+    ).to_be_visible()
+    public = api.get("/api/alerts", headers=owner).raise_for_status().json()[0]
+    assert public["observation"] == {
+        "threshold_notice_recorded": True,
+        "threshold_response_status": 200,
+        "project_period_rejection_observed": True,
+    }
+    assert "trigger_request_id" not in public and "period_rejection_ref" not in public
+    assert api.get("/api/alerts", headers=consumer).raise_for_status().json()[0]["observation"] is None
     expect(provider.get_by_text("他の制限は残ります", exact=False)).to_be_visible()
     assert table.evaluate(
         "table => table.parentElement.scrollWidth <= table.parentElement.clientWidth + 1"
@@ -274,6 +287,8 @@ def test_alert_period_and_history_reason(portal_session: PortalSession, width: i
     assert sorted(result.status_code for result in responses) == [200, 429]
     shared = next(result for result in responses if result.status_code == 429)
     assert shared.headers["Retry-After"] == "1"
+    after_reset = api.get("/api/alerts", headers=owner).raise_for_status().json()[0]["observation"]
+    assert after_reset is not None and not after_reset["project_period_rejection_observed"]
 
     browser = provider.context.browser
     assert browser is not None

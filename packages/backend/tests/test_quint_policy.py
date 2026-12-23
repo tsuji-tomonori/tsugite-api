@@ -86,7 +86,9 @@ def test_entitlement_policy(states, monkeypatch):
             key_shared=who == "shared",
         )
         asset = SimpleNamespace(id="product", suspended="suspended" in gates)
-        key = SimpleNamespace(revoked="revokedKey" in gates, project="field", scopes="[]")
+        key = PortalKey(
+            id="key", revoked="revokedKey" in gates, project="field", scopes="[]", mode=None, config=None
+        )
         rows = {(PortalKey, "key"): key}
         if right != "absent":
             principal = "person" if right == "personal" else ""

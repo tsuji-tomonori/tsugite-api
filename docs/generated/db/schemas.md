@@ -1501,12 +1501,41 @@
 | API名 | name | 必須 | 文字列 |
 | 対象のAPI操作 | operations | 必須 | 配列 / 文字列 |
 | トークンの有効期間上限（分） | max_minutes | 必須 | 整数 |
+| 本人用の認証情報に選べる承認済み環境 | approved_environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 共有の認証情報に選べる承認済み環境 | shared_environments | 必須 | 配列 / 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+| 本人が承認済みの環境で選べる実効有効期間上限（分） | environment_max_minutes | 必須 | オブジェクト（キーに対応する値は整数） |
 
 <details><summary>JSON Schema</summary>
 
 ```json
 {
   "properties": {
+    "approved_environments": {
+      "items": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "本人用の認証情報に選べる承認済み環境",
+      "type": "array"
+    },
+    "environment_max_minutes": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "propertyNames": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ]
+      },
+      "title": "本人が承認済みの環境で選べる実効有効期間上限（分）",
+      "type": "object"
+    },
     "id": {
       "title": "カタログ掲載APIの識別子",
       "type": "string"
@@ -1525,13 +1554,28 @@
       },
       "title": "対象のAPI操作",
       "type": "array"
+    },
+    "shared_environments": {
+      "items": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "共有の認証情報に選べる承認済み環境",
+      "type": "array"
     }
   },
   "required": [
     "id",
     "name",
     "operations",
-    "max_minutes"
+    "max_minutes",
+    "approved_environments",
+    "shared_environments",
+    "environment_max_minutes"
   ],
   "title": "認証情報の発行対象API",
   "type": "object"
@@ -1903,6 +1947,7 @@
 | API仕様の公開履歴 | releases | 任意 | 配列 / [API仕様の公開版（ReleaseEntry）](#releaseentry) |
 | 公開版の変更説明 | release_note | 任意 | 文字列、既定値 `""` |
 | 許可されたAPI操作 | allowed_operations | 任意 | 配列 / 文字列 または 空値 |
+| 本人が現在利用できる共有プロジェクト・環境に限った追加制限 | scoped_allowed_operations | 任意 | 配列 / オブジェクト（キーに対応する値は文字列 または 配列 / 文字列） |
 | 接続先APIの基底パス | base_path | 任意 | 文字列、既定値 `""` |
 | 環境別の接続先設定 | bindings | 任意 | オブジェクト（キーに対応する値は文字列） |
 | 提供者が登録したOpenAPI仕様 | spec | 必須 | オブジェクト |
@@ -2164,6 +2209,26 @@
     "revision": {
       "title": "更新時の競合検出に使う版番号",
       "type": "integer"
+    },
+    "scoped_allowed_operations": {
+      "items": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "本人が現在利用できる共有プロジェクト・環境に限った追加制限",
+      "type": "array"
     },
     "slug": {
       "anyOf": [
@@ -3198,6 +3263,7 @@
 | 発行から更新可能になるまでの時間（分） | refresh_minutes | 任意 | 整数、最小値 `1.0`、最大値 `60.0` または 空値 |
 | 対象のAPI操作 | operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | users | 任意 | 配列 / 文字列 |
+| 商品IDと、その認証情報が使える環境の対応。未指定の既存クライアントは従来通り。 | environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） または 空値 |
 
 <details><summary>JSON Schema</summary>
 
@@ -3211,6 +3277,25 @@
       },
       "title": "対象APIの識別子一覧",
       "type": "array"
+    },
+    "environments": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "enum": [
+              "sandbox",
+              "staging",
+              "production"
+            ],
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "商品IDと、その認証情報が使える環境の対応。未指定の既存クライアントは従来通り。"
     },
     "kind": {
       "enum": [
@@ -3301,6 +3386,7 @@
 | 発行から更新可能になるまでの時間（分） | refresh_minutes | 任意 | 整数 |
 | 対象のAPI操作 | operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | users | 任意 | 配列 / 文字列 |
+| この認証情報が選択した商品ごとに使用できる環境 | environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） |
 | ポータルからトークンを取得できるか | can_portal_exchange | 任意 | 真偽値 |
 | 認証情報の識別子 | id | 必須 | 文字列 |
 | 認証情報の表示名 | name | 必須 | 文字列 |
@@ -3339,6 +3425,18 @@
     "creator": {
       "title": "認証情報の発行者",
       "type": "string"
+    },
+    "environments": {
+      "additionalProperties": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "この認証情報が選択した商品ごとに使用できる環境",
+      "type": "object"
     },
     "expires_at": {
       "title": "有効期限（UNIX秒）",
@@ -3455,6 +3553,7 @@
 | 発行から更新可能になるまでの時間（分） | refresh_minutes | 任意 | 整数 |
 | 対象のAPI操作 | operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | users | 任意 | 配列 / 文字列 |
+| この認証情報が選択した商品ごとに使用できる環境 | environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） |
 | ポータルからトークンを取得できるか | can_portal_exchange | 任意 | 真偽値 |
 | 認証情報の識別子 | id | 必須 | 文字列 |
 | 認証情報の表示名 | name | 必須 | 文字列 |
@@ -3493,6 +3592,18 @@
     "creator": {
       "title": "認証情報の発行者",
       "type": "string"
+    },
+    "environments": {
+      "additionalProperties": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "この認証情報が選択した商品ごとに使用できる環境",
+      "type": "object"
     },
     "id": {
       "title": "認証情報の識別子",
@@ -3584,6 +3695,7 @@
 | 発行から更新可能になるまでの時間（分） | refresh_minutes | 任意 | 整数 |
 | 対象のAPI操作 | operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | users | 任意 | 配列 / 文字列 |
+| この認証情報が選択した商品ごとに使用できる環境 | environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） |
 | ポータルからトークンを取得できるか | can_portal_exchange | 任意 | 真偽値 |
 | 認証情報の識別子 | id | 必須 | 文字列 |
 | 認証情報の表示名 | name | 必須 | 文字列 |
@@ -3613,6 +3725,18 @@
     "creator": {
       "title": "認証情報の発行者",
       "type": "string"
+    },
+    "environments": {
+      "additionalProperties": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "この認証情報が選択した商品ごとに使用できる環境",
+      "type": "object"
     },
     "id": {
       "title": "認証情報の識別子",
@@ -3762,6 +3886,7 @@
 | 発行から更新可能になるまでの時間（分） | refresh_minutes | 任意 | 整数 |
 | 対象のAPI操作 | operations | 任意 | オブジェクト（キーに対応する値は配列 / 文字列） |
 | 利用を許可する利用者 | users | 任意 | 配列 / 文字列 |
+| この認証情報が選択した商品ごとに使用できる環境 | environments | 任意 | オブジェクト（キーに対応する値は文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`）） |
 | ポータルからトークンを取得できるか | can_portal_exchange | 任意 | 真偽値 |
 | 認証情報の識別子 | id | 必須 | 文字列 |
 | 認証情報の表示名 | name | 必須 | 文字列 |
@@ -3790,6 +3915,18 @@
     "creator": {
       "title": "認証情報の発行者",
       "type": "string"
+    },
+    "environments": {
+      "additionalProperties": {
+        "enum": [
+          "sandbox",
+          "staging",
+          "production"
+        ],
+        "type": "string"
+      },
+      "title": "この認証情報が選択した商品ごとに使用できる環境",
+      "type": "object"
     },
     "id": {
       "title": "認証情報の識別子",
@@ -4738,6 +4875,7 @@
 | 業務機能で使用中のデータパーツか | builtin | 必須 | 真偽値 |
 | 値の名称を全利用者に公開するか | public_values | 必須 | 真偽値 |
 | 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 必須 | 文字列 |
+| 管理者だけが参照できる個別値の公開範囲 | value_scopes | 任意 | オブジェクト（キーに対応する値は文字列） |
 
 <details><summary>JSON Schema</summary>
 
@@ -4763,6 +4901,13 @@
     "public_values": {
       "title": "値の名称を全利用者に公開するか",
       "type": "boolean"
+    },
+    "value_scopes": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "管理者だけが参照できる個別値の公開範囲",
+      "type": "object"
     }
   },
   "required": [
@@ -4788,6 +4933,8 @@
 | 画面に表示する項目名 | label | 必須 | 文字列、最小文字数 `1`、最大文字数 `120` |
 | 値の名称を全利用者に公開するか | public_values | 任意 | 真偽値、既定値 `false` |
 | 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目 | leader_field | 任意 | 文字列、最大文字数 `63`、既定値 `""` |
+| 個別の属性値を設定するときだけ指定する値の識別子 | value_id | 任意 | 文字列、正規表現 `"^[a-z][a-z0-9-]{0,62}$"` または 空値 |
+| 個別値の設定。inherit は項目の設定に戻す | value_scope | 任意 | 文字列、正規表現 `"^(inherit\|assigned\|all\|leader:[a-z][a-z0-9-]{0,62})$"` または 空値 |
 
 <details><summary>JSON Schema</summary>
 
@@ -4811,6 +4958,30 @@
       "default": false,
       "title": "値の名称を全利用者に公開するか",
       "type": "boolean"
+    },
+    "value_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9-]{0,62}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個別の属性値を設定するときだけ指定する値の識別子"
+    },
+    "value_scope": {
+      "anyOf": [
+        {
+          "pattern": "^(inherit|assigned|all|leader:[a-z][a-z0-9-]{0,62})$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "個別値の設定。inherit は項目の設定に戻す"
     }
   },
   "required": [
@@ -5279,6 +5450,8 @@
 | 申請者に表示する案内 | instructions | 任意 | 文字列、最大文字数 `4000`、既定値 `""` |
 | 利用規約の本文 | terms | 任意 | 文字列、最大文字数 `8000`、既定値 `""` |
 | 申請の承認経路 | route | 任意 | 文字列、既定値 `"provider"`、指定値 従来方式（`legacy`）、自動承認（`auto`）、提供者（`provider`）、部署（`department`）、部署承認後に提供者が承認（`department_provider`）、個別指定の承認経路（`custom`）、図で定義した承認経路（`flow`） |
+| この環境で自動承認する申請者の部署（未設定は既存経路に従う） | auto_department | 任意 | 文字列、最小文字数 `1`、最大文字数 `63` または 空値 |
+| この環境の呼び出しに適用するトークン有効期間の上限（分） | token_lifetime_minutes | 任意 | 整数、最小値 `1.0`、最大値 `60.0` または 空値 |
 | 承認担当の順序 | steps | 任意 | 配列 / 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"`、最大要素数 `12` |
 | 追加の申請項目 | fields | 任意 | 配列 / [利用申請の追加質問（ApplicationField）](#applicationfield)、最大要素数 `20` |
 
@@ -5288,6 +5461,19 @@
 {
   "additionalProperties": false,
   "properties": {
+    "auto_department": {
+      "anyOf": [
+        {
+          "maxLength": 63,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "この環境で自動承認する申請者の部署（未設定は既存経路に従う）"
+    },
     "fields": {
       "items": {
         "$ref": "#/components/schemas/ApplicationField"
@@ -5346,6 +5532,19 @@
       "maxLength": 8000,
       "title": "利用規約の本文",
       "type": "string"
+    },
+    "token_lifetime_minutes": {
+      "anyOf": [
+        {
+          "maximum": 60.0,
+          "minimum": 1.0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "この環境の呼び出しに適用するトークン有効期間の上限（分）"
     }
   },
   "title": "環境別の利用条件・承認設定",
@@ -5364,6 +5563,7 @@
 | 対象のAPI操作 | operations | 必須 | 配列 / 文字列 |
 | 対象の利用者一覧 | members | 必須 | 配列 / [権限設定の候補に表示する氏名（NamedMember）](#namedmember) |
 | 利用者ごとに許可されたAPI操作 | permissions | 必須 | オブジェクト（キーに対応する値は配列 / 文字列） |
+| 提供者だけが選べる共有利用先 | shared_scopes | 任意 | 配列 / [利用者別の操作を設定する共有利用先（OperationScope）](#operationscope) |
 
 <details><summary>JSON Schema</summary>
 
@@ -5393,6 +5593,13 @@
       },
       "title": "利用者ごとに許可されたAPI操作",
       "type": "object"
+    },
+    "shared_scopes": {
+      "items": {
+        "$ref": "#/components/schemas/OperationScope"
+      },
+      "title": "提供者だけが選べる共有利用先",
+      "type": "array"
     }
   },
   "required": [
@@ -5407,6 +5614,46 @@
 
 </details>
 
+<a id="operationscope"></a>
+
+## 利用者別の操作を設定する共有利用先（OperationScope）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 利用権を承認されたプロジェクト | project | 必須 | 文字列 |
+| 利用権を承認された提供環境 | environment | 必須 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "同じ商品の承認済み共有利用先。",
+  "properties": {
+    "environment": {
+      "enum": [
+        "sandbox",
+        "staging",
+        "production"
+      ],
+      "title": "利用権を承認された提供環境",
+      "type": "string"
+    },
+    "project": {
+      "title": "利用権を承認されたプロジェクト",
+      "type": "string"
+    }
+  },
+  "required": [
+    "project",
+    "environment"
+  ],
+  "title": "利用者別の操作を設定する共有利用先",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="permission"></a>
 
 ## 利用者に許可するAPI操作（Permission）
@@ -5415,6 +5662,8 @@
 | --- | --- | --- | --- |
 | 対象利用者の識別子 | subject | 必須 | 文字列、最小文字数 `1`、最大文字数 `180` |
 | この利用者に許可するAPI操作 | operations | 必須 | 配列 / 文字列 または 空値 |
+| 共有利用プロジェクトでの追加制限。未指定なら従来の商品全体設定 | project | 任意 | 文字列、最小文字数 `1`、最大文字数 `64` または 空値 |
+| 追加制限を設定する提供環境 | environment | 任意 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） または 空値 |
 
 <details><summary>JSON Schema</summary>
 
@@ -5422,6 +5671,22 @@
 {
   "additionalProperties": false,
   "properties": {
+    "environment": {
+      "anyOf": [
+        {
+          "enum": [
+            "sandbox",
+            "staging",
+            "production"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "追加制限を設定する提供環境"
+    },
     "operations": {
       "anyOf": [
         {
@@ -5435,6 +5700,19 @@
         }
       ],
       "title": "この利用者に許可するAPI操作"
+    },
+    "project": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "共有利用プロジェクトでの追加制限。未指定なら従来の商品全体設定"
     },
     "subject": {
       "maxLength": 180,
@@ -5658,6 +5936,7 @@
 
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
+| 対象範囲を指定する新しい設定を書き込めるか | scoped_write_available | 任意 | 真偽値 |
 | 閲覧できる画面ルート | allowed_screens | 必須 | 配列 / 文字列 |
 | 商品利用状況の閲覧権限 | can_view_interest | 任意 | 真偽値 |
 | ナビゲーションに表示するメタデータ項目 | metadata_fields | 必須 | 配列 / [利用者のメタデータ項目（MetadataField）](#metadatafield) |
@@ -5761,6 +6040,10 @@
       },
       "title": "利用プロジェクト一覧",
       "type": "array"
+    },
+    "scoped_write_available": {
+      "title": "対象範囲を指定する新しい設定を書き込めるか",
+      "type": "boolean"
     },
     "subject": {
       "title": "対象利用者の識別子",
@@ -6426,6 +6709,9 @@
 | 申請者に表示する案内 | instructions | 任意 | 文字列 |
 | 利用規約の本文 | terms | 任意 | 文字列 |
 | 申請の承認経路 | route | 任意 | 文字列 |
+| 部署に応じた自動承認条件があるか | conditional_approval | 任意 | 真偽値 |
+| 自動承認する申請者の部署（同じ提供元だけに返す） | auto_department | 任意 | 文字列 |
+| この環境のトークン有効期間上限（分、同じ提供元だけに返す） | token_lifetime_minutes | 任意 | 整数 |
 | 承認担当の順序 | steps | 任意 | 配列 / 文字列 |
 | 追加の申請項目 | fields | 任意 | 配列 / [商品に表示する申請項目（PublishedQuestion）](#publishedquestion) |
 | 申請条件の版番号 | version | 任意 | 文字列 |
@@ -6435,6 +6721,14 @@
 ```json
 {
   "properties": {
+    "auto_department": {
+      "title": "自動承認する申請者の部署（同じ提供元だけに返す）",
+      "type": "string"
+    },
+    "conditional_approval": {
+      "title": "部署に応じた自動承認条件があるか",
+      "type": "boolean"
+    },
     "fields": {
       "items": {
         "$ref": "#/components/schemas/PublishedQuestion"
@@ -6467,6 +6761,10 @@
     "terms": {
       "title": "利用規約の本文",
       "type": "string"
+    },
+    "token_lifetime_minutes": {
+      "title": "この環境のトークン有効期間上限（分、同じ提供元だけに返す）",
+      "type": "integer"
     },
     "version": {
       "title": "申請条件の版番号",
@@ -7501,6 +7799,54 @@
 
 </details>
 
+<a id="ruleobservation"></a>
+
+## 呼び出し件数の監視設定と実績（RuleObservation）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| この期間に対象ルールが通知を記録した | threshold_notice_recorded | 必須 | 真偽値 |
+| その呼び出しの実応答。まだ応答が記録されていなければnull | threshold_response_status | 必須 | 整数 または 空値 |
+| この期間に対象ルール自身が429を返した | project_period_rejection_observed | 必須 | 真偽値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "project_period_rejection_observed": {
+      "title": "この期間に対象ルール自身が429を返した",
+      "type": "boolean"
+    },
+    "threshold_notice_recorded": {
+      "title": "この期間に対象ルールが通知を記録した",
+      "type": "boolean"
+    },
+    "threshold_response_status": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "その呼び出しの実応答。まだ応答が記録されていなければnull"
+    }
+  },
+  "required": [
+    "threshold_notice_recorded",
+    "threshold_response_status",
+    "project_period_rejection_observed"
+  ],
+  "title": "呼び出し件数の監視設定と実績",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="ruleresult"></a>
 
 ## 呼び出し件数の監視設定と実績（RuleResult）
@@ -7517,6 +7863,7 @@
 | API名 | name | 必須 | 文字列 |
 | 呼び出し件数 | calls | 必須 | 整数 |
 | 現在のUTC固定集計区間が終了する時刻（この時刻を含まない） | window_ends_at_utc | 必須 | 文字列、形式 `"date-time"` |
+| 所有者が閲覧する、現在の世代・期間について記録済みの事実 | observation | 任意 | [呼び出し件数の監視設定と実績（RuleObservation）](#ruleobservation) または 空値 |
 
 <details><summary>JSON Schema</summary>
 
@@ -7560,6 +7907,17 @@
     "name": {
       "title": "API名",
       "type": "string"
+    },
+    "observation": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/RuleObservation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "所有者が閲覧する、現在の世代・期間について記録済みの事実"
     },
     "project": {
       "title": "利用プロジェクトの識別子",
@@ -8269,6 +8627,7 @@
 | 部署・プロジェクト名 | name | 必須 | 文字列 |
 | 親部署の識別子 | parent | 必須 | 文字列 |
 | 組織の利用を停止中か | stopped | 必須 | 真偽値 |
+| 任意属性の当該値の名称が全利用者に公開されているか | public_value | 任意 | 真偽値 |
 
 <details><summary>JSON Schema</summary>
 
@@ -8294,6 +8653,10 @@
     "parent": {
       "title": "親部署の識別子",
       "type": "string"
+    },
+    "public_value": {
+      "title": "任意属性の当該値の名称が全利用者に公開されているか",
+      "type": "boolean"
     },
     "stopped": {
       "title": "組織の利用を停止中か",

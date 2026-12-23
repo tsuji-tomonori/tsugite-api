@@ -2,6 +2,8 @@
 
 from typing import Literal, NotRequired, TypedDict
 
+from app.schemas.catalog.fields import Env
+
 
 #: 発行済み認証情報の登録内容
 class KeyMetadata(TypedDict):
@@ -24,6 +26,8 @@ class KeyMetadata(TypedDict):
     operations: NotRequired[dict[str, list[str]]]
     #: 利用を許可する利用者
     users: NotRequired[list[str]]
+    #: この認証情報が選択した商品ごとに使用できる環境
+    environments: NotRequired[dict[str, Env]]
     #: ポータルからトークンを取得できるか
     can_portal_exchange: NotRequired[bool]
     #: 認証情報の識別子

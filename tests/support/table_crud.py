@@ -24,6 +24,10 @@ BACKEND = "packages/backend/tests/"
 
 # 受入条件を観測するHTTP操作と、そこで必要となる各表の操作。準備用の直接SQLは含めない。
 CONTRACTS = {
+    "test_operation_policy.py::test_scoped_operation_persisted_lifecycle": {
+        "PUT /api/apis/{key}/operation-policy": {"scoped_operation_rules": "CRUD"},
+        "GET /api/apis/{key}/operation-policy": {"scoped_operation_rules": "R"},
+    },
     "test_stop_reasons.py::test_stop_reasons_follow_confirmed_transitions": {
         "PUT /api/apis/{key}/suspension": {"stop_reasons": "C"},
         "PUT /api/workspace/units/{key}/state": {"stop_reasons": "C"},

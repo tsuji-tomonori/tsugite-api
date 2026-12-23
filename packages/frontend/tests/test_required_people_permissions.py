@@ -129,3 +129,117 @@ def test_project_token_limit(
     endpoint = limits.await_args.args[0]
     assert "stock" in endpoint and "project" in endpoint
     save.assert_awaited_once_with(endpoint, {"max_minutes": expected})
+
+
+def test_scoped_operation_panel_keeps_scope_and_rejects_stale_selection(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """保存前に画面の本人と範囲を照合し、後着した結果を別利用者へ渡さない。"""
+    view = portal_module("components.operation_views")
+    products = portal_module("apis.products")
+    controls = portal_module("components.controls")
+    who = "owner"
+    env = {"project": "one", "environment": "production"}
+    base = {
+        "operations": ["GET /items", "POST /items"],
+        "members": [person("anna", "香織", "kaori@example.test")],
+        "permissions": {"former": []},
+        "shared_scopes": [
+            env,
+            {"project": "two", "environment": "production"},
+            {"project": "test-only", "environment": "sandbox"},
+        ],
+    }
+    narrowed = {**base, "permissions": {"anna": ["GET /items"]}}
+    state: dict[str, Any] = {
+        "me": {"subject": "owner", "scoped_write_available": True},
+        "op_policy": base,
+    }
+    asset = {"id": "stock", "owner": "supply", "name": "在庫照会"}
+    elements = {
+        "op-scope": SimpleNamespace(value="not-approved"),
+        "op-person": SimpleNamespace(value="anna"),
+        "op-allow-0": SimpleNamespace(checked=False),
+        "op-allow-1": SimpleNamespace(checked=True),
+    }
+    monkeypatch.setattr(view, "route", lambda: "api/stock")
+    monkeypatch.setattr(view, "viewer", lambda: who)
+    monkeypatch.setattr(view, "document", SimpleNamespace(getElementById=elements.__getitem__))
+    refreshed = AsyncMock(return_value=narrowed)
+    saved = AsyncMock()
+    monkeypatch.setattr(products, "operations", refreshed)
+    monkeypatch.setattr(products, "save_operations", saved)
+    key_callbacks: dict[str, Any] = {}
+    draw_button = view.t.button
+
+    def capture_button(name: str, *args: Any, **kwargs: Any) -> Any:
+        if handler := kwargs.get("on_click"):
+            key_callbacks[name] = handler
+        return draw_button(name, *args, **kwargs)
+
+    monkeypatch.setattr(view.t, "button", capture_button)
+    buttons = Buttons(controls)
+    reload = AsyncMock()
+
+    def paint() -> Any:
+        buttons.callbacks.clear()
+        return render(view.provider_view, asset, state, controls.field, buttons, reload)[1]
+
+    paint()
+    with pytest.raises(view.client.InputError, match="承認済みの共有利用先"):
+        buttons.click("範囲の権限を開く")
+    refreshed.assert_not_awaited()
+    elements["op-scope"].value = "one/production"
+    paint()
+    buttons.click("範囲の権限を開く")
+    refreshed.assert_awaited_once_with("stock", env)
+    paint()
+    buttons.click("権限を表示")
+    dom = paint()
+    assert [x.firstChild.data for x in dom.getElementsByTagName("li")] == ["one", "two"]
+    assert "選択中：one · 本番" in content(dom)
+    key_callbacks["参照だけを選ぶ"](None)
+    assert elements["op-allow-0"].checked and not elements["op-allow-1"].checked
+    key_callbacks["すべて外す"](None)
+    assert not any(elements[key].checked for key in ("op-allow-0", "op-allow-1"))
+    elements["op-allow-0"].checked = True
+
+    elements["op-person"].value = "different"
+    with pytest.raises(view.client.InputError, match="利用者を選び直した"):
+        buttons.click("選んだ操作を保存")
+    elements["op-person"].value = "anna"
+    elements["op-scope"].value = "two/production"
+    with pytest.raises(view.client.InputError, match="適用範囲を選び直した"):
+        buttons.click("選んだ操作を保存")
+    elements["op-scope"].value = "one/production"
+    state["me"]["scoped_write_available"] = False
+    with pytest.raises(view.client.InputError, match="互換版の確認後"):
+        buttons.click("選んだ操作を保存")
+    saved.assert_not_awaited()
+    readonly = paint()
+    assert "保存済みの許可操作：GET /items" in content(readonly)
+    assert "選んだ操作を保存" not in buttons.callbacks
+
+    state["me"]["scoped_write_available"] = True
+    paint()
+    buttons.click("選んだ操作を保存")
+    saved.assert_awaited_once_with("stock", {"subject": "anna", "operations": ["GET /items"], **env})
+    assert state["scoped_operation_view"][2] is narrowed
+
+    async def leave(*_args: Any) -> dict[str, Any]:
+        nonlocal who
+        who = "next-owner"
+        return {**narrowed, "permissions": {"anna": []}}
+
+    refreshed.side_effect = leave
+    paint()
+    buttons.click("個別設定を解除して継承")
+    assert state["scoped_operation_view"][2] is narrowed
+    assert state["scoped_operation_view"][0][1] == "owner"
+    assert "選択中：one · 本番" not in content(paint())
+    who = "owner"
+    refreshed.side_effect = None
+    elements["op-scope"].value = ""
+    paint()
+    buttons.click("範囲の権限を開く")
+    assert state["scoped_operation_view"][1] == ""

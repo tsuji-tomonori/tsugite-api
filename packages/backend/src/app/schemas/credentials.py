@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field, SecretStr
 
 from app.schemas.base import Input
+from app.schemas.catalog.fields import Env
 from app.schemas.keys import KeyInput
 
 
@@ -27,6 +28,8 @@ class Issue(KeyInput):
     operations: dict[str, list[str]] = Field(default_factory=dict)
     #: 利用を許可する利用者
     users: list[str] = Field(default_factory=list)
+    #: 商品IDと、その認証情報が使える環境の対応。未指定の既存クライアントは従来通り。
+    environments: dict[str, Env] | None = None
 
 
 #: トークン交換の入力

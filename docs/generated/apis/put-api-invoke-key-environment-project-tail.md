@@ -79,29 +79,34 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [authorize:28](../../../packages/backend/src/app/authorization/invocation.py#L28) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [authorize:36](../../../packages/backend/src/app/authorization/invocation.py#L36) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [authorize:27](../../../packages/backend/src/app/authorization/invocation.py#L27) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [authorize:39](../../../packages/backend/src/app/authorization/invocation.py#L39) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [admit:94](../../../packages/backend/src/app/apis/organization/alerts.py#L94) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 更新 | update | [admit:100](../../../packages/backend/src/app/apis/organization/alerts.py#L100) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [admit:155](../../../packages/backend/src/app/apis/organization/alerts.py#L155) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [admit:181](../../../packages/backend/src/app/apis/organization/alerts.py#L181) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 更新 | update | [admit:161](../../../packages/backend/src/app/apis/organization/alerts.py#L161) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 到達通知と同じコミットに記録した実行の内部識別子を設定 | trigger_request_id に代入 | [admit:203](../../../packages/backend/src/app/apis/organization/alerts.py#L203) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | U | 通知を作ったUTC期間を設定 | trigger_window に代入 | [admit:204](../../../packages/backend/src/app/apis/organization/alerts.py#L204) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [invocation_actor:176](../../../packages/backend/src/app/apis/consumer/keys.py#L176) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [authorize:30](../../../packages/backend/src/app/authorization/invocation.py#L30) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [authorize:29](../../../packages/backend/src/app/authorization/invocation.py#L29) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [resolve:82](../../../packages/backend/src/app/core/access_token.py#L82) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [check_operation:67](../../../packages/backend/src/app/core/credential_policy.py#L67) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 主キーで取得 | db.get | [check_operation:153](../../../packages/backend/src/app/core/credential_policy.py#L153) |
 | [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [invocation_asset:56](../../../packages/backend/src/app/apis/consumer/gateway.py#L56) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [effective:143](../../../packages/backend/src/app/core/credential_policy.py#L143) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:26](../../../packages/backend/src/app/core/catalog.py#L26) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [check_operation:90](../../../packages/backend/src/app/core/credential_policy.py#L90) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:34](../../../packages/backend/src/app/core/credential_policy.py#L34) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [minutes:80](../../../packages/backend/src/app/core/credential_policy.py#L80) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [actual_global_rule:17](../../../packages/backend/src/app/core/scoped_operation_compat.py#L17) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 検索 | select | [has_global_restrictions:31](../../../packages/backend/src/app/core/scoped_operation_compat.py#L31) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | C | レコードを追加 | db.add | [log_result:117](../../../packages/backend/src/app/apis/consumer/gateway.py#L117) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | C | レコードを追加 | db.add | [attribute:166](../../../packages/backend/src/app/core/workspace.py#L166) |
-| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [admit:124](../../../packages/backend/src/app/apis/organization/alerts.py#L124) |
+| [通知](../db/database.md#notices) | notices | C | レコードを追加 | db.add | [admit:196](../../../packages/backend/src/app/apis/organization/alerts.py#L196) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | R | 主キーで取得 | db.get | [scoped_individual:66](../../../packages/backend/src/app/core/credential_policy.py#L66) |
 | [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [executed_spec_release:67](../../../packages/backend/src/app/core/releases.py#L67) |
 | [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | R | 主キーで取得 | db.get | [reserve_upstream:13](../../../packages/backend/src/app/core/upstream_limits.py#L13) |
 | [上流への送信枠](../db/database.md#upstream_limits) | upstream_limits | R | 検索 | select | [reserve_upstream:37](../../../packages/backend/src/app/core/upstream_limits.py#L37) |
@@ -146,15 +151,23 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.config.settings`
 - `app.core.config.targets`
 - `app.core.credential_policy.check_operation`
+- `app.core.credential_policy.check_scoped_operation`
 - `app.core.credential_policy.clock`
 - `app.core.credential_policy.effective`
 - `app.core.credential_policy.individual`
 - `app.core.credential_policy.minutes`
+- `app.core.credential_policy.scoped_individual`
+- `app.core.credential_policy.stored_scope`
 - `app.core.credential_policy.unit_bounds`
 - `app.core.diagnostics.asset_object`
+- `app.core.offers.configured`
+- `app.core.offers.environment_lifetime`
 - `app.core.openapi.path_items`
 - `app.core.releases.executed_spec_release`
 - `app.core.releases.fingerprint`
+- `app.core.scoped_operation_compat.actual_global_rule`
+- `app.core.scoped_operation_compat.has_global_restrictions`
+- `app.core.scoped_operation_compat.marker_keys`
 - `app.core.spec_yaml.load_spec`
 - `app.core.upstream_limits.reserve_upstream`
 - `app.core.version_lifecycle.expired`

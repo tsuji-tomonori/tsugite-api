@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 
 
 @pytest.fixture
-def catalog_stack(tmp_path):
+def catalog_stack(tmp_path, monkeypatch):
+    monkeypatch.delenv("GITHUB_SHA", raising=False)
     return CatalogStack(
         App(outdir=str(tmp_path / "out")),
         "TsugiteApi",

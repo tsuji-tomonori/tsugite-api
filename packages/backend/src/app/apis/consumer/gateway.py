@@ -4,7 +4,7 @@ import re
 from typing import Annotated
 
 from app.apis.consumer.keys import invoker
-from app.apis.organization.alerts import admit
+from app.apis.organization.alerts import ObservedPeriodLimit, admit
 from app.authorization.invocation import authorize
 from app.core.auth import Actor
 from app.core.catalog import event, record
@@ -112,7 +112,7 @@ async def invoke(
     approval_basis: str | None = None
     approval_request_id: str | None = None
 
-    def log_result(status, **fields):
+    def log_result(status, *, period_rejection_ref=None, **fields):
         attribute(db, request.state.request_id, actor, member_project)
         db.add(
             AccessLog(
@@ -130,6 +130,7 @@ async def invoke(
                 spec_api_version=spec_version,
                 approval_basis=approval_basis,
                 approval_request_id=approval_request_id,
+                period_rejection_ref=period_rejection_ref,
                 **timer.finish("api", request.headers.get("x-tsugite-screen"), status, **fields),
             )
         )
@@ -158,7 +159,14 @@ async def invoke(
             "upstream_path_params": {k: "[redacted]" for k in parts},
             "upstream_query_params": {k: "[redacted]" for k in declared if k in request.query_params},
         }
-        check_operation(db, asset, actor, request.method + " " + request.state.operation, project)
+        check_operation(
+            db,
+            asset,
+            actor,
+            request.method + " " + request.state.operation,
+            project,
+            environment=environment,
+        )
         target_name = asset_object(asset, "targets").get(environment)
         binding = resolve_target(workspace_targets(db), target_name, asset.owner, environment)
         if not binding:
@@ -195,7 +203,12 @@ async def invoke(
                     raise HTTPException(409, "商品設定が変更されました")
                 effective = authorize(db, asset, project, environment, actor)
                 check_operation(
-                    db, asset, actor, request.method + " " + request.state.operation, project
+                    db,
+                    asset,
+                    actor,
+                    request.method + " " + request.state.operation,
+                    project,
+                    environment=environment,
                 )
                 admit(db, request, actor, asset, project, environment)
                 reserve_upstream(db, asset_id, environment)
@@ -245,7 +258,13 @@ async def invoke(
             str(exc.status_code),
         )
         if isinstance(exc, UsageLimitExceeded):
-            log_result(exc.status_code, limit_kind=exc.kind)
+            log_result(
+                exc.status_code,
+                limit_kind=exc.kind,
+                period_rejection_ref=(
+                    f"{exc.generation}:{exc.window}" if isinstance(exc, ObservedPeriodLimit) else None
+                ),
+            )
         else:
             log_result(exc.status_code, **(exc.fields if isinstance(exc, OperationalRepair) else {}))
         db.commit()

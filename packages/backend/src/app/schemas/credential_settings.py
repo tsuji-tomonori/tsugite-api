@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.schemas.base import Input
+from app.schemas.catalog.fields import Env
 
 LimitTarget = Literal[
     #: 組織
@@ -26,3 +27,7 @@ class Permission(Input):
     subject: str = Field(min_length=1, max_length=180)
     #: この利用者に許可するAPI操作
     operations: list[str] | None
+    #: 共有利用プロジェクトでの追加制限。未指定なら従来の商品全体設定
+    project: str | None = Field(default=None, min_length=1, max_length=64)
+    #: 追加制限を設定する提供環境
+    environment: Env | None = None

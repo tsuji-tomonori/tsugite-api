@@ -45,6 +45,10 @@
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：利用権のQuint再生で実モデルの環境指定なし認証情報を用い、従来の許可・拒否を同じ操作列で照合する。
+
+- 2026-12-23 規則変更なし：対象に停止・再開を適用する際、個別の値公開設定の追加で停止理由と役割ごとの対象が変わらないことを test_stop_reasons_follow_confirmed_transitions で照合する。
+
 - 2026-12-22 規則変更なし：共用の test_stop_scope_before_confirmation と test_limited_stop_reason を商品版の確認に追従させる。部署とプロジェクトの停止・再開の検証は変更しない。
 
 - 2026-12-22 AC-01・02 規則変更なし：test_leader_stops_and_resumes_selected_project で担当プロジェクトの停止と理由保管を画面内で確認する。test_stop_scope_before_confirmation と test_limited_stop_reason は確認の変更に追従し、部署と商品版の範囲を維持する。

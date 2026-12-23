@@ -45,6 +45,9 @@ def validation_request(path, operation):
         return path.format(**values), {"content": b"{", "headers": {"Content-Type": "application/json"}}
     for p in operation["parameters"]:
         schema = p["schema"]
+        alternatives = schema.get("anyOf", ())
+        if len(alternatives) == 2 and sum(branch.get("type") == "null" for branch in alternatives) == 1:
+            schema = next(branch for branch in alternatives if branch.get("type") != "null")
         if p["in"] == "query" and p.get("required"):
             return path.format(**values), {}
         if "maxLength" in schema:

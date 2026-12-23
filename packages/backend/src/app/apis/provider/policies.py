@@ -3,7 +3,7 @@
 import json
 
 from app.core.catalog import event, record
-from app.core.metadata import BUILTIN_FIELDS, metadata_fields
+from app.core.metadata import BUILTIN_FIELDS, metadata_fields, value_visibility
 from app.core.workspace import policy, units
 from app.dependencies import DB, User
 from app.schemas.errors import domain_errors
@@ -54,7 +54,11 @@ def configure(
         fields = metadata_fields(db)
         for key in set(data.metadata_values) - set(previous):
             kind = tree.get(key, {}).get("kind")
-            if kind not in fields or kind in BUILTIN_FIELDS or not fields[kind]["public_values"]:
+            if (
+                kind not in fields
+                or kind in BUILTIN_FIELDS
+                or not value_visibility(fields[kind], key)[0]
+            ):
                 raise HTTPException(422, "全利用者に公開しているメタデータの値を選択してください")
     if any(not t.strip() or len(t) > 120 for t in data.auto_titles):
         raise HTTPException(422, "役職名を確認してください")

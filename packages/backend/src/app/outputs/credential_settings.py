@@ -1,8 +1,19 @@
 """認証情報の発行条件と操作権限の応答型を定義する。"""
 
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from app.outputs.members import NamedMember
+from app.schemas.catalog.fields import Env
+
+
+#: 利用者別の操作を設定する共有利用先
+class OperationScope(TypedDict):
+    """同じ商品の承認済み共有利用先。"""
+
+    #: 利用権を承認されたプロジェクト
+    project: str
+    #: 利用権を承認された提供環境
+    environment: Env
 
 
 #: APIの利用者別操作権限
@@ -13,6 +24,8 @@ class OperationPolicy(TypedDict):
     members: list[NamedMember]
     #: 利用者ごとに許可されたAPI操作
     permissions: dict[str, list[str]]
+    #: 提供者だけが選べる共有利用先
+    shared_scopes: NotRequired[list[OperationScope]]
 
 
 #: 設定した有効期間上限と継承上限
@@ -33,6 +46,12 @@ class CredentialAsset(TypedDict):
     operations: list[str]
     #: トークンの有効期間上限（分）
     max_minutes: int
+    #: 本人用の認証情報に選べる承認済み環境
+    approved_environments: list[Env]
+    #: 共有の認証情報に選べる承認済み環境
+    shared_environments: list[Env]
+    #: 本人が承認済みの環境で選べる実効有効期間上限（分）
+    environment_max_minutes: dict[Env, int]
 
 
 #: 組織ごとのトークン有効期間上限

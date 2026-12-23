@@ -185,14 +185,16 @@ def delegated(db, actor, asset, grant):
     )
 
 
-def related_affiliations(tree, rows, leads, relations):
+def related_affiliations(tree, rows, leads, relations, value_relations=None):
     """担当するグループのメンバーが兼務している値を、設定された項目に限って返す。"""
-    if not relations:
+    value_relations = value_relations or {}
+    source_kinds = set(relations.values()) | set(value_relations.values())
+    if not source_kinds:
         return set()
     supervised_units = set()
     for unit_id, unit in tree.items():
         kind = unit["kind"]
-        if kind in relations.values():
+        if kind in source_kinds:
             managers = ancestry(tree, [unit_id]) & leads
             if any(tree[key]["kind"] == kind for key in managers):
                 supervised_units.add(unit_id)
@@ -201,12 +203,18 @@ def related_affiliations(tree, rows, leads, relations):
         unit_id = row["unit_id"]
         if unit_id in supervised_units:
             supervised[row["subject"]].add(tree[unit_id]["kind"])
-    return {
-        (row["subject"], row["unit_id"])
-        for row in rows
-        if row["unit_id"] in tree
-        and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]
-    }
+    related = set()
+    for row in rows:
+        unit_id = row["unit_id"]
+        if unit_id in value_relations:
+            if unit_id in tree and value_relations[unit_id] in supervised[row["subject"]]:
+                related.add((row["subject"], unit_id))
+        elif (
+            row["unit_id"] in tree
+            and relations.get(tree[row["unit_id"]]["kind"]) in supervised[row["subject"]]
+        ):
+            related.add((row["subject"], row["unit_id"]))
+    return related
 
 
 def resolve_target(bindings, name, owner, environment):

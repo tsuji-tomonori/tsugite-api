@@ -13,12 +13,13 @@ module invocation_logs {
     "status|INTEGER|required",
     "duration_ms|INTEGER|required",
     "diagnostics|TEXT|nullable",
+    "period_rejection_ref|VARCHAR(64)|nullable",
     "spec_release_number|INTEGER|nullable",
     "spec_api_version|TEXT|nullable",
     "approval_basis|VARCHAR(16)|nullable",
     "approval_request_id|VARCHAR(64)|nullable"
   ]
-  pure val secondaryIndexes = [["at"], ["actor", "at", "request_id"]]
+  pure val secondaryIndexes = [["at"], ["actor", "at", "request_id"], ["period_rejection_ref"]]
   pure val primaryKey = ["request_id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R")
@@ -26,6 +27,7 @@ module invocation_logs {
   pure val additions: List[(int, str)] = [
     (4, "key_id"),
     (8, "diagnostics"),
+    (29, "period_rejection_ref"),
     (23, "spec_release_number"),
     (24, "spec_api_version"),
     (23, "approval_basis"),

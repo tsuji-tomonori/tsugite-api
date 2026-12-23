@@ -296,7 +296,9 @@ def test_manage_issued_credential(
     monkeypatch.setattr(page, "btn", buttons)
     dom = render(page.keys_view)[1]
     new_value = result.get("access_token") or result["client_secret"]
-    assert new_value in dom.toxml()
+    assert new_value not in dom.toxml(), "[credential-receipt-hidden]"
+    buttons.click("秘密の値を表示")
+    assert new_value in render(page.keys_view)[1].toxml()
 
     copy = AsyncMock()
     monkeypatch.setattr(
@@ -776,3 +778,170 @@ def test_key_directory_restores_only_the_current_users_filter(portal_module: Mod
     assert visible_key_names() == ["棚卸-bearer", "棚卸-app"]
     ui.ctx["credential_project_filter"] = ("operator", "missing")
     assert visible_key_names() == ["棚卸-bearer", "棚卸-app"]
+
+
+def test_credential_form_checks_environment_selection(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """表示した承認済みの環境を送信し、空または現在の所有条件で認められない環境は送信しない。"""
+    views = portal_module("components.credential_views")
+    access = portal_module("apis.access")
+    controls = portal_module("components.controls")
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx.update(me={**member(), "scoped_write_available": True}, keys=[])
+    data = options(manager=True, limit=30)
+    asset = data["assets"][0]
+    asset.update(
+        approved_environments=["sandbox", "production"],
+        shared_environments=["sandbox"],
+        environment_max_minutes={"sandbox": 30, "production": 30},
+    )
+    deploy = AsyncMock(return_value={"environments": {asset["id"]: "production"}})
+    monkeypatch.setattr(access, "issue", deploy)
+    inputs = {
+        "credential-project": "stock",
+        "cred-name": "棚卸し",
+        "cred-mode": "app",
+        "cred-kind": "personal",
+        "cred-scope": "environment",
+        "cred-env-personal-0": "",
+        "cred-env-shared-0": "production",
+        "cred-actions-0": "all",
+        "cred-user-scope": "all",
+        "cred-ttl": "30",
+        "cred-refresh": "20",
+    }
+    monkeypatch.setattr(views, "val", inputs.__getitem__)
+    monkeypatch.setattr(views, "checked", {"cred-api-0"}.__contains__)
+    buttons = Buttons(controls)
+    render(views.render_form, ui.ctx, "stock", data, controls.field, buttons, AsyncMock())
+    with pytest.raises(ValueError, match="承認済み環境"):
+        buttons.click("APIキーを発行")
+    inputs["cred-kind"] = "shared"
+    with pytest.raises(ValueError, match="承認済み環境"):
+        buttons.click("APIキーを発行")
+    deploy.assert_not_awaited()
+    inputs.update({"cred-kind": "personal", "cred-env-personal-0": "production"})
+    buttons.click("APIキーを発行")
+    deploy.assert_awaited_once()
+    assert deploy.await_args is not None
+    assert deploy.await_args.args[0]["environments"] == {asset["id"]: "production"}
+
+
+def test_credential_receipt_separates_safe_expiry_metadata_from_secret(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """発行結果は期間と環境・操作を表示し、秘密だけを明示操作までDOMに含めない。"""
+    views = portal_module("components.credential_views")
+    controls = portal_module("components.controls")
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx.update(me=member(), keys=[], key_assets=[{"id": "inventory", "name": "在庫照会"}])
+    monkeypatch.setattr(views, "local_time", str)
+    views.remember(
+        ui.ctx,
+        {
+            "ttl_minutes": 20,
+            "refresh_minutes": 10,
+            "expires_in": 1200,
+            "refresh_after": 600,
+            "expires_at": 1700001200,
+            "refresh_at": 1700000600,
+            "access_token": "only-a-local-test-value",
+            "api_ids": ["inventory"],
+            "environments": {"inventory": "production"},
+            "operations": {"inventory": ["GET /items"]},
+        },
+        "bearer",
+    )
+    buttons = Buttons(controls)
+
+    def shown() -> str:
+        return str(
+            render(views.credentials_view, ui.ctx, buttons, AsyncMock(), [("stock", "在庫管理")])[
+                1
+            ].toxml()
+        )
+
+    original = shown()
+    for label in ("許可した環境　本番", "GET /items", "更新できる最初の時刻", "設定した有効期間"):
+        assert label in original
+    assert "only-a-local-test-value" not in original
+    buttons.click("秘密の値を表示")
+    assert "only-a-local-test-value" in shown()
+    buttons.click("秘密の表示を閉じる")
+    assert "only-a-local-test-value" not in shown()
+
+
+def test_scoped_issue_uses_current_environment_limit(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """選択し直した環境の上限だけを適用し、旧応答から上限を推定しない。"""
+    views = portal_module("components.credential_views")
+    access = portal_module("apis.access")
+    controls = portal_module("components.controls")
+    submitted = AsyncMock(return_value={})
+    monkeypatch.setattr(access, "issue", submitted)
+    inputs = {
+        "cred-name": "有効期限確認",
+        "credential-project": "finance",
+        "cred-mode": "bearer",
+        "cred-kind": "personal",
+        "cred-scope": "environment",
+        "cred-actions-0": "all",
+        "cred-env-personal-0": "production",
+        "cred-ttl": "7",
+        "cred-refresh": "1",
+    }
+    monkeypatch.setattr(views, "val", inputs.__getitem__)
+    monkeypatch.setattr(views, "checked", {"cred-api-0"}.__contains__)
+    buttons = Buttons(controls)
+    data = options(manager=True, limit=20)
+    asset = data["assets"][0]
+    asset.update(approved_environments=["production", "sandbox"], shared_environments=["sandbox"])
+    me = {"subject": "u-1", "personal_project": "person-1", "scoped_write_available": False}
+    render(
+        views.render_form,
+        {"me": me},
+        "finance",
+        data,
+        controls.field,
+        buttons,
+        AsyncMock(),
+    )
+
+    with pytest.raises(views.client.InputError, match="互換版の確認後"):
+        buttons.click("APIキーを発行")
+    submitted.assert_not_awaited()
+    me["scoped_write_available"] = True
+    with pytest.raises(views.client.InputError, match="発行条件を再取得"):
+        buttons.click("APIキーを発行")
+    asset["environment_max_minutes"] = {"production": 5, "sandbox": 8}
+    with pytest.raises(views.client.InputError, match="1～5分"):
+        buttons.click("APIキーを発行")
+    inputs["cred-env-personal-0"] = "sandbox"
+    inputs["cred-kind"] = "shared"
+    inputs["cred-env-shared-0"] = "production"
+    with pytest.raises(views.client.InputError, match="承認済み環境を選んで"):
+        buttons.click("APIキーを発行")
+    submitted.assert_not_awaited()
+    inputs["cred-env-shared-0"] = "sandbox"
+    buttons.click("APIキーを発行")
+    submitted.assert_awaited_once()
+    assert submitted.await_args is not None
+    assert submitted.await_args.args[0]["ttl_minutes"] == 7
+    assert submitted.await_args.args[0]["environments"] == {"stock": "sandbox"}
+
+
+def test_unselected_environment_hides_credential_timeline(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """対象環境が未選択のとき、以前の上限に基づく時間軸を表示しない。"""
+    views = portal_module("components.credential_views")
+    nodes = {
+        "cred-timeline-steps": SimpleNamespace(hidden=False),
+        "cred-timeline-hint": SimpleNamespace(textContent="最長60分"),
+    }
+    monkeypatch.setattr(views, "document", SimpleNamespace(getElementById=nodes.__getitem__))
+    views.update_timeline(None)
+    assert nodes["cred-timeline-steps"].hidden
+    assert "承認済みの環境を選ぶ" in nodes["cred-timeline-hint"].textContent

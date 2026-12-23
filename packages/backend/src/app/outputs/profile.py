@@ -23,10 +23,14 @@ class MetadataField(TypedDict):
     public_values: bool
     #: 兼務するメンバーを通じて値を閲覧できるリーダーの所属項目
     leader_field: str
+    #: 管理者だけが参照できる個別値の公開範囲
+    value_scopes: NotRequired[dict[str, str]]
 
 
 #: ログイン利用者の所属と権限
 class Profile(TypedDict):
+    #: 対象範囲を指定する新しい設定を書き込めるか
+    scoped_write_available: NotRequired[bool]
     #: 閲覧できる画面ルート
     allowed_screens: list[str]
     #: 商品利用状況の閲覧権限

@@ -13,6 +13,7 @@ from app.core import credential_policy as policy
 from app.core.access_token import encode, machine_actor, may_use
 from app.core.auth import check_member, identify_session
 from app.core.browser_session import require_binding
+from app.core.scoped_release import require_scoped_write_release
 from app.core.workspace import populate, private_project, stopped, units
 from app.dependencies import DB, User
 from app.outputs.errors import ErrorDetail
@@ -44,6 +45,19 @@ def unavailable():
     return HTTPException(401, "認証情報が無効です")
 
 
+def scoped_lifetime_cap(db, project, departments, assets, environments):
+    """環境指定のある認証情報だけに、各商品が選んだ環境の最短上限を適用する。"""
+    if environments is None:
+        return policy.effective(db, project, departments, assets)
+    by_environment = {}
+    for asset_id, environment in environments.items():
+        by_environment.setdefault(environment, []).append(asset_id)
+    return min(
+        policy.effective(db, project, departments, selected, environment=environment)
+        for environment, selected in by_environment.items()
+    )
+
+
 def mint(db, key, actor, session_channel):
     if not may_use(key, actor) or stopped(db, actor, key.project):
         raise HTTPException(403, "この認証情報を利用できません")
@@ -54,8 +68,10 @@ def mint(db, key, actor, session_channel):
     ):
         raise HTTPException(403, "システム認証の管理権限が必要です")
     conf = json.loads(key.config)
-    scopes = json.loads(key.scopes) or policy.approved_assets(db, key.project, actor.subject)
-    limit = min(conf["ttl_minutes"], policy.effective(db, key.project, actor.departments, scopes)) * 60
+    selected, environments = policy.stored_scope(key)
+    scopes = selected or policy.approved_assets(db, key.project, actor.subject)
+    cap = scoped_lifetime_cap(db, key.project, actor.departments, scopes, environments)
+    limit = min(conf["ttl_minutes"], cap) * 60
     now = policy.clock()
     end = min(now + limit, actor.expires or now + limit)
     if end <= now:
@@ -112,7 +128,7 @@ def mint(db, key, actor, session_channel):
 @router.post(
     "/credentials",
     status_code=201,
-    responses={**domain_errors(403), 201: {"model": IssuedBearer | IssuedClient}},
+    responses={**domain_errors(403, 503), 201: {"model": IssuedBearer | IssuedClient}},
 )
 def issue(data: Issue, actor: User, db: DB, request: Request, response: Response):
     response.headers["Cache-Control"] = "no-store"
@@ -142,16 +158,22 @@ def issue(data: Issue, actor: User, db: DB, request: Request, response: Response
     for aid, ops in data.operations.items():
         if not set(ops) <= set(policy.operations(rows[aid])):
             raise HTTPException(422, "OpenAPIで定義された操作を選んでください")
-    cap = policy.effective(
+    scoped = policy.selected_environments(db, data, actor, rows)
+    if scoped is not None:
+        require_scoped_write_release()
+    cap = scoped_lifetime_cap(
         db,
         data.project,
         actor.departments,
         selected or policy.approved_assets(db, data.project, actor.subject),
+        scoped,
     )
     if data.ttl_minutes > cap:
         raise HTTPException(422, f"有効期間の上限は {cap} 分です")
     conf = data.model_dump(include={"ttl_minutes", "refresh_minutes", "operations", "users"})
     conf["refresh_minutes"] = refresh
+    if scoped is not None:
+        conf["environments"] = scoped
     key = PortalKey(
         id=new_id(),
         project=data.project,
@@ -161,7 +183,7 @@ def issue(data: Issue, actor: User, db: DB, request: Request, response: Response
         mode=data.mode,
         config=json.dumps(conf),
         created=policy.clock(),
-        scopes=json.dumps(sorted(selected)),
+        scopes=json.dumps([policy.ENVIRONMENT_SCOPE_V1] if scoped is not None else sorted(selected)),
         digest="",
     )
     secret = secret_for(key) if data.mode != "bearer" else None

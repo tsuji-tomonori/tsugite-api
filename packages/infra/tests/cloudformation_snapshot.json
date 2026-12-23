@@ -18,6 +18,86 @@
         ]
       }
     },
+    "LambdaLiveVersions": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "{\"migration\":\"",
+            {
+              "Fn::GetAtt": [
+                "DatabaseMigrationCurrentVersionDDA7F3242cbd03f01c0326fe063e795ce18ec953",
+                "Version"
+              ]
+            },
+            "\",\"backend\":\"",
+            {
+              "Fn::GetAtt": [
+                "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695",
+                "Version"
+              ]
+            },
+            "\",\"api-auth\":\"",
+            {
+              "Fn::GetAtt": [
+                "RuntimeAccessCurrentVersionBE034E2A7716f53167b0f63afef71ded05a505e2",
+                "Version"
+              ]
+            },
+            "\",\"chat-worker\":\"",
+            {
+              "Fn::GetAtt": [
+                "ChatWorkerCurrentVersionCFF833B258b3147ac63861c73605c7a2b4520855",
+                "Version"
+              ]
+            },
+            "\",\"decision\":\"",
+            {
+              "Fn::GetAtt": [
+                "ChatDecisionCurrentVersion07AF862F99f70d9f8a6945cc3bb6c5f422835a0f",
+                "Version"
+              ]
+            },
+            "\",\"tool\":\"",
+            {
+              "Fn::GetAtt": [
+                "ChatToolCurrentVersion497223037ed18ec59f52e0527246554a11b108c3",
+                "Version"
+              ]
+            },
+            "\",\"generate\":\"",
+            {
+              "Fn::GetAtt": [
+                "ChatGenerateCurrentVersion56C6F4D9cd075207fabd329f157df45013df0ad5",
+                "Version"
+              ]
+            },
+            "\",\"sample-sandbox\":\"",
+            {
+              "Fn::GetAtt": [
+                "BindingsSampleCurrentVersionE902B04628477130842517be3b7c76c7f15e82ac",
+                "Version"
+              ]
+            },
+            "\",\"sample-staging\":\"",
+            {
+              "Fn::GetAtt": [
+                "BindingsStagingSampleCurrentVersion943F835Fd4b7244a27be24ab071437c4c2e472a2",
+                "Version"
+              ]
+            },
+            "\",\"sample-production\":\"",
+            {
+              "Fn::GetAtt": [
+                "BindingsProductionSampleCurrentVersionA910A07C4a8dfee3d00a08eb9e9d628c5f5407f7",
+                "Version"
+              ]
+            },
+            "\"}"
+          ]
+        ]
+      }
+    },
     "LambdaReleases": {
       "Value": {
         "Fn::Join": [
@@ -162,6 +242,15 @@
           "ApiEndpoint"
         ]
       }
+    },
+    "ScopeCompatibilityProtocol": {
+      "Value": "scoped-write-v1"
+    },
+    "ScopeCompatibilitySource": {
+      "Value": "local"
+    },
+    "ScopedWriteActivationFloors": {
+      "Value": "{}"
     },
     "TokenEndpoint": {
       "Value": {

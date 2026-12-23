@@ -6,7 +6,7 @@ PUT `/api/apis/{key}/operation-policy`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `set_operations_api_apis__key__operation_policy_put` · [set_operations:93](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L93)
+共通 · `set_operations_api_apis__key__operation_policy_put` · [set_operations:153](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L153)
 
 ## 入力
 
@@ -30,6 +30,8 @@ PUT `/api/apis/{key}/operation-policy`
 | --- | --- | --- | --- |
 | 対象利用者の識別子 | subject | 必須 | 文字列、最小文字数 `1`、最大文字数 `180` |
 | この利用者に許可するAPI操作 | operations | 必須 | 配列 / 文字列 または 空値 |
+| 共有利用プロジェクトでの追加制限。未指定なら従来の商品全体設定 | project | 任意 | 文字列、最小文字数 `1`、最大文字数 `64` または 空値 |
+| 追加制限を設定する提供環境 | environment | 任意 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） または 空値 |
 
 ## レスポンス
 
@@ -38,6 +40,7 @@ PUT `/api/apis/{key}/operation-policy`
 | 200 | 正常に処理できました | application/json | [利用者に許可するAPI操作（Permission）](../db/schemas.md#permission) |
 | 403 | Forbidden | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 500 | サーバー内部のエラー | application/json | [サーバー内部のエラー（InternalServerError）](../db/schemas.md#internalservererror) |
+| 503 | Service Unavailable | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 422 | 入力内容が条件を満たしていません | application/json | [リクエスト入力エラー（HTTPValidationError）](../db/schemas.md#httpvalidationerror) または [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 | 401 | 利用者認証が必要です | application/json | [HTTPエラーの内容（ErrorDetail）](../db/schemas.md#errordetail) |
 
@@ -47,6 +50,8 @@ PUT `/api/apis/{key}/operation-policy`
 | --- | --- | --- | --- |
 | 対象利用者の識別子 | subject | 必須 | 文字列、最小文字数 `1`、最大文字数 `180` |
 | この利用者に許可するAPI操作 | operations | 必須 | 配列 / 文字列 または 空値 |
+| 共有利用プロジェクトでの追加制限。未指定なら従来の商品全体設定 | project | 任意 | 文字列、最小文字数 `1`、最大文字数 `64` または 空値 |
+| 追加制限を設定する提供環境 | environment | 任意 | 文字列、指定値 検証環境（`sandbox`）、準本番環境（`staging`）、本番環境（`production`） または 空値 |
 
 ### 403 application/json の項目
 
@@ -59,6 +64,12 @@ PUT `/api/apis/{key}/operation-policy`
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 問い合わせ用のエラー分類 | error_code | 必須 | 文字列、指定値 問い合わせ用のエラー分類（`INTERNAL_ERROR`） |
+| 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
+
+### 503 application/json の項目
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
 | 利用者に表示するエラー内容 | detail | 必須 | 文字列 |
 
 ### 422 application/json の項目
@@ -89,34 +100,50 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [subscribers:56](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L56) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [scoped_members:70](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L70) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [subscribers:62](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L62) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:72](../../../packages/backend/src/app/apis/organization/directory.py#L72) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [set_operations:111](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L111) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [set_operations:106](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L106) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | 利用を許可するAPI操作（JSON）を設定 | ops に代入 | [set_operations:112](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L112) |
+| [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:48](../../../packages/backend/src/app/apis/organization/directory.py#L48) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [set_operations:207](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L207) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [update_legacy_guard:62](../../../packages/backend/src/app/core/scoped_operation_compat.py#L62) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [update_legacy_guard:67](../../../packages/backend/src/app/core/scoped_operation_compat.py#L67) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | C | レコードを追加 | db.add | [update_legacy_guard:74](../../../packages/backend/src/app/core/scoped_operation_compat.py#L74) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | D | レコードを削除 | db.delete | [update_legacy_guard:76](../../../packages/backend/src/app/core/scoped_operation_compat.py#L76) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [actual_global_rule:17](../../../packages/backend/src/app/core/scoped_operation_compat.py#L17) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [update_legacy_guard:46](../../../packages/backend/src/app/core/scoped_operation_compat.py#L46) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [update_legacy_guard:47](../../../packages/backend/src/app/core/scoped_operation_compat.py#L47) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | 利用を許可するAPI操作（JSON）を設定 | ops に代入 | [set_operations:208](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L208) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | 利用を許可するAPI操作（JSON）を設定 | ops に代入 | [update_legacy_guard:70](../../../packages/backend/src/app/core/scoped_operation_compat.py#L70) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | U | 利用を許可するAPI操作（JSON）を設定 | ops に代入 | [update_legacy_guard:75](../../../packages/backend/src/app/core/scoped_operation_compat.py#L75) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
 | [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
-| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:58](../../../packages/backend/src/app/apis/organization/directory.py#L58) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [excluded_directory_members:56](../../../packages/backend/src/app/core/member_profiles.py#L56) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | C | レコードを追加 | db.add | [set_operations:187](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L187) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | D | レコードを削除 | db.delete | [set_operations:178](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L178) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | R | 主キーで取得 | db.get | [set_operations:175](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L175) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | R | 検索 | select | [update_legacy_guard:50](../../../packages/backend/src/app/core/scoped_operation_compat.py#L50) |
+| [共有利用先に限定した本人の操作制限](../db/database.md#scoped_operation_rules) | scoped_operation_rules | U | 許可する操作のJSON配列を設定 | ops に代入 | [set_operations:188](../../../packages/backend/src/app/apis/consumer/credential_settings.py#L188) |
 
 ### AWSサービス
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:304](../../../packages/backend/src/app/apis/organization/directory.py#L304) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [federated_members:323](../../../packages/backend/src/app/apis/organization/directory.py#L323) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
 
 - `app.apis.consumer.credential_settings.members_for`
+- `app.apis.consumer.credential_settings.owner`
+- `app.apis.consumer.credential_settings.scoped_members`
 - `app.apis.consumer.credential_settings.set_operations`
 - `app.apis.consumer.credential_settings.subscribers`
 - `app.apis.organization.directory.audit`
@@ -142,6 +169,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.browser_session.binding`
 - `app.core.browser_session.require_binding`
 - `app.core.catalog.record`
+- `app.core.catalog.right_id`
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
@@ -150,6 +178,11 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.member_profiles.directory_profiles`
 - `app.core.member_profiles.excluded_directory_members`
 - `app.core.openapi.path_items`
+- `app.core.scoped_operation_compat.actual_global_rule`
+- `app.core.scoped_operation_compat.marker_keys`
+- `app.core.scoped_operation_compat.update_legacy_guard`
+- `app.core.scoped_release.require_scoped_write_release`
+- `app.core.scoped_release.scoped_write_available`
 - `app.core.spec_yaml.load_spec`
 - `app.core.workspace.ancestry`
 - `app.core.workspace.configured_projects`

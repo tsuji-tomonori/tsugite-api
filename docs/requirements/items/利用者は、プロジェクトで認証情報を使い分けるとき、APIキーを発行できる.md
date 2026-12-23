@@ -27,8 +27,24 @@
 
 > 実装検証 test_filter_credentials_by_project test_filter_credentials_by_project_desktop_light test_filter_credentials_by_project_mobile_light test_filter_credentials_by_project_desktop_dark test_key_directory_restores_only_the_current_users_filter — 表示のみ：選択したプロジェクトと件数を2幅・2テーマで確認する。既知の取得済み一覧に対する絞り込みと解除だけで通信しないことと、再描画時に別人の選択を適用しないことを確認する。
 
+<!-- AC-04 -->
+環境を明示して認証情報を発行するときは、選んだ商品ごとに承認済みの環境を一つ指定する。本人用は本人または共有の利用権、プロジェクト共有は共有の利用権を使う。環境を明示した認証情報は同じ商品の別環境で使えない。ゲートウェイと転送直前で同じ制約を確認する。環境を指定しない既存の認証情報は従来の利用範囲を保つ。旧版が環境指定を判定できない場合、その認証情報ではどの商品も利用できない。発行前は選んだ承認済み環境の実効上限の最小値を表示し、対象を切り替えた際は再計算する。環境や上限が不明の場合は値を推定せず、その選択では発行しない。新形式の発行は互換版の段階配備を確認できるまでは書き込まない。発行と更新では最新の上限で判定する。発行結果は指定した環境・操作と有効期間を表示し、秘密値は利用者が選ぶまで表示しない。
+
+> Quint credentialenvironments.environmentScopeTest — 両環境に承認済みの同じ商品で、旧来の認証情報は両方、明示指定の認証情報は指定した環境だけを許可する。
+> 実装検証 test_issued_credential_only_calls_chosen_environment test_environment_scoped_credentials_mint_with_shortest_selected_limit test_scoped_issue_uses_current_environment_limit test_selected_environment_updates_credential_limit test_personal_app_demo_scope_before_issue test_leader_prepares_approved_system_credential_without_issuing test_manage_issued_credential — 本人Bearer、アプリ認証とリーダーのシステム認証で対象環境のみを許可し、既存の環境指定なしの認証情報は以前と同じ二環境を使えることを確認する。選択環境の実効上限は対象変更で再計算し、発行と更新が同じ最新上限に従うことを確認する。発行画面と結果は秘密を表示しない状態で照合する。
+
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_leader_prepares_approved_system_credential_without_issuing` / `scoped-system-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_personal_app_demo_scope_before_issue` / `scoped-bearer-before-issue.png` / `scoped-bearer-receipt.png` / `scoped-app-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/backend/tests/test_quint_credential_environments.py::test_replay_credential_environment_scope`
+- 受入テスト `packages/backend/tests/test_credential_lifecycle.py::test_issued_credential_only_calls_chosen_environment`　必須条件 `bearer` `app` `system`
+- 公開操作 `portal/list_keys_api_keys_get` → `packages/backend/tests/test_credential_lifecycle.py::test_issued_credential_only_calls_chosen_environment`
+- 受入テスト `packages/backend/tests/test_credential_lifecycle.py::test_environment_scoped_credentials_mint_with_shortest_selected_limit`
+- 受入テスト `packages/backend/tests/test_credential_lifecycle.py::test_scoped_credential_release_does_not_block_legacy_issue`
+- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_scoped_issue_uses_current_environment_limit`
+- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_manage_issued_credential`
+- 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_selected_environment_updates_credential_limit` / `credential-selected-environment-limit.png`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_key_directory_explains_each_method`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_revoke_selected_key`
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png` / `issued-app-mobile.png`
@@ -49,6 +65,10 @@
 本人への承認を共有キーでプロジェクト全体に広げる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：利用権のQuint再生で実モデルの環境指定なし認証情報を用い、従来の許可・拒否を同じ操作列で照合する。
+
+- 2026-12-23 AC-04：環境を明示した認証情報で同じ商品の別環境を拒否する。環境指定なしの認証情報、利用権による制約、秘密値の保管方法は変えない。判定が異なる版の混在時も、旧版が新形式の利用を拒否する。本人の承認済み環境だけに実効上限を提示し、発行・更新を同じ対象の最小値で制限する。
 
 - 2026-12-21 規則変更なし：既存受入テスト test_workspace_key_console は停止の確定時に理由を入力し、これまでの検証対象と代表画像を維持する。
 

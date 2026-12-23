@@ -7,6 +7,7 @@ from typing import Any
 from apis import client
 from apis import organization as organization_api
 from content.input_rules import input_rule
+from js import document
 from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
@@ -54,6 +55,68 @@ def field_list() -> None:
 
     if data["admin"] and "product_tags" in data:
         asset_tag_editor(data["product_tags"])
+
+
+def value_scope_editor(item: dict[str, Any], data: dict[str, Any]) -> None:
+    """任意属性の選んだ値だけの公開条件を編集する。"""
+    units = {u["id"]: u["name"] for u in data["units"] if u["kind"] == item["key"]}
+    if not units:
+        return
+    overrides = item.get("value_scopes", {})
+    initial = next(iter(units))
+    can_edit = (ctx.get("me") or {}).get("scoped_write_available") is True
+
+    def select_value(event: Any) -> None:
+        document.getElementById("metadata-value-scope").value = overrides.get(
+            str(event.target.value), "inherit"
+        )
+
+    async def save_scope() -> None:
+        if not can_edit:
+            raise client.InputError("個別の公開条件は互換版の確認後に変更できます")
+        selected = value("metadata-value-id")
+        if selected not in units:
+            raise client.InputError("設定する属性値を確認してください")
+        await organization_api.save_field(
+            item["key"],
+            {"label": item["label"], "value_id": selected, "value_scope": value("metadata-value-scope")},
+        )
+        await go("metadata")
+        ctx["message"] = "選択した属性値の公開条件を保存しました"
+
+    with t.section(classes="box", aria_label="属性値ごとの公開条件"):
+        t.h2("属性値ごとの公開条件")
+        t.p("選択した値の名称の公開条件だけを変更します。")
+        field(
+            "対象の値",
+            "metadata-value-id",
+            options=list(units.items()),
+            text=initial,
+            on_change=select_value,
+        )
+        field(
+            "選んだ値の名称を見られる人",
+            "metadata-value-scope",
+            options=[
+                ("inherit", "項目の設定を使用"),
+                ("assigned", "所属者・管理者"),
+                ("all", "全利用者"),
+                *[
+                    ("leader:" + f["key"], "所属者・管理者・所属者の" + f["label"] + "のリーダー")
+                    for f in data["metadata_fields"]
+                ],
+            ],
+            text=overrides.get(initial, "inherit"),
+            disabled=not can_edit,
+        )
+        t.p(
+            "名簿は管理権限のある人と本人に限定されます。リーダー指定時は担当するメンバーの所属だけを表示します。"
+        )
+        t.p("名称の公開によって、他の人の名簿、管理権限やAPIの利用権が開放されることはありません。")
+        if can_edit:
+            btn("選んだ値の公開条件を保存", save_scope, intent="execute")
+        else:
+            t.small("個別の公開条件は互換版の確認後に変更できます。保存済みの条件は適用されます。")
 
 
 def asset_tag_editor(dictionary: dict[str, Any]) -> None:
@@ -176,3 +239,5 @@ def field_editor() -> None:
         with t.div(classes="btn-grouping"):
             btn("保存", save, intent="execute")
             link("キャンセル", "metadata", button=True)
+    if editing and not item.get("builtin"):
+        value_scope_editor(item, data)

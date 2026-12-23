@@ -7,6 +7,7 @@ from typing import cast
 from aws_cdk import CfnOutput, CfnParameter, RemovalPolicy
 from aws_cdk import aws_lambda as fn
 
+from . import scope_compatibility
 from .functions import ROOT
 
 
@@ -26,7 +27,9 @@ def record_releases(stack):
         or any(type(value) is not int or value < 1 for value in pin.values())
     ):
         raise ValueError("切り戻しには移行用以外の1関数と正の公開番号を指定してください")
-    records = {}
+    floors = scope_compatibility.read_registry(ROOT)
+    scope_compatibility.check_pins(pin, floors)
+    records, live = {}, {}
     for label, alias in aliases.items():
         version = alias.version
         resource = cast(fn.CfnVersion, version.node.default_child)
@@ -39,4 +42,9 @@ def record_releases(stack):
         if label in pin:
             cast(fn.CfnAlias, alias.node.default_child).function_version = str(pin[label])
         records[label] = {"commit": commit.value_as_string, "version": version.version}
+        live[label] = str(pin[label]) if label in pin else version.version
+    CfnOutput(stack, "LambdaLiveVersions", value=stack.to_json_string(live))
+    CfnOutput(stack, "ScopedWriteActivationFloors", value=stack.to_json_string(floors))
+    CfnOutput(stack, "ScopeCompatibilityProtocol", value=scope_compatibility.SOURCE_PROTOCOL)
+    CfnOutput(stack, "ScopeCompatibilitySource", value=os.environ.get("GITHUB_SHA", "local"))
     CfnOutput(stack, "LambdaReleases", value=stack.to_json_string(records))

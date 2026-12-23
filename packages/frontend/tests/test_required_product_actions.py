@@ -368,11 +368,15 @@ def test_provider_custom_approval_order_and_questions(
             "offer-production-instructions": "本番は事前確認",
             "offer-production-terms": "倉庫内のみ",
             "offer-production-route": "custom",
+            "offer-production-token-lifetime": "30",
+            "offer-production-auto-department": "warehouse",
         }
     )
     offer = component.read_offer("production", inputs.__getitem__)
     assert offer == {
         "instructions": "本番は事前確認",
+        "token_lifetime_minutes": 30,
+        "auto_department": "warehouse",
         "terms": "倉庫内のみ",
         "route": "custom",
         "steps": ["department", "provider"],

@@ -284,3 +284,42 @@ def test_product_tag_dictionary_editor(portal_module: Module, monkeypatch: pytes
     saved.assert_awaited_once_with(
         {"revision": 2, "definitions": {"在庫": "棚卸"}, "allow_custom": False}
     )
+
+
+def test_save_individual_attribute_value_scope(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """対象の値だけを送信し、旧項目の公開設定を一緒に変更しない。"""
+    tree = metadata_directory(admin=True)
+    field = next(row for row in tree["metadata_fields"] if row["key"] == "employment")
+    field["value_scopes"] = {"staff": "assigned"}
+    screen = enter(portal_module, monkeypatch, "metadata/edit/employment", tree)
+    portal_module("runtime.portal_ui").ctx["me"]["scoped_write_available"] = True
+    view = portal_module("components.metadata")
+    api = portal_module("apis.organization")
+    buttons = Buttons(portal_module("components.controls"))
+    monkeypatch.setattr(view, "btn", buttons)
+    saved = AsyncMock()
+    monkeypatch.setattr(api, "save_field", saved)
+    monkeypatch.setattr(view, "go", AsyncMock())
+    dom = render(screen.view)[1]
+    assert "属性値ごとの公開条件" in content(dom)
+    assert "APIの利用権が開放されることはありません" in content(dom)
+    values = {select.getAttribute("id"): select for select in dom.getElementsByTagName("select")}
+    assert {
+        option.getAttribute("value")
+        for option in values["metadata-value-id"].getElementsByTagName("option")
+    } == {"staff", "contract", "special"}
+    initial_scope = [
+        option.getAttribute("value")
+        for option in values["metadata-value-scope"].getElementsByTagName("option")
+        if option.hasAttribute("selected")
+    ]
+    assert initial_scope == ["assigned"]
+    inputs = {"metadata-value-id": "contract", "metadata-value-scope": "all"}
+    monkeypatch.setattr(view, "value", inputs.__getitem__)
+    buttons.click("選んだ値の公開条件を保存")
+    saved.assert_awaited_once_with(
+        "employment", {"label": "雇用区分", "value_id": "contract", "value_scope": "all"}
+    )
+    assert field["value_scopes"] == {"staff": "assigned"} and field["public_values"]

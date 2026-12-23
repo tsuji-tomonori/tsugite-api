@@ -142,3 +142,70 @@ def test_admin_assigns_exact_attribute_member(
     assert any(row["id"] == value_key for row in workspace(target_token)["units"])
     assert not any(row["id"] == value_key for row in workspace(other_token)["units"])
     assert calls == [("PUT", value_endpoint), ("PUT", membership)]
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_admin_sets_one_attribute_value_visibility(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """選んだ属性値の名称だけを非公開にし、別値・名簿・利用権を区別する。"""
+    api, page, capture = portal_session
+    admin, consumer, provider = (headers(api, role) for role in ("admin", "consumer", "provider"))
+    base, field_key = "/api/workspace", "ch17-area"
+    endpoint = base + "/metadata/" + field_key
+    api.put(
+        endpoint, headers=admin, json={"label": "担当領域", "public_values": True}
+    ).raise_for_status()
+    for key, name in (("ch17-warehouse", "倉庫運用"), ("ch17-delivery", "配送運用")):
+        api.put(
+            base + "/units/" + key, headers=admin, json={"name": name, "kind": field_key}
+        ).raise_for_status()
+    api.put(
+        base + "/memberships",
+        headers=admin,
+        json={"subject": "provider", "unit_id": "ch17-warehouse"},
+    ).raise_for_status()
+    before = api.get("/api/me", headers=provider).raise_for_status().json()
+    page.set_viewport_size({"width": width, "height": 900})
+    open_portal(api, page, "管理者")
+    page.get_by_label("表示モード").select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "属性一覧")
+    row = page.get_by_role("row").filter(has_text="担当領域")
+    row.get_by_role("link", name="設定を編集").click()
+    panel = page.get_by_role("region", name="属性値ごとの公開条件")
+    panel.get_by_label("対象の値").select_option("ch17-warehouse")
+    scope = panel.get_by_label("選んだ値の名称を見られる人")
+    scope.select_option("assigned")
+    expect(panel.get_by_label("対象の値")).to_have_value("ch17-warehouse")
+    expect(panel.get_by_text("名簿は管理権限", exact=False)).to_be_visible()
+    expect(panel.get_by_text("名称の公開によって", exact=False)).to_be_visible()
+    if width == 390:
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    capture_scene(request.node, page, 451, 18, "admin", panel)
+    capture(page, "chapter17-value-visibility", "個別の値と名称・名簿・利用権の公開条件")
+    with page.expect_response(
+        lambda reply: reply.request.method == "PUT" and urlsplit(reply.url).path == endpoint
+    ) as saved:
+        panel.get_by_role("button", name="選んだ値の公開条件を保存").click()
+    assert saved.value.ok
+    assert saved.value.request.post_data_json == {
+        "label": "担当領域",
+        "value_id": "ch17-warehouse",
+        "value_scope": "assigned",
+    }
+    expect(row).to_be_visible()
+    row.get_by_role("link", name="設定を編集").click()
+    panel.get_by_label("対象の値").select_option("ch17-warehouse")
+    expect(scope).to_have_value("assigned")
+    panel.get_by_label("対象の値").select_option("ch17-delivery")
+    expect(scope).to_have_value("inherit")
+    outside = api.get(base, headers=consumer).raise_for_status().json()
+    assert "ch17-warehouse" not in {item["id"] for item in outside["units"]}
+    assert "ch17-delivery" in {item["id"] for item in outside["units"]}
+    assert not any(row["unit_id"].startswith("ch17-") for row in outside["memberships"])
+    assigned = api.get(base, headers=provider).raise_for_status().json()
+    assert any(item["id"] == "ch17-warehouse" for item in assigned["units"])
+    assert all("value_scopes" not in item for item in assigned["metadata_fields"])
+    after = api.get("/api/me", headers=provider).raise_for_status().json()
+    assert all(before[key] == after[key] for key in ("projects", "owners", "leads", "admin", "metadata"))

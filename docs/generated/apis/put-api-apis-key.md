@@ -6,7 +6,7 @@ PUT `/api/apis/{key}`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `edit_api_apis__key__put` · [edit:167](../../../packages/backend/src/app/apis/provider/register.py#L167)
+共通 · `edit_api_apis__key__put` · [edit:175](../../../packages/backend/src/app/apis/provider/register.py#L175)
 
 ## 入力
 
@@ -48,6 +48,8 @@ PUT `/api/apis/{key}`
 | 申請者に表示する案内 | offers[任意のキー].instructions | 任意 | 文字列、最大文字数 `4000`、既定値 `""` |
 | 利用規約の本文 | offers[任意のキー].terms | 任意 | 文字列、最大文字数 `8000`、既定値 `""` |
 | 申請の承認経路 | offers[任意のキー].route | 任意 | 文字列、既定値 `"provider"`、指定値 従来方式（`legacy`）、自動承認（`auto`）、提供者（`provider`）、部署（`department`）、部署承認後に提供者が承認（`department_provider`）、個別指定の承認経路（`custom`）、図で定義した承認経路（`flow`） |
+| この環境で自動承認する申請者の部署（未設定は既存経路に従う） | offers[任意のキー].auto_department | 任意 | 文字列、最小文字数 `1`、最大文字数 `63` または 空値 |
+| この環境の呼び出しに適用するトークン有効期間の上限（分） | offers[任意のキー].token_lifetime_minutes | 任意 | 整数、最小値 `1.0`、最大値 `60.0` または 空値 |
 | 承認担当の順序 | offers[任意のキー].steps | 任意 | 配列 / 文字列、正規表現 `"^(admin\|project_leader\|provider\|department\|(unit\|member)/[a-z][a-z0-9-]{0,62}\|person/[a-zA-Z0-9_.@+-]{1,180})$"`、最大要素数 `12` |
 | 追加の申請項目 | offers[任意のキー].fields | 任意 | 配列 / [利用申請の追加質問（ApplicationField）](../db/schemas.md#applicationfield)、最大要素数 `20` |
 | 申請画面の質問名 | offers[任意のキー].fields[].label | 必須 | 文字列、最小文字数 `1`、最大文字数 `100` |
@@ -139,27 +141,27 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:237](../../../packages/backend/src/app/apis/provider/register.py#L237) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [close_rights:245](../../../packages/backend/src/app/apis/provider/register.py#L245) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 現在の承認担当を設定 | stage に代入 | [close_grant:91](../../../packages/backend/src/app/core/grant_decisions.py#L91) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 審査・取消の理由を設定 | decision_note に代入 | [close_grant:93](../../../packages/backend/src/app/core/grant_decisions.py#L93) |
 | [API利用申請・利用権](../db/database.md#access_rights) | access_rights | U | 利用申請の審査状態を設定 | status に代入 | [close_grant:94](../../../packages/backend/src/app/core/grant_decisions.py#L94) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:41](../../../packages/backend/src/app/apis/provider/register.py#L41) |
+| [API呼び出し識別名](../db/database.md#asset_routes) | asset_routes | R | 検索 | select | [assign_slug:42](../../../packages/backend/src/app/apis/provider/register.py#L42) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [edit:184](../../../packages/backend/src/app/apis/provider/register.py#L184) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）を設定 | responsible に代入 | [edit:186](../../../packages/backend/src/app/apis/provider/register.py#L186) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:187](../../../packages/backend/src/app/apis/provider/register.py#L187) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:204](../../../packages/backend/src/app/apis/provider/register.py#L204) |
-| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:209](../../../packages/backend/src/app/apis/provider/register.py#L209) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 環境別の申請項目・利用規約・承認経路（JSON）を設定 | offers に代入 | [edit:210](../../../packages/backend/src/app/apis/provider/register.py#L210) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [edit:212](../../../packages/backend/src/app/apis/provider/register.py#L212) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [edit:213](../../../packages/backend/src/app/apis/provider/register.py#L213) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 次の公開版の変更説明を設定 | release_note に代入 | [edit:214](../../../packages/backend/src/app/apis/provider/register.py#L214) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 接続先APIの基底パスを設定 | base_path に代入 | [edit:215](../../../packages/backend/src/app/apis/provider/register.py#L215) |
-| [APIカタログ](../db/database.md#assets) | assets | U | API名を設定 | name に代入 | [edit:215](../../../packages/backend/src/app/apis/provider/register.py#L215) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 登録したOpenAPI仕様（JSON）を設定 | spec に代入 | [edit:215](../../../packages/backend/src/app/apis/provider/register.py#L215) |
-| [APIカタログ](../db/database.md#assets) | assets | U | APIの用途・概要を設定 | summary に代入 | [edit:215](../../../packages/backend/src/app/apis/provider/register.py#L215) |
-| [APIカタログ](../db/database.md#assets) | assets | U | 提供環境と接続先の対応（JSON）を設定 | targets に代入 | [edit:215](../../../packages/backend/src/app/apis/provider/register.py#L215) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 公開申請の申請者と残りの承認段階（JSON）を設定 | publication_request に代入 | [edit:192](../../../packages/backend/src/app/apis/provider/register.py#L192) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 個人が責任を持つ場合の利用者識別子（未指定なら提供プロジェクト）を設定 | responsible に代入 | [edit:194](../../../packages/backend/src/app/apis/provider/register.py#L194) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:195](../../../packages/backend/src/app/apis/provider/register.py#L195) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:212](../../../packages/backend/src/app/apis/provider/register.py#L212) |
+| [APIカタログ](../db/database.md#assets) | assets | U | カタログで公開中かを設定 | published に代入 | [edit:217](../../../packages/backend/src/app/apis/provider/register.py#L217) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 環境別の申請項目・利用規約・承認経路（JSON）を設定 | offers に代入 | [edit:218](../../../packages/backend/src/app/apis/provider/register.py#L218) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 最終公開時に自動分類したタグかを設定 | auto_classified に代入 | [edit:220](../../../packages/backend/src/app/apis/provider/register.py#L220) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 商品を分類するタグの配列（JSON）を設定 | tags に代入 | [edit:221](../../../packages/backend/src/app/apis/provider/register.py#L221) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 次の公開版の変更説明を設定 | release_note に代入 | [edit:222](../../../packages/backend/src/app/apis/provider/register.py#L222) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 接続先APIの基底パスを設定 | base_path に代入 | [edit:223](../../../packages/backend/src/app/apis/provider/register.py#L223) |
+| [APIカタログ](../db/database.md#assets) | assets | U | API名を設定 | name に代入 | [edit:223](../../../packages/backend/src/app/apis/provider/register.py#L223) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 登録したOpenAPI仕様（JSON）を設定 | spec に代入 | [edit:223](../../../packages/backend/src/app/apis/provider/register.py#L223) |
+| [APIカタログ](../db/database.md#assets) | assets | U | APIの用途・概要を設定 | summary に代入 | [edit:223](../../../packages/backend/src/app/apis/provider/register.py#L223) |
+| [APIカタログ](../db/database.md#assets) | assets | U | 提供環境と接続先の対応（JSON）を設定 | targets に代入 | [edit:223](../../../packages/backend/src/app/apis/provider/register.py#L223) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [event:26](../../../packages/backend/src/app/core/catalog.py#L26) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [tag_dictionary:33](../../../packages/backend/src/app/core/product_tags.py#L33) |
@@ -171,7 +173,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [resolve_person:55](../../../packages/backend/src/app/core/publication.py#L55) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 | [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | C | レコードを追加 | db.add | [record_release:53](../../../packages/backend/src/app/core/releases.py#L53) |
-| [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [edit:195](../../../packages/backend/src/app/apis/provider/register.py#L195) |
+| [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [edit:203](../../../packages/backend/src/app/apis/provider/register.py#L203) |
 | [商品別API仕様の公開履歴](../db/database.md#spec_releases) | spec_releases | R | 検索 | select | [record_release:35](../../../packages/backend/src/app/core/releases.py#L35) |
 
 ### AWSサービス
@@ -212,12 +214,15 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog.record`
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.change_preview.edit_scope`
+- `app.core.change_preview.usage_terms`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
 - `app.core.config.targets`
 - `app.core.diagnostics.asset_object`
 - `app.core.grant_decisions.close_grant`
 - `app.core.offers.configured`
+- `app.core.offers.normalize_offers`
+- `app.core.offers.require_environment_lifetime_writes`
 - `app.core.openapi.path_items`
 - `app.core.product_tags.tag_dictionary`
 - `app.core.product_tags.validate_manual_tags`
@@ -227,6 +232,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.releases.entries`
 - `app.core.releases.fingerprint`
 - `app.core.releases.record_release`
+- `app.core.scoped_release.require_scoped_write_release`
+- `app.core.scoped_release.scoped_write_available`
 - `app.core.spec_examples.check_examples`
 - `app.core.spec_examples.input_examples`
 - `app.core.spec_examples.resolved`

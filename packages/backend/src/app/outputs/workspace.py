@@ -21,6 +21,8 @@ class Unit(TypedDict):
     parent: str
     #: 組織の利用を停止中か
     stopped: bool
+    #: 任意属性の当該値の名称が全利用者に公開されているか
+    public_value: NotRequired[bool]
 
 
 #: 利用者の所属情報

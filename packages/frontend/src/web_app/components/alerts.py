@@ -54,9 +54,28 @@ def rule_window(rule: dict[str, Any]) -> None:
         t.div(f"この個別上限による解除予定：{boundary}")
 
 
+def rule_observation(rule: dict[str, Any]) -> None:
+    """件数・通知・実応答と、予定に過ぎない解除を混同しない。"""
+    if (observed := rule.get("observation")) is None:
+        t.p("実行の観測：未記録")
+        return
+    if observed["threshold_notice_recorded"]:
+        t.p("この期間の上限到達通知を記録しました。")
+        status = observed["threshold_response_status"]
+        t.p(
+            f"到達時の呼び出しの実応答：HTTP {status}"
+            if status is not None
+            else "到達時の実応答：未記録"
+        )
+    if observed["project_period_rejection_observed"]:
+        t.p("このプロジェクト別期間上限による HTTP 429 を確認しました。")
+
+
 def alerts_view() -> None:
     """設定済みルールと編集欄を表示する。"""
     targets = target_options()
+    manageable = {key for key, _ in targets if (ctx.get("me") or {}).get("owners")}
+    admin = (ctx.get("me") or {}).get("admin")
     if targets:
         with t.div(classes="list-tools"):
             link("利用件数のアラートを設定", "alerts/create", button=True)
@@ -83,7 +102,13 @@ def alerts_view() -> None:
                 rule_cell("しきい値", f"{r['threshold']}件")
                 rule_cell("取得時の件数", f"{r['calls']}件")
                 action = "無効" if not r["enabled"] else "通知と停止" if r["stop"] else "通知"
-                rule_cell("到達時の動作", action, classes="alert-rule-action")
+                with t.td(role="cell", classes="alert-rule-action"):
+                    rule_label("到達時の動作")
+                    t.span(action)
+                    key = "/".join((r["asset_id"], r["project"], r["environment"]))
+                    if admin or key in manageable:
+                        with t.div(classes="alert-rule-observation"):
+                            rule_observation(r)
 
 
 def rule_label(label: str) -> None:

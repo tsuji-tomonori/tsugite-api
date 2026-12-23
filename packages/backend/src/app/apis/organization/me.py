@@ -2,7 +2,8 @@
 
 from app.authorization.policy import allowed_screens
 from app.core.catalog_activity import capture, interest_scopes
-from app.core.metadata import metadata_fields
+from app.core.metadata import metadata_fields, metadata_for_viewer
+from app.core.scoped_release import scoped_write_available
 from app.core.workspace import private_project, project_label, units, workspace_targets
 from app.dependencies import DB, User
 from app.outputs.profile import Profile
@@ -20,9 +21,10 @@ def me(actor: User, db: DB):
     projects = [key for key, unit in tree.items() if unit["kind"] == "project"]
     can_view_interest = bool(interest_scopes(actor, units(db)))
     return {
+        "scoped_write_available": scoped_write_available(),
         "allowed_screens": allowed_screens(actor, can_view_interest),
         "can_view_interest": can_view_interest,
-        "metadata_fields": list(metadata_fields(db).values()),
+        "metadata_fields": metadata_for_viewer(metadata_fields(db), actor.admin),
         "metadata": {key: sorted(values) for key, values in actor.metadata.items()},
         "known_projects": projects,
         "known_project_labels": {key: project_label(tree, key) for key in projects},

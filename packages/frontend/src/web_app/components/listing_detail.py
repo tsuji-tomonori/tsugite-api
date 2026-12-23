@@ -76,9 +76,14 @@ def policy_form(
                             )
                             t.span(u["name"])
         values = {u["id"]: u for u in tree}
-        field_labels = {f["key"]: f["label"] for f in fields if not f["builtin"] and f["public_values"]}
+        field_labels = {f["key"]: f["label"] for f in fields if not f["builtin"]}
+        defaults = {f["key"]: f["public_values"] for f in fields if not f["builtin"]}
         selected = set(rules.get("metadata_values", []))
-        choices = selected | {key for key, u in values.items() if u["kind"] in field_labels}
+        choices = selected | {
+            key
+            for key, u in values.items()
+            if u["kind"] in field_labels and u.get("public_value", defaults[u["kind"]])
+        }
         if choices:
             with t.fieldset():
                 t.legend("公開先のメタデータ（いずれかの値に所属）")
@@ -447,6 +452,7 @@ def detail_body(a: dict[str, Any]) -> None:
             ctx["policy_directory"]["units"],
             fields=ctx["policy_directory"].get("metadata_fields", []),
         )
+        product_views.saved_environment_settings(a, ctx["policy"], ctx["policy_directory"]["units"])
         operation_views.provider_view(a, ctx, field, btn, load)
         limits_form(a)
     docs_actions(a, ctx["me"], ctx.get("rights", []))
