@@ -1544,9 +1544,10 @@ MUTATIONS = (
         "task-board",
         "競合後の履歴復帰で更新結果の通知を破棄する",
         "packages/frontend/src/web_app/actions/task_board.py",
-        'ctx["message"], ctx["error"] = notice',
-        "pass",
+        'if notice := board.pop("return_notice", None):\n            ctx["message"], ctx["error"] = notice',
+        'if notice := board.pop("return_notice", None):\n            pass',
         "packages/frontend/tests/test_task_board.py::test_conflict_notice_on_return",
+        "review-same-role-return-notice",
     ),
     Mutation(
         "task-board",

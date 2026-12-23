@@ -491,7 +491,7 @@ def test_conflict_notice_on_return(
             actions.ctx.update(message="", error=False)
             assert actions.restore_board_history()
             await asyncio.sleep(0)
-            assert actions.ctx["message"] == expected
+            assert actions.ctx["message"] == expected, "[review-same-role-return-notice]"
             assert actions.ctx["error"] == bool(expected)
         assert actions.ctx["board"]["scope"] == "mine"
         assert actions.ctx["board"]["offsets"] == {"completed": 20}
