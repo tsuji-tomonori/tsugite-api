@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`7c821402c4e34c1957547b61436d6aba5b83f40b`
+検証コミット　`6ad2de6f49b4baabdaa45a59ca8a5aedb402d366`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -579,6 +579,8 @@
 ## DEV-129　障害の操作列は実装テストに対応させ反例の確認までを必須CIで実行する
 
 - `python -m pytest tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted` → 合格 1 件
 
 ## DEV-130　障害操作列の証跡では成功したケースを重複なくそろえる
 
