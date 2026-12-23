@@ -95,7 +95,7 @@ def test_project_dashboard_summary_and_recommendation(
                     "at": points[2]["at"],
                 }
             ],
-            {"active_count": 2, "as_of": PERIOD[1]},
+            {"active_count": 2, "active_product_count": 1, "as_of": PERIOD[1]},
         ),
     )
     _, dom = render(dashboard.dashboard_view)
@@ -111,6 +111,7 @@ def test_project_dashboard_summary_and_recommendation(
         "承認待ち1",
         "承認済みの利用申請1",
         "有効なAPI・環境2",
+        "利用できるAPI商品数（版・環境の重複を除く）1",
     ]
     assert "確認時刻：2026-02-12 00:15:00 UTC" in content
     assert "件数は現在の利用可否を示しません。" in content

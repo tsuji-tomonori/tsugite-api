@@ -6,6 +6,8 @@ from apis import messages as messages_api
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value, viewer
 
+GLOBAL_AUDIENCE = "全利用者（所属プロジェクトを問わない）"
+
 
 async def send_notice() -> None:
     """選択した対象に通知を送る。"""
@@ -14,7 +16,7 @@ async def send_notice() -> None:
     if me["admin"]:
         project, asset = value("notify-project"), ""
         project_label = (
-            "全体（プロジェクトの指定なし）"
+            GLOBAL_AUDIENCE
             if project == "*"
             else me.get("known_project_labels", {}).get(project, project)
         )

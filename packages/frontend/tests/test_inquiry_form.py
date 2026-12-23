@@ -101,7 +101,11 @@ def test_inquiries_page_shows_receipt_and_latest_tickets(
     record = {"inquiry_id": "abc", "question": question, "answer": None}
     api = AsyncMock(side_effect=[record, [record]])
     monkeypatch.setattr(portal_module("apis.client"), "api", api)
-    monkeypatch.setattr(portal_module("actions.inquiries"), "value", lambda name: question)
+    monkeypatch.setattr(
+        portal_module("actions.inquiries"),
+        "value",
+        lambda name: question if name == "inquiry-question" else "",
+    )
     window = portal_module("apis.messages").window
     monkeypatch.setattr(window, "crypto", SimpleNamespace(randomUUID=lambda: "abc"), raising=False)
     asyncio.run(portal_module("actions.inquiries").submit_inquiry())

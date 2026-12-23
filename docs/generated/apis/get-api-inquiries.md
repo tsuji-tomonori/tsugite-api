@@ -6,7 +6,7 @@ GET `/api/inquiries`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:62](../../../packages/backend/src/app/apis/tasks/inquiries.py#L62)
+共通 · `get_inquiries_api_inquiries_get` · [get_inquiries:65](../../../packages/backend/src/app/apis/tasks/inquiries.py#L65)
 
 ## 入力
 
@@ -39,6 +39,8 @@ GET `/api/inquiries`
 | --- | --- | --- | --- |
 | 問い合わせの識別子 | [].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | [].question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | [].title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | [].sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | [].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | [].at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | [].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -87,12 +89,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:83](../../../packages/backend/src/app/apis/tasks/inquiries.py#L83) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:98](../../../packages/backend/src/app/apis/tasks/inquiries.py#L98) |
+| [利用者プロフィール](../db/database.md#portal_member_profiles) | portal_member_profiles | R | 検索 | select | [directory_profiles:36](../../../packages/backend/src/app/core/member_profiles.py#L36) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
+| [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 検索 | select | [directory_accounts:44](../../../packages/backend/src/app/core/member_profiles.py#L44) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 
 ### AWSサービス
@@ -105,6 +109,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 - `app.apis.tasks.inquiries.get_inquiries`
 - `app.apis.tasks.inquiries.inquiry_page`
+- `app.apis.tasks.inquiries.inquiry_sender_names`
 - `app.apis.tasks.inquiries.result`
 - `app.apis.tasks.inquiries.visible_inquiries`
 - `app.authorization.boundary.portal_access`
@@ -129,6 +134,8 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.core.catalog_activity.interest_scopes`
 - `app.core.config.local_demo`
 - `app.core.config.settings`
+- `app.core.member_profiles.directory_accounts`
+- `app.core.member_profiles.directory_profiles`
 - `app.core.pagination.include_total`
 - `app.core.pagination.row_count`
 - `app.core.workspace.ancestry`

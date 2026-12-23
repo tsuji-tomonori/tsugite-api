@@ -223,6 +223,7 @@ def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:
                     basis = {"manual": "人による承認", "automatic": "自動承認"}
                     for label, value in (
                         ("実行時の公開版", row.get("spec_release_number")),
+                        ("実行時のOpenAPI仕様バージョン", row.get("spec_api_version")),
                         ("利用権の承認根拠", basis.get(str(row.get("approval_basis")), "未記録")),
                     ):
                         with t.tr():

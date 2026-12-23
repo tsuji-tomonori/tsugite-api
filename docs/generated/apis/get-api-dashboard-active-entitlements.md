@@ -35,6 +35,7 @@ GET `/api/dashboard/active-entitlements`
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 本人付与と所属先の共有付与を重複させない有効件数 | active_count | 必須 | 整数 |
+| 同じ商品の版と提供環境を重複させない有効な商品数 | active_product_count | 必須 | 整数 |
 | 判定に用いたサーバーのUTC日時 | as_of | 必須 | 文字列、形式 `"date-time"` |
 
 ### 403 application/json の項目
@@ -82,7 +83,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [active_access_right_count:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [active_access_right_count:98](../../../packages/backend/src/app/apis/consumer/dashboard.py#L98) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
 | [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [individual:29](../../../packages/backend/src/app/core/credential_policy.py#L29) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |

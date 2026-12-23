@@ -254,6 +254,15 @@
   function focusNavigation(destination) {
     const selectors = {group: '#portal-nav .nav-item[aria-expanded="true"]',
       "list-results": ".content [data-list-results]"};
+    if (destination.startsWith("incoming-inquiry-row:")) {
+      const id = destination.slice("incoming-inquiry-row:".length);
+      document.getElementById("incoming-inquiry-select-" + id)?.focus();
+      return;
+    }
+    if (destination === "incoming-inquiry-detail") {
+      document.getElementById("incoming-inquiry-detail")?.focus();
+      return;
+    }
     if (destination.startsWith("own-inquiry-row:")) {
       const id = destination.slice("own-inquiry-row:".length);
       document.getElementById("own-inquiry-select-" + id)?.focus();

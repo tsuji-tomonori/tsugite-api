@@ -44,6 +44,8 @@ class AccessLogDetail(AccessLog):
     error_code: str | None
     #: 監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。
     spec_release_number: NotRequired[int]
+    #: 呼び出し時に照合した公開OpenAPI仕様のinfo.version
+    spec_api_version: NotRequired[str]
     #: 監査詳細のみ：利用権の承認根拠（manual / automatic）。記録がなければ項目を返さない。
     approval_basis: NotRequired[str]
     #: 監査詳細のみ：既存の権限で参照できる最終承認のリクエスト識別子。
@@ -100,6 +102,8 @@ class Dashboard(Unread):
 class ActiveAccessRightCount(TypedDict):
     #: 本人付与と所属先の共有付与を重複させない有効件数
     active_count: int
+    #: 同じ商品の版と提供環境を重複させない有効な商品数
+    active_product_count: int
     #: 判定に用いたサーバーのUTC日時
     as_of: datetime
 

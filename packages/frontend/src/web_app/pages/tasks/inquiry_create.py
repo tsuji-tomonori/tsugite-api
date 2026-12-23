@@ -12,7 +12,7 @@ def inquiry_create() -> None:
     origin = route_params().get("from")
     back = origin if origin in ("home", "chat") else "inquiries"
     link("キャンセル", back, button=True)
-    inquiry_form(ctx.setdefault("inquiry_form", {}), action(submit_inquiry))
+    inquiry_form(ctx.setdefault("inquiry_form", {}), action(submit_inquiry), include_title=True)
 
 
 SCREENS = (

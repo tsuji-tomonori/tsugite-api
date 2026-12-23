@@ -5,12 +5,13 @@ from pathlib import Path
 
 import pytest
 from app.apis.consumer import gateway
+from app.apis.discover import detail
 from app.core import upstream_limits, version_lifecycle
 from app.core.auth import DEMO_GROUPS
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse
-from tsugite_db.models import Access, AccessLog, Event, Notice
+from tsugite_db.models import Access, AccessLog, Affiliation, Event, Notice
 from tsugite_db.session import engine
 
 from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers, publish_asset
@@ -242,3 +243,87 @@ def test_version_trace(portal, monkeypatch, versions, states):
                 )
             ) == sorted(successful)
         previous = state
+
+
+def test_provider_version_status_read_model(portal, monkeypatch, versions):
+    """提供者の版・環境に限り、承認済みレコードと期限時点で有効な件数を区別する。"""
+    _, url, _, new, _, owner, finance, _ = versions
+    approve_version(portal, url, owner, finance, "finance", "production")
+    deadline = datetime.now(UTC) + timedelta(days=1)
+    revision = portal.get(url, headers=owner).raise_for_status().json()["revision"]
+    portal.put(
+        url + "/version-retirement/sandbox",
+        headers=owner,
+        json={"successor": new, "revision": revision, "ends_at": deadline.isoformat()},
+    ).raise_for_status()
+    monkeypatch.setattr(detail, "now", lambda: deadline - timedelta(microseconds=1))
+    before = portal.get(url, headers=owner).raise_for_status().json()["provider_version_status"]
+    assert before["sandbox"]["approved_records"] == before["sandbox"]["effective_records"] == 1
+    assert before["sandbox"]["successor"] == new and before["sandbox"]["successor_published"] is True
+    assert before["sandbox"]["deadline_reached"] is False
+    assert "provider_version_status" not in portal.get(url, headers=finance).raise_for_status().json()
+    monkeypatch.setattr(detail, "now", lambda: deadline)
+    after = portal.get(url, headers=owner).raise_for_status().json()["provider_version_status"]
+    assert after["sandbox"]["effective_records"] == 0 and after["sandbox"]["approved_records"] == 1
+    assert after["sandbox"]["deadline_reached"] and after["sandbox"]["accepting_requests"]
+    assert after["production"]["effective_records"] == 1
+    assert not after["production"]["deadline_reached"] and after["production"]["successor"] is None
+    monkeypatch.setattr(detail, "now", lambda: deadline - timedelta(microseconds=1))
+    portal.put(url + "/publication", headers=owner, params={"published": False}).raise_for_status()
+    unlisted = portal.get(url, headers=owner).raise_for_status().json()["provider_version_status"]
+    assert not unlisted["sandbox"]["accepting_requests"]
+    assert not unlisted["production"]["accepting_requests"]
+    assert unlisted["sandbox"]["effective_records"] == 1
+    assert unlisted["production"]["effective_records"] == 1
+
+
+def test_provider_version_status_distinguishes_unknown_from_zero(portal, versions):
+    """個人の外部所属が不明なら未確認、確定済みの停止・無効所属・取消なら除外する。"""
+    old, url, _, _, _, owner, _, _ = versions
+    admin = headers(portal, "admin")
+    org = "/api/workspace/units/finance"
+    portal.put(
+        org,
+        headers=admin,
+        json={"kind": "project", "name": "会計"},
+    ).raise_for_status()
+    with Session(engine()) as db:
+        db.add(
+            Access(
+                id="legacy-individual-external-unconfirmed",
+                asset_id=old,
+                project="finance",
+                environment="sandbox",
+                subject="synthetic-unconfirmed-person",
+                applicant="synthetic-unconfirmed-person",
+                reason="独立した合成利用権",
+                status="approved",
+            )
+        )
+        db.commit()
+
+    def sandbox():
+        return (
+            portal.get(url, headers=owner)
+            .raise_for_status()
+            .json()["provider_version_status"]["sandbox"]
+        )
+
+    assert sandbox()["approved_records"] == 2
+    assert sandbox()["effective_records"] is None
+    with Session(engine()) as db:
+        db.add(
+            Affiliation(
+                subject="synthetic-unconfirmed-person",
+                unit_id="finance",
+                active=False,
+                leader=False,
+                title="",
+            )
+        )
+        db.commit()
+    assert sandbox()["approved_records"] == 2 and sandbox()["effective_records"] == 1
+    portal.put(
+        org + "/state", headers=admin, json={"stopped": True, "stop_reason": "合成試験"}
+    ).raise_for_status()
+    assert sandbox()["approved_records"] == 2 and sandbox()["effective_records"] == 0

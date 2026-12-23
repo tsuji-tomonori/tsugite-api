@@ -10,7 +10,7 @@ import httpx
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers
+from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import approve_in_browser
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_scene
@@ -129,6 +129,8 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
         summary.fill("旧版の説明だけを更新します")
         if scene_only:
             expect(summary).to_have_value("旧版の説明だけを更新します")
+            if width == 390:
+                assert provider.evaluate("document.documentElement.scrollWidth <= innerWidth")
             capture_scene(request.node, provider, 447, 0, "provider", summary)
             capture_image(
                 request.node,
@@ -226,8 +228,17 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
             saved = api.get(old_url, headers=owner).raise_for_status().json()
             assert saved["published"] and set(saved["retirements"]) == {"sandbox"}
             assert api.get(legacy, headers=auth).status_code == 200
-            browser.close()
-            return
+            status = provider.get_by_role("region", name="版・環境別の提供状況")
+            expect(status.get_by_text("現在有効な利用権レコード：1件", exact=True)).to_have_count(1)
+            expect(status.get_by_text("申請受付：対象の掲載あり", exact=True).first).to_be_visible()
+            with closing(sqlite3.connect(database)) as db:
+                notice = db.execute(
+                    "SELECT count(*) FROM notices WHERE asset_id = ? AND project = ? AND title LIKE ?",
+                    (old, "finance", "%の版移行"),
+                ).fetchone()
+            assert notice == (1,)
+            expect(provider.get_by_text("旧版の提供終了を予約しました", exact=True)).to_be_visible()
+            capture_scene(request.node, provider, 447, 18, "provider", status)
         with provider.expect_event("dialog") as removal:
             provider.once("dialog", lambda dialog: dialog.accept())
             provider.get_by_role("button", name="掲載を取り下げる", exact=True).click()
@@ -245,6 +256,23 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
         assert api.get(legacy, headers=auth).status_code == 200, (
             "[migration-unlisted-keeps-existing-grant]"
         )
+        if scene_only:
+            status = provider.get_by_role("region", name="版・環境別の提供状況")
+            expect(status.get_by_text("申請受付：受付終了", exact=True).first).to_be_visible()
+            expect(status.get_by_text("現在有効な利用権レコード：1件", exact=True)).to_have_count(1)
+            same_env = api.post(
+                old_url + "/requests",
+                headers=user,
+                json={
+                    "project": "finance",
+                    "environment": "sandbox",
+                    "reason": "同じ環境の個人利用を申請",
+                    "personal": True,
+                },
+            )
+            assert same_env.status_code == 409
+            assert same_env.json()["detail"] == "対象のAPIまたは環境は申請できません"
+            capture_scene(request.node, provider, 447, 22, "provider", status)
         capture_image(
             request.node,
             "versions",
@@ -327,6 +355,56 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
             (continued.headers["x-request-id"], new, "sandbox", 200),
         }, "[migration-audit-version]"
 
+        if scene_only:
+            unrelated = (
+                api.post(
+                    "/api/apis",
+                    headers=owner,
+                    json={**FORM, "slug": "unrelated-ch13", "name": "別の商品"},
+                )
+                .raise_for_status()
+                .json()["id"]
+            )
+            unrelated_url = "/api/apis/" + unrelated
+            unrelated_before = api.get(unrelated_url, headers=owner).raise_for_status().json()
+            # PyScriptの起動と同じ商品の再取得を終えてから、業務表示の5秒を計る。
+            with provider.expect_response(
+                lambda response: response.request.method == "GET" and response.url == url + old_url
+            ) as refreshed:
+                provider.reload()
+            assert refreshed.value.ok and refreshed.value.json()["id"] == old
+            expect(provider.locator("#app")).not_to_have_attribute("aria-busy", "true", timeout=30000)
+            status = provider.get_by_role("region", name="版・環境別の提供状況")
+            expect(status.get_by_text("旧版の提供期間：終了", exact=True)).to_be_visible()
+            expect(status.get_by_text("指定の後継版：公開・提供確認済み", exact=True)).to_be_visible()
+            closed = api.get(old_url, headers=owner).raise_for_status().json()["provider_version_status"]
+            assert closed["sandbox"]["effective_records"] == 0 and closed["sandbox"]["successor"] == new
+            assert not closed["production"]["deadline_reached"]
+            capture_scene(request.node, provider, 447, 25.5, "provider", status)
+            provider.get_by_role("button", name="APIを削除", exact=True).press("Enter")
+            modal = provider.get_by_role("dialog", name="削除対象の確認")
+            expect(modal.get_by_text(f"削除するAPI：在庫（ID：{old}）", exact=True)).to_be_visible()
+            expect(modal.get_by_text("API仕様の版：1.0", exact=True)).to_be_visible()
+            expect(modal.get_by_text("指定の後継版：公開・提供確認済み", exact=True)).to_be_visible()
+            expect(modal.get_by_text("現在有効な利用権レコード：0件", exact=True).first).to_be_visible()
+            capture_scene(request.node, provider, 447, 29.5, "provider", modal)
+            modal.get_by_role("button", name="削除する", exact=True).press("Enter")
+            expect(provider).to_have_url(url + "/#/api/" + new)
+            receipt = provider.get_by_text("APIを削除しました。監査記録は保持されます。", exact=True)
+            expect(receipt).to_be_visible()
+            expect(provider.get_by_role("heading", name="在庫・次期版", exact=True)).to_be_visible()
+            assert api.get(old_url, headers=owner).status_code == 404
+            assert api.get(new_url, headers=owner).raise_for_status().json()["published"] is True
+            assert api.get(unrelated_url, headers=owner).raise_for_status().json() == unrelated_before
+            assert api.get(next_version, headers=auth).status_code == 200
+            with closing(sqlite3.connect(database)) as db:
+                assert db.execute(
+                    "SELECT count(*) FROM audit_events WHERE asset_id = ? AND action = 'delete'", (old,)
+                ).fetchone() == (1,)
+            capture_scene(request.node, provider, 447, 33.5, "provider", receipt)
+            browser.close()
+            return
+
         consumer.goto(url + "/#/api/" + old)
         expect(consumer.get_by_role("heading", name="在庫", exact=True)).to_be_visible()
         consumer.get_by_role("link", name="移行先の版を開く").press("Enter")
@@ -404,6 +482,17 @@ def test_cancel_deletion_of_old_version(tmp_path, request, width, mode):
             .json()["id"]
         )
         new_url = "/api/apis/" + new
+        publish_asset(api, new_url, owner).raise_for_status()
+        old_revision = api.get(old_url, headers=owner).raise_for_status().json()["revision"]
+        api.put(
+            old_url + "/version-retirement/sandbox",
+            headers=owner,
+            json={
+                "successor": new,
+                "revision": old_revision,
+                "ends_at": (datetime.now(UTC) + timedelta(days=1)).isoformat(),
+            },
+        ).raise_for_status()
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
         page = browser.new_page(viewport={"width": width, "height": 844})
         page.goto(url)
@@ -432,27 +521,23 @@ def test_cancel_deletion_of_old_version(tmp_path, request, width, mode):
         before = snapshot()
         assert len(before[0]) == 2 and before[1] and before[2]
         writes: list[str] = []
-        messages: list[str] = []
         page.on(
             "request",
             lambda observed: writes.append(observed.url) if observed.method == "DELETE" else None,
         )
 
-        def cancel(dialog):
-            messages.append(dialog.message)
-            dialog.dismiss()
-
         folder = f"version-delete-cancel/{width}-{mode}"
         capture_image(request.node, folder, page, "before-delete-confirmation", "削除確認を開く前の旧版")
-        page.once("dialog", cancel)
-        with page.expect_event("dialog", timeout=8000):
-            page.get_by_role("button", name="APIを削除", exact=True).press("Enter")
+        trigger = page.get_by_role("button", name="APIを削除", exact=True)
+        trigger.press("Enter")
+        modal = page.get_by_role("dialog", name="削除対象の確認")
+        expect(modal.get_by_text(f"削除するAPI：在庫（ID：{old}）", exact=True)).to_be_visible()
+        expect(modal.get_by_text("API仕様の版：1.0", exact=True)).to_be_visible()
+        expect(modal.get_by_text("現在有効な利用権レコード：1件", exact=True)).to_be_visible()
+        expect(modal.get_by_text("指定の後継版：公開・提供確認済み")).to_be_visible()
+        expect(modal.get_by_text("監査記録は保持", exact=False)).to_be_visible()
+        modal.get_by_role("button", name="キャンセル").press("Enter")
         expect(page).to_have_url(url + "/#/api/" + old)
-        assert len(messages) == 1
-        assert f"削除するAPI：在庫（ID：{old}）" in messages[0]
-        assert "API仕様の版：1.0" in messages[0] and "API仕様の版：2.0" not in messages[0]
-        assert "既存の利用権と審査中の利用申請を終了" in messages[0]
-        assert "監査記録は保持" in messages[0]
         assert not writes
         assert snapshot() == before
         capture_image(
@@ -461,4 +546,15 @@ def test_cancel_deletion_of_old_version(tmp_path, request, width, mode):
 
         assert api.get(old_url, headers=owner).status_code == 200
         assert api.get(new_url, headers=owner).status_code == 200
+        trigger.press("Enter")
+        modal.get_by_role("button", name="削除する", exact=True).press("Enter")
+        expect(page).to_have_url(url + "/#/api/" + new)
+        expect(page.get_by_text("APIを削除しました。監査記録は保持されます。")).to_be_visible()
+        assert len(writes) == 1 and f"/api/apis/{old}?" in writes[0]
+        assert api.get(old_url, headers=owner).status_code == 404
+        assert api.get(new_url, headers=owner).raise_for_status().json()["published"] is True
+        with closing(sqlite3.connect(database)) as db:
+            assert db.execute(
+                "SELECT count(*) FROM audit_events WHERE asset_id = ? AND action = 'delete'", (old,)
+            ).fetchone() == (1,)
         browser.close()

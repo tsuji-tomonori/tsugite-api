@@ -170,6 +170,8 @@ def task_board() -> None:
     if board.get("selected"):
         task_detail_page()
         return
+    if (ctx.get("me") or {}).get("owners"):
+        link("提供元への問い合わせ：自分の担当のみ", "provider-inquiries?scope=assigned", button=True)
     board_list(board)
 
 
@@ -224,7 +226,15 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
     assigned = [card for card in tasks if card[2].get("subject")]
     finals = [row for row in reviews if row.get("final", True)]
     intermediates = [row for row in reviews if not row.get("final", True)]
-    counts = {"要対応": len(pending) + (len(unanswered) if admin else 0), "担当中": len(assigned)}
+    provider_cards = [
+        row
+        for row in board.get("provider_inquiries", [])[:20]
+        if scope == "actionable" and row["status"] == "回答待ち"
+    ]
+    counts = {
+        "要対応": len(pending) + (len(unanswered) if admin else 0),
+        "担当中": len(assigned) + len(provider_cards),
+    }
     if not admin:
         counts["回答待ち"] = len(unanswered)
     counts["利用者確認待ち"] = len(awaiting[:20])
@@ -278,8 +288,18 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                 continue
             with t.section(aria_label=title, classes="task-lane", data_lane=title):
                 t.h2(title)
-                if not cards and not incoming:
+                shared = provider_cards if title == "担当中" else []
+                if not cards and not incoming and not shared:
                     t.p(f"{title}のタスクはありません。", classes="task-empty")
+                for inquiry in shared:
+                    with t.article(classes="box", aria_label="提供元宛ての担当問い合わせ"):
+                        t.p(inquiry["asset_name"])
+                        link(
+                            inquiry["title"],
+                            "provider-inquiries?scope=assigned&offset=0&selected="
+                            + inquiry["inquiry_id"],
+                        )
+                        t.small("回答待ち")
                 for row, publication, stage in cards:
                     kind = "publication" if publication else "access"
                     if publication:

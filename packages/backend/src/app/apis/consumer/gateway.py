@@ -108,6 +108,7 @@ async def invoke(
     )
 
     release_number: int | None = None
+    spec_version: str | None = None
     approval_basis: str | None = None
     approval_request_id: str | None = None
 
@@ -126,6 +127,7 @@ async def invoke(
                 operation=getattr(request.state, "operation", "") or "",
                 status=status,
                 spec_release_number=release_number,
+                spec_api_version=spec_version,
                 approval_basis=approval_basis,
                 approval_request_id=approval_request_id,
                 **timer.finish("api", request.headers.get("x-tsugite-screen"), status, **fields),
@@ -198,12 +200,18 @@ async def invoke(
                 admit(db, request, actor, asset, project, environment)
                 reserve_upstream(db, asset_id, environment)
                 version = executed_spec_release(db, asset)
+                api_version = (
+                    asset_object(asset, "spec").get("info", {}).get("version")
+                    if version is not None
+                    else None
+                )
                 basis, decision = None, None
                 if effective is not None and effective.approval_revision == effective.revision:
                     basis, decision = effective.approval_basis, effective.approval_request_id
                 event(db, request, actor, asset, "invoke.start", project, environment, request.method)
                 db.commit()
                 release_number, approval_basis, approval_request_id = version, basis, decision
+                spec_version = api_version if isinstance(api_version, str) else None
                 break
             except HTTPException:
                 db.rollback()

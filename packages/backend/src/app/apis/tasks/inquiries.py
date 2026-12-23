@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from app.apis.organization.directory import audit
+from app.core.member_profiles import directory_accounts, directory_profiles
 from app.core.pagination import include_total
 from app.dependencies import DB, User
 from app.schemas.errors import domain_errors
@@ -22,10 +23,12 @@ from tsugite_db.models import Inquiry, now
 router = APIRouter()
 
 
-def result(row, actor):
+def result(row, actor, sender_name=None):
     return InquiryRecord(
         inquiry_id=row.id,
         question=row.question,
+        title=row.title,
+        sender_name=sender_name if actor.admin else None,
         answer=row.answer,
         at=row.at,
         answered_at=row.answered_at,
@@ -43,7 +46,7 @@ def submit_inquiry(data: InquirySubmission, actor: User, db: DB):
     key = data.inquiry_id.hex
     row = db.get(Inquiry, key)
     if row is None:
-        row = Inquiry(id=key, subject=actor.subject, question=question)
+        row = Inquiry(id=key, subject=actor.subject, question=question, title=data.title)
         db.add(row)
         try:
             db.commit()
@@ -52,7 +55,7 @@ def submit_inquiry(data: InquirySubmission, actor: User, db: DB):
             row = db.get(Inquiry, key)
             if row is None:
                 raise
-    if row.subject != actor.subject or row.question != question:
+    if row.subject != actor.subject or row.question != question or row.title != data.title:
         raise HTTPException(409, "問い合わせ内容を確認してください")
     return result(row, actor)
 
@@ -76,7 +79,19 @@ def get_inquiries(
     rows = list(db.scalars(statement))
     if numbered:
         include_total(db, response, statement.with_only_columns(Inquiry.id), offset, 21, len(rows))
-    return [result(row, actor) for row in rows]
+    names = inquiry_sender_names(db, (row.subject for row in rows)) if incoming else {}
+    return [result(row, actor, names.get(row.subject)) for row in rows]
+
+
+def inquiry_sender_names(db, subjects):
+    """管理者が現在読める受付だけについて、メールや内部IDを返さず名前を照合する。"""
+    subjects = set(subjects)
+    accounts = directory_accounts(db, subjects)
+    return {
+        subject: profile.display_name or profile.full_name
+        for subject, profile in directory_profiles(db, subjects).items()
+        if subject not in accounts or not accounts[subject].deleted
+    }
 
 
 def visible_inquiries(actor, incoming):

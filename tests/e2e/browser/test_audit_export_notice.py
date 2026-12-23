@@ -71,7 +71,8 @@ def test_audit_export_notice(
     """アクセス1件、同じ実行IDの業務操作2件、別IDの承認1件を混ぜず、画面と実ファイルを照合する。"""
     api, page, capture = portal_session
     owner, user = (headers(api, role) for role in ("provider", "consumer"))
-    url, asset = publish(api, owner, FORM)
+    versioned = {**FORM, "spec": {**FORM["spec"], "info": {**FORM["spec"]["info"], "version": "1.0.0"}}}
+    url, asset = publish(api, owner, versioned)
     application = (
         api.post(
             url + "/requests",
@@ -128,7 +129,10 @@ def test_audit_export_notice(
     expect(
         version_row.get_by_role("cell", name="1", exact=True), "[audit-executed-release]"
     ).to_be_visible()
+    version = detail.get_by_role("row").filter(has_text="実行時のOpenAPI仕様バージョン")
+    expect(version.get_by_role("cell", name="1.0.0", exact=True)).to_be_visible()
     expect(detail.get_by_text("人による承認", exact=True)).to_be_visible()
+    capture_scene(request.node, page, 450, 4, "auditor", version)
     expect(page.get_by_text(approval, exact=True)).to_be_visible()
     assert all("approval_request_id" not in row and "spec_release_number" not in row for row in access)
     capture(page, "audit-recorded-fields-only", "実行ID、実行時の公開版、別の承認IDを照合する")
@@ -149,7 +153,11 @@ def test_audit_export_notice(
     assert len(events) == 2 and {r["request_id"] for r in events} == {trace}
     assert {r["action"] for r in events} == {"invoke.start", "invoke.end"}
     expect(notice(page, "audit-log.jsonl", 2), "[audit-event-download-notice]").to_be_visible()
-    expect(notice(page, "access-log.jsonl", 1)).to_have_count(0)
+    both = page.get_by_role("region", name="同じ実行IDのダウンロード結果")
+    expect(both.get_by_text("対象リクエストID：" + trace, exact=True)).to_be_visible()
+    expect(notice(page, "access-log.jsonl", 1)).to_have_count(1)
+    expect(both.get_by_text("端末への保存完了は確認していません。", exact=False)).to_be_visible()
+    capture_scene(request.node, page, 450, 25.5, "auditor", both)
     capture(page, "audit-execution-download-notice", "実行IDの開始と応答2件を業務監査として保存開始")
 
     with page.expect_response(
@@ -174,6 +182,7 @@ def test_audit_export_notice(
     page.get_by_role("link", name=trace, exact=True).click()
     page.get_by_role("button", name="承認の業務操作履歴を開く", exact=True).click()
     expect(page.get_by_text(f"照合中のリクエストID：{approval}", exact=False)).to_be_visible()
+    expect(both).to_have_count(0)
     entry = history.get_by_role("row").filter(has_text=approval)
     expect(entry).to_have_count(1)
     expect(entry.get_by_text("approve", exact=True)).to_be_visible()

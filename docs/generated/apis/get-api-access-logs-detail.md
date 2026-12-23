@@ -53,6 +53,7 @@ GET `/api/access-logs/detail`
 | 応答結果が確定した日時 | responded_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 記録されたエラー理由のコード | error_code | 必須 | 文字列 または 空値 |
 | 監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。 | spec_release_number | 任意 | 整数 |
+| 呼び出し時に照合した公開OpenAPI仕様のinfo.version | spec_api_version | 任意 | 文字列 |
 | 監査詳細のみ：利用権の承認根拠（manual / automatic）。記録がなければ項目を返さない。 | approval_basis | 任意 | 文字列 |
 | 監査詳細のみ：既存の権限で参照できる最終承認のリクエスト識別子。 | approval_request_id | 任意 | 文字列 |
 
@@ -104,7 +105,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [access_log_detail:131](../../../packages/backend/src/app/apis/consumer/access_logs.py#L131) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |

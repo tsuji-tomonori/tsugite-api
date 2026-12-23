@@ -120,6 +120,20 @@ async def fetch_board(offsets: dict[str, int]) -> None:
         ),
         messages.task_reviews(offsets.get("review", 0)),
     )
+    provider_inquiries = []
+    if (ctx.get("board") or {}).get("scope") == "actionable" and ctx["me"].get("owners"):
+        provider_identity = (ctx.get("navigation_read_generation"), review_viewer(), board_location())
+        try:
+            provider_inquiries = await client.request_rows("/provider-inquiries?scope=assigned")
+        except client.ResponseError as error:
+            if error.status != 404:
+                raise
+        if provider_identity != (
+            ctx.get("navigation_read_generation"),
+            review_viewer(),
+            board_location(),
+        ):
+            return
     if active and (
         ctx.get("navigation_read_generation") is not generation
         or review_viewer() != identity
@@ -138,6 +152,7 @@ async def fetch_board(offsets: dict[str, int]) -> None:
         "offsets": offsets,
         "grants": [row for row in grants if row["status"] == "pending"],
         "publications": publications,
+        "provider_inquiries": provider_inquiries,
         **inquiries,
         "reviews": reviews,
     }

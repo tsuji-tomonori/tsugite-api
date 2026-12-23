@@ -1,5 +1,6 @@
 """実受付を本人の履歴と運営の回答で照合する。"""
 
+import re
 from urllib.parse import urlsplit
 
 import pytest
@@ -46,10 +47,18 @@ def test_inquiry_demo_receipt_and_answer(
     stranger = f"{12:032x}"
     previous_question = "以前の合成相談：配送の利用条件を教えてください。"
     stranger_question = "別利用者だけの合成相談です。"
+    old_title, new_title = "配送条件の確認", "仕様の更新通知"
+    sender = "合成の送信者"
+    api.patch(
+        "/api/me/profile", headers=mine, json={"revision": 0, "full_name": sender}
+    ).raise_for_status()
     question = "新しい合成相談：仕様の更新はどこで確認できますか。"
     answer = "合成回答：運営からの通知に掲載します。"
     for login, key, body in ((mine, previous, previous_question), (other, stranger, stranger_question)):
-        result = api.post(path, headers=login, json={"inquiry_id": key, "question": body})
+        data = {"inquiry_id": key, "question": body}
+        if key == previous:
+            data["title"] = old_title
+        result = api.post(path, headers=login, json=data)
         assert result.status_code == 201 and result.json()["inquiry_id"] == key
 
     page.set_viewport_size({"width": width, "height": 844})
@@ -59,6 +68,7 @@ def test_inquiry_demo_receipt_and_answer(
     navigate(page, "問い合わせ")
     table = page.get_by_role("table", name="自分の問い合わせ", exact=True)
     detail = opened_receipt(page, previous)
+    expect(detail.get_by_text(old_title, exact=True)).to_be_visible()
     expect(detail.get_by_text(previous_question, exact=True)).to_be_visible()
     expect(detail.get_by_text("回答待ち", exact=True)).to_be_visible()
     expect(page.get_by_text(stranger_question, exact=True)).to_have_count(0)
@@ -70,7 +80,14 @@ def test_inquiry_demo_receipt_and_answer(
     capture_scene(request.node, page, 437, 18, "consumer", detail)
     detail.get_by_role("button", name="問い合わせ一覧に戻る", exact=True).press("Enter")
     page.get_by_role("link", name="新しい問い合わせ", exact=True).click()
-    page.get_by_label("問い合わせ内容（必須）", exact=True).fill(question)
+    title_field = page.get_by_label("件名（任意）", exact=True)
+    body_field = page.get_by_label("問い合わせ内容（必須）", exact=True)
+    title_field.fill(new_title)
+    title_field.press("Tab")
+    expect(body_field).to_be_focused()
+    expect(body_field).to_have_value("")
+    capture_scene(request.node, page, 437, 21, "consumer", title_field)
+    body_field.fill(question)
     with page.expect_response(
         lambda response: urlsplit(response.url).path == path and response.request.method == "POST"
     ) as submitted:
@@ -81,8 +98,12 @@ def test_inquiry_demo_receipt_and_answer(
     assert key not in (previous, stranger) and accepted["answer"] is None
     receipt = page.get_by_role("status").filter(has_text="問い合わせを受け付けました。受付番号 ")
     expect(receipt).to_contain_text(key)
-    expect(table.get_by_role("rowheader", name=previous, exact=True)).to_be_visible()
-    detail = opened_receipt(page, key)
+    assert accepted["title"] == new_title
+    expect(page).to_have_url(re.compile("scope=mine&offset=0&selected=" + key + "$"))
+    if width != 390:
+        expect(table.get_by_role("rowheader", name=previous, exact=True)).to_be_visible()
+    expect(detail.get_by_text("受付番号 " + key, exact=True)).to_be_visible()
+    expect(detail.get_by_text(new_title, exact=True)).to_be_visible()
     expect(detail.get_by_text(question, exact=True)).to_be_visible()
     expect(detail.get_by_text("回答待ち", exact=True)).to_be_visible()
     capture_scene(request.node, page, 437, 25, "consumer", detail)
@@ -99,30 +120,46 @@ def test_inquiry_demo_receipt_and_answer(
     with browser.new_context(viewport={"width": width, "height": 844}) as operation:
         admin = operation.new_page()
         open_portal(api, admin, "管理者")
+        admin.get_by_label("表示モード").select_option(theme)
+        expect(admin.locator("html")).to_have_attribute("data-mode", theme)
         navigate(admin, "問い合わせ")
         admin.get_by_label("問い合わせの表示対象", exact=True).select_option("incoming")
         incoming = admin.get_by_role("table", name="運営への問い合わせ", exact=True)
         target = incoming.get_by_role("row").filter(has_text=key)
         expect(target.get_by_text(question, exact=True)).to_be_visible()
         expect(target.get_by_text("未回答", exact=True)).to_be_visible()
-        target.get_by_text("回答する", exact=True).click()
-        target.get_by_label("回答", exact=True).fill(answer)
+        target.get_by_role("button", name="運営あての受付を一覧内で表示 " + key, exact=True).press(
+            "Enter"
+        )
+        chosen = admin.get_by_role("region", name="運営あての問い合わせの詳細", exact=True)
+        expect(chosen.get_by_text("受付番号 " + key, exact=True)).to_be_visible()
+        expect(chosen.get_by_text(sender, exact=True)).to_be_visible()
+        expect(chosen.get_by_text(new_title, exact=True)).to_be_visible()
+        expect(chosen.get_by_text("未回答", exact=True)).to_be_visible()
+        capture_scene(request.node, admin, 454, 0, "admin", chosen)
+        chosen.get_by_label("回答", exact=True).fill(answer)
         reply_path = f"{path}/{key}/reply"
         with admin.expect_response(
             lambda response: (
                 urlsplit(response.url).path == reply_path and response.request.method == "PUT"
             )
         ) as replied:
-            target.get_by_role("button", name="回答を送信", exact=True).press("Enter")
+            chosen.get_by_role("button", name="回答を送信", exact=True).press("Enter")
         assigned = replied.value.json()
         assert replied.value.ok and assigned["inquiry_id"] == key
         assert assigned["answer"] == answer and assigned["awaiting_confirmation"]
-        expect(target.get_by_text(answer, exact=True)).to_be_visible()
+        expect(admin).to_have_url(re.compile("scope=incoming&offset=0&selected=" + key + "$"))
+        expect(chosen.get_by_text(answer, exact=True)).to_be_visible()
+        expect(chosen.get_by_text("利用者確認待ち", exact=True)).to_be_visible()
+        expect(chosen.get_by_text(sender, exact=True)).to_be_visible()
+        capture_scene(request.node, admin, 454, 5, "admin", chosen)
 
     page.reload()
     expect(detail.get_by_text("受付番号 " + key, exact=True)).to_be_visible(timeout=30_000)
     expect(detail.get_by_text(question, exact=True)).to_be_visible()
     expect(detail.get_by_text(answer, exact=True)).to_be_visible()
+    expect(detail.get_by_text(new_title, exact=True)).to_be_visible()
+    expect(detail.get_by_text(sender, exact=True)).to_have_count(0)
     expect(
         detail.get_by_text("利用者確認待ち", exact=True), "[demo-inquiry-answer-status]"
     ).to_be_visible()

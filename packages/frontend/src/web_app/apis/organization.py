@@ -65,9 +65,9 @@ async def delete_unit(endpoint: str) -> None:
     await client.api(endpoint, "DELETE")
 
 
-async def transfer_unit(endpoint: str, data: dict[str, Any]) -> None:
-    """組織の管理対象を移管する。"""
-    await client.api(endpoint + "/transfer", "POST", data)
+async def transfer_unit(endpoint: str, data: dict[str, Any]) -> dict[str, Any]:
+    """組織を移管し、記録された確定結果を返す。"""
+    return await client.request_object(endpoint + "/transfer", "POST", data)
 
 
 async def unit_usage(endpoint: str) -> dict[str, Any]:

@@ -84,6 +84,17 @@ CONTRACTS = {
         "GET /api/inquiries": {"inquiries": "R"},
         "GET /api/inquiry-board": {"inquiries": "R"},
     },
+    "test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation": {
+        "POST /api/provider-inquiries": {"provider_inquiries": "C"},
+        "GET /api/provider-inquiries": {"provider_inquiries": "R"},
+        "PUT /api/provider-inquiries/{key}/assignment": {"provider_inquiries": "U", "audit_events": "C"},
+        "PUT /api/provider-inquiries/{key}/reply": {"provider_inquiries": "U"},
+    },
+    "test_chat_api.py::test_inquiry_titles_and_admin_only_sender_names": {
+        "POST /api/inquiries": {"inquiries": "C"},
+        "GET /api/inquiries": {"inquiries": "R", "portal_members": "R", "portal_member_profiles": "R"},
+        "PUT /api/inquiries/{key}/reply": {"inquiries": "U"},
+    },
     "test_quint_governance.py::test_read_history": {
         "POST /api/notifications": {"notices": "C"},
         "PUT /api/notifications/{key}/read": {"notice_reads": "C"},

@@ -12,7 +12,7 @@ from tsugite_db.session import engine
 from tests.support.catalog import FORM, headers, invocation_headers, publish_asset
 
 DETAIL = "/api/access-logs/detail"
-PROOF_FIELDS = ("spec_release_number", "approval_basis", "approval_request_id")
+PROOF_FIELDS = ("spec_release_number", "approval_basis", "approval_request_id", "spec_api_version")
 
 
 def apply_for_right(portal, url, user):
@@ -54,7 +54,7 @@ def test_invocation_audit_uses_the_executed_release_and_final_approval(portal, m
     call = invocation_headers(portal, user)
     path = "/api/invoke/stock-lookup/sandbox/finance/items"
     original = portal.get(path, headers=call).raise_for_status().headers["x-request-id"]
-    assert proof(portal, original, auditor) == (1, "manual", first), "[audit-recorded-provenance]"
+    assert proof(portal, original, auditor) == (1, "manual", first, "1.0"), "[audit-recorded-provenance]"
 
     new = deepcopy(FORM)
     new["spec"]["info"]["version"] = "2.0"
@@ -62,7 +62,7 @@ def test_invocation_audit_uses_the_executed_release_and_final_approval(portal, m
     portal.put(url, params={"revision": revision}, headers=owner, json=new).raise_for_status()
     denied = portal.get(path, headers=call)
     assert denied.status_code == 403
-    assert proof(portal, denied.headers["x-request-id"], auditor) == (None, None, None)
+    assert proof(portal, denied.headers["x-request-id"], auditor) == (None, None, None, None)
     publish_asset(portal, url, owner).raise_for_status()
     second = approve_right(portal, apply_for_right(portal, url, user), owner)
     assert first != second
@@ -73,8 +73,8 @@ def test_invocation_audit_uses_the_executed_release_and_final_approval(portal, m
     monkeypatch.setattr(gateway, "dispatch", unavailable)
     failed = portal.get(path, headers=call)
     assert failed.status_code == 502
-    assert proof(portal, failed.headers["x-request-id"], auditor) == (2, "manual", second)
-    assert proof(portal, original, auditor) == (1, "manual", first)
+    assert proof(portal, failed.headers["x-request-id"], auditor) == (2, "manual", second, "2.0")
+    assert proof(portal, original, auditor) == (1, "manual", first, "1.0")
     personal = portal.get(DETAIL, headers=user, params={"request_id": original}).raise_for_status()
     assert set(PROOF_FIELDS).isdisjoint(personal.json())
     download = portal.get(
@@ -98,7 +98,7 @@ def test_invocation_audit_distinguishes_automatic_unknown_and_missing_release(po
     call = invocation_headers(portal, user)
     path = "/api/invoke/stock-lookup/sandbox/finance/items"
     trace = portal.get(path, headers=call).raise_for_status().headers["x-request-id"]
-    assert proof(portal, trace, auditor) == (1, "automatic", None)
+    assert proof(portal, trace, auditor) == (1, "automatic", None, "1.0")
     with Session(engine()) as db, db.begin():
         grant = db.get(Access, right["id"])
         assert grant is not None
@@ -118,9 +118,9 @@ def test_invocation_audit_distinguishes_automatic_unknown_and_missing_release(po
             )
         )
     later = portal.get(path, headers=call).raise_for_status().headers["x-request-id"]
-    assert proof(portal, later, auditor) == (1, None, None)
-    assert proof(portal, trace, auditor) == (1, "automatic", None)
-    assert proof(portal, "old-synthetic-call", auditor) == (None, None, None)
+    assert proof(portal, later, auditor) == (1, None, None, "1.0")
+    assert proof(portal, trace, auditor) == (1, "automatic", None, "1.0")
+    assert proof(portal, "old-synthetic-call", auditor) == (None, None, None, None)
     with Session(engine()) as db, db.begin():
         actual = db.get(Asset, key)
         assert actual is not None
@@ -128,8 +128,8 @@ def test_invocation_audit_distinguishes_automatic_unknown_and_missing_release(po
         spec["info"]["version"] = "pending-origin-compatibility"
         actual.spec = dump_spec(spec)
     unrecorded = portal.get(path, headers=call).raise_for_status().headers["x-request-id"]
-    assert proof(portal, unrecorded, auditor) == (None, None, None)
-    assert proof(portal, trace, auditor) == (1, "automatic", None)
+    assert proof(portal, unrecorded, auditor) == (None, None, None, None)
+    assert proof(portal, trace, auditor) == (1, "automatic", None, "1.0")
 
 
 def test_audit_detail_only_links_an_approval_within_current_business_scope(portal):
@@ -175,8 +175,8 @@ def test_audit_detail_only_links_an_approval_within_current_business_scope(porta
                 approval_request_id="external-approval-id",
             )
         )
-    assert proof(portal, "visible-synthetic-call", lead) == (1, "manual", None)
-    assert proof(portal, "visible-synthetic-call", auditor) == (1, "manual", "external-approval-id")
+    assert proof(portal, "visible-synthetic-call", lead) == (1, "manual", None, None)
+    assert proof(portal, "visible-synthetic-call", auditor) == (1, "manual", "external-approval-id", None)
     assert (
         portal.get("/api/audit", params={"request_id": "external-approval-id"}, headers=lead)
         .raise_for_status()
@@ -222,5 +222,5 @@ def test_all_invocation_methods_record_the_selected_personal_approval(portal, mo
     for method in methods:
         result = portal.request(method, "/api/invoke/stock-lookup/sandbox/finance/items", headers=call)
         assert result.status_code == 204
-        assert proof(portal, result.headers["x-request-id"], auditor) == (1, "manual", decision)
+        assert proof(portal, result.headers["x-request-id"], auditor) == (1, "manual", decision, "1.0")
     assert tuple(seen) == methods

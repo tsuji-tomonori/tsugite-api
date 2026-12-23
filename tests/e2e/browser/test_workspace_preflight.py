@@ -134,13 +134,41 @@ def test_workspace_lifecycle_previews(
     )
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert writes == []
-    page.once("dialog", lambda dialog: dialog.accept())
+    opener = page.get_by_role("button", name="プロジェクトを移管", exact=True)
+    opener.press("Enter")
+    confirm = page.get_by_role("dialog", name="プロジェクトの移管を確認")
+    expect(confirm).to_contain_text("外部の所属は未確認")
+    projected = transfer_data["projected_internal_member_count"]
+    expect(confirm).to_contain_text(f"内部記録）：{projected}人")
+    expect(confirm).to_contain_text(target)
+    assert writes == []
+    capture_scene(request.node, page, 452, 16, "admin", confirm)
+    capture(page, "workspace-transfer-confirm", "確定前の移管先と見込み")
+    confirm.get_by_role("button", name="キャンセル", exact=True).press("Enter")
+    expect(opener).to_be_focused()
+    assert writes == []
+    opener.press("Enter")
     with page.expect_response(
-        lambda response: urlsplit(response.url).path == units + source + "/transfer"
+        lambda response: (
+            response.request.method == "POST"
+            and urlsplit(response.url).path == units + source + "/transfer"
+        )
     ) as transfer:
-        page.get_by_role("button", name="プロジェクトを移管", exact=True).click()
+        confirm.get_by_role("button", name="移管する", exact=True).press("Enter")
     assert transfer.value.ok and transfer.value.json()["removed"]
+    receipt = transfer.value.json()["receipt"]
+    assert receipt == {
+        "source": source,
+        "destination": target,
+        "internal_members": projected,
+        "moved_products": 0,
+        "moved_approved_grants": 1,
+    }
     expect(page.get_by_role("heading", name="移管先確認", exact=True)).to_be_visible()
+    committed = page.get_by_role("region", name="確定した移管結果")
+    expect(committed, "[confirmed-transfer-summary]").to_contain_text("移管した承認済み利用権：1件")
+    capture_scene(request.node, page, 452, 20, "admin", committed)
+    capture(page, "workspace-transfer-committed", "実際に確定した移管結果")
     updated_right = (
         api.get("/api/requests", params={"asset_id": asset}, headers=user).raise_for_status().json()
     )
@@ -193,6 +221,23 @@ def test_workspace_lifecycle_previews(
     expect(page.get_by_role("heading", name="廃止前確認", exact=True)).to_be_visible()
     assert writes == [("POST", units + source + "/transfer")]
     capture(page, "workspace-preview-delete-cancelled", "未使用の組織でも確定前に取り消せば変更しない")
+    page.get_by_role("button", name="プロジェクトを削除", exact=True).press("Enter")
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "DELETE" and urlsplit(response.url).path == units + unused
+        )
+    ) as deleted:
+        dialog.get_by_role("button", name="削除する", exact=True).press("Enter")
+    assert deleted.value.ok
+    expect(page.get_by_role("heading", name="移管先確認", exact=True)).to_be_visible()
+    expect(committed).to_contain_text("移管した承認済み利用権：1件")
+    updated = api.get("/api/workspace", headers=admin).raise_for_status().json()
+    assert {row["id"] for row in updated["units"]} == {
+        row["id"] for row in original["units"] if row["id"] not in {source, unused}
+    }
+    assert writes == [("POST", units + source + "/transfer"), ("DELETE", units + unused)]
+    capture_scene(request.node, page, 452, 33, "admin", committed)
+    capture(page, "workspace-transfer-recipient-return", "別組織の廃止後も存続する移管先")
 
 
 @pytest.mark.parametrize(

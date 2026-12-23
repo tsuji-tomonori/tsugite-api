@@ -27,6 +27,8 @@ class Inquiry(Base):
     subject: Mapped[str] = mapped_column(String(180))
     #: 問い合わせ本文
     question: Mapped[str] = mapped_column(Text)
+    #: 問い合わせ本文とは別の任意の件名
+    title: Mapped[str | None] = mapped_column(String(120))
     #: 管理者の回答本文
     answer: Mapped[str | None] = mapped_column(Text)
     #: 問い合わせ受付日時

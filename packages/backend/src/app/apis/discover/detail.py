@@ -6,19 +6,135 @@ from app.core.catalog import listing, record
 from app.core.catalog_activity import capture
 from app.core.credential_policy import individual
 from app.core.diagnostics import asset_object
+from app.core.metadata import DEPARTMENT, PROJECT
 from app.core.offers import configured, describe
 from app.core.publication import publication_policy, review_progress, reviewer
 from app.core.releases import history
 from app.core.spec_yaml import dump_spec
-from app.core.workspace import allowed_audience
+from app.core.version_lifecycle import expired_at_snapshot
+from app.core.workspace import (
+    allowed_audience,
+    ancestry,
+    configured_projects,
+    private_project,
+    project_ids,
+    resolve_target,
+    retired_units,
+    units,
+    workspace_targets,
+)
 from app.dependencies import DB, User
-from app.schemas.catalog.listings import Detail
+from app.schemas.catalog.listings import Detail, ProviderVersionStatus
 from app.schemas.errors import domain_errors
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import func, select
-from tsugite_db.models import Access, Event, Member, MemberProfile
+from tsugite_db.models import Access, Affiliation, Asset, Event, Member, MemberProfile, now
 
 router = APIRouter()
+
+
+def effective_grant_record(db, tree, project, subject):
+    """判明した内部状態を使い、外部所属だけでは判定できない場合は未確認とする。"""
+
+    def stopped(ids):
+        return any(tree.get(key, {}).get("stopped") for key in ancestry(tree, ids))
+
+    if project in retired_units(db) or stopped({project}):
+        return False
+    if subject is None:
+        # 共有レコードはプロジェクトに付与された権利。所属者の実行可否は別に判定する。
+        return True if tree.get(project, {}).get("kind") == PROJECT else None
+    account = db.get(Member, subject)
+    if account is not None and account.deleted:
+        return False
+    affiliations = {
+        r.unit_id: r.active
+        for r in db.scalars(select(Affiliation).where(Affiliation.subject == subject))
+    }
+    departments = {
+        key
+        for key, active in affiliations.items()
+        if active and tree.get(key, {}).get("kind") == DEPARTMENT
+    }
+    if stopped(departments):
+        return False
+    if project == private_project(subject):
+        return True if account is not None else None
+    if tree.get(project, {}).get("kind") != PROJECT:
+        return None
+    if project in affiliations:
+        return affiliations[project]
+    if account and account.project and account.project not in configured_projects():
+        if project in project_ids(db, [account.project]):
+            return True
+    # Cognito などが管理する所属を、DBに存在しないだけで無効とは判定しない。
+    return None
+
+
+def provider_version_status(db, asset, environments, counts):
+    """件数は利用権レコードであり、個人の実行や移行を意味しない。"""
+    as_of = now()
+    rules = asset_object(asset, "targets")
+    retirements = json.loads(asset.retirements or "{}")
+    bindings = workspace_targets(db)
+    tree = units(db)
+    groups = {env: [] for env in environments}
+    for env, project, subject in db.execute(
+        select(Access.environment, Access.project, Access.subject).where(
+            Access.asset_id == asset.id, Access.status == "approved"
+        )
+    ):
+        if env in groups:
+            groups[env].append((project, subject))
+    classified = {}
+    result = {}
+    for env in environments:
+        expired = expired_at_snapshot(asset, env, at=as_of)
+        target = resolve_target(bindings, rules.get(env), asset.owner, env)
+        approved = counts.get(env, {}).get("approved", 0)
+        if expired or asset.suspended or not approved:
+            retained = 0
+        elif not target:
+            retained = None
+        else:
+            statuses = []
+            for project, subject in groups[env]:
+                key = (project, subject)
+                if key not in classified:
+                    classified[key] = effective_grant_record(db, tree, project, subject)
+                statuses.append(classified[key])
+            retained = None if None in statuses else statuses.count(True)
+        window = retirements.get(env)
+        successor = db.get(Asset, window["successor"]) if window else None
+        published = None
+        successor_id = None
+        if (
+            successor is not None
+            and successor.owner == asset.owner
+            and successor.version_root == asset.version_root
+            and successor.id != asset.id
+        ):
+            published = (
+                bool(successor.published and successor.removed_at is None)
+                and not successor.suspended
+                and not expired_at_snapshot(successor, env, at=as_of)
+                and bool(
+                    resolve_target(
+                        bindings, asset_object(successor, "targets").get(env), asset.owner, env
+                    )
+                )
+            )
+            successor_id = successor.id if successor.removed_at is None else None
+        result[env] = ProviderVersionStatus(
+            as_of=as_of,
+            approved_records=approved,
+            effective_records=retained,
+            deadline_reached=expired,
+            accepting_requests=bool(asset.published and env in rules),
+            successor=successor_id,
+            successor_published=published,
+        )
+    return result
 
 
 #: APIの詳細と公開仕様を取得する
@@ -105,7 +221,13 @@ def detail(
         )
         for env, status, count in db.execute(groups):
             counts.setdefault(env, {})[status] = count
+    version_status = (
+        provider_version_status(db, a, summary.environments, counts)
+        if a.owner in actor.owners and a.version_root
+        else None
+    )
     result = Detail(
+        provider_version_status=version_status,
         **(review_progress(pending, actor, a.owner) if can_review or a.owner in actor.owners else {}),
         access_counts=counts,
         responsible_label=(profile.full_name if profile else None)

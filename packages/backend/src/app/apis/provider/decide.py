@@ -62,6 +62,18 @@ def decide(
         row.approval_basis = "manual"
         row.approval_request_id = request.state.request_id
         row.approval_revision = row.revision + 1
-    event(db, request, actor, asset, audit_action, project, environment, data.reason, event_id=task_id)
+    snapshot = None
+    if audit_action == "step.approve":
+        snapshot = {
+            "review_applicant": row.applicant,
+            "review_purpose": row.reason,
+            "review_scope": "personal" if row.subject else "project",
+            "review_next_stage": row.stage,
+        }
+    event(
+        db, request, actor, asset, audit_action, project, environment, data.reason,
+        event_id=task_id,
+        review_snapshot=snapshot,
+    )
     db.commit()
     return row

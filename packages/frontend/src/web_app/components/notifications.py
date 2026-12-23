@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from actions.management_targets import target_options
-from actions.notifications import more_notices, read_notice, send_notice
+from actions.notifications import GLOBAL_AUDIENCE, more_notices, read_notice, send_notice
 from content.access_log_display import local_time
 from content.button_style import button_classes
 from puepy import t
@@ -24,7 +24,7 @@ def notice_form(me: dict[str, Any], targets: Sequence[tuple[str, str]]) -> None:
         field(
             "送信先",
             "notify-project",
-            options=[("*", "全プロジェクト")] + [(p, names.get(p, p)) for p in me["known_projects"]],
+            options=[("*", GLOBAL_AUDIENCE)] + [(p, names.get(p, p)) for p in me["known_projects"]],
         )
     else:
         field("送信先のAPIと利用プロジェクト", "notify-target", options=targets)
@@ -71,7 +71,7 @@ def notices_view() -> None:
                     t.td("未読" if n["unread"] else "既読")
                     t.td(local_time(n["at"]), title=n["at"])
                     t.td(n["sender"])
-                    t.td(n["project"])
+                    t.td(GLOBAL_AUDIENCE if n["project"] == "*" else n["project"])
                     with t.td():
                         if n["unread"]:
                             btn("既読にする", read_notice, n["id"], intent="execute")

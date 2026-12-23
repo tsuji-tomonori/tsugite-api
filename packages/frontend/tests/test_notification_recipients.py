@@ -26,7 +26,7 @@ def test_notification_recipient_dropdown_uses_display_names(
     assert [
         (o.getAttribute("value"), o.firstChild.data) for o in dom.getElementsByTagName("option")
     ] == [
-        ("*", "全プロジェクト"),
+        ("*", "全利用者（所属プロジェクトを問わない）"),
         ("finance", label),
         ("supply", "名称未登録（supply）"),
     ]

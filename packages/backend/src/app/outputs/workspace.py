@@ -57,6 +57,32 @@ class Workspace(TypedDict):
     titles: list[str]
 
 
+#: 組織移管の確定票
+class UnitTransferReceipt(TypedDict):
+    """同じ移管トランザクションで確定させた対象と件数。"""
+
+    #: 移管元の識別子
+    source: str
+    #: 移管先の識別子
+    destination: str
+    #: 確定時点の移管先の内部直接所属人数
+    internal_members: int
+    #: 移管で更新した提供商品の件数
+    moved_products: int
+    #: 移管で更新した承認済み利用権の件数
+    moved_approved_grants: int
+
+
+#: 組織の移管結果
+class UnitTransferResult(TypedDict):
+    """従来の削除済み応答と、初回の確定時だけ利用できる受領票。"""
+
+    #: 移管元を廃止したか
+    removed: bool
+    #: 初回確定で記録した結果
+    receipt: NotRequired[UnitTransferReceipt]
+
+
 #: 所属の解除結果
 class Removed(TypedDict):
     #: 所属を解除したか

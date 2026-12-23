@@ -9,7 +9,10 @@ from sqlalchemy.orm import Session
 from tsugite_db.models import Asset, Event
 
 
-def event(db, request, actor, asset, action, project="", environment="", detail="", *, event_id=None):
+def event(
+    db, request, actor, asset, action, project="", environment="", detail="", *,
+    event_id=None, review_snapshot=None,
+):
     request.state.diagnostics = {**getattr(request.state, "diagnostics", {}), "asset_id": asset.id}
     db.add(
         Event(
@@ -23,6 +26,7 @@ def event(db, request, actor, asset, action, project="", environment="", detail=
             action=action,
             detail=detail,
             request_id=request.state.request_id,
+            **(review_snapshot or {}),
         )
     )
 

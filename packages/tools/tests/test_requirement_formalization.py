@@ -211,8 +211,8 @@ def test_quality_counterexamples_cover_priority_domains():
     report = render_quality_report(findings)
     assert "確定違反 7件、要件判断待ち 0件" in report
     assert "未知の業務目的が完全であることは保証しない" in report
-    assert "受入条件 286件（有限状態モデル 97件、実装適合性 189件）" in report
-    assert "名前付きケース 67件、37領域、429状態" in report
+    assert "受入条件 295件（有限状態モデル 101件、実装適合性 194件）" in report
+    assert "名前付きケース 71件、41領域、465状態" in report
     assert all(item.identifier in report for item in findings)
     if destination := os.getenv("FORMAL_QUALITY_REPORT"):
         Path(destination).write_text(report, encoding="utf-8")
@@ -230,7 +230,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
         scope.formal_cases,
         scope.formal_domains,
         scope.formal_states,
-    ) == (286, 97, 189, 113, 67, 37, 429)
+    ) == (295, 101, 194, 117, 71, 41, 465)
     assert all(row.conditions and row.cases and row.states >= 2 for row in scope.domains)
     department = next(item for item in items if item.identifier == "REQ-005/AC-02")
     assert department.kind == VerificationKind.EXECUTABLE_CONTRACT
@@ -303,6 +303,31 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     paired = next(item for item in items if item.identifier == "REQ-094/AC-11")
     assert paired.kind == VerificationKind.EXECUTABLE_CONTRACT
     assert paired.targets == ("test_task_detail_keeps_paired_board",)
+
+    inquiry_title = next(item for item in items if item.identifier == "REQ-035/AC-02")
+    assert inquiry_title.kind == VerificationKind.FINITE_MODEL
+    assert inquiry_title.targets == ("inquirytitle.optionalTitleTest",)
+
+    for identity, case in (
+        ("REQ-002/AC-02", "intermediatereview.reviewSnapshotTest"),
+        ("REQ-056/AC-07", "invocationspec.specHistoryTest"),
+    ):
+        item = next(item for item in items if item.identifier == identity)
+        assert item.kind == VerificationKind.FINITE_MODEL
+        assert case in item.targets
+
+    added = {
+        "REQ-028/AC-07",
+        "REQ-032/AC-03",
+        "REQ-052/AC-02",
+        "REQ-067/AC-03",
+        "REQ-070/AC-03",
+    }
+    assert added <= {
+        item.identifier
+        for item in items
+        if item.kind == VerificationKind.EXECUTABLE_CONTRACT and item.targets
+    }
 
     receipt = next(item for item in items if item.identifier == "REQ-065/AC-05")
     assert receipt.kind == VerificationKind.EXECUTABLE_CONTRACT

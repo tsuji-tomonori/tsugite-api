@@ -37,6 +37,8 @@ GET `/api/tasks/{task_key}`
 | --- | --- | --- | --- |
 | 問い合わせの識別子 | (InquiryRecord).inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | (InquiryRecord).question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | (InquiryRecord).title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | (InquiryRecord).sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | (InquiryRecord).answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | (InquiryRecord).at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | (InquiryRecord).awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -50,6 +52,10 @@ GET `/api/tasks/{task_key}`
 | 判断理由 | (TaskReview).detail | 必須 | 文字列 |
 | 対象プロジェクト | (TaskReview).project | 必須 | 文字列 |
 | 対象環境 | (TaskReview).environment | 必須 | 文字列 |
+| 途中判断時点で記録した申請者 | (TaskReview).review_applicant | 任意 | 文字列 または 空値 |
+| 途中判断時点で記録した利用目的 | (TaskReview).review_purpose | 任意 | 文字列 または 空値 |
+| 途中判断時点で記録した個人またはプロジェクトの範囲 | (TaskReview).review_scope | 任意 | 文字列 または 空値 |
+| この判断直後の次の承認担当 | (TaskReview).review_next_stage | 任意 | 文字列 または 空値 |
 | 現在の審査段階ごとの宛先と担当者 | (Right).tasks | 任意 | 配列 / [審査段階の宛先と実務担当（TaskStage）](../db/schemas.md#taskstage) |
 | チャットで共有できる段階固有のタスク識別子 | (Right).tasks[].task_id | 任意 | 文字列、既定値 `""` |
 | 段階番号 | (Right).tasks[].node | 必須 | 整数 |
@@ -165,14 +171,14 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [visible_requests:45](../../../packages/backend/src/app/apis/tasks/requests.py#L45) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [visible_requests:34](../../../packages/backend/src/app/apis/tasks/requests.py#L34) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:83](../../../packages/backend/src/app/apis/tasks/inquiries.py#L83) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:98](../../../packages/backend/src/app/apis/tasks/inquiries.py#L98) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

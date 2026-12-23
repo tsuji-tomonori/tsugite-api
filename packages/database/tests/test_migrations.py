@@ -89,25 +89,30 @@ def test_schema_upgrade_can_resume_after_all_ddl(tmp_path, monkeypatch):
 def test_stop_reason_upgrade_keeps_old_events_and_protects_recorded_reasons(tmp_path, monkeypatch):
     """旧イベントに理由を補わず、理由を書いた後は破棄する移行を拒否する。"""
     from sqlalchemy.orm import Session
-    from tsugite_db.models import Event, StopReason
+    from tsugite_db.models import StopReason
 
     cfg = Config("packages/database/alembic.ini")
     monkeypatch.setenv("DATABASE_URL", "sqlite:///" + str(tmp_path / "stop-reasons.db"))
     engine.cache_clear()
     try:
         command.upgrade(cfg, "021")
-        with Session(engine()) as session, session.begin():
-            session.add(
-                Event(
+        # 移行021の実際の列にだけ旧履歴を書き、新しいORMの列を前提にしない。
+        with engine().begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO audit_events "
+                    "(id, at, actor, owner, asset_id, environment, project, action, detail, request_id) "
+                    "VALUES (:id, :at, :actor, '', '', '', :project, :action, :detail, :request_id)"
+                ),
+                dict(
+                    id="legacy-audit-event",
+                    at="2026-11-23 09:57:09",
                     actor="admin",
-                    owner="",
-                    asset_id="",
-                    environment="",
                     project="project",
                     action="unit.stop",
                     detail="旧プロジェクト名",
                     request_id="old",
-                )
+                ),
             )
         command.upgrade(cfg, "022")
         command.stamp(cfg, "021")

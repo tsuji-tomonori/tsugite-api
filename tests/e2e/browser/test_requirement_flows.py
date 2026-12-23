@@ -1750,7 +1750,7 @@ def test_unregistered_notice_recipient_shows_project_id(portal_session: PortalSe
     ),
 )
 def test_notification_read_state_is_personal(
-    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, mode: str
+    portal_session: PortalSession, width: int, mode: str
 ) -> None:
     """管理者の通知を同じプロジェクトの二人が受け、一人の既読操作はもう一人に影響しない。"""
     api, admin, capture = portal_session
@@ -1787,7 +1787,6 @@ def test_notification_read_state_is_personal(
         if recipient == project:
             expect(destination.locator("option:checked")).to_have_text("通知確認チーム")
             expect(subject).to_have_value(title)
-            capture_scene(request.node, admin, 454, 25.5, "admin", send)
         with admin.expect_response(
             lambda response: (
                 response.request.method == "POST" and urlsplit(response.url).path == "/api/notifications"
@@ -1803,8 +1802,6 @@ def test_notification_read_state_is_personal(
         }
         success = admin.get_by_text("通知を送信しました", exact=True)
         expect(success).to_be_visible()
-        if recipient == project:
-            capture_scene(request.node, admin, 454, 29.5, "admin", success)
 
     browser = admin.context.browser
     assert browser is not None
@@ -1822,9 +1819,6 @@ def test_notification_read_state_is_personal(
 
         first_notice = first.get_by_role("row").filter(has_text=titles[1])
         expect(first_notice).to_contain_text("合成の確認用通知です。")
-        capture_scene(
-            request.node, first, 454, 32.5, "consumer", first_notice.get_by_role("cell", name="未読")
-        )
         first_notice.get_by_role("button", name="既読にする", exact=True).click()
         expect(
             first_notice.get_by_role("cell", name="既読", exact=True),
@@ -1832,9 +1826,6 @@ def test_notification_read_state_is_personal(
         ).to_be_visible()
         expect(first.get_by_text("未読通知 1件", exact=True)).to_be_visible()
         expect(first.get_by_role("button", name=re.compile(r"^通知を開く（未読1件"))).to_be_visible()
-        capture_scene(
-            request.node, first, 454, 36.5, "consumer", first_notice.get_by_role("cell", name="既読")
-        )
 
         second.reload()
         other_notice = second.get_by_role("row").filter(has_text=titles[1])
@@ -2542,7 +2533,15 @@ def test_notification_result_distinguishes_global_and_product(
     audience = page.get_by_role("region", name="通知の送信結果")
     try:
         for screen, role, field, target, title, range_label, asset_id in (
-            (page, "管理者", "送信先", "*", "全体への確認通知", "全体（プロジェクトの指定なし）", ""),
+            (
+                page,
+                "管理者",
+                "送信先",
+                "*",
+                "全体への確認通知",
+                "全利用者（所属プロジェクトを問わない）",
+                "",
+            ),
             (
                 provider,
                 "提供チーム",
@@ -2596,7 +2595,9 @@ def test_notification_result_distinguishes_global_and_product(
                 capture(screen, "notice-result-provider", "申請元のプロジェクトと商品を示した送信結果")
             else:
                 expect(product).to_have_count(0)
-                capture(screen, "notice-result-global", "全体（プロジェクトの指定なし）への送信結果")
+                capture(
+                    screen, "notice-result-global", "全利用者（所属プロジェクトを問わない）への送信結果"
+                )
             inbox = api.get("/api/notifications", headers=consumer).raise_for_status().json()
             received = [item for item in inbox["items"] if item["id"] == notice_id]
             assert len(received) == 1
@@ -2621,7 +2622,7 @@ def test_notification_result_distinguishes_global_and_product(
         finally:
             consumer_page.close()
         expect(
-            audience.get_by_text("配信範囲：全体（プロジェクトの指定なし）", exact=True)
+            audience.get_by_text("配信範囲：全利用者（所属プロジェクトを問わない）", exact=True)
         ).to_be_visible()
     finally:
         provider.close()

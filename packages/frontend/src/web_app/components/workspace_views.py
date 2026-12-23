@@ -142,6 +142,27 @@ def list_view(
     )
     if show_summary:
         columns += ("人数", "リーダー")
+    show_product_count = root == "projects"
+    from actions.dashboard_projects import can_filter_dashboard
+
+    user = ctx.get("me") or {}
+    show_usage = show_product_count and can_filter_dashboard(user)
+
+    async def view_usage(project: str) -> None:
+        if viewer() == user.get("subject") and project in data["my_units"]:
+            ctx["dashboard_project_choice"] = (user["subject"], project)
+            await go("dashboard")
+
+    count_snapshot = ctx.get("workspace_product_counts")
+    product_counts = (
+        count_snapshot[2]
+        if show_product_count and count_snapshot and count_snapshot[:2] == (route(), viewer())
+        else {}
+    )
+    if show_product_count:
+        columns += ("本人が利用できるAPI商品数",)
+    if show_usage:
+        columns += ("利用状況",)
     with result_table(label + "一覧", columns, sort_first=(descending, action(change_order))):
         for row in displayed:
             with t.tr():
@@ -153,9 +174,22 @@ def list_view(
                 t.td(paths.get(row.get("parent") or "", "—"))
                 if not custom:
                     t.td(unit_state(row, by_id))
-                t.td("所属" if row["id"] in own else "—")
+                t.td(("リーダー" if row["id"] in data["leads"] else "所属") if row["id"] in own else "—")
                 if show_summary:
                     summary_cells(summaries.get(row["id"], {}))
+                if show_product_count:
+                    count = product_counts.get(row["id"])
+                    t.td(str(count) if count is not None else ("未確認" if row["id"] in own else "—"))
+                if show_usage:
+                    with t.td():
+                        if (
+                            row["id"] in own
+                            and row["id"] in user["projects"]
+                            and not any(unit["stopped"] for unit in ancestors(row, by_id))
+                        ):
+                            btn(row["name"] + "の利用状況", view_usage, row["id"], intent="view")
+                        else:
+                            t.span("—")
     pagination(
         label + "一覧のページ",
         number,
@@ -245,6 +279,7 @@ def retirement_form(
 ) -> None:
     """組織の移管と削除操作を表示する。"""
     key = unit["id"]
+    selected_receipt = ctx.get("project_transfer_receipt")
     candidates = sorted(
         (other, paths[other])
         for other, row in by_id.items()
@@ -256,13 +291,42 @@ def retirement_form(
         await organization_api.delete_unit(endpoint(unit))
         if scope is not None and (route(), viewer()) != scope:
             return
-        await go(root)
-        if scope is None or (route(), viewer()) == (root, scope[1]):
+        recipient = selected_receipt[1]["destination"] if (
+            scope is not None and selected_receipt and selected_receipt[0] == scope[1]
+        ) else ""
+        next_page = url(root, "detail", recipient) if (
+            recipient in by_id and recipient != key and by_id[recipient]["kind"] == "project"
+        ) else root
+        await go(next_page)
+        if scope is None or (route(), viewer()) == (next_page, scope[1]):
             ctx["message"] = label + "を削除しました"
 
     async def remove() -> None:
         if window.confirm(f"{unit['name']}（{key}）を削除しますか？"):
             await remove_confirmed()
+
+    async def transfer_project(destination: str) -> None:
+        origin, subject = route(), viewer()
+        result = await organization_api.transfer_unit(
+            endpoint(unit), {"destination": destination, "receipt": True}
+        )
+        if (route(), viewer()) != (origin, subject):
+            return
+        data = result.get("receipt")
+        if (
+            isinstance(data, dict)
+            and data.get("source") == key
+            and data.get("destination") == destination
+            and all(
+                type(count := data.get(name)) is int and count >= 0
+                for name in ("internal_members", "moved_products", "moved_approved_grants")
+            )
+        ):
+            ctx["project_transfer_receipt"] = (subject, data)
+        else:
+            ctx.pop("project_transfer_receipt", None)
+        await go(url(root, "detail", destination))
+        ctx["message"] = label + "を移管しました"
 
     async def transfer() -> None:
         destination = value("unit-destination")
@@ -278,6 +342,20 @@ def retirement_form(
         if (ctx.get("me") or {}).get("admin") is not True or route().startswith("attributes/")
         else LifecyclePreview(key, paths, candidates)
     )
+    if (
+        root == "projects"
+        and preview
+        and selected_receipt
+        and selected_receipt[0] == viewer()
+        and selected_receipt[1]["destination"] == key
+    ):
+        report = selected_receipt[1]
+        with t.section(aria_label="確定した移管結果"):
+            t.p(f"移管元：{report['source']} ／ 移管先：{key}")
+            t.p(f"確定時の有効な直接所属（内部記録）：{report['internal_members']}人")
+            t.p(f"提供元を移管したAPI商品：{report['moved_products']}件")
+            t.p(f"移管した承認済み利用権：{report['moved_approved_grants']}件")
+            t.p("外部の所属は未確認です。")
     with t.details(classes="box", **({"open": True} if preview and preview.expanded else {})):
         t.summary("移管・削除")
         if root.startswith("attributes/"):
@@ -294,7 +372,10 @@ def retirement_form(
         )
         if preview:
             preview.controls()
-        btn(label + "を移管", transfer, intent="danger")
+        if root == "projects" and preview:
+            preview.project_transfer(transfer_project)
+        else:
+            btn(label + "を移管", transfer, intent="danger")
         t.p("所属者や利用中の設定がない組織は削除できます。廃止した識別子は再使用できません。")
         if root == "projects" and preview:
             preview.project_removal(remove_confirmed)

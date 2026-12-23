@@ -128,6 +128,7 @@
 | 応答結果が確定した日時 | responded_at | 必須 | 文字列、形式 `"date-time"` または 空値 |
 | 記録されたエラー理由のコード | error_code | 必須 | 文字列 または 空値 |
 | 監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。 | spec_release_number | 任意 | 整数 |
+| 呼び出し時に照合した公開OpenAPI仕様のinfo.version | spec_api_version | 任意 | 文字列 |
 | 監査詳細のみ：利用権の承認根拠（manual / automatic）。記録がなければ項目を返さない。 | approval_basis | 任意 | 文字列 |
 | 監査詳細のみ：既存の権限で参照できる最終承認のリクエスト識別子。 | approval_request_id | 任意 | 文字列 |
 
@@ -219,6 +220,10 @@
       ],
       "title": "応答結果が確定した日時"
     },
+    "spec_api_version": {
+      "title": "呼び出し時に照合した公開OpenAPI仕様のinfo.version",
+      "type": "string"
+    },
     "spec_release_number": {
       "title": "監査詳細のみ：実行時に照合した仕様の公開版。記録がなければ項目を返さない。",
       "type": "integer"
@@ -271,6 +276,7 @@
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 本人付与と所属先の共有付与を重複させない有効件数 | active_count | 必須 | 整数 |
+| 同じ商品の版と提供環境を重複させない有効な商品数 | active_product_count | 必須 | 整数 |
 | 判定に用いたサーバーのUTC日時 | as_of | 必須 | 文字列、形式 `"date-time"` |
 
 <details><summary>JSON Schema</summary>
@@ -282,6 +288,10 @@
       "title": "本人付与と所属先の共有付与を重複させない有効件数",
       "type": "integer"
     },
+    "active_product_count": {
+      "title": "同じ商品の版と提供環境を重複させない有効な商品数",
+      "type": "integer"
+    },
     "as_of": {
       "format": "date-time",
       "title": "判定に用いたサーバーのUTC日時",
@@ -290,6 +300,7 @@
   },
   "required": [
     "active_count",
+    "active_product_count",
     "as_of"
   ],
   "title": "選択した所属プロジェクトで本人の利用条件を満たすAPI版・環境の組数",
@@ -1879,6 +1890,7 @@
 | 環境ごとの公開版の終了予定と移行先 | retirements | 任意 | オブジェクト（キーに対応する値は[公開版の提供終了日時と移行先（Retirement）](#retirement)） |
 | 編集・保存用のOpenAPI定義のYAML本文 | yaml_text | 必須 | 文字列 |
 | 提供者に表示する環境・状態別の利用権と申請の件数 | access_counts | 任意 | オブジェクト（キーに対応する値はオブジェクト（キーに対応する値は整数）） |
+| 本商品提供者に限定する環境別の版移行状況 | provider_version_status | 任意 | オブジェクト（キーに対応する値は[提供者が確認する環境別の版移行状況（ProviderVersionStatus）](#providerversionstatus)） または 空値 |
 | 提供者に示す申請時点の承認順、または次回申請の予定順 | publication_steps | 任意 | 配列 / 文字列 |
 | 却下・取り下げ後に提供者へ示す次回の承認経路 | publication_next_flow | 任意 | 配列 / [承認フロー内の一つの段階（ReviewNode）](#reviewnode)、最小要素数 `1`、最大要素数 `32` または 空値 |
 | 未掲載の商品で直近の公開申請が終了した理由 | publication_outcome | 任意 | 文字列、指定値 未掲載の商品で直近の公開申請が終了した理由（`rejected`）、未掲載の商品で直近の公開申請が終了した理由（`withdrawn`） または 空値 |
@@ -1982,6 +1994,27 @@
     "owner": {
       "title": "提供プロジェクトの識別子",
       "type": "string"
+    },
+    "provider_version_status": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "$ref": "#/components/schemas/ProviderVersionStatus"
+          },
+          "propertyNames": {
+            "enum": [
+              "sandbox",
+              "staging",
+              "production"
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "本商品提供者に限定する環境別の版移行状況"
     },
     "publication_guidelines": {
       "default": "",
@@ -2712,6 +2745,8 @@
 | --- | --- | --- | --- |
 | 問い合わせの識別子 | inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -2768,6 +2803,28 @@
     "question": {
       "title": "問い合わせ本文",
       "type": "string"
+    },
+    "sender_name": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "運営あて一覧の管理者に限り表示する、現在の送信者名"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "問い合わせ件名。未設定の場合に本文から推定しない"
     }
   },
   "required": [
@@ -2823,6 +2880,7 @@
 | --- | --- | --- | --- |
 | 問い合わせの識別子 | inquiry_id | 必須 | 文字列、形式 `"uuid"` |
 | 問い合わせ本文 | question | 必須 | 文字列、最小文字数 `2`、最大文字数 `2000` |
+| 本文とは別の件名（未入力や旧クライアントでは未設定） | title | 任意 | 文字列、最大文字数 `120` または 空値 |
 
 <details><summary>JSON Schema</summary>
 
@@ -2840,6 +2898,18 @@
       "minLength": 2,
       "title": "問い合わせ本文",
       "type": "string"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "本文とは別の件名（未入力や旧クライアントでは未設定）"
     }
   },
   "required": [
@@ -3891,6 +3961,7 @@
 | 移管先の識別子。廃止の確認では未指定 | destination | 必須 | 文字列 または 空値 |
 | 対象に直接所属する現在の人数。確認できない場合はnull | source_member_count | 必須 | 整数 または 空値 |
 | 移管先に直接所属する現在の人数。対象外または確認できない場合はnull | destination_member_count | 必須 | 整数 または 空値 |
+| 内部の有効な直接所属だけを集計した移管後見込み。阻害がある場合は未確認 | projected_internal_member_count | 任意 | 整数 または 空値 |
 | 影響範囲の集計。無効な移管先では集計しない | impacts | 必須 | [移管・廃止の対象になる記録の種類ごとの件数（LifecycleImpacts）](#lifecycleimpacts) または 空値 |
 | 確定前の確認で見つかった阻害理由 | blockers | 必須 | 配列 / 文字列 |
 
@@ -3939,6 +4010,17 @@
         }
       ],
       "title": "影響範囲の集計。無効な移管先では集計しない"
+    },
+    "projected_internal_member_count": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "内部の有効な直接所属だけを集計した移管後見込み。阻害がある場合は未確認"
     },
     "source": {
       "title": "移管元または廃止対象の識別子",
@@ -5772,6 +5854,447 @@
 
 </details>
 
+<a id="providerinquiryassignment"></a>
+
+## 提供元問い合わせの担当変更（ProviderInquiryAssignment）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 同時操作の照合に使う受付版 | revision | 必須 | 整数、最小値 `1.0` |
+| 当該提供元の担当者識別子。解除の場合は未設定 | assignee | 必須 | 文字列、最大文字数 `180` または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "管理者による現行版への担当設定または解除。",
+  "properties": {
+    "assignee": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "当該提供元の担当者識別子。解除の場合は未設定"
+    },
+    "revision": {
+      "minimum": 1.0,
+      "title": "同時操作の照合に使う受付版",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "revision",
+    "assignee"
+  ],
+  "title": "提供元問い合わせの担当変更",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="providerinquirycandidate"></a>
+
+## 提供元問い合わせの担当候補（ProviderInquiryCandidate）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 担当候補の識別子 | subject | 必須 | 文字列 |
+| 管理者向けの担当候補表示名 | label | 必須 | 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "管理者の担当候補。メール・利用者属性は不要。",
+  "properties": {
+    "label": {
+      "title": "管理者向けの担当候補表示名",
+      "type": "string"
+    },
+    "subject": {
+      "title": "担当候補の識別子",
+      "type": "string"
+    }
+  },
+  "required": [
+    "subject",
+    "label"
+  ],
+  "title": "提供元問い合わせの担当候補",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="providerinquirydetail"></a>
+
+## 提供元問い合わせの権限内詳細（ProviderInquiryDetail）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 受付識別子 | inquiry_id | 必須 | 文字列 |
+| 商品識別子 | asset_id | 必須 | 文字列 |
+| 受付時点の商品名 | asset_name | 必須 | 文字列 |
+| 受付の件名。割当一覧では非表示 | title | 必須 | 文字列 または 空値 |
+| 受付の進行状態 | status | 必須 | 文字列、指定値 受付の進行状態（`未割当`）、受付の進行状態（`回答待ち`）、受付の進行状態（`利用者確認待ち`）、受付の進行状態（`完了`） |
+| 同時操作の照合に使う受付版 | revision | 必須 | 整数 |
+| 明示共有した本文 | question | 必須 | 文字列 |
+| 担当者が確定した回答 | answer | 必須 | 文字列 または 空値 |
+| 閲覧中の利用者が受付本人か | own | 必須 | 真偽値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "受付本人または現在の当該提供元の担当者が見る詳細。",
+  "properties": {
+    "answer": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "担当者が確定した回答"
+    },
+    "asset_id": {
+      "title": "商品識別子",
+      "type": "string"
+    },
+    "asset_name": {
+      "title": "受付時点の商品名",
+      "type": "string"
+    },
+    "inquiry_id": {
+      "title": "受付識別子",
+      "type": "string"
+    },
+    "own": {
+      "title": "閲覧中の利用者が受付本人か",
+      "type": "boolean"
+    },
+    "question": {
+      "title": "明示共有した本文",
+      "type": "string"
+    },
+    "revision": {
+      "title": "同時操作の照合に使う受付版",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "未割当",
+        "回答待ち",
+        "利用者確認待ち",
+        "完了"
+      ],
+      "title": "受付の進行状態",
+      "type": "string"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "受付の件名。割当一覧では非表示"
+    }
+  },
+  "required": [
+    "inquiry_id",
+    "asset_id",
+    "asset_name",
+    "title",
+    "status",
+    "revision",
+    "question",
+    "answer",
+    "own"
+  ],
+  "title": "提供元問い合わせの権限内詳細",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="providerinquiryreply"></a>
+
+## 提供元問い合わせの回答（ProviderInquiryReply）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 回答本文 | answer | 必須 | 文字列、最小文字数 `2`、最大文字数 `2000` |
+| 同時操作の照合に使う受付版 | revision | 必須 | 整数、最小値 `1.0` |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "同じ担当割当の版を確認して回答する。",
+  "properties": {
+    "answer": {
+      "maxLength": 2000,
+      "minLength": 2,
+      "title": "回答本文",
+      "type": "string"
+    },
+    "revision": {
+      "minimum": 1.0,
+      "title": "同時操作の照合に使う受付版",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "answer",
+    "revision"
+  ],
+  "title": "提供元問い合わせの回答",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="providerinquirysubmission"></a>
+
+## 提供元への問い合わせ送信（ProviderInquirySubmission）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 問い合わせの識別子 | inquiry_id | 必須 | 文字列、形式 `"uuid"` |
+| 問い合わせ本文 | question | 必須 | 文字列、最小文字数 `2`、最大文字数 `2000` |
+| 本文とは別の件名（未入力や旧クライアントでは未設定） | title | 任意 | 文字列、最大文字数 `120` または 空値 |
+| 商品識別子 | asset_id | 必須 | 文字列、正規表現 `"^[0-9a-f]{32}$"` |
+| この提供元への明示共有の同意 | share_with_provider | 必須 | 真偽値、指定値 この提供元への明示共有の同意（`True`） |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "additionalProperties": false,
+  "description": "既存の運営あての送信とは異なる、特定の提供元への明示共有。",
+  "properties": {
+    "asset_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "商品識別子",
+      "type": "string"
+    },
+    "inquiry_id": {
+      "format": "uuid",
+      "title": "問い合わせの識別子",
+      "type": "string"
+    },
+    "question": {
+      "maxLength": 2000,
+      "minLength": 2,
+      "title": "問い合わせ本文",
+      "type": "string"
+    },
+    "share_with_provider": {
+      "const": true,
+      "title": "この提供元への明示共有の同意",
+      "type": "boolean"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "maxLength": 120,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "本文とは別の件名（未入力や旧クライアントでは未設定）"
+    }
+  },
+  "required": [
+    "inquiry_id",
+    "question",
+    "asset_id",
+    "share_with_provider"
+  ],
+  "title": "提供元への問い合わせ送信",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="providerinquirysummary"></a>
+
+## 提供元問い合わせの一覧レコード（ProviderInquirySummary）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 受付識別子 | inquiry_id | 必須 | 文字列 |
+| 商品識別子 | asset_id | 必須 | 文字列 |
+| 受付時点の商品名 | asset_name | 必須 | 文字列 |
+| 受付の件名。割当一覧では非表示 | title | 必須 | 文字列 または 空値 |
+| 受付の進行状態 | status | 必須 | 文字列、指定値 受付の進行状態（`未割当`）、受付の進行状態（`回答待ち`）、受付の進行状態（`利用者確認待ち`）、受付の進行状態（`完了`） |
+| 同時操作の照合に使う受付版 | revision | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "一覧と割当対象の安全な投影。",
+  "properties": {
+    "asset_id": {
+      "title": "商品識別子",
+      "type": "string"
+    },
+    "asset_name": {
+      "title": "受付時点の商品名",
+      "type": "string"
+    },
+    "inquiry_id": {
+      "title": "受付識別子",
+      "type": "string"
+    },
+    "revision": {
+      "title": "同時操作の照合に使う受付版",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "未割当",
+        "回答待ち",
+        "利用者確認待ち",
+        "完了"
+      ],
+      "title": "受付の進行状態",
+      "type": "string"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "受付の件名。割当一覧では非表示"
+    }
+  },
+  "required": [
+    "inquiry_id",
+    "asset_id",
+    "asset_name",
+    "title",
+    "status",
+    "revision"
+  ],
+  "title": "提供元問い合わせの一覧レコード",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="providerversionstatus"></a>
+
+## 提供者が確認する環境別の版移行状況（ProviderVersionStatus）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| UTCの集計時刻 | as_of | 必須 | 文字列、形式 `"date-time"` |
+| 承認済み利用権レコード数 | approved_records | 必須 | 整数 |
+| 版の提供条件上有効な利用権レコード数 | effective_records | 必須 | 整数 または 空値 |
+| 旧版の終了日時に到達したか | deadline_reached | 必須 | 真偽値 |
+| 掲載と対象環境が申請の条件を満たすか | accepting_requests | 必須 | 真偽値 |
+| 同じ提供者・商品の指定後継版識別子 | successor | 必須 | 文字列 または 空値 |
+| 指定後継版が同じ環境で公開・提供中か | successor_published | 必須 | 真偽値 または 空値 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "提供者に限定した版・環境単位の確定状況。",
+  "properties": {
+    "accepting_requests": {
+      "title": "掲載と対象環境が申請の条件を満たすか",
+      "type": "boolean"
+    },
+    "approved_records": {
+      "title": "承認済み利用権レコード数",
+      "type": "integer"
+    },
+    "as_of": {
+      "format": "date-time",
+      "title": "UTCの集計時刻",
+      "type": "string"
+    },
+    "deadline_reached": {
+      "title": "旧版の終了日時に到達したか",
+      "type": "boolean"
+    },
+    "effective_records": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "版の提供条件上有効な利用権レコード数"
+    },
+    "successor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "同じ提供者・商品の指定後継版識別子"
+    },
+    "successor_published": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "指定後継版が同じ環境で公開・提供中か"
+    }
+  },
+  "required": [
+    "as_of",
+    "approved_records",
+    "effective_records",
+    "deadline_reached",
+    "accepting_requests",
+    "successor",
+    "successor_published"
+  ],
+  "title": "提供者が確認する環境別の版移行状況",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="publicationdecision"></a>
 
 ## 公開申請への判断（PublicationDecision）
@@ -7355,6 +7878,10 @@
 | 判断理由 | detail | 必須 | 文字列 |
 | 対象プロジェクト | project | 必須 | 文字列 |
 | 対象環境 | environment | 必須 | 文字列 |
+| 途中判断時点で記録した申請者 | review_applicant | 任意 | 文字列 または 空値 |
+| 途中判断時点で記録した利用目的 | review_purpose | 任意 | 文字列 または 空値 |
+| 途中判断時点で記録した個人またはプロジェクトの範囲 | review_scope | 任意 | 文字列 または 空値 |
+| この判断直後の次の承認担当 | review_next_stage | 任意 | 文字列 または 空値 |
 
 <details><summary>JSON Schema</summary>
 
@@ -7394,6 +7921,50 @@
     "project": {
       "title": "対象プロジェクト",
       "type": "string"
+    },
+    "review_applicant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "途中判断時点で記録した申請者"
+    },
+    "review_next_stage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "この判断直後の次の承認担当"
+    },
+    "review_purpose": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "途中判断時点で記録した利用目的"
+    },
+    "review_scope": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "途中判断時点で記録した個人またはプロジェクトの範囲"
     }
   },
   "required": [
@@ -7615,6 +8186,7 @@
 | 項目の和名 | 物理名 | 指定 | 型・制約 |
 | --- | --- | --- | --- |
 | 移管先の部署またはプロジェクトの識別子 | destination | 必須 | 文字列 |
+| 初回の移管確定に限り確定内容を返す | receipt | 任意 | 真偽値、既定値 `false` |
 
 <details><summary>JSON Schema</summary>
 
@@ -7625,6 +8197,11 @@
     "destination": {
       "title": "移管先の部署またはプロジェクトの識別子",
       "type": "string"
+    },
+    "receipt": {
+      "default": false,
+      "title": "初回の移管確定に限り確定内容を返す",
+      "type": "boolean"
     }
   },
   "required": [
@@ -7907,6 +8484,93 @@
     "leaders"
   ],
   "title": "確認対象の組織ごとの直接所属とリーダー",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="unittransferreceipt"></a>
+
+## 組織移管の確定票（UnitTransferReceipt）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 移管元の識別子 | source | 必須 | 文字列 |
+| 移管先の識別子 | destination | 必須 | 文字列 |
+| 確定時点の移管先の内部直接所属人数 | internal_members | 必須 | 整数 |
+| 移管で更新した提供商品の件数 | moved_products | 必須 | 整数 |
+| 移管で更新した承認済み利用権の件数 | moved_approved_grants | 必須 | 整数 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "同じ移管トランザクションで確定させた対象と件数。",
+  "properties": {
+    "destination": {
+      "title": "移管先の識別子",
+      "type": "string"
+    },
+    "internal_members": {
+      "title": "確定時点の移管先の内部直接所属人数",
+      "type": "integer"
+    },
+    "moved_approved_grants": {
+      "title": "移管で更新した承認済み利用権の件数",
+      "type": "integer"
+    },
+    "moved_products": {
+      "title": "移管で更新した提供商品の件数",
+      "type": "integer"
+    },
+    "source": {
+      "title": "移管元の識別子",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source",
+    "destination",
+    "internal_members",
+    "moved_products",
+    "moved_approved_grants"
+  ],
+  "title": "組織移管の確定票",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="unittransferresult"></a>
+
+## 組織の移管結果（UnitTransferResult）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 移管元を廃止したか | removed | 必須 | 真偽値 |
+| 初回確定で記録した結果 | receipt | 任意 | [組織移管の確定票（UnitTransferReceipt）](#unittransferreceipt) |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "description": "従来の削除済み応答と、初回の確定時だけ利用できる受領票。",
+  "properties": {
+    "receipt": {
+      "$ref": "#/components/schemas/UnitTransferReceipt",
+      "title": "初回確定で記録した結果"
+    },
+    "removed": {
+      "title": "移管元を廃止したか",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "removed"
+  ],
+  "title": "組織の移管結果",
   "type": "object"
 }
 ```

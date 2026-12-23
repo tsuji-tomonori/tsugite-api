@@ -47,6 +47,9 @@ def test_private_inquiry_history(states, portal, monkeypatch):
 
     user, other, admin = (headers(portal, p) for p in ("consumer", "provider", "admin"))
     key = UUID(int=1)
+    portal.patch(
+        "/api/me/profile", headers=user, json={"revision": 0, "full_name": "合成の受付者"}
+    ).raise_for_status()
     original = Session.get
     for step in states:
         op = step["operation"]
@@ -75,7 +78,9 @@ def test_private_inquiry_history(states, portal, monkeypatch):
             )
         elif op == "submit":
             resp = portal.post(
-                "/api/inquiries", headers=user, json={"inquiry_id": str(key), "question": "状態確認"}
+                "/api/inquiries",
+                headers=user,
+                json={"inquiry_id": str(key), "question": "状態確認", "title": step["title"]},
             )
         elif op != "init":
             resp = portal.put(
@@ -93,6 +98,14 @@ def test_private_inquiry_history(states, portal, monkeypatch):
             assert (rows[0]["answer"] or "") == step["answer"]
             assert rows[0]["awaiting_confirmation"] == bool(step["answer"] and not step["confirmed"])
             assert rows[0]["own"]
+            assert rows[0]["title"] == step["title"]
+            assert bool(rows[0]["sender_name"]) is step["memberSeesSender"]
+        incoming = (
+            portal.get("/api/inquiries", params={"incoming": True}, headers=admin)
+            .raise_for_status()
+            .json()
+        )
+        assert bool(incoming and incoming[0]["sender_name"] == "合成の受付者") is step["adminSeesSender"]
         board = portal.get("/api/inquiry-board", headers=user).raise_for_status().json()
         assert board["unanswered"] == [row for row in rows if row["answer"] is None]
         assert board["answered"] == [row for row in rows if row["answer"] is not None]

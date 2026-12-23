@@ -747,14 +747,15 @@ def test_project_transfer_keeps_usage_from_the_legacy_url(
     assert {"finance", "not-project"}.isdisjoint(destinations)
     choices.select_option(target)
     capture(page, "project-transfer-target", "元のプロジェクトから同じ種類の移管先を選ぶ")
-    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="プロジェクトを移管", exact=True).click()
+    confirm = page.get_by_role("dialog", name="プロジェクトの移管を確認")
     with page.expect_response(
         lambda response: (
             response.request.method == "POST"
             and response.url.endswith("/api/workspace/units/finance/transfer")
         )
     ) as transfer:
-        page.get_by_role("button", name="プロジェクトを移管", exact=True).click()
+        confirm.get_by_role("button", name="移管する", exact=True).click()
     assert transfer.value.ok
     expect(page.get_by_role("heading", name=title, exact=True)).to_be_visible()
     expect(

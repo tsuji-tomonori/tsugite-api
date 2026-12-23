@@ -80,6 +80,26 @@ class ReviewListing(Listing):
     reviewable: list[int] = Field(default_factory=list[int])
 
 
+#: 提供者が確認する環境別の版移行状況
+class ProviderVersionStatus(BaseModel):
+    """提供者に限定した版・環境単位の確定状況。"""
+
+    #: UTCの集計時刻
+    as_of: DatabaseTime
+    #: 承認済み利用権レコード数
+    approved_records: int
+    #: 版の提供条件上有効な利用権レコード数
+    effective_records: int | None
+    #: 旧版の終了日時に到達したか
+    deadline_reached: bool
+    #: 掲載と対象環境が申請の条件を満たすか
+    accepting_requests: bool
+    #: 同じ提供者・商品の指定後継版識別子
+    successor: str | None
+    #: 指定後継版が同じ環境で公開・提供中か
+    successor_published: bool | None
+
+
 #: カタログ掲載APIの詳細
 class Detail(ReviewListing):
     #: 並行提供する版の共通商品識別子
@@ -90,6 +110,10 @@ class Detail(ReviewListing):
     yaml_text: str
     #: 提供者に表示する環境・状態別の利用権と申請の件数
     access_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
+    #: 本商品提供者に限定する環境別の版移行状況
+    provider_version_status: dict[Env, ProviderVersionStatus] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     #: 提供者に示す申請時点の承認順、または次回申請の予定順
     publication_steps: list[str] = Field(default_factory=list[str])
     #: 却下・取り下げ後に提供者へ示す次回の承認経路

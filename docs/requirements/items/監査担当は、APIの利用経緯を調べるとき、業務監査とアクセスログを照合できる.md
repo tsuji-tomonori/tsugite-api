@@ -48,8 +48,16 @@
 > 実装検証 test_audit_export_notice — 監査担当の画面で、実行IDと実行時の公開版、実際に適用した別IDの承認から対象と判断理由を確認する。通常のJSON Linesには詳細用の新項目を含めない。
 > 実装検証 test_invocation_audit_uses_the_executed_release_and_final_approval test_invocation_audit_distinguishes_automatic_unknown_and_missing_release test_audit_detail_only_links_an_approval_within_current_business_scope test_audit_detail_displays_only_recorded_provenance test_all_invocation_methods_record_the_selected_personal_approval — 正常と上流失敗を転送時の版・承認に結び、再公開後も先の記録を変えない。未記録、拒否、旧アプリで更新した承認、版の不一致、自動承認を区別し、現在の業務監査範囲外の承認参照を返さない。
 
+<!-- AC-07 -->
+新規の実際に転送した呼び出しについて、確定した公開仕様そのもののinfo.versionを同一トランザクションの確定根拠から保存し、現在の仕様から推測しない。旧記録や転送前に拒否した呼び出しでは未記録のまま保持する。権限がある監査詳細だけで表示する。同じ実行IDを条件としたアクセスログと業務操作履歴の実ファイルを取得した場合、両結果と実際の件数を同一セッションで表示し、ダウンロード開始と端末の保存完了を区別する。個人ログ・通常のエクスポートへ新しい内部属性を追加しない。
+
+> 実装検証 test_invocation_audit_uses_the_executed_release_and_final_approval test_invocation_audit_distinguishes_automatic_unknown_and_missing_release test_audit_export_notice test_audit_detail_displays_only_recorded_provenance — 実行当時の公開版のバージョンを保持して旧版の再利用・未記録・権限外を拒否し、同じIDの実ファイルと件数、条件切替時の消去を照合する。
+> Quint invocationspec.specHistoryTest — 旧記録、転送前拒否、変更前後の実応答、個人画面と権限内の監査投影を独立した操作列で照合する。
+
 ### 受入テスト
 
+- 受入テスト `packages/frontend/tests/test_log_navigation_boundaries.py::test_audit_log_list_discriminates_denied_missing_empty_and_result`
+- 受入テスト `packages/frontend/tests/test_log_navigation_boundaries.py::test_audit_row_and_modified_link_are_independent`
 - 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
@@ -60,6 +68,7 @@
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
 - 受入テスト `packages/backend/tests/test_quint_invocation_evidence.py::test_invocation_evidence_history`
+- 受入テスト `packages/backend/tests/test_quint_invocation_spec.py::test_invocation_spec_history`
 - 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
 - 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
 - 公開操作 `portal/DELETE /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
@@ -93,6 +102,16 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：test_project_and_shared_limits_reserve_together で実際に上流へ転送した429に限り、登録時のOpenAPI info.version「1.0」と既存の公開版・承認根拠を照合する。転送前の429には追加せず、本人詳細・NDJSONの従来の一致条件も保持する。
+
+- 2026-12-23 規則変更なし：監査一覧の権限拒否・取得失敗・検索結果なし・記録表示と、別タブ操作の選択境界を単体試験でも照合する。
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
+- 2026-12-23 AC-06 規則変更なし：個別詳細に記録のない追加OpenAPI仕様値を未記録と表示する一方で、実行版番号と承認根拠の従来表示、本人詳細への非投影を維持する。
+
+- 2026-12-23 AC-07 追加：実際に使用した仕様のバージョン値と対応する両保存開始結果を追加する。
 
 - 2026-12-21 AC-01 規則変更なし：test_audit_export_notice の同一操作で第16編0秒の実行ID入力、8秒の開始・応答、13秒の別承認IDの理由を6表示で照合する。元映像の4秒は表示面の対応が確定していないため撮影済みにしない。
 - 2026-12-22 AC-01 規則変更なし：監査担当が同じ実行IDと元の検索範囲でアクセス履歴へ戻り、関連しない記録を含めないことを確認する。再検索、画面遷移、再ログイン後に後着した古い組織構成・絞り込み候補・アクセスログの取得結果は破棄する。

@@ -6,7 +6,7 @@ POST `/api/inquiries`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `submit_inquiry_api_inquiries_post` · [submit_inquiry:39](../../../packages/backend/src/app/apis/tasks/inquiries.py#L39)
+共通 · `submit_inquiry_api_inquiries_post` · [submit_inquiry:42](../../../packages/backend/src/app/apis/tasks/inquiries.py#L42)
 
 ## 入力
 
@@ -28,6 +28,7 @@ POST `/api/inquiries`
 | --- | --- | --- | --- |
 | 問い合わせの識別子 | inquiry_id | 必須 | 文字列、形式 `"uuid"` |
 | 問い合わせ本文 | question | 必須 | 文字列、最小文字数 `2`、最大文字数 `2000` |
+| 本文とは別の件名（未入力や旧クライアントでは未設定） | title | 任意 | 文字列、最大文字数 `120` または 空値 |
 
 ## レスポンス
 
@@ -46,6 +47,8 @@ POST `/api/inquiries`
 | --- | --- | --- | --- |
 | 問い合わせの識別子 | inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -100,13 +103,13 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:35](../../../packages/backend/src/app/core/catalog.py#L35) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | C | レコードを追加 | db.add | [submit_inquiry:47](../../../packages/backend/src/app/apis/tasks/inquiries.py#L47) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:44](../../../packages/backend/src/app/apis/tasks/inquiries.py#L44) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:52](../../../packages/backend/src/app/apis/tasks/inquiries.py#L52) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | C | レコードを追加 | db.add | [submit_inquiry:50](../../../packages/backend/src/app/apis/tasks/inquiries.py#L50) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:47](../../../packages/backend/src/app/apis/tasks/inquiries.py#L47) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 主キーで取得 | db.get | [submit_inquiry:55](../../../packages/backend/src/app/apis/tasks/inquiries.py#L55) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

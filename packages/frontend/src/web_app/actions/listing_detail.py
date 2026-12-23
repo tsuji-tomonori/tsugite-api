@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from apis import products as products_api
+from apis.client import ResponseError
 from js import document, window
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, value
@@ -67,6 +68,43 @@ async def delete_listing(asset: dict[str, Any]) -> None:
         + "\nこのAPIの既存の利用権と審査中の利用申請を終了します。監査記録は保持します。"
         + "\n削除しますか？ この画面から商品と利用権を元に戻すことはできません。"
     ):
-        await products_api.delete_asset(asset["id"], asset["revision"])
-        await go("inventory")
-        ctx["message"] = "APIを削除しました"
+        await confirm_delete_listing(asset)
+    else:
+        ctx["keep_form"] = True
+
+
+async def confirm_delete_listing(asset: dict[str, Any]) -> None:
+    """削除成功後、現在も同一商品と確認できる唯一の後継版へ戻る。"""
+    await products_api.delete_asset(asset["id"], asset["revision"])
+    status = asset.get("provider_version_status") or {}
+    candidates = {
+        row["successor"]
+        for row in status.values()
+        if row.get("successor_published") and row.get("successor")
+    }
+    target = "inventory"
+    if len(candidates) == 1:
+        key = next(iter(candidates))
+        try:
+            current = await products_api.asset(key)
+        except ResponseError:
+            current = {}
+        if (
+            asset.get("version_root")
+            and current.get("id") == key
+            and current.get("owner") == asset["owner"]
+            and current.get("version_root") == asset["version_root"]
+            and current.get("published") is True
+            and current.get("suspended") is False
+            and any(
+                row.get("successor") == key
+                and (current.get("provider_version_status") or {}).get(env, {}).get("accepting_requests")
+                and not (current.get("provider_version_status") or {})
+                .get(env, {})
+                .get("deadline_reached")
+                for env, row in status.items()
+            )
+        ):
+            target = "api/" + key
+    await go(target)
+    ctx["message"] = "APIを削除しました。監査記録は保持されます。" if status else "APIを削除しました"

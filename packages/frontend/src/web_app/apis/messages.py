@@ -89,18 +89,26 @@ async def get_answer(job_id: str) -> dict[str, Any]:
     return await client.request_object("/chat?job_id=" + quote(job_id, safe=""))
 
 
-async def post_inquiry(state: dict[str, Any], question: str) -> str:
+async def post_inquiry(state: dict[str, Any], question: str, title: str = "") -> str:
     """再送時に受付番号を引き継いで問い合わせる。"""
     if not 2 <= len(question) <= 2000:
         raise client.InputError("問い合わせ内容を2〜2000文字で入力してください。")
-    if state.get("draft") != question:
-        state.update(draft=question, inquiry_id=str(window.crypto.randomUUID()))
+    title = title.strip()
+    if len(title) > 120:
+        raise client.InputError("件名は120文字以内で入力してください。")
+    if state.get("draft") != question or state.get("draft_title", "") != title:
+        state.update(draft=question, draft_title=title, inquiry_id=str(window.crypto.randomUUID()))
     pending: str = state["inquiry_id"]
-    record = await inquiry({"inquiry_id": pending, "question": question})
+    data = {"inquiry_id": pending, "question": question}
+    if title:
+        data["title"] = title
+    record = await inquiry(data)
     receipt = record.get("inquiry_id")
     if not isinstance(receipt, str) or receipt not in (pending, pending.replace("-", "")):
         raise client.ResponseError("受付番号を確認できませんでした。同じ内容で再送してください。")
-    state.update(draft="", contact_text="", inquiry_id=None, inquiry_error="")
+    state.update(
+        draft="", draft_title="", contact_text="", contact_title="", inquiry_id=None, inquiry_error=""
+    )
     return receipt
 
 

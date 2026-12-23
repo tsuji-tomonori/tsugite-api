@@ -163,6 +163,39 @@ def test_leader_reviews_first_delegated_stage(
     assert current["application"]["steps"] == saved_steps
     assert api.get(invoke, headers=call).status_code == 403
 
+    own = api.get("/api/task-reviews", headers=leader).raise_for_status().json()
+    snapshot = next(item for item in own if item["name"] == title)
+    for key, expected in (
+        ("review_applicant", "consumer"),
+        ("review_purpose", purpose),
+        ("review_scope", "project"),
+        ("review_next_stage", "provider"),
+    ):
+        assert snapshot[key] == expected
+    history_path = "/api/tasks/REV-" + snapshot["id"]
+    assert api.get(history_path, headers=provider).status_code == 404
+    assert api.get(history_path, headers=applicant).status_code == 404
+    navigate(page, "自分の対応待ち")
+    history = page.get_by_role("region", name="途中段階の判断履歴")
+    history.get_by_role("button", name=re.compile("利用承認依頼.*" + re.escape(title))).press("Enter")
+    recorded = page.get_by_role("region", name="タスク詳細").locator("article.task-operation")
+    for value in (
+        "申請者：consumer",
+        "利用目的：" + purpose,
+        "申請範囲：プロジェクト全員",
+        "判断直後の次の承認担当：provider",
+        "対象の部署で目的を確認",
+    ):
+        expect(recorded.get_by_text(value, exact=True)).to_be_visible()
+    capture_scene(request.node, page, 449, 9, "leader", recorded)
+    capture_image(
+        request.node,
+        f"leader-review/{width}-{theme}",
+        page,
+        "intermediate-review-receipt",
+        "自分が行った途中判断と次担当",
+    )
+
     final = (
         api.post(
             target,

@@ -187,3 +187,96 @@ def test_admin_confirms_exact_api_version_stop(
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/notifications")
     expect(page.get_by_role("link", name="利用者に通知を送る", exact=True)).to_be_visible()
     assert writes == [("PUT", endpoint, {"stop_reason": note})]
+
+    page.get_by_role("link", name="利用者に通知を送る", exact=True).press("Enter")
+    destination = page.get_by_label("送信先", exact=True)
+    audience = "全利用者（所属プロジェクトを問わない）"
+    destination.select_option("*")
+    expect(destination.locator("option:checked")).to_have_text(audience)
+    notice_title = title + " 1.0.0 の一時停止"
+    notice_body = "配送追跡の旧版を一時停止しています。"
+    page.get_by_label("件名", exact=True).fill(notice_title)
+    page.get_by_label("お知らせ本文", exact=True).fill(notice_body)
+    send = page.get_by_role("button", name="通知を送信", exact=True)
+    capture_scene(request.node, page, 454, 25.5, "admin", send)
+    capture_image(
+        request.node,
+        f"admin-stop/{width}-{theme}",
+        page,
+        "global-stop-notice-compose",
+        "停止後に全利用者へ明示通知",
+    )
+    with page.expect_response(
+        lambda res: res.request.method == "POST" and urlsplit(res.url).path == "/api/notifications"
+    ) as posted:
+        send.press("Enter")
+    assert posted.value.status == 201 and posted.value.request.post_data_json == {
+        "asset_id": "",
+        "project": "*",
+        "title": notice_title,
+        "body": notice_body,
+    }
+    notice_id = posted.value.json()["id"]
+    receipt = page.get_by_role("region", name="通知の送信結果")
+    expect(receipt).to_contain_text("通知ID " + notice_id)
+    expect(receipt).to_contain_text("配信範囲：" + audience)
+    sent_row = page.get_by_role("row").filter(has_text=notice_title)
+    expect(sent_row).to_contain_text(notice_body)
+    expect(sent_row).to_contain_text(audience)
+    capture_scene(request.node, page, 454, 29.5, "admin", receipt)
+    capture_image(
+        request.node,
+        f"admin-stop/{width}-{theme}",
+        page,
+        "global-stop-notice-sent",
+        "確定した全利用者向け通知",
+    )
+    assert statuses() == [403, 403, 200]
+
+    def received(who: dict[str, str]) -> dict:
+        records = api.get("/api/notifications", headers=who).raise_for_status().json()["items"]
+        return next(record for record in records if record["id"] == notice_id)
+
+    auditor = headers(api, "auditor")
+    assert api.get("/api/me", headers=auditor).raise_for_status().json()["projects"] == []
+    assert received(auditor)["unread"]
+    assert received(user)["unread"] and received(user)["body"] == notice_body
+    browser = page.context.browser
+    assert browser is not None
+    consumer = browser.new_page(viewport={"width": width, "height": 940})
+    try:
+        open_portal(api, consumer, "利用チーム")
+        consumer.get_by_label("表示モード", exact=True).select_option(theme)
+        consumer.get_by_role("button", name="通知を開く", exact=False).press("Enter")
+        delivered = consumer.get_by_role("row").filter(has_text=notice_title)
+        expect(delivered).to_contain_text(notice_body)
+        expect(delivered.get_by_role("cell", name="未読", exact=True)).to_be_visible()
+        capture_scene(request.node, consumer, 454, 32.5, "consumer", delivered)
+        capture_image(
+            request.node,
+            f"admin-stop/{width}-{theme}",
+            consumer,
+            "global-stop-notice-received",
+            "本人が同じ通知を受信",
+        )
+        with consumer.expect_response(
+            lambda res: (
+                res.request.method == "PUT"
+                and urlsplit(res.url).path == f"/api/notifications/{notice_id}/read"
+            )
+        ) as read:
+            delivered.get_by_role("button", name="既読にする", exact=True).press("Enter")
+        assert read.value.ok
+        seen = delivered.get_by_role("cell", name="既読", exact=True)
+        expect(seen).to_be_visible()
+        capture_scene(request.node, consumer, 454, 36.5, "consumer", seen)
+        capture_image(
+            request.node,
+            f"admin-stop/{width}-{theme}",
+            consumer,
+            "global-stop-notice-read",
+            "本人だけが既読",
+        )
+        assert not received(user)["unread"] and received(auditor)["unread"]
+    finally:
+        consumer.close()

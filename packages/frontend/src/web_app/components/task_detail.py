@@ -338,6 +338,13 @@ def history_detail(row: dict[str, Any]) -> None:
         t.h2(row["name"])
         t.p(row["project"] + " · " + LABEL.get(row["environment"], "公開"))
         t.p("自分の判断　" + ACTIONS[row["action"]])
+        if row["action"] == "step.approve":
+            scope = {"personal": "本人のみ", "project": "プロジェクト全員"}
+            t.p("申請者：" + (row.get("review_applicant") or "未記録"))
+            t.p("利用目的：" + (row.get("review_purpose") or "未記録"))
+            t.p("申請範囲：" + scope.get(str(row.get("review_scope")), "未記録"))
+            t.p("判断直後の次の承認担当：" + (row.get("review_next_stage") or "未記録"))
+            t.p("途中承認のため、この時点では利用権はまだ付与されていません。")
         t.p(row["detail"], classes="chat-text")
         t.small(local_time(row["at"]))
 

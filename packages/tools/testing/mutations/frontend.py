@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "manual-e2e",
+        "プロジェクトの確定した移管結果を表示しない",
+        "packages/frontend/src/web_app/components/workspace_views.py",
+        'with t.section(aria_label="確定した移管結果"):',
+        'with t.section(aria_label="移管情報"):',
+        "tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews[mobile-light]",
+        "confirmed-transfer-summary",
+    ),
+    Mutation(
         "project-stop-cancel",
         "プロジェクトの利用停止を取り消すと入力中の理由を失う",
         "packages/frontend/src/web_app/components/workspace.py",
