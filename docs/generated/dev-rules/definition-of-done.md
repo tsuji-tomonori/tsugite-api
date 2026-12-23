@@ -1682,7 +1682,7 @@
 | 320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。 | 320pxで部署の事前確認と確定を分離する。<br>320pxでプロジェクトの事前確認と確定を分離する。 | [test_workspace_preview_actions_stay_separated](../../../tests/e2e/browser/test_workspace_preflight.py#L217) |
 | 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L125) |
 
-### 開発ツール（337項目）
+### 開発ツール（338項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1928,6 +1928,7 @@
 | 変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。 | — | [test_mutation_layer_selection_tracks_package_and_runner_changes](../../../packages/tools/tests/test_required_ci_mutation.py#L175) |
 | 対象別の定義ファイルをすべて実行器に登録し、共通処理の変更では全層を検査する。 | — | [test_every_mutation_catalog_is_selected](../../../packages/tools/tests/test_required_ci_mutation.py#L185) |
 | 複数の定義ファイルの変更を合算し、新規ファイルや動的な変更は全層で検証する。 | — | [test_changed_catalog_layers_combines_files](../../../packages/tools/tests/test_required_ci_mutation.py#L198) |
+| 同じ1件でも長い実画面試験を先に配置し、未知の試験にも正の重みを付ける。 | — | [test_parallel_groups_separates_slow_browser_work](../../../packages/tools/tests/test_required_ci_mutation.py#L223) |
 | PR用の実行計画と比較元で補完する計測を分けてGitHubの出力に記録する。 | PRテンプレートのみでも要件に指定した受入層を実行する<br>画面の単体テストの追加ではフロントのスイートだけを選択する | [test_plan_records_changed_suites_and_baseline_gaps](../../../packages/tools/tests/test_required_ci_plan.py#L89) |
 | パッケージ別ジョブと集約ジョブのJUnitを残し、合算したXMLに両方の実行行を反映する。 | — | [test_selected_suites_retain_separate_measurements_and_combined_result](../../../packages/tools/tests/test_required_ci_plan.py#L108) |
 | テストが失敗したスイート名を示して不合格にし、そのJUnitを保存する。 | — | [test_suite_failure_reports_which_run_failed](../../../packages/tools/tests/test_required_ci_plan.py#L133) |

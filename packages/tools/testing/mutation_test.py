@@ -192,6 +192,26 @@ def work_cases(work: str) -> list[Mutation]:
     return cases[first:last]
 
 
+# Verify 51250943217 の同じテストを使う変異2件ずつの実測。
+# 分割番号ではなくテストIDで補正し、カタログ内の並びが変わっても追従する。
+SLOW_BROWSER_SECONDS = {
+    "tests/e2e/browser/test_portal.py::test_catalog_interest_screen": 84,
+    "tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory": 145,
+}
+
+
+def estimated_work_seconds(cases: list[Mutation]) -> int:
+    """既存枠への配置だけに用いる作業時間の概算を返す。"""
+    # Verify 51250943217 の通常試験、ブラウザー試験、手動導線の実測から丸めた重み。
+    # 未計測の試験にも種別に応じた正値を付け、作業ごとに起動の余裕も見込む。
+    return 7 + sum(
+        SLOW_BROWSER_SECONDS.get(case.test, 50 if case.layer == "manual-e2e" else 41)
+        if browser_case(case)
+        else 7
+        for case in cases
+    )
+
+
 def parallel_groups(layers: set[str]) -> list[list[str]]:
     """1組に集中するブラウザー検査を分け、既存の上限8組の中で所要時間をならす。"""
     if not layers:
@@ -213,11 +233,11 @@ def parallel_groups(layers: set[str]) -> list[list[str]]:
             # 3区分では一部だけで約33分かかり、同じ組の後続検証が40分以内に終わらなかった。
             count = min(len(cases), max(count, 5))
         if count == 1:
-            work[layer] = load
+            work[layer] = estimated_work_seconds(cases)
         else:
             for index in range(1, count + 1):
                 part = f"{layer}~{index}~{count}"
-                work[part] = weight(work_cases(part))
+                work[part] = estimated_work_seconds(work_cases(part))
     groups: list[list[str]] = [[] for _ in range(slots)]
     for part in sorted(work, key=lambda name: (-work[name], name)):
         group = min(groups, key=lambda names: sum(work[name] for name in names))
