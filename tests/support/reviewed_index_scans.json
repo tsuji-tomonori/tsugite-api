@@ -1,4 +1,7 @@
 {
+  "provider_inquiries ORDER BY provider_inquiries.at DESC, provider_inquiries.id DESC LIMIT ? OFFSET ?": {
+    "SCAN provider_inquiries USING INDEX ix_provider_inquiries_at_id": "管理者の受付一覧だけ。既存のオフセットを飛ばし、時刻・IDの並びで最大21件を索引順に取る。索引なしの走査・全件ソートは許さない。"
+  },
   "access_rights JOIN assets ON assets.id = access_rights.asset_id WHERE assets.removed_at IS NULL AND (assets.owner IN (?) OR access_rights.subject = ? OR access_rights.subject IS NULL AND access_rights.project IN (?)) AND access_rights.status = ?": {
     "SCAN access_rights": "複数の権限範囲または状態をまとめて集計・列挙する。状態だけの索引は設けない。"
   },

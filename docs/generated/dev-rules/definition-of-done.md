@@ -1457,7 +1457,7 @@
 | 構築中の索引は作り直さずに待ち、有効な索引は直ちに再利用する。 | — | [test_dsql_index_resumes_without_restarting](../../../packages/database/tests/test_migration_indexes.py#L9) |
 | 失敗した構築だけを作り直し、再構築に失敗したら移行を停止する。 | — | [test_dsql_failed_index_rebuild_requires_valid_catalog](../../../packages/database/tests/test_migration_indexes.py#L20) |
 | 新規構築の時間上限に達したら版を進めず、次の呼び出しで再開できる。 | — | [test_dsql_pending_index_times_out](../../../packages/database/tests/test_migration_indexes.py#L32) |
-| 移行027では新しい3索引をDSQLの非同期構築で有効化してから進む。 | — | [test_provider_inquiry_uses_dsql_index_jobs](../../../packages/database/tests/test_migration_indexes.py#L43) |
+| 移行027では新しい4索引をDSQLの非同期構築で有効化してから進む。 | — | [test_provider_inquiry_uses_dsql_index_jobs](../../../packages/database/tests/test_migration_indexes.py#L43) |
 | DB定義がモデルと一致し、旧版のデータを移行できる | — | [test_schema_matches_models_and_replays](../../../packages/database/tests/test_migrations.py#L12) |
 | DDLが完了して版番号の記録だけが失われた場合も、データを保持して再適用できる。 | — | [test_schema_upgrade_can_resume_after_all_ddl](../../../packages/database/tests/test_migrations.py#L67) |
 | 旧イベントに理由を補わず、理由を書いた後は破棄する移行を拒否する。 | — | [test_stop_reason_upgrade_keeps_old_events_and_protects_recorded_reasons](../../../packages/database/tests/test_migrations.py#L89) |

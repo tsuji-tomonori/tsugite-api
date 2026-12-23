@@ -31,6 +31,7 @@ def upgrade() -> None:
         ("ix_provider_inquiries_requester_at_id", ["requester", "at", "id"]),
         ("ix_provider_inquiries_assignee_at_id", ["assignee", "at", "id"]),
         ("ix_provider_inquiries_asset_owner", ["asset_id", "owner"]),
+        ("ix_provider_inquiries_at_id", ["at", "id"]),
     ):
         if connection.dialect.name == "auroradsql":
             ensure_dsql_index(connection, name, "provider_inquiries", tuple(columns))

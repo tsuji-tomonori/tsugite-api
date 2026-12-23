@@ -20,6 +20,7 @@ class ProviderInquiry(Base):
         Index("ix_provider_inquiries_requester_at_id", "requester", "at", "id"),
         Index("ix_provider_inquiries_assignee_at_id", "assignee", "at", "id"),
         Index("ix_provider_inquiries_asset_owner", "asset_id", "owner"),
+        Index("ix_provider_inquiries_at_id", "at", "id"),
     )
     #: 受付識別子
     id: Mapped[str] = mapped_column(String(32), primary_key=True)

@@ -14,7 +14,7 @@ module provider_inquiries {
     "confirmed|BOOLEAN|required",
     "revision|INTEGER|required"
   ]
-  pure val secondaryIndexes = [["requester", "at", "id"], ["assignee", "at", "id"], ["asset_id", "owner"]]
+  pure val secondaryIndexes = [["requester", "at", "id"], ["assignee", "at", "id"], ["asset_id", "owner"], ["at", "id"]]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R", "U")
