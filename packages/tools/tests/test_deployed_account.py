@@ -2,7 +2,13 @@
 
 import pytest
 
-from tests.e2e.deployed.account import gateway_origin, is_test_consumer, portal_origin, totp
+from tests.e2e.deployed.account import (
+    gateway_origin,
+    is_test_consumer,
+    portal_origin,
+    totp,
+    verify_scoped_write_status,
+)
 
 
 def test_totp_reference_vector() -> None:
@@ -48,6 +54,46 @@ def test_only_expected_consumer() -> None:
     assert not is_test_consumer(profile, "other")
     for key, value in (("admin", True), ("auditor", True), ("owners", ["p"]), ("leads", ["p"])):
         assert not is_test_consumer({**profile, key: value}, "dedicated")
+
+
+def test_deployed_scoped_write_status_matches_configuration() -> None:
+    """通常版と固定版の保存可否を区別し、真偽値の取り違えや欠落を拒否する。"""
+    floors = {
+        "backend": {"version": 8, "commit": "a" * 40},
+        "api-auth": {"version": 6, "commit": "b" * 40},
+    }
+    field = "scoped_write_available"
+    for floor_config, expected in (({}, False), (floors, True)):
+        for pin in ({}, {"api-auth": 6}):
+            assert verify_scoped_write_status({field: expected}, floor_config, pin) == (
+                "有効" if expected else "無効"
+            )
+            for wrong in (not expected, 0, 1, "true", "false", None):
+                with pytest.raises(AssertionError, match="通常版"):
+                    verify_scoped_write_status({field: wrong}, floor_config, pin)
+            with pytest.raises(AssertionError, match="通常版"):
+                verify_scoped_write_status({}, floor_config, pin)
+    assert verify_scoped_write_status({}, {}, {"backend": 7}) == "固定版：旧応答項目なし"
+    assert verify_scoped_write_status({field: False}, {}, {"backend": 8}) == "固定版：無効"
+    for wrong in (True, 0, "false", None):
+        with pytest.raises(AssertionError, match="未有効化"):
+            verify_scoped_write_status({field: wrong}, {}, {"backend": 7})
+    for version in (8, 9):
+        for value in (False, True):
+            assert verify_scoped_write_status({field: value}, floors, {"backend": version}) == (
+                "固定版：可否確認のみ（有効化の証明対象外）"
+            )
+    for profile in ({}, {field: None}, {field: 1}, {field: "true"}):
+        with pytest.raises(AssertionError, match="真偽値"):
+            verify_scoped_write_status(profile, floors, {"backend": 8})
+    for name, version in (("backend", 7), ("api-auth", 5)):
+        with pytest.raises(ValueError, match="切り戻し"):
+            verify_scoped_write_status({field: True}, floors, {name: version})
+    for invalid_pin in ({"backend": True}, {"backend": "8"}, {"backend": 8, "api-auth": 6}):
+        with pytest.raises(ValueError, match="切戻し設定"):
+            verify_scoped_write_status({field: True}, floors, invalid_pin)
+    with pytest.raises(ValueError, match="両方が必要"):
+        verify_scoped_write_status({field: True}, {"backend": floors["backend"]}, {})
 
 
 def test_deployed_failure_reports_only_source_location(tmp_path, monkeypatch):

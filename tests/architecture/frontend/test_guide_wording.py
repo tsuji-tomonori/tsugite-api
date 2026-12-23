@@ -73,6 +73,102 @@ EDIT_PREVIEW = (
 
 # 見えているだけでは足りない。各追加機能を、対象画面と手順の要になる操作名で照合する。
 FEATURE_SCREENS = {
+    "REQ-018/AC-04": (
+        ("pages/consumer/keys", "pages/consumer/key_create", "components/credential_views"),
+        (
+            "APIキーを作成",
+            "発行条件を確認",
+            "API・承認済み環境・操作を選ぶ",
+            "承認済みの環境を選ぶ",
+            "APIキーを発行",
+        ),
+    ),
+    "REQ-041/AC-02": (
+        ("components/listing_editor", "components/listing_detail", "components/product_views"),
+        ("内容を編集", "この環境のトークン上限", "適用する上限を確認", "変更を保存"),
+    ),
+    "REQ-043/AC-04": (
+        ("pages/organization/alerts", "components/alerts"),
+        ("アラート",),
+    ),
+    "REQ-048/AC-02": (
+        ("components/operation_views",),
+        (
+            "利用者ごとの操作権限",
+            "適用範囲",
+            "範囲の権限を開く",
+            "対象の利用者",
+            "権限を表示",
+            "選んだ操作を保存",
+        ),
+    ),
+    "REQ-055/AC-03": (
+        ("components/listing_editor", "components/listing_detail", "components/product_views"),
+        ("内容を編集", "属性で自動承認", "自動承認する申請者の部署", "承認フロー", "変更を保存"),
+    ),
+    "REQ-061/AC-02": (
+        ("pages/organization/metadata", "components/metadata"),
+        (
+            "属性一覧",
+            "設定を編集",
+            "属性値ごとの公開条件",
+            "対象の値",
+            "選んだ値の名称を見られる人",
+            "項目の設定を使用",
+            "選んだ値の公開条件を保存",
+        ),
+    ),
+    "REQ-002/AC-02": (
+        ("pages/tasks/task_board", "components/task_board"),
+        ("自分の対応待ち", "途中段階の判断履歴"),
+    ),
+    "REQ-028/AC-07": (
+        ("pages/organization/projects", "components/workspace_views"),
+        ("プロジェクト", "本人が利用できるAPI商品数"),
+    ),
+    "REQ-032/AC-03": (
+        ("components/listing_detail",),
+        ("版・環境別の提供状況",),
+    ),
+    "REQ-035/AC-02": (
+        ("pages/tasks/inquiry_create", "components/inquiry_form"),
+        ("新しい問い合わせ", "件名（任意）", "問い合わせを送信"),
+    ),
+    "REQ-052/AC-02": (
+        ("components/listing_detail",),
+        ("APIを削除", "削除対象の確認", "キャンセル"),
+    ),
+    "REQ-056/AC-07": (
+        ("pages/organization/audit_logs", "components/activity_filters", "components/logs"),
+        ("照合するリクエストID", "IDで検索", "業務操作履歴で照合"),
+    ),
+    "REQ-067/AC-03": (
+        ("components/inquiries",),
+        ("運営あて", "回答", "回答を送信"),
+    ),
+    "REQ-067/AC-04": (
+        (
+            "actions/provider_inquiries",
+            "components/listing_detail",
+            "components/provider_inquiries",
+            "pages/tasks/provider_inquiries",
+            "pages/tasks/task_board",
+        ),
+        (
+            "提供元に問い合わせる",
+            "提供元に送信",
+            "提供元への問い合わせ",
+            "担当を設定",
+            "担当を保存",
+            "自分の対応待ち",
+            "回答を送信",
+            "回答を確認して完了",
+        ),
+    ),
+    "REQ-070/AC-03": (
+        ("components/workspace_lifecycle", "components/workspace_views"),
+        ("移管先", "移管の影響を確認", "プロジェクトを移管"),
+    ),
     "REQ-001/AC-01": (
         ("pages/consumer/key_create", "pages/consumer/keys", "components/credential_views"),
         (

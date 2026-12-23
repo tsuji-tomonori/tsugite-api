@@ -5,6 +5,7 @@ import json
 import os
 import struct
 import traceback
+from pathlib import Path, PurePosixPath
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -12,6 +13,7 @@ from playwright.sync_api import sync_playwright
 from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.demo_capture import DENIED, demo_recording
 from tests.support.guide_pages import guide_page
+from tests.support.portal_server import ROOT
 from tests.support.screenshots import capture_image, source_sha
 
 
@@ -22,6 +24,62 @@ def browser():
         pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None) as instance,
     ):
         yield instance
+
+
+# 録画処理・疑似操作の実ファイル名と demo_recording の生成先に限定する。
+RECORDING_ONLY = {
+    "captions.txt",
+    "preview.webm",
+    "demo_capture.py",
+    "demo_apply.py",
+    "demo_metadata.py",
+    "test_demo_capture.py",
+}
+
+
+def recording_release_entries(paths: set[str]) -> set[str]:
+    """録画専用資材の実名と、撮影出力のディレクトリを配布項目から抽出する。"""
+    return {
+        path
+        for path in paths
+        if (entry := PurePosixPath(path)).name in RECORDING_ONLY or "demo-media" in entry.parts
+    }
+
+
+def verify_frontend_distribution(tmp_path: Path) -> int:
+    """本番と同じ静的配布物には、動画の字幕・媒体・疑似操作スクリプトが含まれない。"""
+    dist = Path(os.getenv("FRONTEND_DIST", ROOT / "packages/frontend/dist"))
+    positives = {"index.html", "portal-session.js", "portal-ux.js", "guide-reference/apply.html"}
+    files = {file.relative_to(dist).as_posix() for file in dist.rglob("*") if file.is_file()}
+    assert positives <= files, "[demo-release-produced] 正規の本体とガイド参照を確認する"
+    configuration = json.loads((dist / "pyscript.json").read_bytes())
+    entries = files | configuration["files"].keys() | set(configuration["files"].values())
+    assert not (found := recording_release_entries(entries)), (
+        f"[demo-release-recording] 製品配布に録画専用資材が含まれます: {sorted(found)}"
+    )
+
+    # 実機向け配布物を変更せず、実際の録画ファイル名と置き場の陰性対照を試す。
+    misplaced = {
+        "captions.txt",
+        "preview.webm",
+        "demo-media/1.png",
+        "demo-media/example/manifest.json",
+        "demo_capture.py",
+        "demo_apply.py",
+        "support/demo_metadata.py",
+        "test_demo_capture.py",
+    }
+    for path in positives | misplaced:
+        file = tmp_path / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("合成のファイル", encoding="utf-8")
+    sample = {file.relative_to(tmp_path).as_posix() for file in tmp_path.rglob("*") if file.is_file()}
+    assert recording_release_entries(sample) == misplaced
+    assert recording_release_entries({"/demo_apply.py", "./demo-media/example/1.png"}) == {
+        "/demo_apply.py",
+        "./demo-media/example/1.png",
+    }
+    return len(misplaced)
 
 
 def verify_media(browser, tmp_path):
@@ -150,13 +208,15 @@ def test_demo_capture(browser, request, tmp_path, monkeypatch, capfd):
     rejected = verify_denials(browser, denied, capfd)
     remaining = sum(1 for folder in (failure, denied) for path in folder.rglob("*") if path.is_file())
     assert remaining == 0
+    blocked = verify_frontend_distribution(tmp_path / "distribution-check")
     with browser.new_context(offline=True) as context:
         report = context.new_page()
         report.set_content(
             '<main lang="ja" style="width:480px;padding:24px;font:18px/1.7 sans-serif">'
             f"<h1>デモ撮影の検証結果</h1><p>入力前後で一致した画像　{images}枚</p>"
             f"<p>検査済みの録画　{size} バイト</p><p>撮影を拒否した条件　{rejected}件</p>"
-            f"<p>拒否・失敗時に残ったファイル　{remaining}件</p></main>"
+            f"<p>拒否・失敗時に残ったファイル　{remaining}件</p>"
+            f"<p>製品配布物の混入検査　合格（負例{blocked}件を検出）</p></main>"
         )
         capture_image(
             request.node, "reports", report.locator("main"), "demo-check", "デモ撮影の検証結果"

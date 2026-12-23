@@ -1,5 +1,6 @@
 """役割と検索語で使い方を絞り込み、記事から対象画面を開く操作と読み取り専用の部品プレビューを検証する。"""
 
+import json
 import os
 import re
 import shutil
@@ -8,15 +9,16 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
-from playwright.sync_api import Browser, expect, sync_playwright
+from playwright.sync_api import Browser, BrowserContext, Locator, expect, sync_playwright
 
 from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS, Guide
 from packages.frontend.src.web_app.content.guide_features import FEATURES
+from tests.architecture.frontend.test_guide_coverage import check_pages
 from tests.support.catalog_journey import navigate
 from tests.support.guide_page_modes import write_mode_variants
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import ROOT, serve_portal
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, source_sha
 
 
 def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -122,13 +124,71 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
 
 
 @pytest.fixture(scope="module")
-def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, Browser]]:
-    database = tmp_path_factory.mktemp("manual") / "guide.db"
+def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str, Browser, bool]]:
+    """集約済みの全手順が指定された場合は、同じ配信元のポータルに実物を設置する。"""
+    work = tmp_path_factory.mktemp("manual")
+    database = work / "guide.db"
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{database}"}
+    dist = Path(env.get("FRONTEND_DIST", ROOT / "packages/frontend/dist"))
+    verified = env.get("TSUGITE_VERIFIED_GUIDE_PAGES")
+    installed = dist / "guide-pages"
+    # 個別のCI分割には全HTMLがなく、既存の集約後の検査が全手順を照合する。
+    if verified or installed.is_dir():
+        source = Path(verified) if verified else installed
+        check_pages(source)
+        if verified:
+            site = work / "site"
+            shutil.copytree(dist, site, ignore=shutil.ignore_patterns("guide-pages"))
+            shutil.copytree(source, site / "guide-pages")
+            env["FRONTEND_DIST"] = str(site)
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        yield url, browser
+        yield url, browser, bool(verified) or installed.is_dir()
         browser.close()
+
+
+def check_guide_popup(context: BrowserContext, link: Locator, url: str, path: str) -> None:
+    """記事中のリンクをクリックし、同じ手順の閲覧専用HTMLが別タブで開くことを確かめる。"""
+    destination = url + path.partition("#")[0]
+    with (
+        context.expect_event(
+            "response",
+            predicate=lambda response: (
+                response.url == destination and response.request.is_navigation_request()
+            ),
+        ) as loaded,
+        context.expect_page() as opened,
+    ):
+        link.click()
+    with opened.value as whole:
+        response = loaded.value
+        assert (
+            response.status == 200 and response.headers["content-type"].split(";", 1)[0] == "text/html"
+        )
+        expect(whole).to_have_url(url + path)
+        whole.wait_for_load_state()
+        region = whole.locator("body.guide-whole")
+        expect(region).to_be_visible()
+        target = region.locator("#guide-target[data-guide-target]")
+        expect(target).to_have_count(1)
+        expect(target).to_be_visible()
+        expect(
+            whole.locator(
+                "script, iframe, object, form[action], a[href], :is(input, button, select, textarea):enabled"
+            )
+        ).to_have_count(0)
+        expect(whole.locator('meta[http-equiv="Content-Security-Policy"]')).to_have_attribute(
+            "content",
+            re.compile(r"^default-src 'none';.*form-action 'none'$"),
+        )
+        assert whole.evaluate("window.opener === null")
+        resources = whole.evaluate("performance.getEntriesByType('resource').map(entry => entry.name)")
+        assert url + "/ui.css" in resources
+        assert all(
+            urlsplit(asset).scheme == "data"
+            or (asset.startswith(url + "/") and not urlsplit(asset).path.startswith("/api/"))
+            for asset in resources
+        ), resources
 
 
 def test_guide_whole_view_modes(
@@ -249,10 +309,10 @@ def test_guide_whole_view_modes(
     ],
 )
 def test_guide_walkthrough(
-    guide_portal: tuple[str, Browser], guide: Guide, request: pytest.FixtureRequest
+    guide_portal: tuple[str, Browser, bool], guide: Guide, request: pytest.FixtureRequest
 ) -> None:
     """担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。"""
-    url, browser = guide_portal
+    url, browser, verify_popups = guide_portal
     persona = {"利用者": "利用チーム", "提供者": "提供チーム", "管理者": "管理者"}[guide.role]
     with browser.new_context() as context:
         page = context.new_page()
@@ -270,8 +330,27 @@ def test_guide_walkthrough(
             expect(item.locator(":scope > p")).to_have_text(step.instruction)
             expect(item.locator("figcaption")).to_contain_text(step.location)
             link = item.get_by_role("link", name=f"{step.location}の画面全体を表示（別タブ）")
-            expect(link).to_have_attribute("href", f"/guide-pages/{guide.id}-{number}.html#guide-target")
+            path = f"/guide-pages/{guide.id}-{number}.html#guide-target"
+            expect(link).to_have_attribute("href", path)
             expect(link).to_have_attribute("target", "_blank")
+            expect(link).to_have_attribute("rel", "noopener")
+            if verify_popups:
+                check_guide_popup(context, link, url, path)
+                expect(page).to_have_url(url + "/#/guide/" + guide.id)
+                request.node.user_properties.append(
+                    (
+                        "guide_popup",
+                        json.dumps(
+                            {
+                                "article": guide.id,
+                                "step": number,
+                                "path": path,
+                                "sha": source_sha(),
+                            },
+                            sort_keys=True,
+                        ),
+                    )
+                )
             preview = item.locator("figure .guide-preview")
             assert preview.evaluate("el => el.inert")
             for target in step.targets:
@@ -293,6 +372,14 @@ def test_guide_walkthrough(
             details.goto(url + reference.get_attribute("href"))
             expect(details.get_by_role("heading", level=1)).to_have_text(guide.title)
             expect(details.locator("section").first).to_be_visible()
+            for key, feature in FEATURES.items():
+                if feature.article == guide.id:
+                    section = details.locator("#" + key.replace("/", "-"))
+                    expect(
+                        section.get_by_role("heading", name=feature.title, exact=True)
+                    ).to_be_visible()
+                    expect(section.get_by_text(feature.procedure, exact=True)).to_be_visible()
+                    expect(section.get_by_text(feature.result, exact=True)).to_be_visible()
             expect(details.get_by_role("link", name="操作ガイドに戻る")).to_have_attribute(
                 "href", "/#/guide/" + guide.id
             )

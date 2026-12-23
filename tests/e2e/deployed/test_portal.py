@@ -1,5 +1,6 @@
 """MFAログイン後のカタログ表示と、同じアクセストークンによるCloudFront経由の本人照会・直接アクセス拒否を検証する。"""
 
+import json
 import os
 import time
 import tomllib
@@ -11,7 +12,13 @@ import httpx
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from tests.e2e.deployed.account import gateway_origin, is_test_consumer, portal_origin, totp
+from tests.e2e.deployed.account import (
+    gateway_origin,
+    is_test_consumer,
+    portal_origin,
+    totp,
+    verify_scoped_write_status,
+)
 
 
 def test_public_cloudfront_api() -> None:
@@ -59,12 +66,17 @@ def signed_in_consumer():
 
 
 def test_consumer_login_and_catalog(signed_in_consumer) -> None:
-    """専用利用者が配備サンプルを検索すると、一覧のIDと画面のリンクが同じ既知の商品を指す。"""
-    page, _ = signed_in_consumer
-    origin = portal_origin(os.environ["E2E_PORTAL_URL"])
-    sample = tomllib.loads(
-        (Path(__file__).resolve().parents[3] / "deploy/config/catalog-sample.toml").read_text()
+    """専用利用者の保存可否と、一覧のIDと画面のリンクが同じ配備サンプルを指すことを確認する。"""
+    page, me = signed_in_consumer
+    root = Path(__file__).resolve().parents[3]
+    floor_config = tomllib.loads(
+        (root / "deploy/config/scope-compatibility.toml").read_text(encoding="utf-8")
     )
+    pin_config = json.loads((root / "deploy/rollback.json").read_text(encoding="utf-8"))
+    availability = verify_scoped_write_status(me.json(), floor_config, pin_config)
+    print("範囲別設定の保存可否：" + availability, flush=True)
+    origin = portal_origin(os.environ["E2E_PORTAL_URL"])
+    sample = tomllib.loads((root / "deploy/config/catalog-sample.toml").read_text())
     rail = page.get_by_role("navigation", name="ポータル", exact=True)
     catalog_link = rail.get_by_role("link", name="APIカタログ", exact=True)
     with page.expect_response(origin + "/api/catalog-page?*"):
