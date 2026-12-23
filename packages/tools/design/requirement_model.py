@@ -2004,6 +2004,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-24 AC-01 規則変更なし：移管対象に加わった範囲別操作ルールの5表を静的照合する。移管先への書込がない単純廃止、元のルール削除と互換マーカーの後処理、事前確認の読取専用を区別する。
+
 - 2026-12-24 AC-09 規則変更なし：プロジェクト一覧・ページ送りから利用権件数のGETを相互参照し、部署、プロジェクト詳細、その他の経路へ誤って帰属させない。
 
 - 2026-12-23 AC-09 規則変更なし：担当部署のUTC実績のGETはリーダーの部署モニターだけに対応付ける。一覧・詳細・プロジェクト・旧URLで追加しないことを静的に照合する。
@@ -2290,8 +2292,13 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 (
                     Observation(
                         "実装検証",
-                        ("test_recovery_contracts", "test_recovery_report_rejects_incomplete_results"),
-                        r"""開発工程：Quintの操作列、実装の観測点、未実行・重複・スキップを含む実行結果とCIの必須判定を照合する。""",
+                        (
+                            "test_recovery_contracts",
+                            "test_recovery_report_rejects_incomplete_results",
+                            "test_only_known_legacy_authorizer_expectation_is_adapted",
+                            "test_unknown_authorizer_contract_is_not_accepted",
+                        ),
+                        r"""開発工程：Quintの操作列、実装の観測点、未実行・重複・スキップを含む実行結果とCIの必須判定を照合する。切り戻し先の既知の内部呼出し期待と現行の環境拘束を区別し、未知形式を拒否する。""",
                     ),
                 ),
             ),
@@ -2349,7 +2356,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted`
+- 受入テスト `tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_report_rejects_incomplete_results`
 
 - 受入テスト `packages/tools/tests/test_formal_changes.py::test_editorial_reason_is_scoped_to_existing_condition`
@@ -2390,6 +2399,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-24 AC-05 規則変更なし：切り戻し先のコミットが持つ明示的なAuthorizerの旧版呼出し期待と現行の環境拘束を区別する。旧版の既知の内部呼出し期待以外はすべて現行の契約を使用し、未知形式を拒否する。
 
 - 2026-12-23 AC-01 規則変更なし：提供元の割当と件名を含む形式ケースの新旧を照合する。
 
@@ -5108,6 +5119,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 2026-12-23 規則変更なし：480件の狭幅カタログで画面の再起動と絞り込んだ結果表示を分けて確認する。既存の表幅、キーボードとページ送りの判定は維持する。
 - 2026-12-24 AC-06 規則変更なし：商品詳細・タスクボード・提供元問い合わせ一覧の操作を既存の間隔グループに整理し、3幅と役割別にクリック領域の距離を確認する。
+- 2026-12-24 AC-06 規則変更なし：提供者の商品詳細で利用者ごとの操作権限の開閉と範囲選択、対象利用者の独立した操作領域の間隔を維持する。
 
 - 2026-12-23 AC-10 規則変更なし：提供元への問い合わせ一覧と明示共有の作成画面を役割と画面幅ごとの基準測定に追加し、登録58画面を全件照合する。
 
@@ -7955,6 +7967,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""上限内の最後の1件を拒否する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-24 AC-03 規則変更なし：通知のみの動作ラベルの可視性と厳密な表示を確認し、同じ期間の通知のみの正規実行では個別停止の解除予定を表示しないことを試験する。
+
+- 2026-12-24 AC-04 規則変更なし：通知のみの動作ラベルと実応答・通知到達・対象ルール自身の429の観測を別々に照合し、同じ設定世代で固有429を記録せず、所有者・管理者以外には観測を開示しないことを試験する。
 
 - 2026-12-24 AC-04 規則変更なし：所有者・管理者の同一設定世代とUTC期間を維持したまま、終端状態と対象ルールの拒否の有無を既存一覧の一文で取得する。同じ通知と応答の試験に設定表を読むSQLが一回だけであることの検査を加える。
 
@@ -11144,6 +11160,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_workspace_preview_actions_stay_separated",
                             "test_workspace_lifecycle_preview_http",
                             "test_workspace_lifecycle_preview_stopped_ancestor",
+                            "test_workspace_lifecycle_preview_scoped_rule_collision",
                             "test_workspace_lifecycle_previews",
                         ),
                         r"""移管先を選んだときの正確な内訳、停止中と同時変更での既存拒否、読み取りの中止・再試行、移管後の旧・新API呼び出しを照合する。""",
@@ -11171,6 +11188,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/workspaceLifecyclePreview` → `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_stopped_ancestor`
+- 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_scoped_rule_collision`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_preview_actions_stay_separated` / `workspace-preview-spacing.png`　必須条件 `department` `project`
 - 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-preview-stopped.png` / `workspace-preview-transfer.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
@@ -11186,6 +11204,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_retirement_history`
 
 ### 変更履歴
+
+- 2026-12-24 AC-02 規則変更なし：同じ商品・環境・本人の範囲別操作ルールの重複は事前確認と確定で拒否し、別環境のレコードは競合しない。実HTTPで読取専用と確定時の再判定を照合する。
 
 - 2026-12-24 AC-01 規則変更なし：移管の開始条件と確定時のSQLを変えず、範囲別操作ルールの取得、置換先と既存レコードの削除が同じ対象であることを静的な書込先の照合で確認する。
 

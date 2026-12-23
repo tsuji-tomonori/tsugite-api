@@ -399,7 +399,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（210項目）
+### アーキテクチャ（212項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -415,6 +415,8 @@
 | Git追跡下の全非Python資材を入口と参照からたどり、孤立物とモデル中間物を拒否する。 | — | [test_all_non_python_files_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L289) |
 | 参照のない資材と相互参照だけの孤立群を拒否し、Pythonから読む資材だけを認める。 | — | [test_unreferenced_and_cyclic_resources_are_rejected](../../../tests/architecture/core/test_asset_reachability.py#L305) |
 | 形式ケースJSONを拒否し、ワークフロー・静的入口・ロックファイルを必要資材として認める。 | — | [test_model_intermediates_are_rejected_and_tool_inputs_remain](../../../tests/architecture/core/test_asset_reachability.py#L333) |
+| 旧版は環境引数を追加する前の期待、現行は環境を拘束する期待を保持する。 | — | [test_only_known_legacy_authorizer_expectation_is_adapted](../../../tests/architecture/core/test_authorizer_rollback_contract.py#L12) |
+| 未知の版や期待の欠落は回復成功とはみなさない。 | — | [test_unknown_authorizer_contract_is_not_accepted](../../../tests/architecture/core/test_authorizer_rollback_contract.py#L27) |
 | 全層の単体テスト・アーキテクチャテスト・E2Eに簡潔な日本語の説明がある。 | — | [test_test_cases_have_japanese_descriptions](../../../tests/architecture/core/test_case_descriptions.py#L20) |
 | 各パッケージの依存宣言から逆依存をたどり、変更元と利用側の単体テストを選ぶ。 | — | [test_workspace_dependency_changes_verify_consumers](../../../tests/architecture/core/test_ci_scope.py#L17) |
 | 実装が他の配布単位から読み込むモジュールを解析し、変更時に利用側のテストが選ばれる。 | — | [test_imported_modules_verify_their_actual_consumers](../../../tests/architecture/core/test_ci_scope.py#L45) |
@@ -614,7 +616,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（338項目）
+### バックエンド（339項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -954,8 +956,9 @@
 | 任意項目のリーダーを指定でき、非公開の親や無関係なメンバーの兼務先を開示しない。 | — | [test_configurable_visibility_fields](../../../packages/backend/tests/test_user_metadata.py#L107) |
 | 個別値の名称公開を選択した値に限定し、名簿・既存権限・旧設定と分ける。 | — | [test_individual_metadata_visibility_keeps_siblings_and_rosters_separate](../../../packages/backend/tests/test_user_metadata.py#L145) |
 | 新しい範囲の書込停止中も、保存済み範囲の評価と項目名の通常変更を維持する。 | — | [test_metadata_value_release_preserves_reads_and_regular_edit](../../../packages/backend/tests/test_user_metadata.py#L243) |
-| 200/403/404を照合し、対象・競合・全影響・既存の確定処理の再判定を実HTTPで確認する。 | — | [test_workspace_lifecycle_preview_http](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L103) |
-| 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L169) |
+| 200/403/404を照合し、対象・競合・全影響・既存の確定処理の再判定を実HTTPで確認する。 | — | [test_workspace_lifecycle_preview_http](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L111) |
+| 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L177) |
+| 範囲別ルールは同じ商品・環境・本人の重複だけを拒否し、事前確認と失敗で記録を変えない。 | — | [test_workspace_lifecycle_preview_scoped_rule_collision](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L198) |
 
 ### フロントエンド（488項目）
 
@@ -1749,7 +1752,7 @@
 | 共有送信枠の解除対象を確認し、取消時は入力と設定を保ち、確定時だけ一度解除する。 | — | [test_provider_changes_traffic_limits](../../../tests/e2e/browser/test_traffic_limits.py#L19) |
 | 不正なしきい値を項目の直下で直せるようにし、選んだ条件は有効な値でだけ1件保存する。 | 390pxの明色で下限を保存する。<br>390pxの暗色で上限を保存する。<br>通常幅の明色で上限を保存する。<br>通常幅の暗色で下限を保存する。 | [test_alert_threshold_recovery](../../../tests/e2e/browser/test_traffic_limits.py#L102) |
 | 提供者のUTC表示と、利用者本人の同じ429履歴に示す制限の違いを確認する。 | 390pxの明色でUTC期間と個別・共有の履歴を確認する。<br>390pxの暗色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の明色でUTC期間と個別・共有の履歴を確認する。<br>通常幅の暗色でUTC期間と個別・共有の履歴を確認する。 | [test_alert_period_and_history_reason](../../../tests/e2e/browser/test_traffic_limits.py#L208) |
-| 提供者が本番の共同利用だけを対象に、UTCの日次上限と通知・停止を保存する。 | — | [test_provider_sets_daily_project_limit_from_alert_form](../../../tests/e2e/browser/test_traffic_limits.py#L357) |
+| 提供者が本番の共同利用だけを対象に、UTCの日次上限と通知・停止を保存する。 | — | [test_provider_sets_daily_project_limit_from_alert_form](../../../tests/e2e/browser/test_traffic_limits.py#L373) |
 | 58登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。 | — | [test_logged_in_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L362) |
 | 初回パスワード変更は現在の段階だけを示し、通常ログインに戻ると段階を表示しない。 | — | [test_login_progress_marks_current_step](../../../tests/e2e/browser/test_ui_baseline.py#L522) |
 | 認証の7状態を幅ごとに実画面で通し、認証情報は画像に入れない。 | — | [test_login_route_baseline](../../../tests/e2e/browser/test_ui_baseline.py#L551) |
@@ -1908,10 +1911,10 @@
 | UTF-8の正常な文書を許可し、異常な符号化や改行を検出する | — | [test_text_policy](../../../packages/tools/tests/test_design.py#L280) |
 | OpenAPIの通信上の項目名を保ち、用途に応じた和名を表示する | — | [test_openapi_preserves_wire_names_and_labels_them_in_context](../../../packages/tools/tests/test_design.py#L287) |
 | 過去に保存した独自項目を返しつつ、公開する入れ子の型をフィールド宣言から取得する。 | — | [test_nested_contracts_preserve_legacy_records_and_follow_field_annotations](../../../packages/tools/tests/test_design.py#L313) |
-| 移管する4表の取得・追加・削除を識別し、単純削除では移管先への書き込みに到達しない。 | — | [test_unit_transfer_and_delete_crud](../../../packages/tools/tests/test_design.py#L338) |
-| 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L376) |
-| 通常の公開操作、転送、別名、稼働確認を各々の根拠へ分け、SQL更新先の未解決を拒否する。 | — | [test_route_proofs_distinguish_fallbacks_from_explicit_contracts](../../../packages/tools/tests/test_design.py#L388) |
-| 複数の認証方式と許可しない追加項目を、公開仕様どおりに記載する。 | — | [test_security_and_schema_docs_preserve_alternatives](../../../packages/tools/tests/test_design.py#L435) |
+| 移管する5表の取得・追加・削除と、単純削除の範囲別ルール・互換マーカーの後処理を照合する。 | — | [test_unit_transfer_and_delete_crud](../../../packages/tools/tests/test_design.py#L338) |
+| 型が不明な行は要確認に残し、再代入された引数による条件では書き込み候補を残す。 | — | [test_unknown_row_and_reassigned_guard_remain_conservative](../../../packages/tools/tests/test_design.py#L391) |
+| 通常の公開操作、転送、別名、稼働確認を各々の根拠へ分け、SQL更新先の未解決を拒否する。 | — | [test_route_proofs_distinguish_fallbacks_from_explicit_contracts](../../../packages/tools/tests/test_design.py#L403) |
+| 複数の認証方式と許可しない追加項目を、公開仕様どおりに記載する。 | — | [test_security_and_schema_docs_preserve_alternatives](../../../packages/tools/tests/test_design.py#L450) |
 | 登録した全検査の成功を必要とし、失敗・スキップ・未収集を証跡に区別して残す。 | 同じ検査の正常な2例を合格2件として記録する。<br>1例がスキップされた検査は未実行の理由を記録して不合格とする。<br>準備中のエラーを通常のアサーション失敗と区別する。<br>1例でも期待と異なれば、最初の理由を記録して不合格とする。<br>別の検査が成功しても、登録した検査が見つからなければ不合格とする。<br>適用対象が0件の検査を実例の合格と区別して記録する。 | [test_development_rule_results](../../../packages/tools/tests/test_dev_rules.py#L63) |
 | 開発要件の欠番、分類・対象・理由や数値の根拠の欠落、索引や参照の破損を拒否する。 | — | [test_development_rule_registration](../../../packages/tools/tests/test_dev_rules.py#L104) |
 | アーキテクチャテストを追加したら、その検査に対応する完了条件を登録する。 | — | [test_architecture_checks_have_development_rules](../../../packages/tools/tests/test_dev_rules.py#L266) |

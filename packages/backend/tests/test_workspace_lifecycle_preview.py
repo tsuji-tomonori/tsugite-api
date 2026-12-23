@@ -5,7 +5,15 @@ import sqlite3
 
 from app.core.catalog import right_id
 from sqlalchemy.orm import Session
-from tsugite_db.models import Access, AlertRule, Asset, CredentialRule, DirectoryTree, PortalKey
+from tsugite_db.models import (
+    Access,
+    AlertRule,
+    Asset,
+    CredentialRule,
+    DirectoryTree,
+    PortalKey,
+    ScopedOperationRule,
+)
 from tsugite_db.session import engine
 
 from tests.support.catalog import headers
@@ -185,3 +193,67 @@ def test_workspace_lifecycle_preview_stopped_ancestor(portal, tmp_path):
     assert preview["impacts"]["memberships"] == 0
     assert preview["blockers"] == [denied.json()["detail"]]
     assert snapshot(tmp_path / "catalog.db") == unchanged
+
+
+def test_workspace_lifecycle_preview_scoped_rule_collision(portal, tmp_path):
+    """範囲別ルールは同じ商品・環境・本人の重複だけを拒否し、事前確認と失敗で記録を変えない。"""
+    admin, reader = [headers(portal, role) for role in ("admin", "consumer")]
+    for key in ("scope-origin", "scope-next"):
+        add_unit(portal, admin, key)
+    source, target = "scope-origin", "scope-next"
+    asset, subject = "synthetic-rule-product", "consumer"
+    origin = (asset, "sandbox", source, subject)
+    duplicate = (asset, "sandbox", target, subject)
+    unrelated = (asset, "production", target, subject)
+    path = "/api/workspace/units/" + source
+    query = {"destination": target}
+
+    def rule(identity, ops):
+        return ScopedOperationRule(
+            asset_id=identity[0],
+            environment=identity[1],
+            project=identity[2],
+            subject=identity[3],
+            ops=json.dumps(ops),
+        )
+
+    with Session(engine()) as db:
+        db.add(
+            Asset(
+                id=asset,
+                owner="supply",
+                name="範囲別操作の対象商品",
+                summary="合成商品",
+                spec="{}",
+                targets="{}",
+            )
+        )
+        db.add_all([rule(origin, ["GET /items"]), rule(unrelated, [])])
+        db.commit()
+    before = snapshot(tmp_path / "catalog.db")
+    assert portal.get(path + "/lifecycle-preview", headers=reader, params=query).status_code == 403
+    valid = (
+        portal.get(path + "/lifecycle-preview", headers=admin, params=query).raise_for_status().json()
+    )
+    assert valid["destination"] == target and valid["blockers"] == []
+    assert snapshot(tmp_path / "catalog.db") == before
+    with Session(engine()) as db:
+        db.add(rule(duplicate, ["GET /health"]))
+        db.commit()
+    before_conflict = snapshot(tmp_path / "catalog.db")
+    blocked = (
+        portal.get(path + "/lifecycle-preview", headers=admin, params=query).raise_for_status().json()
+    )
+    assert blocked["blockers"] == ["移管先に同じ設定があります。重複を解消してください"]
+    assert snapshot(tmp_path / "catalog.db") == before_conflict
+    denied = portal.post(path + "/transfer", headers=admin, json=query)
+    assert denied.status_code == 409 and denied.json()["detail"] in blocked["blockers"]
+    assert snapshot(tmp_path / "catalog.db") == before_conflict
+    with Session(engine()) as db:
+        db.delete(db.get(ScopedOperationRule, duplicate))
+        db.commit()
+    portal.post(path + "/transfer", headers=admin, json=query).raise_for_status()
+    with Session(engine()) as db:
+        assert db.get(ScopedOperationRule, origin) is None
+        assert json.loads(db.get(ScopedOperationRule, duplicate).ops) == ["GET /items"]
+        assert json.loads(db.get(ScopedOperationRule, unrelated).ops) == []

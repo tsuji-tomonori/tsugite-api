@@ -20,6 +20,12 @@ contracts() (
     for node in "$@"; do files+=("${node%%::*}"); done
     git -C "$root" archive HEAD -- "${files[@]}" ':(glob)packages/*/tests/conftest.py' \
         tests/support packages/tools/testing/evidence_mask.py docs/generated/sample-api | tar -x
+    # 比較元テストは作業ツリーへの上書き前のコミットから読み、既知の版別期待だけを合わせる。
+    for file in "${files[@]}"; do
+        if [[ "$file" == "${auth[0]}" ]]; then
+            git show "HEAD:$file" | python3 "$root/tests/recovery/authorizer_contract.py" "$file"
+        fi
+    done
     uv run --locked --all-packages python -m pytest -q "$@" --junitxml="$reports/rollback-$label.xml"
     python3 - "$reports/rollback-$label.xml" <<'PY'
 import sys

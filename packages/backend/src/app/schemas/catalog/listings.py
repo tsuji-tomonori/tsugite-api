@@ -143,7 +143,9 @@ class Detail(ReviewListing):
     #: 許可されたAPI操作
     allowed_operations: list[str] | None = None
     #: 本人が現在利用できる共有プロジェクト・環境に限った追加制限
-    scoped_allowed_operations: list[dict[str, str | list[str]]] = Field(default_factory=list)
+    scoped_allowed_operations: list[dict[str, str | list[str]]] = Field(
+        default_factory=list[dict[str, str | list[str]]]
+    )
     #: 接続先APIの基底パス
     base_path: str = ""
     #: 環境別の接続先設定
