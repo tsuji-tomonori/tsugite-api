@@ -43,6 +43,10 @@ GET `/api/task-reviews`
 | 判断理由 | [].detail | 必須 | 文字列 |
 | 対象プロジェクト | [].project | 必須 | 文字列 |
 | 対象環境 | [].environment | 必須 | 文字列 |
+| 途中判断時点で記録した申請者 | [].review_applicant | 任意 | 文字列 または 空値 |
+| 途中判断時点で記録した利用目的 | [].review_purpose | 任意 | 文字列 または 空値 |
+| 途中判断時点で記録した個人またはプロジェクトの範囲 | [].review_scope | 任意 | 文字列 または 空値 |
+| この判断直後の次の承認担当 | [].review_next_stage | 任意 | 文字列 または 空値 |
 
 ### 403 application/json の項目
 
@@ -88,7 +92,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | テーブルを結合 | join | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | R | 検索 | select | [personal_reviews:184](../../../packages/backend/src/app/apis/tasks/notifications.py#L184) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |

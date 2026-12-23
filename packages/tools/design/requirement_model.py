@@ -672,6 +672,9 @@ REQUIREMENTS = (
                             "test_recorded_stop_reasons_refuse_downgrade_without_changing_database",
                             "test_migrated_tables_match_quint",
                             "test_recorded_invocation_snapshot_refuses_downgrade_without_changes",
+                            "test_recorded_inquiry_title_refuses_downgrade_without_changes",
+                            "test_recorded_new_audit_fields_refuse_downgrade",
+                            "test_provider_inquiry_history_prevents_a_destructive_downgrade",
                         ),
                         r"""開発工程：SQLiteとPostgreSQLで移行前後のスキーマと実データを比較し、記録済みの停止理由、または公開版・承認根拠を失う取消では失敗後のスキーマ、データ、版も照合する。""",
                     ),
@@ -714,7 +717,11 @@ REQUIREMENTS = (
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_migrate.py::test_grants_public_tables_without_altering_the_schema`
+- 受入テスト `packages/database/tests/test_migration_indexes.py::test_provider_inquiry_uses_dsql_index_jobs`
+- 受入テスト `packages/database/tests/test_migrations.py::test_stop_reason_upgrade_keeps_old_events_and_protects_recorded_reasons`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_provider_inquiry_history_prevents_a_destructive_downgrade`
+- 受入テスト `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
 - 公開操作 `portal/metrics_api_metrics_get` → `packages/backend/tests/test_governance.py::test_admin_metrics_across_pages`
 
 - 受入テスト `tests/architecture/database/test_table_contracts.py::test_database_scale_gate`
@@ -729,10 +736,28 @@ REQUIREMENTS = (
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_recorded_stop_reasons_refuse_downgrade_without_changing_database`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_recorded_invocation_snapshot_refuses_downgrade_without_changes`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_recorded_new_audit_fields_refuse_downgrade`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_recorded_inquiry_title_refuses_downgrade_without_changes`
 - 受入テスト `packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint`""",
         rejected=r"""列名だけを比較し、保存済みの値を確かめずに移行成功と判定する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：初期状態の代入と次状態の操作を分離し、QuintからTLA+への変換に対応する。同じ操作列・期待状態・不変条件を維持する。
+
+- 2026-12-23 規則変更なし：停止理由の移行試験では移行021に実在する旧列だけで監査イベントを登録し、後続の途中承認列を前提にしない。従来の旧履歴保全と、理由保存後の取消拒否を検証する。
+
+- 2026-12-23 規則変更なし：DSQLでは提供元受付表の3索引を既存の非同期構築・完了確認で有効化する。構築が失敗すれば移行を確定させない。
+
+- 2026-12-23 規則変更なし：管理者の提供元受付を時刻・IDの索引順に取り、ページの件数・オフセット・閲覧の条件は変えない。移行027の4索引のDSQL非同期構築と、SELECT・UPDATEの実際の実行計画を照合する。
+
+- 2026-12-23 規則変更なし：新しい提供元受付表の実行権限を既存の配備移行で付与する。表のCRUD正本どおり参照・作成・更新のみを許可し、削除とチャット用ロールの権限は追加しない。
+
+- 2026-12-23 規則変更なし：移行027の提供元に明示共有した受付の独立表、移行・逆移行、保全と担当失効を比較する。
+
+- 2026-12-23 AC-02：移行024・025で実行した仕様のバージョンと途中承認の記録を旧履歴へ補完せず、記録を消す取消を拒否する。
+
+- 2026-12-23 AC-02 移行026は旧問い合わせの件名を未設定として維持する。件名付きの受付が存在する状態では、件名列を落とす切り戻しを拒否し、データと版を変えない。
 
 - 2026-12-21 AC-02：tables/access_rights.qnt と tables/invocation_logs.qnt を移行023と照合する。古い行を補完せず、新しい監査情報を保存した後の取り消しでは元のデータと版を保つ。
 
@@ -1559,6 +1584,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-23 AC-07 規則変更なし：提供元へ明示共有した受付を含む全295条件を業務目的に照合する。
+
+- 2026-12-23 AC-07 規則変更なし：8件の実機能の受入条件と業務目的の追跡を拡張し、総数を更新する。
+
 - 2026-12-23 AC-07 規則変更なし：初回公開の受領表示の REQ-065 AC-05 を業務目的との照合対象に加え、98要件・286受入条件を漏れなく数える。
 
 - 2026-12-23 AC-07 規則変更なし：同じ仕様のパス入力を一時的に引き継ぐREQ-007 AC-04を業務目的との照合に加え、既存条件を維持する。
@@ -1943,6 +1972,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-24 AC-09 規則変更なし：プロジェクト一覧・ページ送りから利用権件数のGETを相互参照し、部署、プロジェクト詳細、その他の経路へ誤って帰属させない。
+
 - 2026-12-23 AC-09 規則変更なし：担当部署のUTC実績のGETはリーダーの部署モニターだけに対応付ける。一覧・詳細・プロジェクト・旧URLで追加しないことを静的に照合する。
 
 - 2026-12-21 AC-09 規則変更なし：test_screen_api_usage_in_both_directions と test_workspace_actions_and_manual_destinations で、所属集計と事前確認のGETを正しい画面・管理者のみに対応づける。test_unit_transfer_and_delete_crud で、既存の移管・削除のCRUDと、共有課題照会を含む事前確認の読取専用を照合する。
@@ -2326,6 +2357,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-23 AC-01 規則変更なし：提供元の割当と件名を含む形式ケースの新旧を照合する。
+
+- 2026-12-23 AC-01 規則変更なし：実機能の追加受入8条件に対し既存有限モデルと実装適合性の固定分母を正確に更新する。
+
 - 2026-12-23 AC-01 規則変更なし：初回公開の受領表示の REQ-065 AC-05 を実装適合性に加え、全286受入条件の分類と実装適合性189条件を照合する。有限状態モデルと既存の証明は維持する。
 
 - 2026-12-23 AC-01 規則変更なし：同じ仕様のパス入力を一時的に引き継ぐREQ-007 AC-04を実装適合性に加え、有限状態モデルと既存の証明を維持する。
@@ -2651,8 +2686,26 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-02",
+                r"""委任判断者は自分が途中承認した同じ申請の判断時点の申請者、利用目的、個人または所属全員の範囲、保存した理由と次段階を確認できる。記録は判断と同時に確定し、古い未記録情報や後の変更から推測しない。本人以外の判断履歴を追加で開示せず、最終承認前の利用開始を許可しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("intermediatereview.reviewSnapshotTest",),
+                        r"""判断と履歴の失敗・実確定・古い版での競合、本人だけの読取、最終承認前後を別々に再生する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_leader_reviews_first_delegated_stage",),
+                        r"""同じ申請の途中承認と履歴を記録し、次担当への継続、他人の履歴拒否、最終承認後の状態を照合する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_leader_review_scene.py::test_leader_reviews_first_delegated_stage` / `delegated-review-before-confirmation.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_intermediate_review.py::test_intermediate_review_snapshot_history`
+- 受入テスト `tests/e2e/browser/test_leader_review_scene.py::test_leader_reviews_first_delegated_stage` / `intermediate-review-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_leader_review_scene.py::test_leader_reviews_first_delegated_stage` / `delegated-review-before-confirmation.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_delegation_console.py::test_provider_policy_console` / `delegate.png`
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_draft_keeps_settings_by_environment` / `environment-product-delegation.png`　必須条件 `mobile-dark` `mobile-light` `wide-dark` `wide-light`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_delegation_search_and_personal_isolation`
@@ -2660,6 +2713,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""リーダーによる自己承認は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-02 追加：途中承認の判断時点の申請情報・次担当を保存して本人履歴を表示する。
 
 - 2026-12-22 AC-01 規則変更なし：test_leader_reviews_first_delegated_stage で、委任先の判断前に同じ受付・承認範囲・目的・空の理由と保存済みの次担当を表示し、第1段階だけの承認では利用できず、提供者の最終承認後に同じ資格で利用できることを照合する。
 
@@ -3234,6 +3289,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
 
 - 2026-12-14 規則変更なし：test_publish_and_apply_from_product_page の申請前の仕様確認を第04編の撮影と共通化し、応答仕様と実行不可の検査を維持する。
 
@@ -3857,6 +3914,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：480件の回帰試験で再読込時の同一絞り込みのHTTP応答を待ち、件数・入力保持を確認してから、業務固有の仕様を従来どおり確認する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-14 規則変更なし：480件の回帰試験で、検索結果に戻ったあとの再表示と再読込を別々に確認する。全件照合と商品固有の仕様確認は変えない。
 
@@ -3975,6 +4034,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：inquiries の既存の本人送信・管理者回答を保持し、件名と管理者一覧でのみ見える名前を形式再生で照合する。
+
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
 - 2026-12-11 規則変更なし：候補なしの会話だけに絞り、該当なし・候補0件・送信前の問い合わせ0件を照合する。
 
@@ -4030,6 +4091,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""モデルの判断による問い合わせの自動送信は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：inquiries の既存の本人送信・管理者回答を保持し、件名と管理者一覧でのみ見える名前を形式再生で照合する。
 
 - 2026-12-22 AC-01 規則変更なし：test_chapter03_chat_candidates_and_local_receipt で、未送信時0件、明示操作後の同一受付番号と本人の履歴を3画面幅の明暗で照合する。
 
@@ -4914,7 +4977,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
-- 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png`
+- 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_logged_in_route_baseline` / `route-home-1440.png` / `route-home-390.png` / `route-provider-inquiries-390.png` / `route-provider-inquiries-create-detail-390.png`
 - 受入テスト `tests/e2e/browser/test_ui_baseline.py::test_login_route_baseline` / `auth-setup-1440.png` / `auth-setup-390.png`
 
 - 受入テスト `tests/e2e/browser/test_list_resume.py::test_directory_resume` / `directory-pair.png` / `directory-resize-return.png` / `directory-return.png`
@@ -4952,6 +5015,15 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/frontend/tests/test_required_product_actions.py::test_search_resets_page_and_submits_filters`
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：480件の狭幅カタログで画面の再起動と絞り込んだ結果表示を分けて確認する。既存の表幅、キーボードとページ送りの判定は維持する。
+- 2026-12-24 AC-06 規則変更なし：商品詳細・タスクボード・提供元問い合わせ一覧の操作を既存の間隔グループに整理し、3幅と役割別にクリック領域の距離を確認する。
+
+- 2026-12-23 AC-10 規則変更なし：提供元への問い合わせ一覧と明示共有の作成画面を役割と画面幅ごとの基準測定に追加し、登録58画面を全件照合する。
+
+- 2026-12-23 規則変更なし：提供元への問い合わせに必要な件名、本文、明示共有、回答のラベルを入力項目の形式ケースに追加する。
+
+- 2026-12-23 規則変更なし：本文と別の問い合わせ件名を inputlabels の任意項目に追加し、既存の本文必須を維持する。
 
 - 2026-12-18 AC-10 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
         rejected=r"""状態を色だけで区別する表示と、ページ全体の横スクロールを前提にする配置は採用しない。
@@ -5154,6 +5226,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""外部の汎用ログイン画面への転送は、ログイン中に表示や操作の言語が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
 
@@ -5507,8 +5581,27 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-07",
+                r"""利用者は現在の本人所属のプロジェクト一覧と選択した利用状況で、現在有効な利用権を持つAPI商品数を版・環境の件数および承認済み申請数と別に確認できる。同じ商品ファミリーの複数版・環境を1商品として数え、所属外は集計せず、取得失敗や未取得を0件にしない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_active_entitlements_follow_effective_lifecycle",
+                            "test_project_product_counts_only_for_current_membership",
+                            "test_chapter08_my_projects_and_product_totals",
+                        ),
+                        r"""表示のみ：現在所属する2プロジェクトの値と導線、旧版・環境の同一商品重複、未所属拒否、取得失敗を照合する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `selected-failure-detail.png` / `log-inquiry-context.png` / `log-inquiry-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_workspace_treats_project_count_failure_as_unknown_and_propagates_expired_session`
+- 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_project_dashboard_ignores_late_workspace_and_honors_auth_expiry`
+- 受入テスト `packages/frontend/tests/test_workspace_preview.py::test_project_product_counts_only_for_current_membership`
+- 受入テスト `tests/e2e/browser/test_dashboard_active_entitlements.py::test_chapter08_my_projects_and_product_totals` / `chapter08-project-product-counts.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `selected-failure-detail.png` / `log-inquiry-context.png` / `log-inquiry-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_chapter08_production_inquiry.py::test_chapter08_opens_empty_production_log_inquiry` / `log-inquiry-empty.png` / `log-inquiry-empty-highlight.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_metrics_investigation`
 - 受入テスト `packages/frontend/tests/test_required_guide_metrics.py::test_zero_error_window_is_not_idle`
@@ -5550,6 +5643,18 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-24 AC-06 規則変更なし：本人が選んだ所属の商品数と版・環境数は同じ取得結果に基づく。一時失敗では古い件数・確認時刻もゼロも表示せず、他の集計を保持する。再試行後に同じ所属の実応答と両方の件数を照合する。
+
+- 2026-12-23 規則変更なし：所属の取得失敗をゼロとせず、古い応答・認証切れを区別する。
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
+- 2026-12-23 AC-07 規則変更なし：第8編0秒の赤枠で、一覧の本人所属「B 出荷」のAPI商品数を示す。2つの所属の件数と同じ所属への移動は従来どおり照合する。
+
+- 2026-12-23 AC-07 追加：本人所属のAPI商品数を既存の有効利用権件数と分け、一覧と利用状況で照合する。
+
+- 2026-12-23 AC-06：本人所属のプロジェクト一覧と利用状況に、版や環境で重複しないAPI商品数を追加する。既存の版・環境件数と申請数は保持し、未取得はゼロ扱いしない。 2つの所属の商品数と各利用状況への移動を3画面幅・明暗で確認する。
 
 - 2026-12-23 AC-05 規則変更なし：本人ログ前の空欄と再送時の受付番号・本文を実ブラウザーで確認する。
 
@@ -5699,6 +5804,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""取り下げ前の申請に対する古い判断を受け付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：inquiries の返信・本人確認の形式状態に、既存の件名と送信者名の投影有無を加える。
 
 - 2026-12-22 AC-01・03 規則変更なし：test_request_demo_scenes、test_withdraw_pending、test_withdraw_confirmation_distinguishes_target で、本人の取下げ確認を画面内に示し、理由を保持する取消と選んだ申請への一回限りの確定を照合する。
 
@@ -5955,8 +6062,26 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""提供者は自身の商品の各版・環境について承認済み利用権レコード数、現在有効な利用権レコード数、版の新規受付可否、提供終了の到達、指定された後継の同一環境での公開・提供状態を区別できる。版停止・終了・接続先・所属停止や廃止・個人の削除や確認済み所属喪失を適用する。共有は1レコード、個人の外部所属など確定できない状態が含まれる場合は未確認とし、0と区別する。全員の移行、個人の実行可否、通知の受領を推測しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_provider_version_status_read_model",
+                            "test_provider_version_status_distinguishes_unknown_from_zero",
+                            "test_provider_edits_description_and_schedules_successor",
+                        ),
+                        r"""表示のみ：同じ提供版･環境の件数を、受付終了と提供終了、旧版呼出410、新版の承認済み呼出200と区別する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 実装原本 `packages/backend/src/app/core/version_lifecycle.py`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_deleted_version_rechecks_successor_with_same_offer`
+- 受入テスト `packages/backend/tests/test_quint_versions.py::test_provider_version_status_distinguishes_unknown_from_zero`
+- 受入テスト `packages/backend/tests/test_quint_versions.py::test_provider_version_status_read_model`
+- 実装原本 `packages/backend/src/app/core/version_lifecycle.py`
 
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
@@ -5980,6 +6105,20 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""最新の仕様だけを上書き保存する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-24 AC-02・03 規則変更なし：新旧の公開版を比較する前後に、版・環境別投影の業務状態がすべて同じであることを確認する。読み取りごとのUTC確認時刻は各リクエスト内で、同一版の環境間で一致し、時間が逆行しないことを別に確認する。
+
+- 2026-12-23 AC-02 規則変更なし：旧版の削除後に実際に指定後継版へ復帰し監査が残る画面を、全6条件で同じ名称の受入証跡に追加する。
+
+- 2026-12-23 規則変更なし：旧版の削除後は同一商品の後継指定を再取得し、別商品を推定しないことを照合する。
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
+- 2026-12-23 AC-03 規則変更なし：提供者の旧版を再表示する試験では、同じ商品を再取得して描画の準備を終えてから、既存の時間内に提供終了と指定後継版を確認する。新旧版の呼び出しと監査の照合は維持する。
+
+- 2026-12-23 AC-03 追加：提供者限定の版・環境別の現在の利用権と終了状態を表示する。
+
+- 2026-12-23 AC-02：提供者限定の版・環境別投影でレコード件数、個人の実行可否、全員移行を区別する。
 
 - 2026-12-22 AC-02 規則変更なし：提供一覧から選んだ同じ商品の新旧公開版を読み取りだけで比較し、既存の環境別の旧版終了予約へ進む。別商品の比較は許可せず、旧版の利用権で新版を呼び出せない条件を維持する。
 
@@ -6433,15 +6572,48 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-02",
+                r"""利用者は本文に加え120文字以内の任意件名を入力し、改行・制御文字を拒否する。件名と本文を独立に保持して新しい受付を開き、同じ受付IDの再送に内容の差があれば拒否する。旧入力と件名未設定の履歴を保持し、他人の件名・本文を開示しない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("inquirytitle.optionalTitleTest",),
+                        r"""旧入力と空件名を保持し、同じIDによる再送・異なる件名の拒否・回答後の不変・他人からの非表示を検証する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_inquiry_titles_and_admin_only_sender_names",
+                            "test_inquiry_demo_receipt_and_answer",
+                        ),
+                        r"""本文と件名を別々に保存し、同じ受付IDの再送、旧入力、自分だけの詳細、6表示条件を照合する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_inquiry_retry.py::test_retry_inquiry_submission` / `submission-kept.png` / `submission-retried.png`　必須条件 `desktop-light` `mobile-dark`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `submitted.png`
 - 受入テスト `packages/frontend/tests/test_inquiry_form.py::test_retry_reuses_pending_inquiry_id`
+- 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_titles_and_admin_only_sender_names`
+- 受入テスト `packages/backend/tests/test_quint_inquiry_title.py::test_optional_inquiry_title_history`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_private_inquiry_history`
 
 - 受入テスト `tests/e2e/browser/test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer` / `inquiry-demo-selected.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：初期状態の代入と次状態の操作を分離し、QuintからTLA+への変換に対応する。同じ操作列・期待状態・不変条件を維持する。
+
+- 2026-12-23 規則変更なし：問い合わせの既存ケースに件名と管理者だけに表示される名前を加え、返信と再送の状態を実APIで再生する。
+
+- 2026-12-23 AC-02 任意件名専用の形式ケースを追加し、旧入力、同一性、回答後の件名不変と非公開を実APIで追跡する。
+
+- 2026-12-23 AC-01・AC-02 規則変更なし：本文と件名の両方が同じときに受付番号を振り直す負例を、現在の再送条件に合わせて照合する。既存の再送試験と観測点は維持する。
+
+- 2026-12-23 AC-02 追加：独立した任意件名と受付の同一性を追加する。
+
+- 2026-12-23 AC-01 本文と別の任意件名を保存し、同じ受付への再送、旧入力、本人の新規受付選択と未設定の表示を照合する。
 
 - 2026-12-23 AC-01 規則変更なし：新規問い合わせの送信後、本人にだけ同じ新受付と以前の受付を表示し、新受付を一覧内で選んで確認する。
 
@@ -6692,6 +6864,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""公開範囲外の商品を含めて件数や順位を計算する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-02 規則変更なし：480件の回帰試験で再起動後の実HTTP応答が同一の検索語と提供環境の6件であることを確認し、その後に従来5秒以内の結果表示・URL・入力保持を確認する。
 
 - 2026-12-23 規則変更なし：test_mobile_catalog_comparison は390px明暗で検索欄と実一覧を同時に確認し、一覧内だけが横にスクロールしてAPI名を維持する。1280pxと1440pxは横溢れがないことを確認し、320pxの従来検証も維持する。
 
@@ -6998,7 +7172,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_task_review_demo_scenes.py::test_provider_review_reason_and_confirmation` / `approved-same-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_provider_inquiry_scene.py::test_provider_reads_only_assigned_opt_in_inquiry` / `provider-inquiry-assigned.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_task_review_demo_scenes.py::test_provider_review_reason_and_confirmation` / `approved-same-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_task_review_demo_scenes.py::test_provider_reads_intended_use_before_decision` / `selected-request-purpose.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_compact_task_board` / `compact-mobile.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_task_detail_keeps_paired_board` / `task-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
@@ -7058,6 +7233,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/taskReviews` → `packages/backend/tests/test_quint_task_reviews.py::test_personal_review_history`
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：現在の本人担当に含まれる提供元宛ての受付の選択・表示を追加の受入試験で確認する。
 
 - 2026-12-22 AC-01・AC-02・AC-11 規則変更なし：手動で最終承認した同じ受付の結果と、更新後も残る別受付を幅と明暗の6条件で照合する。広幅の選択詳細に本人の結果を引き継ぎ、狭幅は一覧から本人の完了詳細だけを開く。権限外の問い合わせ・判断や、受付の異なる後着応答は表示しない。同じ提供者の担当権限を取り消した後は履歴から以前の残件を表示しない。第9編17.5秒の照合画像を追加する。
 
@@ -7329,6 +7506,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
 - 2026-12-02 保存前の確認に合わせ、接続先・承認条件の展開と編集内容の確認を通る受入手順に更新した。
 
 - 2026-11-25 53cf6ef の接続先別の転送条件を補った。
@@ -7581,6 +7760,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         ),
         acceptance=r"""- 受入テスト `packages/backend/tests/test_governance.py::test_alert_windows_share_server_observation`
 - 公開操作 `portal/rules_api_alerts_get` → `packages/backend/tests/test_governance.py::test_alert_windows_share_server_observation`
+- 公開操作 `portal/save_rule_api_alerts_put` → `packages/backend/tests/test_governance.py::test_alert_windows_share_server_observation`
 - 受入テスト `packages/frontend/tests/test_required_people_governance.py::test_alert_period_release_requires_an_enabled_reached_stop`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_log_limit_kind_only_on_personal_429`
 - 受入テスト `tests/e2e/browser/test_traffic_limits.py::test_alert_period_and_history_reason` / `alert-utc-stop.png` / `alert-utc-notify.png` / `alert-history-project-limit.png` / `alert-history-shared-limit.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
@@ -7603,6 +7783,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""上限内の最後の1件を拒否する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：test_project_and_shared_limits_reserve_together で実際に上流へ転送した429に限り、登録時のOpenAPI info.version「1.0」と既存の公開版・承認根拠を照合する。転送前の429には追加せず、本人詳細・NDJSONの従来の一致条件も保持する。
+
+- 2026-12-23 規則変更なし：監査向けの実行時仕様版の保持と共通監査記録の拡張後も、共有枠、個別上限、本人向け履歴の判定と権限を維持し、既存の実HTTPテストで照合する。
 
 - 2026-12-23 規則変更なし：共通の test_governance_console の利用者削除を画面内の確定操作に合わせる。利用上限・通知・利用停止の条件と検証は維持する。
 
@@ -7890,6 +8074,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
 - 2026-12-23 AC-01・AC-02・AC-03 規則変更なし：共通試験の却下・再申請・承認・取消は維持し、判断の前後で同じ商品仕様と呼び出し先を照合する。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
@@ -8173,6 +8359,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
 - 2026-12-23 規則変更なし：共通の test_governance_console の利用者削除を画面内の確定操作に合わせる。商品更新の条件と検証は維持する。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
@@ -8291,6 +8479,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：共通監査記録の拡張後も、商品の公開範囲の設定と利用権の境界を従来の実HTTPテストで照合する。
+
 - 2026-12-21 AC-01 規則変更なし：test_provider_preserves_parent_department_audience で、提供者が親部署だけを公開先に保存し、再読込した画面に親部署と子孫部署を含む説明が残ることを3画面幅の明暗で確認する。
 - 2026-12-19 AC-02 規則変更なし：test_metadata_value_becomes_catalog_audience で非公開属性を候補に表示せず、公開範囲の変更と自動承認設定を分けることを照合する。
 - 2026-12-14 規則変更なし：共通の画面証跡で認証欄を覆い、デモ録画専用タブを通常の証跡から除外する。
@@ -8338,15 +8528,39 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-02",
+                r"""提供者が旧版を削除するときは対象版と全対象環境の影響を確認画面で示し、取消は送信を伴わない。削除成功後、同じ商品・提供者の唯一の指定後継版で該当環境が提供中である事実を再取得できた場合だけ後継へ進む。不明時は一覧に戻る。旧版の削除と監査保持を照合し、後継や別商品を変更しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_provider_edits_description_and_schedules_successor",
+                            "test_cancel_deletion_of_old_version",
+                        ),
+                        r"""表示のみ：削除確認・取消と実際の削除後の復帰先、旧版の記録保持を合成画面で確認する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `deleted.png`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_provider_inquiries.py::test_deleting_product_revokes_assigned_inquiry`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `deleted.png`
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_cancel_deletion_of_old_version` / `deletion-cancelled.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_provider_edits_description_and_schedules_successor` / `old-version-deleted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 公開操作 `portal/delete_api_apis__key__delete` → `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_product_history`""",
         rejected=r"""商品とともに監査記録を消去する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-02 規則変更なし：旧版の削除後に実際に指定後継版へ復帰し監査が残る画面を、全6条件で同じ名称の受入証跡に追加する。
+
+- 2026-12-23 規則変更なし：商品削除に合わせて新しい提供元宛ての問い合わせの担当を解除する。利用者本人の受付は保持する。
+
+- 2026-12-23 AC-02 追加：旧版削除の確認と実際の後継版への復帰を明示する。
+
+- 2026-12-23 AC-01：画面内で旧版削除を確認し、中止と実行、後継版の再確認と監査保持を照合する。
 
 - 2026-12-23 規則変更なし：共通の test_governance_console の利用者削除を画面内の確定操作に合わせる。提供終了条件と検証は維持する。
 
@@ -8490,6 +8704,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""表示上の名称をURLに直接使うと、名称変更で呼び出し先が変わるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：共通監査記録の拡張後も、登録・編集での商品識別名と同じ公開操作の契約を従来の実HTTPテストで照合する。
 
 - 2026-12-23 AC-01 規則変更なし：共通試験で登録した識別名と同じ呼び出し URL を検査し、同じ在庫操作を掲載取下げ後にも選び直す。
 
@@ -8754,8 +8970,31 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-07",
+                r"""新規の実際に転送した呼び出しについて、確定した公開仕様そのもののinfo.versionを同一トランザクションの確定根拠から保存し、現在の仕様から推測しない。旧記録や転送前に拒否した呼び出しでは未記録のまま保持する。権限がある監査詳細だけで表示する。同じ実行IDを条件としたアクセスログと業務操作履歴の実ファイルを取得した場合、両結果と実際の件数を同一セッションで表示し、ダウンロード開始と端末の保存完了を区別する。個人ログ・通常のエクスポートへ新しい内部属性を追加しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_invocation_audit_uses_the_executed_release_and_final_approval",
+                            "test_invocation_audit_distinguishes_automatic_unknown_and_missing_release",
+                            "test_audit_export_notice",
+                            "test_audit_detail_displays_only_recorded_provenance",
+                        ),
+                        r"""実行当時の公開版のバージョンを保持して旧版の再利用・未記録・権限外を拒否し、同じIDの実ファイルと件数、条件切替時の消去を照合する。""",
+                    ),
+                    Observation(
+                        "Quint",
+                        ("invocationspec.specHistoryTest",),
+                        r"""旧記録、転送前拒否、変更前後の実応答、個人画面と権限内の監査投影を独立した操作列で照合する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_log_navigation_boundaries.py::test_audit_log_list_discriminates_denied_missing_empty_and_result`
+- 受入テスト `packages/frontend/tests/test_log_navigation_boundaries.py::test_audit_row_and_modified_link_are_independent`
+- 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_detail_keeps_paired_history` / `audit-pair.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_audit_list_retries_return` / `audit-list-retry-error.png` / `audit-list-retry-returned.png`　必須条件 `mobile-dark` `wide-light`
 - 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_audit_pair_uses_only_the_selected_page`
@@ -8765,6 +9004,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_audit_shortcut.py::test_audit_attribution_and_reason` / `audit-call-attribution.png` / `approval-audit-reason.png`
 
 - 受入テスト `packages/backend/tests/test_quint_invocation_evidence.py::test_invocation_evidence_history`
+- 受入テスト `packages/backend/tests/test_quint_invocation_spec.py::test_invocation_spec_history`
 - 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_invocation_audit_uses_the_executed_release_and_final_approval`
 - 受入テスト `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
 - 公開操作 `portal/DELETE /api/invoke/{key}/{environment}/{project}/{tail:path}` → `packages/backend/tests/test_invocation_audit_snapshot.py::test_all_invocation_methods_record_the_selected_personal_approval`
@@ -8795,6 +9035,16 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：test_project_and_shared_limits_reserve_together で実際に上流へ転送した429に限り、登録時のOpenAPI info.version「1.0」と既存の公開版・承認根拠を照合する。転送前の429には追加せず、本人詳細・NDJSONの従来の一致条件も保持する。
+
+- 2026-12-23 規則変更なし：監査一覧の権限拒否・取得失敗・検索結果なし・記録表示と、別タブ操作の選択境界を単体試験でも照合する。
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
+- 2026-12-23 AC-06 規則変更なし：個別詳細に記録のない追加OpenAPI仕様値を未記録と表示する一方で、実行版番号と承認根拠の従来表示、本人詳細への非投影を維持する。
+
+- 2026-12-23 AC-07 追加：実際に使用した仕様のバージョン値と対応する両保存開始結果を追加する。
 
 - 2026-12-21 AC-01 規則変更なし：test_audit_export_notice の同一操作で第16編0秒の実行ID入力、8秒の開始・応答、13秒の別承認IDの理由を6表示で照合する。元映像の4秒は表示面の対応が確定していないため撮影済みにしない。
 - 2026-12-22 AC-01 規則変更なし：監査担当が同じ実行IDと元の検索範囲でアクセス履歴へ戻り、関連しない記録を含めないことを確認する。再検索、画面遷移、再ログイン後に後着した古い組織構成・絞り込み候補・アクセスログの取得結果は破棄する。
@@ -8908,6 +9158,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""記録を全件一括でしか保存できない方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：同じ実行IDの2種類のダウンロード結果を画面に関連付けるが、既存の権限、抽出条件、JSONL内容と別IDの除外を維持する。
 
 - 2026-12-21 AC-01 規則変更なし：test_audit_export_notice で、先行する実行IDの検索・照合と別の承認理由を明示してから、既存の18秒に対応する承認側のダウンロード開始を同一シナリオで確認する。保存完了の意味は変更しない。
 - 2026-12-22 AC-01 規則変更なし：業務操作履歴から同じ権限・検索範囲・実行IDのアクセスログを再取得し、第16編21.5秒の一覧復帰とアクセス用JSON Lines 1行を6表示で照合する。保存完了は表明しない。
@@ -9162,6 +9414,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 AC-02 規則変更なし：停止の確定だけでは通知を送らず、停止後に管理者が既存の全利用者向け通知を別途確定する一連の手順を照合する。
+
 - 2026-12-23 AC-01 規則変更なし：合成の呼び出し拒否を監査の同じIDからたどって対象版を開く。停止確定後は同じ版の状態と、周知が送信を伴わない別画面への導線であることを6条件で確認する。
 
 - 2026-12-22 AC-02 規則変更なし：test_asset_stop_dialog_does_not_open_close_or_send_while_busy と test_asset_stop_action_requires_reason_and_preserves_failure で、処理中の再操作・空の理由を拒み、通信失敗時は成功を表示せず、同じ対象への確定だけを送ることを確かめる。
@@ -9372,6 +9626,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
 - 2026-12-21 規則変更なし：共有の portalaccess に組織集計と移管・廃止の管理者専用の読み取りを登録し、この要件で扱う従来の許可範囲は変えない。
 
 - 2026-12-21 規則変更なし：共有の portalaccess に停止理由の専用監査入口を登録し、この要件の許可範囲は維持する。
@@ -9456,6 +9712,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""送信前の取消や失敗では保存せず、再試行では宛先と入力内容を保つ。全体・所属先・申請元への送信後、既存の通知IDと宛先を送信者の結果と受信箱で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_global_notice_does_not_require_project_membership",
+                            "test_admin_confirms_exact_api_version_stop",
+                        ),
+                        r"""停止した版の操作と全利用者通知の配信を分け、同一通知の受信、所属なし、本人の既読非波及を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -9479,7 +9743,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_admin_api_stop_scene.py::test_admin_confirms_exact_api_version_stop` / `global-stop-notice-compose.png` / `global-stop-notice-sent.png` / `global-stop-notice-received.png` / `global-stop-notice-read.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/backend/tests/test_required_messages.py::test_global_notice_does_not_require_project_membership`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_read_state_is_personal` / `notification-own-read.png` / `notification-other-unread.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_unregistered_notice_recipient_shows_project_id` / `notice-admin-project-fallback.png` / `notice-provider-project-fallback.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_retry_keeps_audience_and_message` / `notice-send-retry.png` / `notice-send-result.png`
@@ -9488,10 +9754,13 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/frontend/tests/test_notification_recipients.py::test_notification_recipient_dropdown_uses_display_names`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_read_history`
 - 受入テスト `packages/backend/tests/test_required_messages.py::test_independent_notification_counts`
-- 公開操作 `portal/inbox_api_notifications_get` → `packages/backend/tests/test_required_messages.py::test_independent_notification_counts`""",
+- 公開操作 `portal/inbox_api_notifications_get` → `packages/backend/tests/test_required_messages.py::test_independent_notification_counts`
+- 公開操作 `portal/send_api_notifications_post` → `packages/backend/tests/test_required_messages.py::test_independent_notification_counts`""",
         rejected=r"""一人が読んだ時点で全員を既読にする方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01：版を一時停止した管理者が、既存の全利用者向け通知を別操作で配信する。同じ通知ID・宛先・件名・本文を管理者の送信結果と利用者の受信箱で照合し、未所属でも受信できることと、本人の既読が他の利用者に波及しないことを確認する。
 
 - 2026-12-23 規則変更なし：共通の test_governance_console の利用者削除を画面内の確定操作に合わせる。通知配信条件と検証は維持する。
 
@@ -9636,6 +9905,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         rejected=r"""ユーザーを削除した後も個人トークンの期限まで利用を許す方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
 
 - 2026-12-23 AC-01 規則変更なし：第17編の退任対象を、名簿のメールアドレスとアカウント識別子で区別して詳細へ進む直前に撮影する。送信前に名簿は変わらず、最後の管理者と操作中の管理者本人は既存の規則で保護されることを照合する。
 
@@ -10069,7 +10340,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         identifier="REQ-067",
         title="**管理者**は、運営あての**問い合わせ**を受けたとき、**利用者**に回答できる",
         background=r"""チャットや問い合わせ画面から届いた質問は受付番号単位で扱う。""",
-        purpose=r"""送信した本人が後から回答を読めるようにするため。""",
+        purpose=r"""<!-- 形式モデル tables/provider_inquiries.qnt -->
+
+送信した本人が後から回答を読めるようにするため。""",
         conditions=(
             Policy(
                 "AC-01",
@@ -10118,8 +10391,74 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""管理者の運営あて一覧と選択詳細では、同じ受付の任意件名、現在の登録送信者名と質問本文を確認して回答し、送信後も同じ受付を保持する。登録のない名前は未設定とし、メールおよび内部識別子はこの表示へ返さない。他の利用者へ送信者名を投影しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_inquiry_titles_and_admin_only_sender_names",
+                            "test_inquiry_demo_receipt_and_answer",
+                        ),
+                        r"""表示のみ：管理者の表示と本人の受信を同じ受付で照合し、他人の閲覧と回答を拒否する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-04",
+                r"""利用者が閲覧できる商品の提供元へ共有を明示した新しい問い合わせは、運営あてとは別に受け付ける。管理者が現在の提供元の担当者を一人指定する。担当本人であり現在もその提供元の権限を持つ場合にだけ、タスクと詳細・回答の操作を許可する。割当の取消・変更、提供担当権限の失効、商品の削除・移管により古い担当者を拒否する。送信者の氏名・メール・内部識別子を提供者へ返さず、本文も割当の確認前や一覧へ返さない。従来の運営あて受付を共有範囲に含めない。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("providerinquiries.assignmentTest",),
+                        r"""明示共有のない送信、割当前・割当外・解除後の閲覧を拒否する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_provider_inquiry_policy_replay",
+                            "test_provider_inquiry_sharing_assignment_and_revocation",
+                            "test_provider_inquiry_contract_missing_target_and_premature_confirmation",
+                            "test_provider_inquiry_contract_fails_closed_on_live_directory_outage",
+                            "test_provider_reads_only_assigned_opt_in_inquiry",
+                        ),
+                        r"""現行役割の再照合、同じ担当受付の返信と本人の読戻し、個人属性を出さない一覧を実装で確認する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `answered.png`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_admin_assignment_candidates_only_for_the_visible_receipt`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_out_of_order_reads_do_not_replace_newer_assignment_state`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_create_form_accepts_only_current_matching_public_product`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_form_input_events_keep_the_draft_and_record_explicit_unchecking`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_send_rejects_stale_form_and_field_limits_then_ignores_completion_after_navigation`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_assignment_selection_and_reply_respect_selected_receipt_and_navigation`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_inquiry_navigation_preserves_scope_and_offers_only_appropriate_entries`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_detail_exposes_only_current_role_permitted_controls`
+- 受入テスト `packages/frontend/tests/test_provider_inquiry_boundaries.py::test_task_board_only_renders_pending_provider_work_and_drops_old_account_responses`
+- 受入テスト `packages/frontend/tests/test_inquiry_selection_boundaries.py::test_incoming_selection_keeps_page_and_refuses_other_scope`
+- 受入テスト `packages/frontend/tests/test_inquiry_selection_boundaries.py::test_incoming_navigation_does_not_restore_stale_focus`
+- 受入テスト `packages/frontend/tests/test_inquiry_selection_boundaries.py::test_inquiry_page_scope_and_paging`
+- 受入テスト `packages/frontend/tests/test_inquiry_selection_boundaries.py::test_inquiry_reply_error_distinguishes_conflict_and_retry`
+- 受入テスト `packages/frontend/tests/test_inquiry_selection_boundaries.py::test_inquiry_detail_preserves_title_sender_and_answer_state`
+- 受入テスト `packages/frontend/tests/test_inquiry_selection_boundaries.py::test_inquiry_list_keeps_admin_and_owner_selection_separate`
+- 受入テスト `packages/frontend/tests/test_inquiry_selection_boundaries.py::test_task_board_provider_scope_and_late_response`
+- 受入テスト `packages/backend/tests/test_quint_provider_inquiries.py::test_provider_inquiry_policy_replay`
+- 公開操作 `portal/submit_provider_inquiry_api_provider_inquiries_post` → `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 公開操作 `portal/list_provider_inquiries_api_provider_inquiries_get` → `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 公開操作 `portal/provider_inquiry_api_provider_inquiries__inquiry_id__get` → `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 公開操作 `portal/provider_inquiry_candidates_api_provider_inquiries__inquiry_id__assignment_get` → `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 公開操作 `portal/set_provider_inquiry_assignment_api_provider_inquiries__inquiry_id__assignment_put` → `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 公開操作 `portal/reply_to_provider_inquiry_api_provider_inquiries__inquiry_id__reply_put` → `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 公開操作 `portal/confirm_provider_inquiry_api_provider_inquiries__inquiry_id__confirmation_put` → `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 受入テスト `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation`
+- 受入テスト `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_contract_missing_target_and_premature_confirmation`
+- 受入テスト `packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_contract_fails_closed_on_live_directory_outage`
+- 受入テスト `tests/e2e/browser/test_provider_inquiry_scene.py::test_provider_reads_only_assigned_opt_in_inquiry` / `provider-inquiry-assigned.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+
+- 受入テスト `packages/backend/tests/test_chat_api.py::test_inquiry_titles_and_admin_only_sender_names`
+- 受入テスト `tests/e2e/browser/test_portal.py::test_submit_from_inquiries` / `answered.png`
 
 - 受入テスト `tests/e2e/browser/test_inquiry_receipt_status.py::test_own_inquiry_receipt_status` / `inquiry-awaiting.png` / `inquiry-completed.png`
 - 受入テスト `tests/e2e/browser/test_own_inquiry_view.py::test_own_inquiry_paired_view` / `own-inquiry-paired-detail.png` / `own-inquiry-paired-return.png`　必須条件 `mobile-light` `wide-dark`
@@ -10132,6 +10471,18 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer` / `inquiry-demo-answered.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：初期状態の代入と次状態の操作を分離し、QuintからTLA+への変換に対応する。同じ操作列・期待状態・不変条件を維持する。
+
+- 2026-12-23 規則変更なし：提供元の受付・共有同意・現在商品・現在担当・古い応答・許可操作の境界を単体でも照合する。
+
+- 2026-12-23 規則変更なし：現在の本人・運営・提供元担当の受付範囲、同じページへの復帰、遅い応答、競合時の確定済み回答、未登録値を単体試験でも照合する。
+
+- 2026-12-23 AC-04 追加：提供元を明示選択した新規受付だけを独立保存し、現在の提供担当権限と管理者の割当が揃った本人の詳細・返信に限定する。
+
+- 2026-12-23 AC-03 追加：運営受付の件名・送信者表示と同一受付への回答を追加する。
+
+- 2026-12-23 AC-01 管理者の運営あてだけで送信者名と件名を照合し、回答の確定後も同じ受付と選択を保持する。本人以外の閲覧・回答拒否を維持する。
 
 - 2026-12-23 AC-01・AC-02 規則変更なし：運営が同じ受付にだけ回答し、本人の詳細で回答待ちから利用者確認待ちへ変わる。幅と明暗の6条件で照合する。
 
@@ -10210,7 +10561,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_lifecycle_requires_a_current_confirmed_dialog`
+- 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_lifecycle_selection_change_and_failed_fetch_are_not_confirmation`
+- 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_workspace_rejects_late_records_of_previous_page_and_viewer`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 - 公開操作 `portal/workspaceLifecyclePreview` → `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
@@ -10232,6 +10586,14 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `packages/backend/tests/test_required_workspace.py::test_in_use_department_requires_transfer`
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：移管・廃止の確認対象、取得失敗、遅れた応答と現在の閲覧者の一致を照合する。
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
+- 2026-12-23 規則変更なし：組織の廃止に関連する提供元担当の失効を検査し、従来の削除・プレビューの結果は維持する。
+
+- 2026-12-23 AC-01 規則変更なし：移管結果と権限内の移管先復帰を含む共通導線の変更に対し、廃止の既存条件、確認中止、阻害理由と対象確認を維持する。
 
 - 2026-12-23 AC-02 規則変更なし：高さ480pxでも、段落の行間を広げた状態で、対象・注意・両ボタンを同時に読めることを確認する。表示しきれない内訳だけをキーボードで先頭・末尾まで読み、削除条件は変えない。
 
@@ -10366,7 +10728,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_workspace_admin_summaries_and_leader_metrics_fail_independently`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 - 公開操作 `portal/workspaceUnitSummaries` → `packages/backend/tests/test_unit_summaries.py::test_unit_summaries_uses_active_direct_memberships`
 - 受入テスト `packages/backend/tests/test_unit_summaries.py::test_unit_summaries_uses_active_direct_memberships`
@@ -10397,6 +10760,12 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：管理者集計と担当組織の監視の部分失敗を個別に照合する。
+
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
+- 2026-12-23 規則変更なし：提供元担当候補と共通の外部所属確認を利用しても、既存の集計対象は変わらない。
+
 - 2026-12-21 AC-05 規則変更なし：第18編0・8秒の部署・プロジェクトの最初の一覧と現在の直接所属人数・リーダーを6表示で撮影し、別ページの分離も引き続き確認する。
 
 - 2026-12-21 AC-05 条件追加：部署・プロジェクト一覧の一ページに、確かめられた直接所属人数とリーダーを管理者にだけ表示する。
@@ -10416,6 +10785,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-12 規則変更なし：幅390pxで保存ボタンの最小高さ48pxと左内側余白24pxを照合する条件を保ち、変異検査でどちらが失敗したかを区別するため、test_workspace_key_console の失敗メッセージに識別タグだけを追加した。
 
 - 2026-12-11 AC-02 規則変更なし：名簿から選んだ人の所属保存と、編集中に退会した人への付与の拒否を操作ガイドと画面で照合する。外部名簿の対象なしは既存の404試験を参照する。
+
+- 2026-12-23 AC-03 規則変更なし：重複を解消して再移管した後の部署の完了表示だけを除く負例を、新しいプロジェクト移管と区別して照合する。移管操作と既存の観測点は維持する。
 
 - 2026-12-11 AC-03 規則変更なし：移管の重複拒否、重複解除後の再試行、役職・リーダーと子部署の引き継ぎを操作ガイドと画面で確認する。
 
@@ -10486,8 +10857,23 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                     ),
                 ),
             ),
+            Policy(
+                "AC-03",
+                r"""管理者は移管前に対象と移管先の内部で確認できる有効な直接所属の重複のない見込み人数を、外部所属の未確認と区別して表示できる。初回の実移管確定で更新した提供元、承認済み利用権、移管先の内部所属人数を同じ対象識別子に結び付ける。取消・再試行や失敗時に新しい確定票を返さない。別の空のプロジェクトを削除した後、引き続き閲覧権限があり同じ移管先が存続する場合は移管先へ戻る。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_project_transfer",
+                            "test_workspace_lifecycle_previews",
+                        ),
+                        r"""表示のみ：移管前に書き込まず、対象を選び直した時の古い表示を破棄し、実コミットの件数を照合して再試行、無関係の廃止、権限拒否を確認する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `tests/e2e/browser/test_workspace_preflight.py::test_workspace_lifecycle_previews` / `workspace-transfer-confirm.png` / `workspace-transfer-committed.png` / `workspace-transfer-recipient-return.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 - 公開操作 `portal/workspaceLifecyclePreview` → `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
 - 受入テスト `packages/backend/tests/test_workspace_lifecycle_preview.py::test_workspace_lifecycle_preview_http`
@@ -10508,7 +10894,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
-- 2026-12-23 AC-02 規則変更なし：共用するブラウザー試験で、移管の読取・結果を維持し、移管後の別プロジェクトの廃止確認を画面内で取り消す。
+- 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
+
+- 2026-12-23 規則変更なし：組織の移管に関連する提供元担当の失効を検査し、従来の移管・プレビューの結果は維持する。
+
+- 2026-12-23 AC-01・AC-03 規則変更なし：プロジェクト移管の既存の成功案内だけを除く負例を、部署移管や確定結果の表示と分けて照合する。既存の移管試験と観測点は維持する。
+
+- 2026-12-23 AC-03 追加：移管前のユニーク内部所属の見込みと実移管の受領結果を区別する。
+
+- 2026-12-23 AC-02 条件追加：管理者は移管の確定前に、内部記録の有効な直接所属を重複なく数えた見込みを外部所属の未確認と区別する。初回確定では対象ID・実際に更新した提供元と承認済み利用権・確定時の後継の内部所属を表示し、確認中止と再試行から新しい確定票を作らない。別の未使用プロジェクトを廃止しても、権限内で参照できる後継が残る場合は後継の詳細へ戻る。
 
 - 2026-12-21 AC-02 規則変更なし：第18編12秒の対象と後継の選択、既存の影響内訳、確定前に書き込まないことを6表示で照合する。統合確認ダイアログと件数の結果画面は撮影済みにしない。
 

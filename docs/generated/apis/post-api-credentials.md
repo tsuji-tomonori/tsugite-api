@@ -133,7 +133,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
 | [API認証情報](../db/database.md#api_keys) | api_keys | C | レコードを追加 | db.add | [issue:168](../../../packages/backend/src/app/apis/consumer/credentials.py#L168) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [credential_assets:78](../../../packages/backend/src/app/apis/consumer/keys.py#L78) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [監査履歴](../db/database.md#audit_events) | audit_events | C | レコードを追加 | db.add | [audit:41](../../../packages/backend/src/app/apis/organization/directory.py#L41) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | C | レコードを追加 | db.add | [mint:80](../../../packages/backend/src/app/apis/consumer/credentials.py#L80) |
 | [短期トークンの発行状態](../db/database.md#credential_leases) | credential_leases | R | 主キーで取得 | db.get | [mint:68](../../../packages/backend/src/app/apis/consumer/credentials.py#L68) |

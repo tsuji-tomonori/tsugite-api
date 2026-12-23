@@ -110,6 +110,10 @@ def project_dashboard(state: ProjectDashboard) -> None:
             with t.div(classes="stat-grid"), t.article(classes="stat"):
                 t.span("有効なAPI・環境")
                 t.strong(str(state.entitlements["active_count"]))
+            products = state.entitlements.get("active_product_count")
+            with t.article(classes="stat"):
+                t.span("利用できるAPI商品数（版・環境の重複を除く）")
+                t.strong(str(products) if type(products) is int and products >= 0 else "未確認")
             checked = state.entitlements["as_of"][:19].replace("T", " ")
             t.p(f"確認時刻：{checked} UTC")
             t.p(

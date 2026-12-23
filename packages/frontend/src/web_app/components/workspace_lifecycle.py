@@ -257,6 +257,96 @@ class LifecyclePreview:
                     on_click=confirm,
                 )
 
+    def project_transfer(self, commit: Callable[[str], Awaitable[None]]) -> None:
+        """同じ移管先の内部所属集計と阻害要因を、確定する前に確認する。"""
+        dialog_id = "project-transfer-dialog"
+        trigger_id = "project-transfer-open"
+        cancel_id = "project-transfer-cancel"
+
+        async def prepare(trigger: Any) -> None:
+            if ctx["busy"] or not self.project_removal_current():
+                return
+            await run(self.inspect, True, trigger=trigger)
+            if (
+                self.project_removal_current()
+                and ctx.get("workspace_lifecycle") is self.state
+                and self.state.get("operation") == "移管"
+                and (modal := document.getElementById(dialog_id))
+                and not modal.open
+            ):
+                modal.showModal()
+                document.getElementById(cancel_id).focus()
+
+        def open_confirmation(event: Any) -> None:
+            asyncio.ensure_future(prepare(event.currentTarget))
+
+        def dismiss(event: Any) -> None:
+            event.preventDefault()
+            if not ctx["busy"]:
+                document.getElementById(dialog_id).close()
+                document.getElementById(trigger_id).focus()
+
+        async def execute() -> None:
+            destination = self.state.get("destination")
+            result = self.state.get("result")
+            if (
+                self.project_removal_current()
+                and ctx.get("workspace_lifecycle") is self.state
+                and destination in self.candidates
+                and destination == value("unit-destination")
+                and result
+                and not result["blockers"]
+            ):
+                await commit(destination)
+
+        def confirm(event: Any) -> None:
+            if ctx["busy"] or not document.getElementById(dialog_id).open:
+                return
+            dismiss(event)
+            asyncio.ensure_future(run(execute))
+
+        t.button(
+            "プロジェクトを移管",
+            id=trigger_id,
+            type="button",
+            classes=button_classes("danger"),
+            on_click=open_confirmation,
+        )
+        with t.dialog(
+            id=dialog_id,
+            classes="managed-grants-dialog",
+            aria_labelledby="project-transfer-title",
+            on_cancel=dismiss,
+        ):
+            t.h3("プロジェクトの移管を確認", id="project-transfer-title")
+            t.p(f"移管元：{self.paths[self.key]}（{self.key}）")
+            target = self.state.get("destination", "")
+            if target in self.candidates:
+                t.p(f"移管先：{self.candidates[target]}（{target}）")
+            result = self.state.get("result") if self.state.get("operation") == "移管" else None
+            t.p(
+                "移管後の有効な直接所属の見込み（内部記録）："
+                + member_count(result.get("projected_internal_member_count") if result else None)
+            )
+            t.p("外部の所属は未確認です。確定時は状態を再判定します。")
+            if result:
+                impact_details(result, transfer=True, compact=True)
+            with t.div(classes="actions"):
+                t.button(
+                    "キャンセル",
+                    id=cancel_id,
+                    type="button",
+                    classes=button_classes("view"),
+                    on_click=dismiss,
+                )
+                t.button(
+                    "移管する",
+                    type="button",
+                    classes=button_classes("danger"),
+                    disabled=not result or bool(result["blockers"]),
+                    on_click=confirm,
+                )
+
     def controls(self) -> None:
         """既存の確定ボタンから分離して事前確認を表示する。"""
 

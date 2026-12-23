@@ -44,3 +44,11 @@ class Event(Base):
     detail: Mapped[str] = mapped_column(Text)
     #: 操作をたどるためのリクエスト識別子
     request_id: Mapped[str] = mapped_column(String(40))
+    #: 途中判断の時点で保存した申請者
+    review_applicant: Mapped[str | None] = mapped_column(String(180))
+    #: 途中判断の時点で保存した利用目的
+    review_purpose: Mapped[str | None] = mapped_column(Text)
+    #: 途中判断の時点で保存した個人またはプロジェクトの申請範囲
+    review_scope: Mapped[str | None] = mapped_column(String(16))
+    #: 途中判断の直後に残った承認担当
+    review_next_stage: Mapped[str | None] = mapped_column(String(80))

@@ -2,7 +2,7 @@
 
 # Cedarの権限セットと対象API・画面
 
-ポータルAPI 89操作と画面 56件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
+ポータルAPI 96操作と画面 58件を、許可に必要なアクション別に掲載します。商品APIへの転送 5操作には呼び出し専用のポリシーを適用します。
 
 メソッドとパスで検索すると、その操作の許可条件を確認できます。操作名からは個別のAPI設計書を開けます。画面パスは画面仕様書の該当箇所にリンクしています。
 
@@ -45,6 +45,7 @@ permit(principal is User, action == Action::"admin", resource is Portal) when { 
 | `DELETE /api/workspace/units/{key}` | [未使用の部署・プロジェクトを削除する](delete-api-workspace-units-key.md) |
 | `GET /api/members` | [ポータルの利用者を一覧する](get-api-members.md) |
 | `GET /api/members/{subject}/profile` | [管理者が指定した利用者のプロフィールを取得する](get-api-members-subject-profile.md) |
+| `GET /api/provider-inquiries/{inquiry_id}/assignment` | [管理者が当該提供プロジェクトの現在の候補だけを確認する](get-api-provider-inquiries-inquiry_id-assignment.md) |
 | `GET /api/workspace/unit-summaries` | [一覧に表示中の組織の直接所属人数とリーダーを確認する](get-api-workspace-unit-summaries.md) |
 | `GET /api/workspace/units/{key}/lifecycle-preview` | [部署・プロジェクトの移管・廃止の影響を確定前に確認する](get-api-workspace-units-key-lifecycle-preview.md) |
 | `PATCH /api/members/{subject}/profile` | [管理者が指定した利用者の氏名と表示名を更新する](patch-api-members-subject-profile.md) |
@@ -53,6 +54,7 @@ permit(principal is User, action == Action::"admin", resource is Portal) when { 
 | `PUT /api/apis/{key}/suspension` | [管理者が対象APIの呼び出しを全環境で停止または再開する](put-api-apis-key-suspension.md) |
 | `PUT /api/inquiries/{inquiry_id}/reply` | [問い合わせに回答する](put-api-inquiries-inquiry_id-reply.md) |
 | `PUT /api/members/{subject}/admin-role` | [利用者の管理者ロールを更新する](put-api-members-subject-admin-role.md) |
+| `PUT /api/provider-inquiries/{inquiry_id}/assignment` | [管理者が提供元への問い合わせの担当を設定または解除する](put-api-provider-inquiries-inquiry_id-assignment.md) |
 | `PUT /api/publication-policy` | [管理者が提供ガイドラインと今後の公開申請の承認順を設定する](put-api-publication-policy.md) |
 | `PUT /api/workspace/memberships` | [利用者の所属・役職・管理権限を設定する](put-api-workspace-memberships.md) |
 | `PUT /api/workspace/metadata/{key}` | [メタデータ項目の表示名と選択肢の公開範囲を設定する](put-api-workspace-metadata-key.md) |
@@ -206,6 +208,8 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | [`#/projects/edit/…`](../screens.md#screen-projects/edit/) | 選んだプロジェクトの登録内容を編集します。 |
 | [`#/projects/member/…`](../screens.md#screen-projects/member/) | 選んだプロジェクトの利用者の所属と役割を設定します。 |
 | [`#/projects/monitor/…`](../screens.md#screen-projects/monitor/) | 選んだプロジェクトのAPI利用状況と制限を確認します。 |
+| [`#/provider-inquiries`](../screens.md#screen-provider-inquiries) | 提供元と共有した自分または現在の担当の問い合わせを確認します。 |
+| [`#/provider-inquiries/create/…`](../screens.md#screen-provider-inquiries/create/) | 表示中の商品の提供元を確認し、共有を明示して問い合わせます。 |
 | [`#/tasks`](../screens.md#screen-tasks) | 自分が対応するタスクを探し、進捗を確認します。 |
 | [`#/tasks/…`](../screens.md#screen-tasks/) | 選んだタスクの内容、担当、進捗を確認します。 |
 | [`#/workspace`](../screens.md#screen-workspace) | 部署を一覧し、対象の部署を選んで詳細を開きます。 |
@@ -242,6 +246,8 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | `GET /api/metrics/monthly` | [環境別の月間p95応答時間と呼び出し件数を取得する](get-api-metrics-monthly.md) |
 | `GET /api/notifications` | [受信した通知を一覧する](get-api-notifications.md) |
 | `GET /api/notifications/count` | [未読の通知件数を取得する](get-api-notifications-count.md) |
+| `GET /api/provider-inquiries` | [本人の受付・担当分・管理者の割当対象を区別して一覧にする](get-api-provider-inquiries.md) |
+| `GET /api/provider-inquiries/{inquiry_id}` | [本人または現在の担当者が受付を開く](get-api-provider-inquiries-inquiry_id.md) |
 | `GET /api/publication-policy` | [提供ガイドラインと公開に必要な承認順を取得する](get-api-publication-policy.md) |
 | `GET /api/publication-requests` | [自分が現在審査できる公開申請を一覧する](get-api-publication-requests.md) |
 | `GET /api/requests` | [APIの利用申請を一覧する](get-api-requests.md) |
@@ -260,12 +266,15 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | `POST /api/inquiries` | [運営への問い合わせを送信する](post-api-inquiries.md) |
 | `POST /api/keys` | [従来方式のAPIキーを発行する](post-api-keys.md) |
 | `POST /api/notifications` | [利用者に通知を送る](post-api-notifications.md) |
+| `POST /api/provider-inquiries` | [指定の公開商品の提供元へ問い合わせを送る](post-api-provider-inquiries.md) |
 | `POST /api/requests/{key}/{project}/{environment}` | [プロジェクトの利用申請を承認・却下・取り下げ・取消する](post-api-requests-key-project-environment.md) |
 | `POST /api/requests/{key}/{project}/{environment}/{principal}` | [個人の利用申請を承認・却下・取り下げ・取消する](post-api-requests-key-project-environment-principal.md) |
 | `PUT /api/alerts` | [呼び出し件数の通知・停止条件を設定する](put-api-alerts.md) |
 | `PUT /api/credential-limits/{kind}/{key}` | [API・組織単位のトークン有効期間上限を設定する](put-api-credential-limits-kind-key.md) |
 | `PUT /api/inquiries/{inquiry_id}/confirmation` | [問い合わせ本人が回答を確認して完了する](put-api-inquiries-inquiry_id-confirmation.md) |
 | `PUT /api/notifications/{key}/read` | [通知を既読にする](put-api-notifications-key-read.md) |
+| `PUT /api/provider-inquiries/{inquiry_id}/confirmation` | [提供元への問い合わせを送信した本人が回答を確認する](put-api-provider-inquiries-inquiry_id-confirmation.md) |
+| `PUT /api/provider-inquiries/{inquiry_id}/reply` | [現在の割当担当者が同じ受付へ回答する](put-api-provider-inquiries-inquiry_id-reply.md) |
 | `PUT /api/task-assignment` | [審査段階のプロジェクト担当者を設定または解除する](put-api-task-assignment.md) |
 | `PUT /api/workspace/units/{key}/state` | [部署・プロジェクトの利用を停止または再開する](put-api-workspace-units-key-state.md) |
 

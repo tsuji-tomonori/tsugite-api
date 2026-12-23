@@ -189,6 +189,10 @@ def personal_reviews(actor):
             Event.detail,
             Event.project,
             Event.environment,
+            Event.review_applicant,
+            Event.review_purpose,
+            Event.review_scope,
+            Event.review_next_stage,
             final.label("final"),
         )
         .join(Asset, Asset.id == Event.asset_id)

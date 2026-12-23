@@ -6,7 +6,7 @@ GET `/api/access-logs/dimensions`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `log_dimensions_api_access_logs_dimensions_get` · [log_dimensions:223](../../../packages/backend/src/app/apis/consumer/access_logs.py#L223)
+共通 · `log_dimensions_api_access_logs_dimensions_get` · [log_dimensions:224](../../../packages/backend/src/app/apis/consumer/access_logs.py#L224)
 
 ## 入力
 
@@ -81,12 +81,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [dimension_rows:47](../../../packages/backend/src/app/core/log_queries.py#L47) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [log_dimensions:224](../../../packages/backend/src/app/apis/consumer/access_logs.py#L224) |
+| [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | 検索 | select | [log_dimensions:225](../../../packages/backend/src/app/apis/consumer/access_logs.py#L225) |
 | [API呼び出し履歴](../db/database.md#invocation_logs) | invocation_logs | R | テーブルを結合 | join | [dimension_rows:47](../../../packages/backend/src/app/core/log_queries.py#L47) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [unit_condition:342](../../../packages/backend/src/app/apis/organization/directory.py#L342) |
 | [API呼び出しと組織の対応](../db/database.md#invocation_units) | invocation_units | R | 検索 | select | [led_calls:23](../../../packages/backend/src/app/core/log_visibility.py#L23) |

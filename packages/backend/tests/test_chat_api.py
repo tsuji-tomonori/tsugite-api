@@ -89,6 +89,60 @@ def test_inquiry_requires_explicit_submission_and_private_reply(portal):
     assert portal.get("/api/inquiries", headers=consumer).json()[0]["answer"] == reply["answer"]
 
 
+def test_inquiry_titles_and_admin_only_sender_names(portal):
+    """独立件名を保持し、現在の送信者名は運営担当者だけが一覧で取得する。"""
+    mine, other, admin = (headers(portal, role) for role in ("consumer", "provider", "admin"))
+    name = "合成の送信者"
+    portal.patch(
+        "/api/me/profile", headers=mine, json={"revision": 0, "full_name": name}
+    ).raise_for_status()
+    key = uuid4()
+    old = uuid4()
+    path = "/api/inquiries"
+    data = {"inquiry_id": str(key), "question": "件名とは異なる長い質問です", "title": " 短い件名 "}
+    for _ in range(2):
+        response = portal.post(path, headers=mine, json=data)
+        assert response.status_code == 201
+        row = response.json()
+        assert row["title"] == "短い件名", "[inquiry-title-persisted]"
+        assert row["question"] == data["question"] and row["sender_name"] is None
+    assert portal.post(path, headers=mine, json={**data, "title": "別の件名"}).status_code == 409
+    assert portal.post(path, headers=other, json=data).status_code == 409
+    assert (
+        portal.post(
+            path, headers=mine, json={**data, "inquiry_id": str(old), "title": "あ" * 121}
+        ).status_code
+        == 422
+    )
+    legacy = {"inquiry_id": str(old), "question": "旧クライアントの問い合わせ"}
+    assert portal.post(path, headers=mine, json=legacy).status_code == 201
+    assert portal.post(path, headers=mine, json={**legacy, "title": ""}).status_code == 201
+    rows = {r["inquiry_id"]: r for r in portal.get(path, headers=mine).raise_for_status().json()}
+    assert rows[old.hex]["title"] is None and rows[key.hex]["title"] == "短い件名"
+    assert all(r["sender_name"] is None for r in rows.values())
+    ops = portal.get(path, params={"incoming": True}, headers=admin).raise_for_status().json()
+    row = next(r for r in ops if r["inquiry_id"] == key.hex)
+    assert row["sender_name"] == name, "[inquiry-sender-admin-view]"
+    assert "email" not in row and "subject" not in row
+    portal.patch(
+        "/api/me/profile", headers=admin, json={"revision": 0, "full_name": "合成の管理者本人"}
+    ).raise_for_status()
+    portal.post(
+        path, headers=admin, json={"inquiry_id": str(uuid4()), "question": "管理者本人の受付"}
+    ).raise_for_status()
+    personal_admin = portal.get(path, headers=admin).raise_for_status().json()
+    assert len(personal_admin) == 1 and personal_admin[0]["sender_name"] is None, (
+        "[inquiry-sender-mine-hidden]"
+    )
+    assert portal.get(path, headers=other).json() == []
+    assert portal.get(path, params={"incoming": True}, headers=other).status_code == 403
+    assert portal.get("/api/tasks/INQ-" + key.hex, headers=other).status_code == 404
+    reply = {"answer": "担当者からの回答です"}
+    assert portal.put(f"{path}/{key}/reply", headers=other, json=reply).status_code == 403
+    answer = portal.put(f"{path}/{key}/reply", headers=admin, json=reply).raise_for_status().json()
+    assert answer["title"] == "短い件名" and answer["answer"] == reply["answer"]
+
+
 def test_async_chat_resolves_public_product_through_worker(portal, monkeypatch):
     """APIが受け付けた質問をワーカーがDBで検索し、本人の受付番号で公開商品を取得できる。"""
     from app.core import chat_jobs as jobs

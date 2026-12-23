@@ -79,7 +79,7 @@ def validate_inventory():
     assert [job.issue for job in JOURNEYS] == list(range(435, 455))
     assert len(SCENES) == 146, "[scene-count] 20編の場面数が変わりました"
     routes = ["home", *(route for job in JOURNEYS for route in job.routes)]
-    assert len(routes) == len(set(routes)) == 56
+    assert len(routes) == len(set(routes)) == 58
     require_registry(registered_routes(), set(routes))
     require_registry(set(CASES), set(routes))
     require_registry(registered_login_states(), set(PHASES))

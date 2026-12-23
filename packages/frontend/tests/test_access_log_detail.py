@@ -304,19 +304,22 @@ def test_audit_detail_displays_only_recorded_provenance(
     manual = {
         **ROW,
         "spec_release_number": 4,
+        "spec_api_version": "1.0.0",
         "approval_basis": "manual",
         "approval_request_id": "decision-id",
     }
     known = render(manual, audit=True)
     assert "実行時の公開版" in known and ">4<" in known and "人による承認" in known
+    assert "実行時のOpenAPI仕様バージョン" in known and ">1.0.0<" in known
     assert "承認の業務操作履歴を開く" in known and "decision-id" in known
     assert "決定者" not in known
     private = render(manual, audit=False)
     assert "実行時の公開版" not in private and "decision-id" not in private
+    assert "実行時のOpenAPI仕様バージョン" not in private and "1.0.0" not in private
     automatic = render({**ROW, "approval_basis": "automatic"}, audit=True)
     assert "自動承認" in automatic and "承認の業務操作履歴を開く" not in automatic
     missing = render(ROW, audit=True)
-    assert missing.count("未記録") == 2 and "承認の業務操作履歴を開く" not in missing
+    assert missing.count("未記録") == 3 and "承認の業務操作履歴を開く" not in missing
 
 
 @pytest.mark.parametrize(

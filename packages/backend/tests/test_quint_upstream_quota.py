@@ -178,6 +178,7 @@ def test_project_and_shared_limits_reserve_together(portal, monkeypatch):
             [finance_approval] = [event for event in approvals if event["project"] == "finance"]
             expected.update(
                 spec_release_number=1,
+                spec_api_version="1.0",
                 approval_basis="manual",
                 approval_request_id=finance_approval["request_id"],
             )

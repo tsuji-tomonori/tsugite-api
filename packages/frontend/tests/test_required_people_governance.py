@@ -52,7 +52,7 @@ def test_recipient_reads_notice(portal_module: Module) -> None:
         pytest.param(
             True,
             False,
-            "全プロジェクト",
+            "全利用者（所属プロジェクトを問わない）",
             id="admin",
             marks=pytest.mark.case_detail("管理者は全体または指定した所属先を選べる"),
         ),
@@ -292,7 +292,7 @@ def test_send_notice_to_selected_audience(
     ui.ctx["notices"] = {"items": []}
     view = portal_module("components.notifications")
     receipt = content(render(view.notices_view)[1])
-    expected_scope = "全体（プロジェクトの指定なし）" if destination == "*" else "在庫管理"
+    expected_scope = "全利用者（所属プロジェクトを問わない）" if destination == "*" else "在庫管理"
     assert "通知ID notice-1" in receipt and f"配信範囲：{expected_scope}" in receipt
     assert ("商品：在庫照会" in receipt) == bool(expected_asset)
     ui.ctx["me"] = {**ui.ctx["me"], "subject": "another-synthetic-viewer"}

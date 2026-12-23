@@ -25,6 +25,7 @@
 | [通知](#notices) | notices | 配信通知 | Notice |
 | [利用者プロフィール](#portal_member_profiles) | portal_member_profiles | 利用者1人のプロフィール | MemberProfile |
 | [ポータル利用者](#portal_members) | portal_members | 利用者アカウント | Member |
+| [明示共有した提供元への問い合わせ](#provider_inquiries) | provider_inquiries | 提供元へ明示共有した受付とその回答 | ProviderInquiry |
 | [商品別API仕様の公開履歴](#spec_releases) | spec_releases | 商品API仕様の公開版 | SpecRelease |
 | [限定閲覧の停止理由](#stop_reasons) | stop_reasons | 既存の確定停止イベントに対応する対象別の理由。 | StopReason |
 | [上流への送信枠](#upstream_limits) | upstream_limits | 商品・環境全体で共有する送信枠 | UpstreamLimit |
@@ -208,6 +209,10 @@
 | 監査対象の操作種別 | action | VARCHAR(32) | — | 不可 |
 | 監査記録の補足内容 | detail | TEXT | — | 不可 |
 | 操作をたどるためのリクエスト識別子 | request_id | VARCHAR(40) | — | 不可 |
+| 途中判断の時点で保存した申請者 | review_applicant | VARCHAR(180) | — | 可 |
+| 途中判断の時点で保存した利用目的 | review_purpose | TEXT | — | 可 |
+| 途中判断の時点で保存した個人またはプロジェクトの申請範囲 | review_scope | VARCHAR(16) | — | 可 |
+| 途中判断の直後に残った承認担当 | review_next_stage | VARCHAR(80) | — | 可 |
 
 <a id="catalog_activity"></a>
 
@@ -298,6 +303,7 @@
 | 問い合わせの識別子 | id | VARCHAR(32) | ○ | 不可 |
 | 問い合わせを送信した利用者の識別子 | subject | VARCHAR(180) | — | 不可 |
 | 問い合わせ本文 | question | TEXT | — | 不可 |
+| 問い合わせ本文とは別の任意の件名 | title | VARCHAR(120) | — | 可 |
 | 管理者の回答本文 | answer | TEXT | — | 可 |
 | 問い合わせ受付日時 | at | DATETIME | — | 不可 |
 | 管理者の回答日時 | answered_at | DATETIME | — | 可 |
@@ -330,6 +336,7 @@
 | 応答時間（ミリ秒） | duration_ms | INTEGER | — | 不可 |
 | 呼び出し時のログ重要度・発生画面・運用作業 | diagnostics | TEXT | — | 可 |
 | 転送を確定した時に照合できたOpenAPIの公開版 | spec_release_number | INTEGER | — | 可 |
+| 呼び出し時に照合した公開OpenAPI仕様のinfo.version | spec_api_version | TEXT | — | 可 |
 | 転送を許可した利用権の承認根拠（手動または自動） | approval_basis | VARCHAR(16) | — | 可 |
 | 転送を許可した利用権を承認した業務監査のリクエスト識別子 | approval_request_id | VARCHAR(64) | — | 可 |
 
@@ -419,6 +426,32 @@
 | 登録時の所属プロジェクト | project | VARCHAR(64) | — | 不可 |
 | 登録時の役割 | role | VARCHAR(16) | — | 不可 |
 | 削除済みか | deleted | BOOLEAN | — | 不可 |
+
+<a id="provider_inquiries"></a>
+
+## 明示共有した提供元への問い合わせ（provider_inquiries）
+
+[テーブルの形式仕様](../../../tests/formal/tables/provider_inquiries.qnt)
+
+**1レコードの意味**　本人が特定商品の提供元への共有を確定した受付を1件ずつ保存し、本文は依頼者と有効な割当担当者以外へ公開しません。
+
+レコード名は「提供元へ明示共有した受付とその回答」です。
+
+| カラムの和名 | 物理名 | SQL型 | 主キー | NULL |
+| --- | --- | --- | --- | --- |
+| 受付識別子 | id | VARCHAR(32) | ○ | 不可 |
+| 明示共有した本人の識別子 | requester | VARCHAR(180) | — | 不可 |
+| 当該商品の識別子 | asset_id | VARCHAR(32) | — | 不可 |
+| 受付時点の提供先 | owner | VARCHAR(64) | — | 不可 |
+| 受付時点の商品名 | asset_name | VARCHAR(120) | — | 不可 |
+| 明示共有した件名 | title | VARCHAR(120) | — | 不可 |
+| 明示共有した本文 | question | TEXT | — | 不可 |
+| 現在の明示割当の担当者識別子 | assignee | VARCHAR(180) | — | 可 |
+| 担当者の確定回答 | answer | TEXT | — | 可 |
+| 受付日時 | at | DATETIME | — | 不可 |
+| 回答日時 | answered_at | DATETIME | — | 可 |
+| 本人の回答確認状態 | confirmed | BOOLEAN | — | 不可 |
+| 同時確定の照合に使う受付版 | revision | INTEGER | — | 不可 |
 
 <a id="spec_releases"></a>
 

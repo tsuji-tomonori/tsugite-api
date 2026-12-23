@@ -14,6 +14,7 @@ module invocation_logs {
     "duration_ms|INTEGER|required",
     "diagnostics|TEXT|nullable",
     "spec_release_number|INTEGER|nullable",
+    "spec_api_version|TEXT|nullable",
     "approval_basis|VARCHAR(16)|nullable",
     "approval_request_id|VARCHAR(64)|nullable"
   ]
@@ -26,6 +27,7 @@ module invocation_logs {
     (4, "key_id"),
     (8, "diagnostics"),
     (23, "spec_release_number"),
+    (24, "spec_api_version"),
     (23, "approval_basis"),
     (23, "approval_request_id")
   ]

@@ -38,3 +38,27 @@ def test_dsql_pending_index_times_out():
         pytest.raises(RuntimeError, match="submitted"),
     ):
         ensure_dsql_index(conn, "ix_lookup", "events", ("actor", "at"))
+
+
+def test_provider_inquiry_uses_dsql_index_jobs():
+    """移行027では新しい4索引をDSQLの非同期構築で有効化してから進む。"""
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    migration = (
+        ScriptDirectory.from_config(Config("packages/database/alembic.ini")).get_revision("027").module
+    )
+    conn = Mock()
+    conn.dialect.name = "auroradsql"
+    conn.scalar.side_effect = [None, True] * 4
+    with patch.object(migration, "op") as op:
+        op.get_bind.return_value = conn
+        migration.upgrade()
+    op.create_table.assert_called_once()
+    op.create_index.assert_not_called()
+    assert [call.args[0] for call in conn.exec_driver_sql.call_args_list] == [
+        'CREATE INDEX ASYNC IF NOT EXISTS "ix_provider_inquiries_requester_at_id" ON "provider_inquiries" ("requester", "at", "id")',
+        'CREATE INDEX ASYNC IF NOT EXISTS "ix_provider_inquiries_assignee_at_id" ON "provider_inquiries" ("assignee", "at", "id")',
+        'CREATE INDEX ASYNC IF NOT EXISTS "ix_provider_inquiries_asset_owner" ON "provider_inquiries" ("asset_id", "owner")',
+        'CREATE INDEX ASYNC IF NOT EXISTS "ix_provider_inquiries_at_id" ON "provider_inquiries" ("at", "id")',
+    ]

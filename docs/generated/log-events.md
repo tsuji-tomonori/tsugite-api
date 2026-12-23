@@ -91,6 +91,13 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 | POST `/api/notifications` | 利用者に通知を送る | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/notifications/count` | 未読の通知件数を取得する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/notifications/{key}/read` | 通知を既読にする | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/provider-inquiries` | 本人の受付・担当分・管理者の割当対象を区別して一覧にする | 本番 | [`http.access`](#event-http-access) | — |
+| POST `/api/provider-inquiries` | 指定の公開商品の提供元へ問い合わせを送る | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/provider-inquiries/{inquiry_id}` | 本人または現在の担当者が受付を開く | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/provider-inquiries/{inquiry_id}/assignment` | 管理者が当該提供プロジェクトの現在の候補だけを確認する | 本番 | [`http.access`](#event-http-access) | — |
+| PUT `/api/provider-inquiries/{inquiry_id}/assignment` | 管理者が提供元への問い合わせの担当を設定または解除する | 本番 | [`http.access`](#event-http-access) | — |
+| PUT `/api/provider-inquiries/{inquiry_id}/confirmation` | 提供元への問い合わせを送信した本人が回答を確認する | 本番 | [`http.access`](#event-http-access) | — |
+| PUT `/api/provider-inquiries/{inquiry_id}/reply` | 現在の割当担当者が同じ受付へ回答する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/publication-policy` | 提供ガイドラインと公開に必要な承認順を取得する | 本番 | [`http.access`](#event-http-access) | — |
 | PUT `/api/publication-policy` | 管理者が提供ガイドラインと今後の公開申請の承認順を設定する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/publication-requests` | 自分が現在審査できる公開申請を一覧する | 本番 | [`http.access`](#event-http-access) | — |

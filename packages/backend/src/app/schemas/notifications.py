@@ -35,3 +35,11 @@ class TaskReview(BaseModel):
     project: str
     #: 対象環境
     environment: str
+    #: 途中判断時点で記録した申請者
+    review_applicant: str | None = None
+    #: 途中判断時点で記録した利用目的
+    review_purpose: str | None = None
+    #: 途中判断時点で記録した個人またはプロジェクトの範囲
+    review_scope: str | None = None
+    #: この判断直後の次の承認担当
+    review_next_stage: str | None = None

@@ -9,6 +9,11 @@ from sqlalchemy import UniqueConstraint, event
 from tsugite_db.models import Base
 from tsugite_db.session import engine
 
+TRIAGE_ORDER = (
+    "provider_inquiries ORDER BY provider_inquiries.at DESC, provider_inquiries.id DESC LIMIT ? OFFSET ?"
+)
+TRIAGE_INDEX = "SCAN provider_inquiries USING INDEX ix_provider_inquiries_at_id"
+
 
 class QueryPlans:
     def __init__(self):
@@ -19,7 +24,9 @@ class QueryPlans:
         database = engine()
 
         def explain(connection, cursor, statement, parameters, context, many):
-            if not statement.lstrip().upper().startswith("SELECT "):
+            sql = statement.lstrip().upper()
+            # このUPDATEも、実行を増やさず失効対象を絞る索引の使用を確認する。
+            if not sql.startswith(("SELECT ", "UPDATE PROVIDER_INQUIRIES SET ")):
                 return
             if statement in self.plans:
                 return
@@ -39,7 +46,12 @@ def plan_errors(plans, reviewed):
     tables = Base.metadata.tables
     used = set()
     for sql, details in plans.items():
-        shape = re.sub(r"\?(?:, \?)+", "?", " ".join(sql.split()).partition(" FROM ")[2])
+        normalized = " ".join(sql.split())
+        shape = re.sub(r"\?(?:, \?)+", "?", normalized.partition(" FROM ")[2] or normalized)
+        if shape == TRIAGE_ORDER and (
+            TRIAGE_INDEX not in details or any("USE TEMP" in detail for detail in details)
+        ):
+            yield "提供元受付の管理者一覧は、全件整列せず時刻・IDの索引順で取得する必要があります"
         for detail in details:
             index = re.search(r" USING (?:COVERING )?INDEX (\w+)", detail)
             if index:
@@ -74,6 +86,8 @@ def main():
             "packages/backend/tests/test_quint_interest.py",
             "packages/backend/tests/test_required_audit_scope.py",
             "packages/backend/tests/test_required_products.py::test_project_transfer_with_established_usage",
+            "packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation",
+            "packages/backend/tests/test_provider_inquiries.py::test_deleting_product_revokes_assigned_inquiry",
         ],
         plugins=[observation],
     )

@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-101操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+108操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -85,6 +85,13 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 利用者に通知を送る | [POST `/api/notifications`](post-api-notifications.md) | 共通 | send_api_notifications_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 未読の通知件数を取得する | [GET `/api/notifications/count`](get-api-notifications-count.md) | 共通 | badge_api_notifications_count_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 通知を既読にする | [PUT `/api/notifications/{key}/read`](put-api-notifications-key-read.md) | 共通 | mark_read_api_notifications__key__read_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 本人の受付・担当分・管理者の割当対象を区別して一覧にする | [GET `/api/provider-inquiries`](get-api-provider-inquiries.md) | 共通 | list_provider_inquiries_api_provider_inquiries_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 指定の公開商品の提供元へ問い合わせを送る | [POST `/api/provider-inquiries`](post-api-provider-inquiries.md) | 共通 | submit_provider_inquiry_api_provider_inquiries_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 本人または現在の担当者が受付を開く | [GET `/api/provider-inquiries/{inquiry_id}`](get-api-provider-inquiries-inquiry_id.md) | 共通 | provider_inquiry_api_provider_inquiries__inquiry_id__get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 管理者が当該提供プロジェクトの現在の候補だけを確認する | [GET `/api/provider-inquiries/{inquiry_id}/assignment`](get-api-provider-inquiries-inquiry_id-assignment.md) | 共通 | provider_inquiry_candidates_api_provider_inquiries__inquiry_id__assignment_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 管理者が提供元への問い合わせの担当を設定または解除する | [PUT `/api/provider-inquiries/{inquiry_id}/assignment`](put-api-provider-inquiries-inquiry_id-assignment.md) | 共通 | set_provider_inquiry_assignment_api_provider_inquiries__inquiry_id__assignment_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 提供元への問い合わせを送信した本人が回答を確認する | [PUT `/api/provider-inquiries/{inquiry_id}/confirmation`](put-api-provider-inquiries-inquiry_id-confirmation.md) | 共通 | confirm_provider_inquiry_api_provider_inquiries__inquiry_id__confirmation_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 現在の割当担当者が同じ受付へ回答する | [PUT `/api/provider-inquiries/{inquiry_id}/reply`](put-api-provider-inquiries-inquiry_id-reply.md) | 共通 | reply_to_provider_inquiry_api_provider_inquiries__inquiry_id__reply_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 提供ガイドラインと公開に必要な承認順を取得する | [GET `/api/publication-policy`](get-api-publication-policy.md) | 共通 | read_publication_policy_api_publication_policy_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 管理者が提供ガイドラインと今後の公開申請の承認順を設定する | [PUT `/api/publication-policy`](put-api-publication-policy.md) | 共通 | configure_publication_policy_api_publication_policy_put | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 自分が現在審査できる公開申請を一覧する | [GET `/api/publication-requests`](get-api-publication-requests.md) | 共通 | publication_requests_api_publication_requests_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |

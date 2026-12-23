@@ -3,6 +3,9 @@
 module inquiries {
   var operation: str
   var submitted: bool
+  var title: str
+  var adminSeesSender: bool
+  var memberSeesSender: bool
   var confirmed: bool
   var answer: str
   var previousAnswer: str
@@ -13,10 +16,13 @@ module inquiries {
   action result(op, sent, value, input, code, pending, count) = all {
     confirmed' = (confirmed or (op == "confirm" and code == "allowed")),
     previousAnswer' = answer, operation' = op, submitted' = sent, answer' = value, requested' = input, outcome' = code,
-    pendingVersion' = pending, audits' = count
+    pendingVersion' = pending, audits' = count,
+    title' = if (op == "submit" and not(submitted)) "状態確認の件名" else title,
+    adminSeesSender' = sent, memberSeesSender' = false
   }
   action init = all { confirmed' = false, operation' = "init", submitted' = false, answer' = "", requested' = "",
-    previousAnswer' = "", outcome' = "idle", pendingVersion' = 0, audits' = 0 }
+    previousAnswer' = "", outcome' = "idle", pendingVersion' = 0, audits' = 0,
+    title' = "", adminSeesSender' = false, memberSeesSender' = false }
   action submit = result("submit", true, answer, "", "created", pendingVersion, audits)
   action otherReply = all { submitted, result("otherReply", true, answer, "第三者の回答", "forbidden", pendingVersion, audits) }
   action adminReply(input) = all {
@@ -42,6 +48,8 @@ module inquiries {
   val safe = (answer != "" implies submitted) and audits == (if (answer == "") 0 else 1)
     and (previousAnswer != "" implies answer == previousAnswer)
     and (confirmed implies answer != "")
+    and (submitted implies title == "状態確認の件名")
+    and (adminSeesSender == submitted and not(memberSeesSender))
     and (outcome == "conflict" and operation != "confirm" implies audits == 1)
   run inquiryTest = init.then(submit).then(submit).then(otherReply).then(adminReply("確認しました"))
   run confirmationTest = init.then(submit).then(confirm(true)).then(adminReply("確認しました"))

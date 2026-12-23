@@ -92,11 +92,13 @@ def test_active_entitlements_follow_current_project_and_person(portal, monkeypat
     with Session(engine()) as db:
         before = db.execute(select(Access.id, Access.status, Access.revision).order_by(Access.id)).all()
         log_count = db.scalar(select(func.count()).select_from(AccessLog))
-    for project, count in (("finance", 3), ("freight", 1), ("empty", 0)):
+    for project, count, products in (("finance", 3, 2), ("freight", 1, 1), ("empty", 0, 0)):
         payload = read(project).raise_for_status().json()
-        assert payload == {"active_count": count, "as_of": "2026-12-20T04:30:00Z"}, (
-            "[entitlement-deduplicates-scope]"
-        )
+        assert payload == {
+            "active_count": count,
+            "active_product_count": products,
+            "as_of": "2026-12-20T04:30:00Z",
+        }, "[entitlement-deduplicates-scope]"
     with Session(engine()) as db:
         assert (
             db.execute(select(Access.id, Access.status, Access.revision).order_by(Access.id)).all()
@@ -167,7 +169,8 @@ def test_active_entitlements_follow_effective_lifecycle(portal, monkeypatch):
         measured = (
             portal.get(COUNT, headers=reader, params={"project": "finance"}).raise_for_status().json()
         )
-        assert set(measured) == {"active_count", "as_of"}
+        assert set(measured) == {"active_count", "active_product_count", "as_of"}
+        assert measured["active_product_count"] == int(measured["active_count"] > 0)
         assert datetime.fromisoformat(measured["as_of"]) == instant
         return measured["active_count"]
 

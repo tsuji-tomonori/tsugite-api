@@ -6,7 +6,7 @@ GET `/api/inquiry-board`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `inquiryBoard` · [inquiry_board:107](../../../packages/backend/src/app/apis/tasks/inquiries.py#L107)
+共通 · `inquiryBoard` · [inquiry_board:122](../../../packages/backend/src/app/apis/tasks/inquiries.py#L122)
 
 ## 入力
 
@@ -42,6 +42,8 @@ GET `/api/inquiry-board`
 | 未回答の問い合わせ | (InquiryBoardLanes).unanswered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](../db/schemas.md#inquiryrecord) |
 | 問い合わせの識別子 | (InquiryBoardLanes).unanswered[].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | (InquiryBoardLanes).unanswered[].question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | (InquiryBoardLanes).unanswered[].title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | (InquiryBoardLanes).unanswered[].sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | (InquiryBoardLanes).unanswered[].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | (InquiryBoardLanes).unanswered[].at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | (InquiryBoardLanes).unanswered[].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -50,6 +52,8 @@ GET `/api/inquiry-board`
 | 確認待ちの問い合わせ | (InquiryBoardLanes).awaiting | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](../db/schemas.md#inquiryrecord) |
 | 問い合わせの識別子 | (InquiryBoardLanes).awaiting[].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | (InquiryBoardLanes).awaiting[].question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | (InquiryBoardLanes).awaiting[].title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | (InquiryBoardLanes).awaiting[].sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | (InquiryBoardLanes).awaiting[].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | (InquiryBoardLanes).awaiting[].at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | (InquiryBoardLanes).awaiting[].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -58,6 +62,8 @@ GET `/api/inquiry-board`
 | 確認を終えた問い合わせ | (InquiryBoardLanes).completed | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](../db/schemas.md#inquiryrecord) |
 | 問い合わせの識別子 | (InquiryBoardLanes).completed[].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | (InquiryBoardLanes).completed[].question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | (InquiryBoardLanes).completed[].title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | (InquiryBoardLanes).completed[].sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | (InquiryBoardLanes).completed[].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | (InquiryBoardLanes).completed[].at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | (InquiryBoardLanes).completed[].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -69,6 +75,8 @@ GET `/api/inquiry-board`
 | 未回答の問い合わせ | (InquiryBoard).unanswered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](../db/schemas.md#inquiryrecord) |
 | 問い合わせの識別子 | (InquiryBoard).unanswered[].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | (InquiryBoard).unanswered[].question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | (InquiryBoard).unanswered[].title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | (InquiryBoard).unanswered[].sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | (InquiryBoard).unanswered[].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | (InquiryBoard).unanswered[].at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | (InquiryBoard).unanswered[].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -77,6 +85,8 @@ GET `/api/inquiry-board`
 | 回答済みの問い合わせ | (InquiryBoard).answered | 必須 | 配列 / [問い合わせの受付・回答履歴（InquiryRecord）](../db/schemas.md#inquiryrecord) |
 | 問い合わせの識別子 | (InquiryBoard).answered[].inquiry_id | 必須 | 文字列 |
 | 問い合わせ本文 | (InquiryBoard).answered[].question | 必須 | 文字列 |
+| 問い合わせ件名。未設定の場合に本文から推定しない | (InquiryBoard).answered[].title | 任意 | 文字列 または 空値 |
+| 運営あて一覧の管理者に限り表示する、現在の送信者名 | (InquiryBoard).answered[].sender_name | 任意 | 文字列 または 空値 |
 | 回答本文 | (InquiryBoard).answered[].answer | 必須 | 文字列 または 空値 |
 | 問い合わせ受付日時 | (InquiryBoard).answered[].at | 必須 | 文字列、形式 `"date-time"` |
 | 回答後に利用者の確認を待っているか | (InquiryBoard).answered[].awaiting_confirmation | 任意 | 真偽値、既定値 `false` |
@@ -125,12 +135,12 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:174](../../../packages/backend/src/app/apis/tasks/inquiries.py#L174) |
-| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:83](../../../packages/backend/src/app/apis/tasks/inquiries.py#L83) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [inquiry_board:189](../../../packages/backend/src/app/apis/tasks/inquiries.py#L189) |
+| [運営への問い合わせ](../db/database.md#inquiries) | inquiries | R | 検索 | select | [visible_inquiries:98](../../../packages/backend/src/app/apis/tasks/inquiries.py#L98) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [check_member:150](../../../packages/backend/src/app/core/auth.py#L150) |
 | [ポータル利用者](../db/database.md#portal_members) | portal_members | R | 主キーで取得 | db.get | [populate:90](../../../packages/backend/src/app/core/workspace.py#L90) |
 

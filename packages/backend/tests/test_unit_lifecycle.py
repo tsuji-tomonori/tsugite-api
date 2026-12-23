@@ -31,12 +31,28 @@ def test_project_transfer(portal):
     for dst in ("stores", "delivery"):
         portal.put(path + dst, headers=admin, json={"kind": "project", "name": dst}).raise_for_status()
     for src, dst in (("supply", "stores"), ("finance", "delivery")):
-        portal.post(
-            path + src + "/transfer", headers=admin, json={"destination": dst}
-        ).raise_for_status()
-        portal.post(
-            path + src + "/transfer", headers=admin, json={"destination": dst}
-        ).raise_for_status()
+        endpoint = path + src + "/transfer"
+        args = {"destination": dst, "receipt": True}
+        assert portal.post(endpoint, headers=user, json=args).status_code == 403
+        preview = (
+            portal.get(path + src + "/lifecycle-preview", headers=admin, params={"destination": dst})
+            .raise_for_status()
+            .json()
+        )
+        result = portal.post(endpoint, headers=admin, json=args).raise_for_status().json()
+        assert result == {
+            "removed": True,
+            "receipt": {
+                "source": src,
+                "destination": dst,
+                "moved_products": int(src == "supply"),
+                "moved_approved_grants": int(src == "finance"),
+                "internal_members": preview["projected_internal_member_count"],
+            },
+        }
+        assert portal.post(endpoint, headers=admin, json=args).raise_for_status().json() == {
+            "removed": True
+        }
     listing = portal.get(url, headers=owner).raise_for_status().json()
     assert listing["owner"] == "stores" and listing["published"]
     assert portal.get("/api/me", headers=user).json()["projects"] == ["delivery"]

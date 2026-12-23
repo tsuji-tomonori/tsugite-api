@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime
 from typing import Any
 
@@ -43,6 +44,17 @@ def attribute_menu(user: dict[str, Any]) -> list[tuple[str, str]]:
     ]
 
 
+async def _asset_count(key: str) -> tuple[str, int | None]:
+    try:
+        result = await activity_api.active_access_right_count(key)
+    except client.ResponseError as exc:
+        if exc.status == 401:
+            raise
+        return key, None
+    count = result.get("active_product_count") if isinstance(result, dict) else None
+    return key, count if type(count) is int and count >= 0 else None
+
+
 async def load_workspace(page: str) -> None:
     """閲覧できる組織情報と集計を読み込む。"""
     request, subject = object(), viewer()
@@ -56,6 +68,7 @@ async def load_workspace(page: str) -> None:
         "workspace_usage",
         "workspace_department_trend",
         "workspace_summaries",
+        "workspace_product_counts",
         "workspace_lifecycle",
         "member_form",
     ):
@@ -65,6 +78,16 @@ async def load_workspace(page: str) -> None:
         return
     ctx["workspace"] = data
     root, parts = location()
+    if root == "projects" and (not parts or directory_page(parts) is not None):
+        by_id = {unit["id"]: unit for unit in data["units"]}
+        rows = directory.directory_rows(root, "project", by_id, directory.unit_paths(by_id))
+        _, _, shown = directory.directory_slice(rows, directory_page(parts) or 1)
+        eligible = set(data["my_units"]) & set((ctx.get("me") or {}).get("projects", ()))
+        keys = tuple(row["id"] for row in shown if row["id"] in eligible)
+        counts = dict(await asyncio.gather(*(_asset_count(key) for key in keys)))
+        if not current():
+            return
+        ctx["workspace_product_counts"] = (page, subject, counts)
     if (
         root in KINDS
         and data["admin"]
@@ -74,11 +97,11 @@ async def load_workspace(page: str) -> None:
         by_id = {unit["id"]: unit for unit in data["units"]}
         rows = directory.directory_rows(root, KINDS[root][0], by_id, directory.unit_paths(by_id))
         _, _, displayed = directory.directory_slice(rows, directory_page(parts) or 1)
-        keys = [unit["id"] for unit in displayed]
-        if not keys:
+        summary_keys = [unit["id"] for unit in displayed]
+        if not summary_keys:
             return
         try:
-            response = await organization_api.unit_summaries(keys)
+            response = await organization_api.unit_summaries(summary_keys)
         except client.ResponseError as exc:
             if current() and exc.status == 401:
                 raise
@@ -94,9 +117,9 @@ async def load_workspace(page: str) -> None:
                 for row in response["units"]
                 if isinstance(row, dict)
                 and isinstance(row.get("unit_id"), str)
-                and row["unit_id"] in keys
+                and row["unit_id"] in summary_keys
             }
-            ctx["workspace_summaries"] = (page, subject, tuple(keys), matches)
+            ctx["workspace_summaries"] = (page, subject, tuple(summary_keys), matches)
     if root in KINDS and len(parts) == 2 and parts[0] == "monitor":
         unit = next(
             (u for u in data["units"] if u["id"] == parts[1] and u["kind"] == KINDS[root][0]), None

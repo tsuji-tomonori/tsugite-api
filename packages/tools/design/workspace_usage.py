@@ -3,7 +3,7 @@
 import ast
 from dataclasses import dataclass
 
-from packages.frontend.src.web_app.routing.workspace_path import split_location
+from packages.frontend.src.web_app.routing.workspace_path import directory_page, split_location
 
 TAIL = "{…}"
 ADMIN = "管理者"
@@ -26,6 +26,16 @@ class WorkspacePath:
 
     def condition(self, node):
         match node:
+            case ast.Compare(
+                left=ast.Call(func=ast.Name(id="directory_page"), args=[ast.Name(id="parts")]),
+                ops=[ast.IsNot()],
+                comparators=[ast.Constant(value=None)],
+            ):
+                if not self.open_tail:
+                    return directory_page(list(self.known)) is not None
+                if not self.known or self.known == ("page",):
+                    return None
+                return False
             case ast.Name(id="parts"):
                 return True if self.known else None if self.open_tail else False
             case ast.Compare(left=ast.Name(id="parts"), ops=[ast.Eq()], comparators=[ast.List() as seq]):

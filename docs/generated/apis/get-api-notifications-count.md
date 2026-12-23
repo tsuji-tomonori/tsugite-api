@@ -70,7 +70,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [actionable_count:29](../../../packages/backend/src/app/core/actionable_tasks.py#L29) |
 | [APIカタログ](../db/database.md#assets) | assets | R | テーブルを結合 | join | [actionable_count:43](../../../packages/backend/src/app/core/actionable_tasks.py#L43) |
 | [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [actionable_count:43](../../../packages/backend/src/app/core/actionable_tasks.py#L43) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |

@@ -57,7 +57,20 @@ def audit_view() -> None:
             classes="audit-correlation-note",
         )
     if notice := download_notice(ctx.get("audit_download_notice"), audit_export_selection()):
-        t.p(notice, role="status")
+        entry = audit_return_selection()
+        access = (
+            download_notice(ctx.get("access_download_notice"), (entry.reader, entry.period, entry.trace))
+            if entry is not None
+            else ""
+        )
+        if access and entry is not None:
+            with t.section(aria_label="同じ実行IDのダウンロード結果"):
+                t.p("対象リクエストID：" + entry.trace)
+                t.p(access, role="status")
+                t.p(notice, role="status")
+                t.p("ブラウザーへの受け渡しを示します。端末への保存完了は確認していません。")
+        else:
+            t.p(notice, role="status")
     if not ctx["rows"]:
         t.p("条件に一致する記録はありません。", classes="empty")
     else:

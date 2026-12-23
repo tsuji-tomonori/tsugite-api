@@ -345,3 +345,27 @@ def test_confirmation_pages(portal):
         assert portal.get(endpoint, headers=user, params={key: -1}).status_code == 422
     portal.put(f"/api/inquiries/{UUID(int=1)}/confirmation", headers=user).raise_for_status()
     assert page(20, 20)["awaiting_count"] == 20 and ids(page(20, 20), "completed") == [23, 22, 1]
+
+
+def test_global_notice_does_not_require_project_membership(portal, monkeypatch):
+    """既存の全体通知は、通常のポータル利用者の所属や申請に依存しない。"""
+    from app.core.auth import DEMO_GROUPS
+
+    monkeypatch.setitem(DEMO_GROUPS, "unaffiliated-notice-fixture", [])
+    people = [headers(portal, role) for role in ("unaffiliated-notice-fixture", "auditor", "consumer")]
+    for person in people[:2]:
+        assert portal.get("/api/me", headers=person).raise_for_status().json()["projects"] == []
+    sent = portal.post(
+        "/api/notifications",
+        headers=headers(portal, "admin"),
+        json={"title": "合成の全利用者向け周知", "body": "確認用の本文", "project": "*"},
+    ).raise_for_status()
+    notice_id = sent.json()["id"]
+
+    def notice(person):
+        response = portal.get("/api/notifications", headers=person).raise_for_status().json()
+        return next(row for row in response["items"] if row["id"] == notice_id)
+
+    assert all(notice(person)["unread"] and notice(person)["project"] == "*" for person in people)
+    portal.put(f"/api/notifications/{notice_id}/read", headers=people[0]).raise_for_status()
+    assert not notice(people[0])["unread"] and all(notice(person)["unread"] for person in people[1:])

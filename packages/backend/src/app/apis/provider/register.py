@@ -8,6 +8,7 @@ from app.core.change_preview import definition_changes, edit_scope
 from app.core.diagnostics import asset_object
 from app.core.grant_decisions import close_grant
 from app.core.product_tags import classify, tag_dictionary, validate_manual_tags
+from app.core.provider_inquiry_assignments import revoke_for_asset
 from app.core.publication import resolve_person, validate_flow, validate_steps
 from app.core.releases import record_release
 from app.core.spec_validation import parse_source, validate_definition
@@ -255,6 +256,7 @@ def delete(
     row = record(db, key)
     if revision != row.revision:
         raise HTTPException(409)
+    revoke_for_asset(db, row)
     row.removed_at = now()
     row.published = False
     close_rights(db, request, actor, row, "APIが削除されました")

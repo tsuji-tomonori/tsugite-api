@@ -5,9 +5,10 @@ import json
 from app.apis.organization.directory import audit, roster, save_tree
 from app.apis.organization.unit_summaries import summaries
 from app.core.catalog import right_id
+from app.core.provider_inquiry_assignments import revoke_for_asset
 from app.core.workspace import ancestry, configured_projects, project_ids, retired_units, units
 from app.dependencies import DB, User
-from app.outputs.workspace import Removed
+from app.outputs.workspace import Removed, UnitTransferResult
 from app.schemas.errors import domain_errors
 from app.schemas.unit_lifecycle import LifecyclePreview, Transfer
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -89,6 +90,7 @@ def move_review_route(config, source, target):
 
 
 def asset_references(db, source, target):
+    moved_products = 0
     rules = db.get(DirectoryTree, "publication")
     if rules:
         config = json.loads(rules.units)
@@ -103,7 +105,9 @@ def asset_references(db, source, target):
                 asset.publication_request = json.dumps(pending, ensure_ascii=False)
         if asset.owner == source:
             require_destination(target, "提供中または下書きのAPI")
+            revoke_for_asset(db, asset)
             asset.owner = target
+            moved_products += 1
         policy = json.loads(asset.policy or "{}")
         for field in POLICY_FIELDS:
             if source in policy.get(field, []):
@@ -114,6 +118,7 @@ def asset_references(db, source, target):
         for offer in offers.values():
             if move_review_route(offer, source, target):
                 asset.offers = json.dumps(offers, ensure_ascii=False)
+    return moved_products
 
 
 def pending_steps(db, source, target):
@@ -144,7 +149,8 @@ def active_source_members(db, source):
 
 
 def migrate_references(db, source, target):
-    asset_references(db, source, target)
+    moved_products = asset_references(db, source, target)
+    moved_approved_grants = 0
     pending_steps(db, source, target)
     for grant in db.scalars(select(Access).where(Access.project == source)):
         if not movable_grant(grant):
@@ -152,6 +158,7 @@ def migrate_references(db, source, target):
         require_destination(target, "利用申請・利用権")
         key = right_id(grant.asset_id, target, grant.environment, grant.subject or "")
         move_record(db, grant, key, id=key, project=target)
+        moved_approved_grants += int(grant.status == "approved")
     for rule in db.scalars(
         select(AlertRule).where(AlertRule.project == source, AlertRule.enabled.is_(True))
     ):
@@ -171,7 +178,7 @@ def migrate_references(db, source, target):
     if not target:
         if active_source_members(db, source):
             conflict("所属者がいます。所属を解除するか移管先を選択してください")
-        return
+        return moved_products, moved_approved_grants
     destinations = {
         r.subject: r for r in db.scalars(select(Affiliation).where(Affiliation.unit_id == target))
     }
@@ -196,6 +203,7 @@ def migrate_references(db, source, target):
                 destination.leader = row.leader
                 destination.active = True
             db.delete(row)
+    return moved_products, moved_approved_grants
 
 
 def destination_problem(tree, key, target):
@@ -215,7 +223,16 @@ def configured_connection(db, key):
     return key in project_ids(db, configured_projects())
 
 
-def retire(key, target, request, actor, db):
+def direct_internal_members(db, keys):
+    """外部の所属情報を混ぜず、内部の有効な直接所属者を重複なく数える。"""
+    return db.scalars(
+        select(Affiliation.subject)
+        .where(Affiliation.unit_id.in_(keys), Affiliation.active.is_(True))
+        .distinct()
+    ).all()
+
+
+def retire(key, target, request, actor, db, *, receipt=False):
     tree = units(db)
     retired = retired_units(db).copy()
     if key not in tree:
@@ -231,7 +248,17 @@ def retire(key, target, request, actor, db):
         if child["parent"] == key:
             require_destination(target, "配下の部署・プロジェクト")
             child["parent"] = target
-    migrate_references(db, key, target)
+    products, grants = migrate_references(db, key, target)
+    report = None
+    if receipt and target:
+        db.flush()
+        report = {
+            "source": key,
+            "destination": target,
+            "internal_members": len(direct_internal_members(db, [target])),
+            "moved_products": products,
+            "moved_approved_grants": grants,
+        }
     entry = tree.pop(key)
     # 移管の連鎖は常に最終移管先を指す。削除した識別子は再発行しない。
     retired = {k: target if v == key else v for k, v in retired.items()}
@@ -251,7 +278,7 @@ def retire(key, target, request, actor, db):
     )
     save_tree(db, tree)
     db.info["retired_units"] = retired
-    return {"removed": True}
+    return {"removed": True, **({"receipt": report} if report is not None else {})}
 
 
 #: 未使用の部署・プロジェクトを削除する
@@ -270,7 +297,8 @@ def delete_unit(
 
 #: 関連する所属と利用設定を既存の組織へ移管し、移管元を廃止する
 @router.post(
-    "/workspace/units/{key}/transfer", responses={**domain_errors(409), 200: {"model": Removed}}
+    "/workspace/units/{key}/transfer",
+    responses={**domain_errors(409), 200: {"model": UnitTransferResult}},
 )
 def transfer_unit(
     #: 移管元の組織の識別子
@@ -282,7 +310,7 @@ def transfer_unit(
 ):
     if not data.destination:
         raise HTTPException(422, "移管先を指定してください")
-    return retire(key, data.destination, request, actor, db)
+    return retire(key, data.destination, request, actor, db, receipt=data.receipt)
 
 
 def preview_assets(db, source, needed):
@@ -442,6 +470,11 @@ def lifecycle_preview(
     affiliations = preview_affiliations(db, key, destination, block)
     return {
         **identity,
+        "projected_internal_member_count": (
+            len(direct_internal_members(db, [key, destination]))
+            if valid_destination and not blockers
+            else None
+        ),
         "impacts": {
             "memberships": affiliations,
             "child_units": children,

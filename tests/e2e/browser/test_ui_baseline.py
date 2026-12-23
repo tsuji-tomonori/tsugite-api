@@ -142,6 +142,27 @@ def make_fixtures(api):
             "question": QUESTION,
         },
     ).raise_for_status()
+    # 明示的に共有された問い合わせを管理者が提供元担当へ割り当てる。
+    receipt = (
+        api.post(
+            "/api/provider-inquiries",
+            headers=consumer,
+            json={
+                "inquiry_id": "43100000000000000000000000000002",
+                "asset_id": product,
+                "title": QUESTION,
+                "question": "合成の問い合わせ本文",
+                "share_with_provider": True,
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    api.put(
+        f"/api/provider-inquiries/{receipt['inquiry_id']}/assignment",
+        headers=admin,
+        json={"revision": receipt["revision"], "assignee": "provider"},
+    ).raise_for_status()
     users = {
         role: api.get("/api/me", headers=token).raise_for_status().json()
         for role, token in principals.items()
@@ -339,7 +360,7 @@ def journey(page: Page, origin: str, role: str, width: int):
 
 
 def test_logged_in_route_baseline(local_portal, chromium, request: pytest.FixtureRequest):
-    """56登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。"""
+    """58登録画面を5権限・2幅で開き、許可されない画面・操作数も確認する。"""
     origin, api = local_portal
     users, cases = make_fixtures(api)
     require_registry(registered_routes(), set(cases))
@@ -389,7 +410,7 @@ def test_logged_in_route_baseline(local_portal, chromium, request: pytest.Fixtur
                 if role in {"consumer", "admin"}:
                     journeys.append(journey(page, origin, role, width))
     observed = {(row["route"], row["width"]) for row in rows}
-    assert len(rows) == len(observed) == 112
+    assert len(rows) == len(observed) == 116
     assert observed == {(route, width) for route in cases for width in WIDTHS}
     assert {(row["role"], row["width"]) for row in denied} == {
         (role, width) for role in users for width in WIDTHS

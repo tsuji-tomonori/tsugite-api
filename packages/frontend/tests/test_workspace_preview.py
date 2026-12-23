@@ -267,3 +267,29 @@ def test_project_retirement_dialog_rejects_stale_workspace(
     assert not view.project_removal_current()
     ui.ctx["me"] = {"subject": "bob", "admin": True}
     assert not view.project_removal_current()
+
+
+def test_project_product_counts_only_for_current_membership(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """公開一覧に表示できることと本人集計の対象を区別する。"""
+    data = directory()
+    data["units"].extend(dict(data["units"][-1], id=key, name=key) for key in ("other", "unknown"))
+    data["my_units"] = ["p", "unknown"]
+    page = screen(portal_module, "projects", data)
+    ui = portal_module("runtime.portal_ui")
+    ui.ctx["me"]["projects"] = ["p", "other", "unknown"]
+    workspace = portal_module("actions.workspace")
+    monkeypatch.setattr(workspace.organization_api, "workspace", AsyncMock(return_value=data))
+
+    async def count(key: str) -> dict[str, Any]:
+        return {"active_product_count": 0} if key == "p" else {}
+
+    api = AsyncMock(side_effect=count)
+    monkeypatch.setattr(workspace.activity_api, "active_access_right_count", api)
+    asyncio.run(workspace.load_workspace("projects"))
+    assert {call.args[0] for call in api.await_args_list} == {"p", "unknown"}
+    assert ui.ctx["workspace_product_counts"][2] == {"p": 0, "unknown": None}
+    markup = render(page.view)[1].toxml()
+    assert "本人が利用できるAPI商品数" in markup
+    assert ">0<" in markup and "未確認" in markup

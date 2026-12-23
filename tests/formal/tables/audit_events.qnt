@@ -10,14 +10,24 @@ module audit_events {
     "environment|VARCHAR(16)|required",
     "action|VARCHAR(32)|required",
     "detail|TEXT|required",
-    "request_id|VARCHAR(40)|required"
+    "request_id|VARCHAR(40)|required",
+    "review_applicant|VARCHAR(180)|nullable",
+    "review_purpose|TEXT|nullable",
+    "review_scope|VARCHAR(16)|nullable",
+    "review_next_stage|VARCHAR(80)|nullable"
   ]
   pure val secondaryIndexes = [["request_id"], ["asset_id", "at", "id"], ["at", "id"]]
   pure val primaryKey = ["id"]
   pure val uniqueKeys: Set[List[str]] = Set()
   pure val crud = Set("C", "R")
   pure val createdAt = 1
-  pure val additions: List[(int, str)] = [(12, "target_subject")]
+  pure val additions: List[(int, str)] = [
+    (12, "target_subject"),
+    (25, "review_applicant"),
+    (25, "review_purpose"),
+    (25, "review_scope"),
+    (25, "review_next_stage")
+  ]
   pure val backfilled: Set[str] = Set()
   import migration(created = createdAt, additions = additions, backfill = backfilled) as ddl from "./lib/migration"
 

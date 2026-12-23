@@ -3,6 +3,8 @@
 module portalaccess {
   pure val targets = Map(
     "admin" -> {apis: Set(
+        "PUT /api/provider-inquiries/{inquiry_id}/assignment",
+        "GET /api/provider-inquiries/{inquiry_id}/assignment",
         "DELETE /api/members/{subject}",
         "DELETE /api/workspace/memberships",
         "DELETE /api/workspace/units/{key}",
@@ -47,6 +49,11 @@ module portalaccess {
     "interest" -> {apis: Set("GET /api/catalog-interest"), screens: Set("catalog-interest")},
     "manage_grants" -> {apis: Set(), screens: Set("managed-grants")},
     "member" -> {apis: Set(
+        "PUT /api/provider-inquiries/{inquiry_id}/reply",
+        "PUT /api/provider-inquiries/{inquiry_id}/confirmation",
+        "POST /api/provider-inquiries",
+        "GET /api/provider-inquiries/{inquiry_id}",
+        "GET /api/provider-inquiries",
         "DELETE /api/keys/{key}",
         "GET /api/access-logs",
         "GET /api/access-logs/detail",
@@ -140,6 +147,8 @@ module portalaccess {
         "projects/edit/",
         "projects/member/",
         "projects/monitor/",
+        "provider-inquiries",
+        "provider-inquiries/create/",
         "tasks",
         "tasks/",
         "workspace"

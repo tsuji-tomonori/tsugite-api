@@ -6,7 +6,7 @@ GET `/api/workspace/units/{key}/lifecycle-preview`
 
 [API一覧](README.md) · [CRUD一覧](../db/crud.md)
 
-共通 · `workspaceLifecyclePreview` · [lifecycle_preview:393](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L393)
+共通 · `workspaceLifecyclePreview` · [lifecycle_preview:421](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L421)
 
 ## 入力
 
@@ -39,6 +39,7 @@ GET `/api/workspace/units/{key}/lifecycle-preview`
 | 移管先の識別子。廃止の確認では未指定 | destination | 必須 | 文字列 または 空値 |
 | 対象に直接所属する現在の人数。確認できない場合はnull | source_member_count | 必須 | 整数 または 空値 |
 | 移管先に直接所属する現在の人数。対象外または確認できない場合はnull | destination_member_count | 必須 | 整数 または 空値 |
+| 内部の有効な直接所属だけを集計した移管後見込み。阻害がある場合は未確認 | projected_internal_member_count | 任意 | 整数 または 空値 |
 | 影響範囲の集計。無効な移管先では集計しない | impacts | 必須 | [移管・廃止の対象になる記録の種類ごとの件数（LifecycleImpacts）](../db/schemas.md#lifecycleimpacts) または 空値 |
 | 移管対象の所属記録、または既存の廃止判定が参照する内部記録上の有効な直接所属者 | impacts(LifecycleImpacts).memberships | 必須 | 整数 |
 | 直下の部署・プロジェクト | impacts(LifecycleImpacts).child_units | 必須 | 整数 |
@@ -87,22 +88,24 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [existing_destination:139](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L139) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_grants:324](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L324) |
-| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_grants:334](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L334) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 主キーで取得 | db.get | [existing_destination:144](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L144) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_grants:352](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L352) |
+| [API利用申請・利用権](../db/database.md#access_rights) | access_rights | R | 検索 | select | [preview_grants:362](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L362) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [roster:65](../../../packages/backend/src/app/apis/organization/directory.py#L65) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_affiliations:379](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L379) |
-| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_affiliations:381](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L381) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [direct_internal_members:229](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L229) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_affiliations:407](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L407) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [preview_affiliations:409](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L409) |
+| [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [external_subjects:115](../../../packages/backend/src/app/apis/organization/unit_summaries.py#L115) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [excluded_directory_members:61](../../../packages/backend/src/app/core/member_profiles.py#L61) |
 | [利用者の組織所属](../db/database.md#affiliations) | affiliations | R | 検索 | select | [populate:103](../../../packages/backend/src/app/core/workspace.py#L103) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [existing_destination:139](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L139) |
-| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [preview_settings:349](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L349) |
-| [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [preview_settings:358](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L358) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [preview_assets:303](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L303) |
-| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:31](../../../packages/backend/src/app/core/catalog.py#L31) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [existing_destination:139](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L139) |
-| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [preview_settings:364](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L364) |
-| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [preview_assets:300](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L300) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 主キーで取得 | db.get | [existing_destination:144](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L144) |
+| [API呼び出し件数の監視設定](../db/database.md#alert_rules) | alert_rules | R | 検索 | select | [preview_settings:377](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L377) |
+| [API認証情報](../db/database.md#api_keys) | api_keys | R | 検索 | select | [preview_settings:386](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L386) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 検索 | select | [preview_assets:331](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L331) |
+| [APIカタログ](../db/database.md#assets) | assets | R | 主キーで取得 | db.get | [record:44](../../../packages/backend/src/app/core/catalog.py#L44) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [existing_destination:144](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L144) |
+| [認証情報の利用制限](../db/database.md#credential_rules) | credential_rules | R | 主キーで取得 | db.get | [preview_settings:392](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L392) |
+| [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [preview_assets:328](../../../packages/backend/src/app/apis/organization/unit_lifecycle.py#L328) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [role_record:11](../../../packages/backend/src/app/core/admin_roles.py#L11) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [retired_units:32](../../../packages/backend/src/app/core/workspace.py#L32) |
 | [組織階層](../db/database.md#directory_tree) | directory_tree | R | 主キーで取得 | db.get | [units:54](../../../packages/backend/src/app/core/workspace.py#L54) |
@@ -116,7 +119,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 
 | 対象の和名 | 物理名 | 操作 | 処理内容 | 実装 | 根拠 |
 | --- | --- | --- | --- | --- | --- |
-| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [external_subjects:73](../../../packages/backend/src/app/apis/organization/unit_summaries.py#L73) |
+| 利用者・グループの管理（Cognitoユーザープール） | cognito-idp | R | グループの利用者を一覧 | list_users_in_group | [external_subjects:83](../../../packages/backend/src/app/apis/organization/unit_summaries.py#L83) |
 | 設定パラメータの保管（Systems Manager） | ssm | R | 設定パラメータを取得 | get_parameter | [settings:73](../../../packages/backend/src/app/core/config.py#L73) |
 
 <details><summary>解析した関数・依存</summary>
@@ -127,6 +130,7 @@ AWS環境ではCloudFrontが配信元を検証する内部ヘッダー `X-Tsugit
 - `app.apis.organization.unit_lifecycle.affiliation_conflict`
 - `app.apis.organization.unit_lifecycle.configured_connection`
 - `app.apis.organization.unit_lifecycle.destination_problem`
+- `app.apis.organization.unit_lifecycle.direct_internal_members`
 - `app.apis.organization.unit_lifecycle.existing_destination`
 - `app.apis.organization.unit_lifecycle.lifecycle_preview`
 - `app.apis.organization.unit_lifecycle.lifecycle_preview.block`

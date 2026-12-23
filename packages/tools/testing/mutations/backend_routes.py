@@ -4,6 +4,33 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "provider-inquiry-live-scope",
+        "提供元の同じグループにいる別人からも受領本文を読めてしまう",
+        "packages/backend/src/app/apis/tasks/provider_inquiries.py",
+        "        row.assignee == actor.subject",
+        "        row.assignee is not None",
+        "packages/backend/tests/test_provider_inquiries.py::test_provider_inquiry_sharing_assignment_and_revocation",
+        "provider-inquiry-assignee-only",
+    ),
+    Mutation(
+        "inquiry-title",
+        "本文とは別に保存した問い合わせの件名を返さない",
+        "packages/backend/src/app/apis/tasks/inquiries.py",
+        "        title=row.title,",
+        "        title=None,",
+        "packages/backend/tests/test_chat_api.py::test_inquiry_titles_and_admin_only_sender_names",
+        "inquiry-title-persisted",
+    ),
+    Mutation(
+        "inquiry-name-privacy",
+        "運営あて以外の管理者本人の問い合わせにも名簿の名前を返す",
+        "packages/backend/src/app/apis/tasks/inquiries.py",
+        "    names = inquiry_sender_names(db, (row.subject for row in rows)) if incoming else {}",
+        "    names = inquiry_sender_names(db, (row.subject for row in rows))",
+        "packages/backend/tests/test_chat_api.py::test_inquiry_titles_and_admin_only_sender_names",
+        "inquiry-sender-mine-hidden",
+    ),
+    Mutation(
         "version-sdk-quota",
         "版をまたいだ照合で再試行待ち時間を一秒長く報告する",
         "packages/backend/src/app/core/upstream_limits.py",

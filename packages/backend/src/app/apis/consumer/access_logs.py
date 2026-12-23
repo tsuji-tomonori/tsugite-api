@@ -149,6 +149,7 @@ def access_log_detail(
     if not personal_detail:
         proof = {
             "spec_release_number": row.spec_release_number,
+            "spec_api_version": row.spec_api_version,
             "approval_basis": row.approval_basis,
             "approval_request_id": decision,
         }

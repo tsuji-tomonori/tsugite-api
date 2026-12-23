@@ -15,7 +15,9 @@ from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.exceptions import RequestValidationError
 from pydantic import StringConstraints
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from tsugite_db.models import Affiliation
 
 router = APIRouter()
 
@@ -60,12 +62,20 @@ class IncompleteDirectory(ValueError):
     """外部の所属を最後まで確認できなかった。"""
 
 
-def external_subjects(db: Session, pool: str, key: str, projects: list[str]) -> set[str]:
+def external_subjects(
+    db: Session,
+    pool: str,
+    key: str,
+    projects: list[str],
+    *,
+    prefixes: tuple[str, ...] = ("use-", "own-"),
+    include_active_affiliations: bool = False,
+) -> set[str]:
     """この組織に対応する既存グループをすべて読み、主体識別子だけを採取する。"""
     client = identity_client()
     subjects: set[str] = set()
     for project in projects:
-        for prefix in ("use-", "own-"):
+        for prefix in prefixes:
             cursor: dict[str, str] = {}
             tokens: set[str] = set()
             while True:
@@ -97,7 +107,19 @@ def external_subjects(db: Session, pool: str, key: str, projects: list[str]) -> 
                     break
                 cursor = {"NextToken": token}
     deleted, assigned = excluded_directory_members(db, [(subject, key) for subject in subjects])
-    return {subject for subject in subjects - deleted if (subject, key) not in assigned}
+    result = {subject for subject in subjects - deleted if (subject, key) not in assigned}
+    if include_active_affiliations:
+        result.update(
+            subject
+            for subject in db.scalars(
+                select(Affiliation.subject).where(
+                    Affiliation.unit_id == key,
+                    Affiliation.subject.in_(subjects - deleted),
+                    Affiliation.active.is_(True),
+                )
+            )
+        )
+    return result
 
 
 def external_groups(db: Session, keys: list[str]) -> dict[str, list[str]]:

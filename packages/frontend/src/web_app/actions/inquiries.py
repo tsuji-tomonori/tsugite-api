@@ -16,7 +16,12 @@ from runtime.portal_ui import ctx, route_params, value
 
 def own_inquiries_path(offset: int, selected: str = "") -> str:
     """本人の一覧位置と選択中の受付をURLに保つ。"""
-    params = {"scope": "mine", "offset": str(offset)}
+    return inquiry_selection_path(False, offset, selected)
+
+
+def inquiry_selection_path(incoming: bool, offset: int, selected: str = "") -> str:
+    """表示対象の切り替えとページ移動でも受付の文脈を保つ。"""
+    params = {"scope": "incoming" if incoming else "mine", "offset": str(offset)}
     if selected and fullmatch(r"[0-9a-f]{32}", selected):
         params["selected"] = selected
     return "inquiries?" + urlencode(params)
@@ -73,6 +78,36 @@ async def return_to_own_inquiries(offset: int, key: str) -> None:
         ctx["navigation_focus"] = "own-inquiry-row:" + key
 
 
+def incoming_inquiry_row(key: str) -> dict[str, Any] | None:
+    """管理者が運営あての現在ページで取得した受付だけを選択可能にする。"""
+    if not ctx.get("inquiry_incoming") or not (ctx.get("me") or {}).get("admin"):
+        return None
+    if not fullmatch(r"[0-9a-f]{32}", key):
+        return None
+    return next(
+        (row for row in (visible_inquiry_rows() or [])[:20] if row["inquiry_id"] == key),
+        None,
+    )
+
+
+async def select_incoming_inquiry(offset: int, key: str) -> None:
+    """運営あての現在ページで選んだ受付だけを開く。"""
+    if offset == ctx.get("inquiry_offset") and incoming_inquiry_row(key) is not None:
+        path = inquiry_selection_path(True, offset, key)
+        await go(path)
+        if str(window.location.hash) == "#/" + path and incoming_inquiry_row(key) is not None:
+            ctx["navigation_focus"] = "incoming-inquiry-detail"
+
+
+async def return_to_incoming_inquiries(offset: int, key: str) -> None:
+    """選択を解除して、運営あての同じページに戻る。"""
+    if route_params().get("selected") == key and incoming_inquiry_row(key) is not None:
+        path = inquiry_selection_path(True, offset)
+        await go(path)
+        if str(window.location.hash) == "#/" + path and incoming_inquiry_row(key) is not None:
+            ctx["navigation_focus"] = "incoming-inquiry-row:" + key
+
+
 async def inquiry_page(incoming: bool, offset: int) -> None:
     """現在表示中の対象のページを移動する。"""
     if incoming != ctx.get("inquiry_incoming") or visible_inquiry_rows() is None:
@@ -81,16 +116,20 @@ async def inquiry_page(incoming: bool, offset: int) -> None:
         await go(own_inquiries_path(offset))
         return
     ctx["inquiry_offset"] = offset
-    await load()
+    if route_params().get("selected"):
+        await go(inquiry_selection_path(True, offset))
+    else:
+        await load()
 
 
 async def submit_inquiry() -> None:
     """問い合わせを送り受付結果を表示する。"""
     state: dict[str, Any] = ctx["inquiry_form"]
-    receipt = await post_inquiry(state, value("inquiry-question"))
+    title = value("inquiry-title").strip()
+    receipt = await post_inquiry(state, value("inquiry-question"), title)
     if ctx.get("inquiry_form") is state:
         ctx.update(inquiry_receipt=receipt, inquiry_incoming=False, inquiry_offset=0)
-        await go("inquiries")
+        await go(own_inquiries_path(0, receipt) if title else "inquiries")
 
 
 async def reply_inquiry(key: str) -> None:
@@ -131,7 +170,9 @@ async def load_inquiries(_page: str) -> None:
         scope == "incoming" or (scope != "mine" and ctx.get("inquiry_incoming", True))
     )
     offset = ctx.get("inquiry_offset", 0)
-    if scope == "mine":
+    if scope == "mine" or (
+        incoming and scope == "incoming" and fullmatch(r"[0-9a-f]{32}", args.get("selected", ""))
+    ):
         raw = args.get("offset") or ""
         offset = int(raw) if raw.isascii() and raw.isdecimal() and len(raw) <= 8 else 0
         offset -= offset % 20

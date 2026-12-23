@@ -7,6 +7,8 @@ from app.schemas.base import Input
 class Transfer(Input):
     #: 移管先の部署またはプロジェクトの識別子
     destination: str
+    #: 初回の移管確定に限り確定内容を返す
+    receipt: bool = False
 
 
 #: 移管・廃止の対象になる記録の種類ごとの件数
@@ -43,6 +45,8 @@ class LifecyclePreview(Input):
     source_member_count: int | None
     #: 移管先に直接所属する現在の人数。対象外または確認できない場合はnull
     destination_member_count: int | None
+    #: 内部の有効な直接所属だけを集計した移管後見込み。阻害がある場合は未確認
+    projected_internal_member_count: int | None = None
     #: 影響範囲の集計。無効な移管先では集計しない
     impacts: LifecycleImpacts | None
     #: 確定前の確認で見つかった阻害理由

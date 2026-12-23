@@ -100,11 +100,20 @@ def active_access_right_count(
         .where(Asset.removed_at.is_(None), Asset.suspended.is_not(True))
         .order_by(Asset.id)
         .options(
-            load_only(Asset.id, Asset.owner, Asset.policy, Asset.retirements, Asset.targets, Asset.spec)
+            load_only(
+                Asset.id,
+                Asset.owner,
+                Asset.policy,
+                Asset.retirements,
+                Asset.targets,
+                Asset.spec,
+                Asset.version_root,
+            )
         )
     )
     targets = workspace_targets(db)
     active_count = 0
+    active_products: set[str] = set()
     previous = ""
     can_use = False
     for asset, environment in rows:
@@ -125,4 +134,5 @@ def active_access_right_count(
             )
         ):
             active_count += 1
-    return {"active_count": active_count, "as_of": as_of}
+            active_products.add(asset.version_root or asset.id)
+    return {"active_count": active_count, "active_product_count": len(active_products), "as_of": as_of}

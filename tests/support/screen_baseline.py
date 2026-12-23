@@ -102,6 +102,12 @@ def screen_cases(asset: str, product: str, log: str, person: str) -> dict[str, S
             "provider", f"version-retirement/{asset}", "旧版の提供終了を予約"
         ),
         "inbox": ScreenCase("provider", "inbox", "届いた申請"),
+        "provider-inquiries": ScreenCase(
+            "provider", "provider-inquiries?scope=assigned", "提供元への問い合わせ", QUESTION
+        ),
+        "provider-inquiries/create/": ScreenCase(
+            "consumer", f"provider-inquiries/create/{product}", "提供元への問い合わせを作成", PRODUCT
+        ),
         "managed-grants": ScreenCase("provider", "managed-grants", "利用権限の管理"),
         "alerts": ScreenCase("leader", "alerts", "アラート"),
         "alerts/create": ScreenCase("leader", "alerts/create", "利用件数のアラートを設定"),

@@ -6,7 +6,13 @@ from typing import Any
 from urllib.parse import urlencode
 
 from actions.listing_data import publication, review_publication
-from actions.listing_detail import change_suspension, delete_listing, save_policy, stop_confirmed_api
+from actions.listing_detail import (
+    change_suspension,
+    confirm_delete_listing,
+    delete_listing,
+    save_policy,
+    stop_confirmed_api,
+)
 from content.application_status import active_applications, application_targets
 from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
@@ -162,7 +168,66 @@ def publication_actions(a: dict[str, Any]) -> None:
                 a,
                 intent="danger",
             )
-        btn("APIを削除", delete_listing, a, intent="danger")
+        if a.get("provider_version_status"):
+            version_delete_dialog(a)
+        else:
+            btn("APIを削除", delete_listing, a, intent="danger")
+
+
+def version_status_lines(status: dict[str, Any]) -> None:
+    """各環境の権利レコード数を確認できるが、全員の移行は推定しない。"""
+    for environment, row in status.items():
+        t.h4(LABEL.get(environment, environment))
+        count = row.get("effective_records")
+        t.p("現在有効な利用権レコード：" + (str(count) + "件" if type(count) is int else "未確認"))
+        t.p("承認済みの利用権レコード：" + str(row["approved_records"]) + "件")
+        t.p("申請受付：" + ("対象の掲載あり" if row["accepting_requests"] else "受付終了"))
+        t.p("旧版の提供期間：" + ("終了" if row["deadline_reached"] else "期限未到達"))
+        if row.get("successor"):
+            t.p(
+                "指定の後継版：" + ("公開・提供確認済み" if row["successor_published"] else "提供未確認")
+            )
+            link("指定の後継版を開く", "api/" + row["successor"])
+        t.p("確認時刻：" + row["as_of"] + "（UTC）")
+    t.p("利用権レコードは、個々の利用者の実行可否や全員が移行済みであることを示しません。")
+
+
+def version_delete_dialog(asset: dict[str, Any]) -> None:
+    """対象の版と全環境の影響を同じ画面で確認してから削除する。"""
+    modal = "version-delete-dialog"
+
+    def show(_event: Any) -> None:
+        if not ctx["busy"]:
+            document.getElementById(modal).showModal()
+
+    def cancel(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            document.getElementById(modal).close()
+
+    def submit(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            action(confirm_delete_listing, asset)(event)
+
+    t.button("APIを削除", type="button", classes=button_classes("danger"), on_click=show)
+    with t.dialog(
+        id=modal,
+        classes="managed-grants-dialog",
+        aria_labelledby="version-delete-title",
+        on_cancel=cancel,
+    ):
+        t.h3("削除対象の確認", id="version-delete-title")
+        t.p(f"削除するAPI：{asset['name']}（ID：{asset['id']}）")
+        version = (asset.get("spec") or {}).get("info", {}).get("version")
+        if version:
+            t.p("API仕様の版：" + str(version))
+        version_status_lines(asset["provider_version_status"])
+        t.p("対象版の全環境で既存の利用権と審査中の利用申請を終了します。監査記録は保持します。")
+        t.p("この操作は元に戻せません。後継版や別の商品は削除されません。")
+        with t.form(on_submit=submit), t.div(classes="actions"):
+            t.button("キャンセル", type="button", classes=button_classes("view"), on_click=cancel)
+            t.button("削除する", type="submit", classes=button_classes("danger"))
 
 
 def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, Any]]) -> None:
@@ -225,6 +290,8 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
             classes=button_classes("view"),
             on_click=lambda event: download_spec(a),
         )
+        if a["published"]:
+            link("提供元に問い合わせる", "provider-inquiries/create/" + a["id"], button=True)
 
 
 def detail_page() -> None:
@@ -367,6 +434,10 @@ def detail_body(a: dict[str, Any]) -> None:
             link("同じ商品の新版を登録", "register?version_of=" + a["id"])
         if a.get("version_root"):
             link("旧版の提供終了を予約", "version-retirement/" + a["id"])
+        if a.get("provider_version_status"):
+            with t.section(classes="box", aria_label="版・環境別の提供状況"):
+                t.h2("版・環境別の提供状況")
+                version_status_lines(a["provider_version_status"])
         version_compare(a)
         product_views.publication_progress(a)
         publication_actions(a)

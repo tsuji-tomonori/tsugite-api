@@ -1,8 +1,9 @@
 """inquiries のAPIで扱う入出力モデルを定義する。"""
 
+from unicodedata import category
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.base import DatabaseTime, Input
 
@@ -13,6 +14,15 @@ class InquirySubmission(Input):
     inquiry_id: UUID
     #: 問い合わせ本文
     question: str = Field(min_length=2, max_length=2000)
+    #: 本文とは別の件名（未入力や旧クライアントでは未設定）
+    title: str | None = Field(default=None, max_length=120)
+
+    @field_validator("title")
+    @classmethod
+    def clean_title(cls, value: str | None) -> str | None:
+        if value is not None and any(category(char) in {"Cc", "Zl", "Zp"} for char in value):
+            raise ValueError("件名には改行や制御文字を入力できません")
+        return value.strip() or None if value is not None else None
 
 
 #: 問い合わせへの回答
@@ -27,6 +37,10 @@ class InquiryRecord(BaseModel):
     inquiry_id: str
     #: 問い合わせ本文
     question: str
+    #: 問い合わせ件名。未設定の場合に本文から推定しない
+    title: str | None = None
+    #: 運営あて一覧の管理者に限り表示する、現在の送信者名
+    sender_name: str | None = None
     #: 回答本文
     answer: str | None
     #: 問い合わせ受付日時

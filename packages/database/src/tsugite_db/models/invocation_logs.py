@@ -48,6 +48,8 @@ class AccessLog(Base):
     diagnostics: Mapped[str | None] = mapped_column(Text)
     #: 転送を確定した時に照合できたOpenAPIの公開版
     spec_release_number: Mapped[int | None]
+    #: 呼び出し時に照合した公開OpenAPI仕様のinfo.version
+    spec_api_version: Mapped[str | None] = mapped_column(Text)
     #: 転送を許可した利用権の承認根拠（手動または自動）
     approval_basis: Mapped[str | None] = mapped_column(String(16))
     #: 転送を許可した利用権を承認した業務監査のリクエスト識別子

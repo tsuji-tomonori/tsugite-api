@@ -38,7 +38,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         scope.waiting,
         scope.not_applicable,
         scope.operational_waiting,
-    ) == (98, 286, 98, 0, 0, 2)
+    ) == (98, 295, 98, 0, 0, 2)
     assert {trace.requirement.identifier for trace in scope.traces} == {
         item.identifier for item in REQUIREMENTS
     }
@@ -47,7 +47,7 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
     )
 
     report = render_scope(scope)
-    assert "対象 98要件・286受入条件" in report
+    assert "対象 98要件・295受入条件" in report
     assert "確認済み 98件、判断待ち 0件、適用外 0件" in report
     assert "運用実績の判断待ち 2条件" in report
     dashboard = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-028")
@@ -115,6 +115,23 @@ def test_business_purpose_scope_covers_all_requirements_and_conditions():
         "test_decision_records_only_the_post_response_trace",
         "test_return_to_board_shows_receipt_once_to_original_session",
     }
+    added = {
+        ("REQ-028", "AC-07"),
+        ("REQ-032", "AC-03"),
+        ("REQ-052", "AC-02"),
+        ("REQ-035", "AC-02"),
+        ("REQ-067", "AC-03"),
+        ("REQ-056", "AC-07"),
+        ("REQ-002", "AC-02"),
+        ("REQ-070", "AC-03"),
+    }
+    observed = {
+        (trace.requirement.identifier, row.condition.key)
+        for trace in scope.traces
+        for row in trace.conditions
+        if row.observations
+    }
+    assert added <= observed
     audit = next(trace for trace in scope.traces if trace.requirement.identifier == "REQ-056")
     audit_pair = next(row for row in audit.conditions if row.condition.key == "AC-05")
     assert {

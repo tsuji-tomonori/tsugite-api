@@ -21,6 +21,7 @@ from .notice_reads import NoticeRead as NoticeRead
 from .notices import Notice as Notice
 from .portal_member_profiles import MemberProfile as MemberProfile
 from .portal_members import Member as Member
+from .provider_inquiries import ProviderInquiry as ProviderInquiry
 from .spec_releases import SpecRelease as SpecRelease
 from .stop_reasons import StopReason as StopReason
 from .upstream_limits import UpstreamLimit as UpstreamLimit

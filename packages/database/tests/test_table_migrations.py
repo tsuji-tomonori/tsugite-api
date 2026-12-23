@@ -23,6 +23,10 @@ VERSION = "alembic_version"
 STOP_REASONS = "stop_reasons"
 STOP_REASONS_REVISION = "022"
 AUDIT_SNAPSHOT_REVISION = "023"
+INVOCATION_SPEC_REVISION = "024"
+INTERMEDIATE_REVIEW_REVISION = "025"
+INQUIRY_TITLE_REVISION = "026"
+PROVIDER_INQUIRY_REVISION = "027"
 AUDIT_SNAPSHOT_COLUMNS = {
     "access_rights": {"approval_basis", "approval_request_id", "approval_revision"},
     "invocation_logs": {"spec_release_number", "approval_basis", "approval_request_id"},
@@ -243,6 +247,20 @@ def test_each_revision_preserves_data_and_restores_schema(database):
                 assert observed[table] and all(
                     row[name] is None for row in observed[table] for name in columns
                 )
+        elif step.revision == INVOCATION_SPEC_REVISION:
+            fill_new_fields(db, before_schema, retain_null={"invocation_logs": {"spec_api_version"}})
+            assert all(row["spec_api_version"] is None for row in rows(db)["invocation_logs"])
+        elif step.revision == INTERMEDIATE_REVIEW_REVISION:
+            columns = {"review_applicant", "review_purpose", "review_scope", "review_next_stage"}
+            fill_new_fields(db, before_schema, retain_null={"audit_events": columns})
+            assert all(row[name] is None for row in rows(db)["audit_events"] for name in columns)
+        elif step.revision == INQUIRY_TITLE_REVISION:
+            fill_new_fields(db, before_schema, retain_null={"inquiries": {"title"}})
+            assert all(row["title"] is None for row in rows(db)["inquiries"])
+        elif step.revision == PROVIDER_INQUIRY_REVISION:
+            assert "provider_inquiries" not in before_schema and "provider_inquiries" in upgraded
+            fill_new_fields(db, before_schema, leave_empty="provider_inquiries")
+            assert rows(db)["provider_inquiries"] == []
         else:
             fill_new_fields(db, before_schema)
         command.downgrade(cfg, step.down_revision or "base")
@@ -311,3 +329,94 @@ def test_recorded_invocation_snapshot_refuses_downgrade_without_changes(database
     assert rows(db) == before_rows
     with db.connect() as conn:
         assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == AUDIT_SNAPSHOT_REVISION
+
+
+def test_recorded_inquiry_title_refuses_downgrade_without_changes(database):
+    """移行026は旧受付の件名を補わず、件名を保存した後に消す移行を禁止する。"""
+    cfg, db, _ = database
+    step = ScriptDirectory.from_config(cfg).get_revision(INQUIRY_TITLE_REVISION)
+    command.upgrade(cfg, step.down_revision)
+    fill_new_fields(db, {})
+    old_rows = rows(db)
+    old_schema = schema(db)
+    command.upgrade(cfg, INQUIRY_TITLE_REVISION)
+    check_upgrade_data(db, old_rows, contracts(), INQUIRY_TITLE_REVISION, int(time.time()))
+    fill_new_fields(db, old_schema)
+    before_schema, before_rows = schema(db), rows(db)
+    assert before_rows["inquiries"][0]["title"]
+    with pytest.raises(RuntimeError, match="件名を保存した問い合わせがあるため"):
+        command.downgrade(cfg, step.down_revision)
+    assert schema(db) == before_schema
+    assert rows(db) == before_rows
+    with db.connect() as conn:
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == INQUIRY_TITLE_REVISION
+
+
+@pytest.mark.parametrize(
+    ("revision", "table", "column", "message"),
+    [
+        pytest.param(
+            INVOCATION_SPEC_REVISION,
+            "invocation_logs",
+            "spec_api_version",
+            "実行時の仕様バージョン",
+            id="invocation-spec",
+        ),
+        pytest.param(
+            INTERMEDIATE_REVIEW_REVISION,
+            "audit_events",
+            "review_applicant",
+            "途中承認の記録",
+            id="intermediate-review",
+        ),
+    ],
+)
+def test_recorded_new_audit_fields_refuse_downgrade(database, revision, table, column, message):
+    """新しい監査事実が存在する状態では列の削除を拒否し、全行と版を守る。"""
+    cfg, db, _ = database
+    step = ScriptDirectory.from_config(cfg).get_revision(revision)
+    command.upgrade(cfg, step.down_revision)
+    fill_new_fields(db, {})
+    old_rows = rows(db)
+    old_schema = schema(db)
+    command.upgrade(cfg, revision)
+    check_upgrade_data(db, old_rows, contracts(), revision, int(time.time()))
+    fill_new_fields(db, old_schema)
+    before_schema, before_rows = schema(db), rows(db)
+    assert before_rows[table][0][column]
+    with pytest.raises(RuntimeError, match=message):
+        command.downgrade(cfg, step.down_revision)
+    assert schema(db) == before_schema and rows(db) == before_rows
+    with db.connect() as conn:
+        assert conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == revision
+
+
+def test_provider_inquiry_history_prevents_a_destructive_downgrade(database):
+    """提供元の受付履歴がある限り、移行027を下げても履歴・スキーマを消さない。"""
+    cfg, db, _ = database
+    command.upgrade(cfg, PROVIDER_INQUIRY_REVISION)
+    table = sa.Table("provider_inquiries", sa.MetaData(), autoload_with=db)
+    with db.begin() as conn:
+        conn.execute(
+            table.insert().values(
+                id="1" * 32,
+                requester="synthetic-member",
+                asset_id="2" * 32,
+                owner="synthetic-project",
+                asset_name="合成API",
+                title="合成問い合わせ",
+                question="代表の問い合わせ本文です。",
+                at=datetime.fromtimestamp(1798045200),
+                confirmed=False,
+                revision=1,
+            )
+        )
+    before_schema, before_rows = schema(db), rows(db)
+    with pytest.raises(RuntimeError, match="保存済みの提供元への問い合わせ"):
+        command.downgrade(cfg, INQUIRY_TITLE_REVISION)
+    assert schema(db) == before_schema
+    assert rows(db) == before_rows
+    with db.connect() as conn:
+        assert (
+            conn.scalar(sa.text("SELECT version_num FROM alembic_version")) == PROVIDER_INQUIRY_REVISION
+        )
