@@ -15,6 +15,7 @@ from runtime.portal_ui import ctx, expire_session, render, route, value, viewer
 
 from actions.catalog import catalog_parameters
 from actions.decision_confirmation import confirmed_reason
+from actions.publication_receipt import first_publication, publication_message, queue_publication_notice
 
 
 async def publication(asset: dict[str, Any]) -> None:
@@ -56,8 +57,10 @@ async def review_publication(
         reason = confirmed
     if node is None and asset.get("reviewable"):
         node = int(value("publication-node-" + asset["id"]))
+    receipt = first_publication(asset, approved, field_id)
+    decide = products_api.decide_publication_for_receipt if receipt else products_api.decide_publication
     try:
-        await products_api.decide_publication(
+        result = await decide(
             asset["id"],
             {
                 **({"node": node} if node is not None else {}),
@@ -70,11 +73,14 @@ async def review_publication(
         if exc.status == 502 and approved and "active_board_offsets" in ctx:
             ctx["board"]["failed_check"] = (asset["id"], asset["revision"], str(exc))
         raise
+    message = await publication_message(receipt, result, reason) if receipt and result else ""
     if field_id == "publication-reason":
         await go("inbox")
     else:
         await load()
     ctx["message"] = "公開申請の判断を記録しました"
+    if receipt:
+        queue_publication_notice(receipt, message)
 
 
 async def load_listing(page: str) -> None:

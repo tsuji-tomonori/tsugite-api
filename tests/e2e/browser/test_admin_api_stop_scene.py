@@ -33,7 +33,17 @@ def test_admin_confirms_exact_api_version_stop(
     admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
     title = "合成配送追跡"
     snapshot = {**SPEC, "info": {**SPEC["info"], "version": "1.0.0"}}
-    first, old = publish(api, owner, {**FORM, "name": title, "slug": "scene-stop-old", "spec": snapshot})
+    first, old = publish(
+        api,
+        owner,
+        {
+            **FORM,
+            "name": title,
+            "slug": "scene-stop-old",
+            "spec": snapshot,
+            "targets": {**FORM["targets"], "staging": "sample-staging"},
+        },
+    )
     second, current = publish(
         api,
         owner,
@@ -86,8 +96,20 @@ def test_admin_confirms_exact_api_version_stop(
     open_portal(api, page, "管理者")
     page.get_by_label("表示モード", exact=True).select_option(theme)
     expect(page.locator("html")).to_have_attribute("data-mode", theme)
-    navigate(page, "APIカタログ")
-    page.get_by_role("link", name=title, exact=True).press("Enter")
+    # 未承認のステージングに対する実403を記録し、停止後の403とは区別する。
+    denied_path = endpoints[0].replace("/sandbox/", "/staging/")
+    denied = api.get(denied_path, headers=credentials)
+    assert denied.status_code == 403
+    request_id = denied.headers["x-request-id"]
+    logs = (
+        api.get("/api/access-logs", headers=admin, params={"scope": "audit", "asset_id": old["id"]})
+        .raise_for_status()
+        .json()
+    )
+    assert any(row["request_id"] == request_id and row["status"] == 403 for row in logs)
+    navigate(page, "監査履歴")
+    page.get_by_role("row").filter(has_text=request_id).click()
+    page.get_by_role("link", name="対象APIを開く", exact=True).press("Enter")
     assert urlsplit(page.url).fragment == "/api/" + old["id"]
     panel = page.get_by_role("group", name="呼び出しの停止・再開")
     stop = panel.get_by_role("button", name="APIへのアクセスを一時停止", exact=True)
@@ -99,6 +121,11 @@ def test_admin_confirms_exact_api_version_stop(
             writes.append((wire.method, path, wire.post_data_json if wire.post_data else None))
 
     page.on("request", record)
+    expect(panel.get_by_text("状態：稼働中", exact=True)).to_be_visible()
+    expect(panel.get_by_text("停止中は、有効な利用権があっても呼び出せません。")).to_be_visible()
+    expect(panel.get_by_role("link", name="通知画面を開く")).to_have_count(0)
+    assert not writes
+    capture_scene(request.node, page, 454, 12, "admin", stop)
     stop.press("Enter")
     modal = page.get_by_role("dialog", name="APIへのアクセスを一時停止しますか？")
     reason = modal.get_by_label("停止理由")
@@ -149,3 +176,14 @@ def test_admin_confirms_exact_api_version_stop(
     )
     for key in ("id", "revision", "published", "suspended", "access_counts"):
         assert untouched[key] == sibling[key]
+    expect(panel.get_by_text("状態：一時停止中", exact=True), "[demo-api-stop-state]").to_be_visible()
+    expect(
+        page.get_by_role("status").filter(has_text="APIへのアクセスを一時停止しました")
+    ).to_be_visible()
+    notify = panel.get_by_role("link", name="通知画面を開く", exact=True)
+    expect(notify).to_have_attribute("href", "#/notifications")
+    capture_scene(request.node, page, 454, 21.5, "admin", panel.get_by_text("状態：一時停止中"))
+    notify.press("Enter")
+    expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/notifications")
+    expect(page.get_by_role("link", name="利用者に通知を送る", exact=True)).to_be_visible()
+    assert writes == [("PUT", endpoint, {"stop_reason": note})]

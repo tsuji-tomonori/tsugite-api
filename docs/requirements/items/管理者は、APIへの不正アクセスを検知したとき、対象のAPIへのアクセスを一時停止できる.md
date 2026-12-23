@@ -15,7 +15,7 @@
 不正アクセスを検知し、対象APIに対する全アクセスを人の判断で一時停止できるようにする。
 
 > Quint entitlement.stopTest — 有効な利用権でも停止・公開範囲外・キー失効時は拒否する。
-> 実装検証 test_admin_stops_target_after_denial test_lifecycle test_stop_scope_before_confirmation — 管理者の一時停止後に既存の資格で転送が拒否されることを確認する。
+> 実装検証 test_admin_stops_target_after_denial test_admin_confirms_exact_api_version_stop test_lifecycle test_stop_scope_before_confirmation — 管理者の一時停止後に既存の資格で転送が拒否されることを確認する。
 
 <!-- AC-02 -->
 新しい確認画面では、管理者が対象API版の停止を確定するときに、空白を除き1〜500文字の停止理由を入力する。停止していない状態から停止に変わるときにだけ、その操作と同じトランザクションで専用の記録を残す。理由なしの既存クライアントは引き続き使え、その理由は未記録とし、過去分も補わない。取消・処理失敗・再開・同じ状態の指定では新たな停止理由を残さない。理由を表示するのは、対象と停止イベントの識別子が専用記録と一致するときだけとする。直近の停止イベントに理由がなければ以前の理由を表示しない。理由を取得できるのは管理者・監査担当に限る。通常の監査、通知、通常ログとエクスポートには理由を出さない。従来の停止と再開の権限・効果は変えない。
@@ -47,6 +47,8 @@
 検知後に通知するだけで人が停止できない運用は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：合成の呼び出し拒否を監査の同じIDからたどって対象版を開く。停止確定後は同じ版の状態と、周知が送信を伴わない別画面への導線であることを6条件で確認する。
 
 - 2026-12-22 AC-02 規則変更なし：test_asset_stop_dialog_does_not_open_close_or_send_while_busy と test_asset_stop_action_requires_reason_and_preserves_failure で、処理中の再操作・空の理由を拒み、通信失敗時は成功を表示せず、同じ対象への確定だけを送ることを確かめる。
 

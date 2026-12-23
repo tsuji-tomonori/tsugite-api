@@ -19,6 +19,7 @@
 
 ### 受入テスト
 
+- 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_personal_app_demo_scope_before_issue` / `personal-app-operation-selection.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_operation_console.py::test_person_operation_console` / `delegate.png` / `app-scope.png` / `app-scope-mobile.png` / `app-revoked.png`
 - 受入テスト `tests/e2e/aws/test_credential_tokens.py::test_client_tokens_reach_https`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
@@ -28,6 +29,8 @@
 アプリの設定で発行者本人の利用権を広げる方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：test_personal_app_demo_scope_before_issue で、同一商品の5操作から一覧と商品別照会だけを選択する発行前の状態を、3画面幅の明暗で観測する。
 
 - 2026-12-22 規則変更なし：許可された操作のみを明示的に開いて実行する。隔離HTTPS試験に合成在庫GETの受け口を追加しても、この操作別の許可範囲と拒否は変わらない。
 
