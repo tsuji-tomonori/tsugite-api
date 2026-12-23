@@ -11,7 +11,7 @@ module inquirytitle {
   action record(op: str, prior: int, active: int, subject: str, reply: str, code: str): bool = all {
     operation' = op, oldCount' = prior, newCount' = active, title' = subject, answer' = reply, outcome' = code,
   }
-  action init = record("init", 0, 0, "", "", "idle")
+  action init = all { operation' = "init", oldCount' = 0, newCount' = 0, title' = "", answer' = "", outcome' = "idle" }
   action oldInput = record("oldMissing", 1, newCount, title, answer, "created")
   action oldEmpty = all { oldCount == 1, record("oldEmpty", 1, newCount, title, answer, "created") }
   action named(input: str): bool = all {

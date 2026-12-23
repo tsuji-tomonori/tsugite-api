@@ -31,7 +31,7 @@ module provider_inquiries {
   action state(consent: bool, assignedNow: bool, active: bool, replied: bool, closed: bool): bool = all {
     shared' = consent, assigned' = assignedNow, ownerActive' = active, answered' = replied, confirmed' = closed,
   }
-  action initialize = state(false, false, true, false, false)
+  action initialize = all { shared' = false, assigned' = false, ownerActive' = true, answered' = false, confirmed' = false }
   action send = all { not(shared), state(true, false, ownerActive, false, false) }
   action allocate = all { shared, ownerActive, not(answered), state(true, true, true, false, false) }
   action remove = state(shared, false, ownerActive, answered, confirmed)

@@ -402,6 +402,13 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
                     "SELECT count(*) FROM audit_events WHERE asset_id = ? AND action = 'delete'", (old,)
                 ).fetchone() == (1,)
             capture_scene(request.node, provider, 447, 33.5, "provider", receipt)
+            capture_image(
+                request.node,
+                f"versions/{width}-{mode}",
+                provider,
+                "old-version-deleted",
+                "旧版削除後に同じ後継版へ戻り監査記録を保持する",
+            )
             browser.close()
             return
 

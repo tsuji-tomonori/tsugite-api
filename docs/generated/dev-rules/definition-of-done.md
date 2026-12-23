@@ -1719,7 +1719,7 @@
 | 利用者は390pxの暗色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_mobile_dark](../../../tests/e2e/browser/test_version_migration.py#L30) |
 | 利用者は通常幅の明色表示で旧版の通知から新版への移行を完了できる。 | — | [test_migrate_to_new_version_desktop_light](../../../tests/e2e/browser/test_version_migration.py#L35) |
 | 提供者が説明だけを編集し、既存の利用権を保ったまま同じ商品の新版へ案内する。 | — | [test_provider_edits_description_and_schedules_successor](../../../tests/e2e/browser/test_version_migration.py#L82) |
-| 旧版の削除確認は対象の版と影響を示し、取り消すと削除を送らない。 | 狭い画面の明色表示で旧版を取り消す<br>狭い画面の暗色表示で旧版を取り消す<br>通常幅の明色表示で旧版を取り消す<br>通常幅の暗色表示で旧版を取り消す | [test_cancel_deletion_of_old_version](../../../tests/e2e/browser/test_version_migration.py#L458) |
+| 旧版の削除確認は対象の版と影響を示し、取り消すと削除を送らない。 | 狭い画面の明色表示で旧版を取り消す<br>狭い画面の暗色表示で旧版を取り消す<br>通常幅の明色表示で旧版を取り消す<br>通常幅の暗色表示で旧版を取り消す | [test_cancel_deletion_of_old_version](../../../tests/e2e/browser/test_version_migration.py#L465) |
 | 古い状態から取り下げても、先に確定した承認と判断理由を実画面に表示する。 | — | [test_withdraw_conflict_reloads_latest_request](../../../tests/e2e/browser/test_withdraw_conflict.py#L14) |
 | 取り下げ確認の中止で理由を失わず、先に確定した却下と再申請の入口を表示する。 | — | [test_withdraw_conflict_displays_rejection](../../../tests/e2e/browser/test_withdraw_conflict.py#L87) |
 | 確定前に環境と対象を読み分け、中止では更新せず、選んだ申請だけを取り下げる。 | 390pxの暗色で、個人申請だけを取り下げる。<br>広幅の明色で、プロジェクト申請だけを取り下げる。<br>広幅の暗色で、プロジェクト申請だけを取り下げる。<br>390pxの明色で、プロジェクト申請だけを取り下げる。<br>390pxの暗色で、プロジェクト申請だけを取り下げる。 | [test_withdraw_confirmation_distinguishes_target](../../../tests/e2e/browser/test_withdraw_request_target.py#L56) |

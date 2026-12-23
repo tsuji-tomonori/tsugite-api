@@ -743,6 +743,8 @@ REQUIREMENTS = (
 
 ### 変更履歴
 
+- 2026-12-23 規則変更なし：初期状態の代入と次状態の操作を分離し、QuintからTLA+への変換に対応する。同じ操作列・期待状態・不変条件を維持する。
+
 - 2026-12-23 規則変更なし：停止理由の移行試験では移行021に実在する旧列だけで監査イベントを登録し、後続の途中承認列を前提にしない。従来の旧履歴保全と、理由保存後の取消拒否を検証する。
 
 - 2026-12-23 規則変更なし：DSQLでは提供元受付表の3索引を既存の非同期構築・完了確認で有効化する。構築が失敗すれば移行を確定させない。
@@ -6093,6 +6095,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-23 AC-02 規則変更なし：旧版の削除後に実際に指定後継版へ復帰し監査が残る画面を、全6条件で同じ名称の受入証跡に追加する。
+
 - 2026-12-23 規則変更なし：旧版の削除後は同一商品の後継指定を再取得し、別商品を推定しないことを照合する。
 
 - 2026-12-23 規則変更なし：提供元への明示共有問い合わせの2画面と7操作を共有認可モデル portalaccess に登録する。管理者のみ割当を行い、他の既存経路の許可範囲は変更しない。
@@ -6585,6 +6589,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer` / `inquiry-demo-selected.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：初期状態の代入と次状態の操作を分離し、QuintからTLA+への変換に対応する。同じ操作列・期待状態・不変条件を維持する。
 
 - 2026-12-23 規則変更なし：問い合わせの既存ケースに件名と管理者だけに表示される名前を加え、返信と再送の状態を実APIで再生する。
 
@@ -8523,12 +8529,15 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
         acceptance=r"""- 受入テスト `packages/backend/tests/test_provider_inquiries.py::test_deleting_product_revokes_assigned_inquiry`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `deleted.png`
 - 受入テスト `tests/e2e/browser/test_version_migration.py::test_cancel_deletion_of_old_version` / `deletion-cancelled.png`
+- 受入テスト `tests/e2e/browser/test_version_migration.py::test_provider_edits_description_and_schedules_successor` / `old-version-deleted.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 公開操作 `portal/delete_api_apis__key__delete` → `packages/backend/tests/test_governance.py::test_listing_revisions`
 - 受入テスト `packages/backend/tests/test_quint_grants.py::test_product_history`""",
         rejected=r"""商品とともに監査記録を消去する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-02 規則変更なし：旧版の削除後に実際に指定後継版へ復帰し監査が残る画面を、全6条件で同じ名称の受入証跡に追加する。
 
 - 2026-12-23 規則変更なし：商品削除に合わせて新しい提供元宛ての問い合わせの担当を解除する。利用者本人の受付は保持する。
 
@@ -10445,6 +10454,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer` / `inquiry-demo-answered.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 ### 変更履歴
+
+- 2026-12-23 規則変更なし：初期状態の代入と次状態の操作を分離し、QuintからTLA+への変換に対応する。同じ操作列・期待状態・不変条件を維持する。
 
 - 2026-12-23 規則変更なし：提供元の受付・共有同意・現在商品・現在担当・古い応答・許可操作の境界を単体でも照合する。
 

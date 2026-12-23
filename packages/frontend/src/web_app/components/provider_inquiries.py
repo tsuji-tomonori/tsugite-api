@@ -75,7 +75,10 @@ def provider_inquiry_panel(snapshot: dict[str, Any]) -> None:
             with t.label(classes="field"):
                 t.span("担当者")
                 with t.select(
-                    id="provider-inquiry-assignee", classes="form-select", aria_label="担当者"
+                    id="provider-inquiry-assignee",
+                    classes="form-select",
+                    aria_label="担当者",
+                    required=input_rule("provider-inquiry-assignee"),
                 ):
                     t.option("担当者を選んでください", value="")
                     t.option("割当解除", value="#clear")

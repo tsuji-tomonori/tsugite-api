@@ -719,7 +719,7 @@
 
 - メニュー　提供元への問い合わせ
 - 閲覧権限　[member](apis/authorization.md#member)
-- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/provider_inquiries.py) · [描画](../../packages/frontend/src/web_app/components/provider_inquiries.py#L128)
+- 実装　[画面定義](../../packages/frontend/src/web_app/pages/tasks/provider_inquiries.py) · [描画](../../packages/frontend/src/web_app/components/provider_inquiries.py#L131)
 - 初期読込　[現在の権限で作成した一覧に実在する受付だけを開く。](../../packages/frontend/src/web_app/actions/provider_inquiries.py#L40)
 
 **入力・API応答から表示まで**
@@ -1645,7 +1645,7 @@
 | REQ-051/AC-01 | `/guide-reference/visibility.html#REQ-051-AC-01`（条件別の試験） | [`test_restricted_catalog_accepts_each_audience`](../../tests/e2e/browser/test_restricted_catalog_audience.py) |
 | REQ-051/AC-02 | `/guide-reference/visibility.html#REQ-051-AC-02`（条件別の試験） | [`test_metadata_value_becomes_catalog_audience`](../../tests/e2e/browser/test_metadata_product_audience.py)、[`test_restricted_catalog_accepts_each_audience`](../../tests/e2e/browser/test_restricted_catalog_audience.py) |
 | REQ-052/AC-01 | `/guide-reference/edit.html#REQ-052-AC-01`（条件別の試験） | [`test_governance_console`](../../tests/e2e/browser/test_portal.py) |
-| REQ-052/AC-02 | `/guide-reference/edit.html#REQ-052-AC-02`（条件別の試験） | [`test_cancel_deletion_of_old_version`](../../tests/e2e/browser/test_version_migration.py) |
+| REQ-052/AC-02 | `/guide-reference/edit.html#REQ-052-AC-02`（条件別の試験） | [`test_cancel_deletion_of_old_version`](../../tests/e2e/browser/test_version_migration.py)、[`test_provider_edits_description_and_schedules_successor`](../../tests/e2e/browser/test_version_migration.py) |
 | REQ-053/AC-01 | `/guide-reference/edit.html#REQ-053-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-053/AC-02 | `/guide-reference/edit.html#REQ-053-AC-02`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py) |
 | REQ-054/AC-01 | `/guide-reference/publish.html#REQ-054-AC-01`（条件別の試験） | [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_product_identifier_retry`](../../tests/e2e/browser/test_product_identifier_retry.py) |

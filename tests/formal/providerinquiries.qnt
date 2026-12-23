@@ -10,7 +10,7 @@ module providerinquiries {
   action seen(op: str, sent: bool, held: bool, reader: str, code: str): bool = all {
     operation' = op, shared' = sent, assigned' = held, viewer' = reader, outcome' = code,
   }
-  action init = seen("init", false, false, "", "idle")
+  action init = all { operation' = "init", shared' = false, assigned' = false, viewer' = "", outcome' = "idle" }
   action send(consent: bool): bool = all {
     not(shared),
     seen("submit", consent, false, "", if (consent) "created" else "invalid"),
