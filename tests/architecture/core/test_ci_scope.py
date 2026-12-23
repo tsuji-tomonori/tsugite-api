@@ -221,7 +221,14 @@ def test_release_policy_workflows():
     assert main["on"]["push"]["branches"] == ["main"] and main["on"]["schedule"]
     assert set(main["jobs"]["baseline"]["needs"]) == {"plan", "measure", "browser"}
     assert main["jobs"]["baseline"]["if"] == "${{ !cancelled() }}"
-    assert main["jobs"]["browser"]["strategy"]["matrix"]["shard"] == ["0", "1"]
+    main_browser = main["jobs"]["browser"]
+    assert main_browser["strategy"]["matrix"]["shard"] == ["0", "1", "2", "3", "4", "5"]
+    assert main_browser["timeout-minutes"] == "35"
+    assert main_browser["strategy"]["fail-fast"] == "false"
+    assert any(
+        step.get("run", "").endswith('ci_browser_shards --count 6 --index "$SHARD"')
+        for step in main_browser["steps"]
+    )
     steps = main["jobs"]["baseline"]["steps"]
     merge = next(i for i, step in enumerate(steps) if "--verify-collection" in step.get("run", ""))
     combine = next(i for i, step in enumerate(steps) if "--combine-main" in step.get("run", ""))
@@ -230,6 +237,9 @@ def test_release_policy_workflows():
     assert "if" not in steps[validate]
     assert validate < download < merge < combine
     assert steps[merge]["if"] == "needs.browser.result == 'success'"
+    assert steps[merge]["run"].endswith(
+        'ci_browser_shards --count 6 --merge "$SHARDS" --verify-collection'
+    )
     assert main["jobs"]["mutation"]["uses"] == "./.github/workflows/mutation.yml"
     assert "failure()" in main["jobs"]["notify"]["if"]
     merge = next(
@@ -250,17 +260,17 @@ def test_browser_shards_are_required_before_acceptance():
     """ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。"""
     jobs = yaml.safe_load((ROOT / ".github/workflows/check.yml").read_text())["jobs"]
     browser = jobs["browser"]
-    assert browser["strategy"]["matrix"]["shard"] == [0, 1, 2, 3]
+    assert browser["strategy"]["matrix"]["shard"] == [0, 1, 2, 3, 4, 5]
     assert browser["timeout-minutes"] == 35
     assert any(
-        'ci_browser_shards --count 4 --index "$SHARD"' in step.get("run", "")
+        'ci_browser_shards --count 6 --index "$SHARD"' in step.get("run", "")
         for step in browser["steps"]
     )
     assert browser["strategy"]["fail-fast"] is False
     assert "browser" in jobs["test"]["needs"]
     steps = jobs["test"]["steps"]
     merge = next(
-        i for i, step in enumerate(steps) if "ci_browser_shards --count 4 --merge" in step.get("run", "")
+        i for i, step in enumerate(steps) if "ci_browser_shards --count 6 --merge" in step.get("run", "")
     )
     labels = next(i for i, step in enumerate(steps) if "--browser-report" in step.get("run", ""))
     acceptance = next(

@@ -80,11 +80,20 @@ def test_merge_preserves_all_nodes_arcs_and_evidence(tmp_path):
     [
         pytest.param(3, marks=pytest.mark.case_detail("3組の結果を合算して欠落を拒否する")),
         pytest.param(4, marks=pytest.mark.case_detail("4組の結果を合算して欠落を拒否する")),
+        pytest.param(
+            6, marks=pytest.mark.case_detail("定期とPRで使う6組の結果を合算して改版と欠落を拒否する")
+        ),
     ],
 )
 def test_three_shards_require_same_commit_and_keep_all_evidence(tmp_path, count):
-    """3組と4組で全条件・全分岐・画面を合算し、最後の組の欠落・異なるコミットを拒否する。"""
-    nodes = [*NODES, "test_c.py::test_three", "test_d.py::test_four"]
+    """3組・4組・6組で条件と分岐と画面を合算し、最後の組の欠落と別コミットを拒否する。"""
+    nodes = [
+        *NODES,
+        "test_c.py::test_three",
+        "test_d.py::test_four",
+        "test_e.py::test_five",
+        "test_f.py::test_six",
+    ]
     source, destination = tmp_path / "source", tmp_path / "out"
     sample_shards(source, nodes, count)
     shards.merge_shards(source, destination, count, COMMIT, expected=nodes)
@@ -373,29 +382,40 @@ def test_main_plan_separates_browser_and_preserves_fresh_nightly_measurement(
     )
 
 
+@pytest.mark.parametrize(
+    "count",
+    [
+        pytest.param(2, marks=pytest.mark.case_detail("従来の2組でも余分な成果物を拒否する")),
+        pytest.param(6, marks=pytest.mark.case_detail("6組でも過不足を拒否し、独立収集と照合する")),
+    ],
+)
 def test_main_merge_dispatch_rejects_unexpected_set_and_uses_independent_collection(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, count
 ):
-    """定期合算は予定された2組だけを受け付け、独立収集を比較対象に使う。"""
+    """集約は予定された組だけを受け付け、独立収集を比較対象に使う。"""
     source = tmp_path / "source"
-    sample_shards(source)
-    rogue = source / "verify-browser-2"
+    nodes = sorted(f"test_{i}.py::test_one" for i in range(count))
+    sample_shards(source, nodes, count)
+    rogue = source / f"verify-browser-{count}"
     rogue.mkdir()
-    collector = Mock(return_value=NODES)
+    collector = Mock(return_value=nodes)
     monkeypatch.setattr(shards, "collect_nodes", collector)
     monkeypatch.setattr(shards.subprocess, "check_output", Mock(return_value=COMMIT))
     monkeypatch.setattr(shards, "ARTIFACTS", tmp_path / "out")
     monkeypatch.setattr(
         shards.sys,
         "argv",
-        ["ci_browser_shards", "--count", "2", "--merge", str(source), "--verify-collection"],
+        ["ci_browser_shards", "--count", str(count), "--merge", str(source), "--verify-collection"],
     )
     with pytest.raises(ValueError, match="予定された組"):
         shards.main()
     collector.assert_not_called()
     rogue.rmdir()
     shards.main()
-    collector.assert_called_once_with(2, COMMIT)
+    collector.assert_called_once_with(count, COMMIT)
+    assert shards.junit_nodes(
+        ElementTree.parse(shards.ARTIFACTS / shards.JUNIT).getroot()
+    ) == dict.fromkeys(nodes, 1)
     assert (shards.ARTIFACTS / shards.PART).is_file()
 
 

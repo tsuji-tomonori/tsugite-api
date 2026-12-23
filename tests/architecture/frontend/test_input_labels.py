@@ -159,7 +159,7 @@ def test_input_case_execution_is_required():
     assert "browser" in job["needs"]
     steps = job["steps"]
     merge = next(
-        i for i, step in enumerate(steps) if "ci_browser_shards --count 4 --merge" in step.get("run", "")
+        i for i, step in enumerate(steps) if "ci_browser_shards --count 6 --merge" in step.get("run", "")
     )
     labels = next(
         i

@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1]
+        shard: [0, 1, 2, 3, 4, 5]
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -90,7 +90,7 @@ jobs:
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       - env:
           SHARD: ${{ matrix.shard }}
-        run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 2 --index "$SHARD"
+        run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --index "$SHARD"
       - run: python3 -m packages.tools.testing.evidence_mask artifacts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -127,7 +127,7 @@ jobs:
       - env:
           SHARDS: ${{ runner.temp }}/main-browser
         if: needs.browser.result == 'success'
-        run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 2 --merge "$SHARDS" --verify-collection
+        run: uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --merge "$SHARDS" --verify-collection
       - run: uv run --locked --all-packages python -m packages.tools.ci.ci_scope --combine-main
       - run: uv run --locked --all-packages python -m packages.tools.ci.unit_coverage
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
