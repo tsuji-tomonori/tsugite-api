@@ -211,7 +211,7 @@ def test_quality_counterexamples_cover_priority_domains():
     report = render_quality_report(findings)
     assert "確定違反 7件、要件判断待ち 0件" in report
     assert "未知の業務目的が完全であることは保証しない" in report
-    assert "受入条件 285件（有限状態モデル 97件、実装適合性 188件）" in report
+    assert "受入条件 286件（有限状態モデル 97件、実装適合性 189件）" in report
     assert "名前付きケース 67件、37領域、429状態" in report
     assert all(item.identifier in report for item in findings)
     if destination := os.getenv("FORMAL_QUALITY_REPORT"):
@@ -230,7 +230,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
         scope.formal_cases,
         scope.formal_domains,
         scope.formal_states,
-    ) == (285, 97, 188, 113, 67, 37, 429)
+    ) == (286, 97, 189, 113, 67, 37, 429)
     assert all(row.conditions and row.cases and row.states >= 2 for row in scope.domains)
     department = next(item for item in items if item.identifier == "REQ-005/AC-02")
     assert department.kind == VerificationKind.EXECUTABLE_CONTRACT
@@ -303,6 +303,16 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
     paired = next(item for item in items if item.identifier == "REQ-094/AC-11")
     assert paired.kind == VerificationKind.EXECUTABLE_CONTRACT
     assert paired.targets == ("test_task_detail_keeps_paired_board",)
+
+    receipt = next(item for item in items if item.identifier == "REQ-065/AC-05")
+    assert receipt.kind == VerificationKind.EXECUTABLE_CONTRACT
+    assert set(receipt.targets) == {
+        "test_first_publication_shows_verified_receipt",
+        "test_receipt_starts_only_for_initial_selected_review",
+        "test_receipt_requires_correlated_publish_and_readback",
+        "test_decision_records_only_the_post_response_trace",
+        "test_return_to_board_shows_receipt_once_to_original_session",
+    }
 
     audit_pair = next(item for item in items if item.identifier == "REQ-056/AC-05")
     assert audit_pair.kind == VerificationKind.EXECUTABLE_CONTRACT
