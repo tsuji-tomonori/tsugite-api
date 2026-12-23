@@ -1,0 +1,151 @@
+"""合成した同じ商品版の停止確認を、管理者のブラウザーと実APIで照合する。"""
+
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from playwright.sync_api import Request, expect
+
+from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
+from tests.support.catalog import FORM, SPEC, headers, invocation_headers
+from tests.support.catalog_journey import navigate
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
+
+__all__ = ["portal_session"]
+
+VIEWS = (
+    pytest.param(390, "light", id="mobile-light", marks=pytest.mark.case_detail("390pxの明色")),
+    pytest.param(390, "dark", id="mobile-dark", marks=pytest.mark.case_detail("390pxの暗色")),
+    pytest.param(1280, "light", id="standard-light", marks=pytest.mark.case_detail("1280pxの明色")),
+    pytest.param(1280, "dark", id="standard-dark", marks=pytest.mark.case_detail("1280pxの暗色")),
+    pytest.param(1440, "light", id="wide-light", marks=pytest.mark.case_detail("1440pxの明色")),
+    pytest.param(1440, "dark", id="wide-dark", marks=pytest.mark.case_detail("1440pxの暗色")),
+)
+assert tuple((case.id, *case.values) for case in VIEWS) == DEFAULT_CAPTURE_CASES
+
+
+@pytest.mark.parametrize(("width", "theme"), VIEWS)
+def test_admin_confirms_exact_api_version_stop(
+    portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """中止で送信せず、全環境の対象版だけ一時停止する。"""
+    api, page, _ = portal_session
+    admin, owner, user = (headers(api, role) for role in ("admin", "provider", "consumer"))
+    title = "合成配送追跡"
+    snapshot = {**SPEC, "info": {**SPEC["info"], "version": "1.0.0"}}
+    first, old = publish(api, owner, {**FORM, "name": title, "slug": "scene-stop-old", "spec": snapshot})
+    second, current = publish(
+        api,
+        owner,
+        {
+            **FORM,
+            "name": title + "・新版",
+            "slug": "scene-stop-new",
+            "version_of": old["id"],
+            "spec": {**SPEC, "info": {**SPEC["info"], "version": "2.0.0"}},
+        },
+    )
+    selected = api.get(first, headers=admin).raise_for_status().json()
+    sibling = api.get(second, headers=admin).raise_for_status().json()
+    assert selected["version_root"] == sibling["version_root"] == old["id"]
+    assert old["id"] != current["id"]
+    targets = [(first, old, "sandbox"), (first, old, "production"), (second, current, "sandbox")]
+    for resource, _, env in targets:
+        row = (
+            api.post(
+                resource + "/requests",
+                json={"project": "finance", "environment": env, "reason": "合成の影響確認"},
+                headers=user,
+            )
+            .raise_for_status()
+            .json()
+        )
+        api.post(
+            "/api/requests/" + row["id"],
+            json={"action": "approve", "reason": "合成の審査", "revision": row["revision"]},
+            headers=owner,
+        ).raise_for_status()
+    selected = api.get(first, headers=admin).raise_for_status().json()
+    sibling = api.get(second, headers=admin).raise_for_status().json()
+    credentials = invocation_headers(api, user)
+    endpoints = [f"/api/invoke/{asset['id']}/{env}/finance/items" for _, asset, env in targets]
+
+    def statuses() -> list[int]:
+        return [api.get(path, headers=credentials).status_code for path in endpoints]
+
+    assert statuses() == [200, 200, 200]
+    endpoint = first + "/suspension"
+    assert (
+        api.put(
+            endpoint, params={"suspended": True}, headers=owner, json={"stop_reason": "合成の停止試験"}
+        ).status_code
+        == 403
+    )
+
+    page.set_viewport_size({"width": width, "height": 940})
+    open_portal(api, page, "管理者")
+    page.get_by_label("表示モード", exact=True).select_option(theme)
+    expect(page.locator("html")).to_have_attribute("data-mode", theme)
+    navigate(page, "APIカタログ")
+    page.get_by_role("link", name=title, exact=True).press("Enter")
+    assert urlsplit(page.url).fragment == "/api/" + old["id"]
+    panel = page.get_by_role("group", name="呼び出しの停止・再開")
+    stop = panel.get_by_role("button", name="APIへのアクセスを一時停止", exact=True)
+    writes: list[tuple[str, str, dict | None]] = []
+
+    def record(wire: Request) -> None:
+        path = urlsplit(wire.url).path
+        if path.startswith("/api/") and wire.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            writes.append((wire.method, path, wire.post_data_json if wire.post_data else None))
+
+    page.on("request", record)
+    stop.press("Enter")
+    modal = page.get_by_role("dialog", name="APIへのアクセスを一時停止しますか？")
+    reason = modal.get_by_label("停止理由")
+    expect(reason).to_be_focused()
+    expect(reason).to_have_value("")
+    expect(modal).to_contain_text("対象：" + title)
+    expect(modal).to_contain_text("API仕様の版：1.0.0")
+    expect(modal).not_to_contain_text("2.0.0")
+    expect(modal).to_contain_text("全環境のすべての利用者に影響します。")
+    expect(modal).to_contain_text("通知も送信しません。")
+    if width == 390:
+        assert modal.evaluate("(element) => element.getBoundingClientRect().width < innerWidth")
+    assert not writes
+    capture_scene(request.node, page, 454, 16.5, "admin", modal)
+    capture_image(
+        request.node,
+        f"admin-stop/{width}-{theme}",
+        page,
+        "api-stop-confirmation",
+        "対象の仕様版と全環境への影響、理由と確定・取消を同じ画面で確認",
+    )
+
+    note = "合成データの停止理由"
+    reason.fill(note)
+    reason.press("Escape")
+    expect(modal).to_have_count(0)
+    expect(stop).to_be_focused()
+    stop.press("Enter")
+    expect(reason).to_have_value(note)
+    modal.get_by_role("button", name="キャンセル", exact=True).click()
+    expect(modal).to_have_count(0)
+    assert not writes and statuses() == [200, 200, 200]
+    stop.press("Enter")
+    expect(reason).to_have_value(note)
+    with page.expect_response(
+        lambda response: response.request.method == "PUT" and urlsplit(response.url).path == endpoint
+    ) as saved:
+        modal.get_by_role("button", name="停止する", exact=True).press("Enter")
+    assert saved.value.ok
+    assert parse_qs(urlsplit(saved.value.url).query) == {"suspended": ["true"]}
+    expect(panel.get_by_role("button", name="APIへのアクセスを再開", exact=True)).to_be_visible()
+    assert writes == [("PUT", endpoint, {"stop_reason": note})]
+    assert statuses() == [403, 403, 200]
+    after = api.get(first, headers=admin).raise_for_status().json()
+    untouched = api.get(second, headers=admin).raise_for_status().json()
+    assert (
+        after["published"] and after["suspended"] and after["access_counts"] == selected["access_counts"]
+    )
+    for key in ("id", "revision", "published", "suspended", "access_counts"):
+        assert untouched[key] == sibling[key]

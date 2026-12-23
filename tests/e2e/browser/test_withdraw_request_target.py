@@ -63,6 +63,7 @@ def test_withdraw_confirmation_distinguishes_target(
     route, _ = publish(api, provider, {**FORM, "name": product})
     purpose = {True: "個人で台帳を読む", False: "部門で棚卸しを確認"}
     targets = {}
+    revisions = {}
     for own in purpose:
         reply = (
             api.post(
@@ -80,6 +81,7 @@ def test_withdraw_confirmation_distinguishes_target(
         )
         assert reply["status"] == "pending"
         targets[own] = "/api/requests/" + reply["id"]
+        revisions[own] = reply["revision"]
     assert targets[True] != targets[False]
 
     page.set_viewport_size({"width": width, "height": 844})
@@ -114,34 +116,39 @@ def test_withdraw_confirmation_distinguishes_target(
         "withdraw-target-before",
         "確定前の申請行",
     )
-    page.once("dialog", lambda dialog: dialog.dismiss())
-    with page.expect_event("dialog") as cancelled:
-        action.press("Enter")
-    prompt = cancelled.value
+    action.press("Enter")
+    dialog = page.get_by_role("dialog", name="申請を取り下げますか？")
     label = "個人申請" if personal else "プロジェクト申請"
-    assert f"{product} · finance · 検証 · {label}" in prompt.message, (
+    assert f"{product} · finance · 検証 · {label}" in dialog.inner_text(), (
         "[withdraw-confirm-target] 同じ商品・環境でも確定前に対象を読み分ける"
     )
-    assert "この申請の審査を終了します" in prompt.message and prompt.default_value == draft
+    expect(dialog).to_contain_text("この申請の審査を終了します")
+    expect(dialog.get_by_label("確定時に記録する理由")).to_have_value(draft)
+    dialog.get_by_role("button", name="キャンセル", exact=True).click()
+    expect(dialog).to_have_count(0)
+    expect(action).to_be_focused()
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(form).to_have_value(draft)
     expect(untouched).to_have_value("まだ確定していない別の理由")
     expect(chosen.get_by_text("承認待ち", exact=True)).to_be_visible()
     assert not used
 
-    page.once("dialog", lambda dialog: dialog.accept(confirmed))
+    action.press("Enter")
+    dialog.get_by_label("確定時に記録する理由").fill(confirmed)
+    submit = dialog.get_by_role("button", name="取り下げる", exact=True)
     with page.expect_response(
         lambda response: (
             urlsplit(response.url).path in targets.values() and response.request.method == "POST"
         )
     ) as saved:
-        action.press("Enter")
+        submit.evaluate("(button) => { button.click(); button.click(); }")
     assert saved.value.ok and urlsplit(saved.value.url).path == targets[personal]
-    assert len(used) == 1 and used[0][1]["reason"] == confirmed
     ended = chosen.get_by_text("取下げ済み", exact=True)
     expect(ended).to_be_visible()
     expect(chosen.get_by_text("判断理由　" + confirmed, exact=True)).to_be_visible()
     expect(other.get_by_text("承認待ち", exact=True)).to_be_visible()
+    payload = {"action": "withdraw", "revision": revisions[personal], "reason": confirmed}
+    assert used == [(targets[personal], payload)]
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     ended.scroll_into_view_if_needed()
     capture_image(

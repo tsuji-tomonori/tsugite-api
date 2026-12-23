@@ -152,9 +152,25 @@ def test_audit_export_notice(
     expect(notice(page, "access-log.jsonl", 1)).to_have_count(0)
     capture(page, "audit-execution-download-notice", "実行IDの開始と応答2件を業務監査として保存開始")
 
-    navigate(page, "監査履歴")
-    page.get_by_label("照合するリクエストID").fill(trace)
-    page.get_by_role("button", name="IDで検索", exact=True).click()
+    with page.expect_response(
+        lambda response: (
+            response.ok
+            and response.request.method == "GET"
+            and "/api/access-logs?" in response.url
+            and f"request_id={trace}" in response.url
+            and "scope=audit" in response.url
+        )
+    ):
+        page.get_by_role("button", name="同じIDでアクセスログに戻る", exact=True).press("Enter")
+    expect(search_id).to_have_value(trace)
+    expect(selected).to_have_count(1)
+    expect(selected).to_contain_text("200")
+    expect(table).not_to_contain_text(other)
+    expect(table).not_to_contain_text(approval)
+    download = page.get_by_role("button", name="アクセスログをダウンロードして保存", exact=True)
+    capture_scene(request.node, page, 450, 21.5, "auditor", download)
+    returned = read_download(page, "アクセスログをダウンロードして保存", "access-log.jsonl")
+    assert returned == access
     page.get_by_role("link", name=trace, exact=True).click()
     page.get_by_role("button", name="承認の業務操作履歴を開く", exact=True).click()
     expect(page.get_by_text(f"照合中のリクエストID：{approval}", exact=False)).to_be_visible()

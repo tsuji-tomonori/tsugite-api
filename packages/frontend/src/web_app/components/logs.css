@@ -18,6 +18,25 @@
 .audit-correlation-note { overflow-wrap: anywhere; }
 .log-links { align-items: center; flex-wrap: wrap; gap: 1.25rem; }
 
+/* 一件の詳細と問い合わせのうち、表示中の方を示す。 */
+.personal-log-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8px);
+    border-block-end: 1px solid var(--line);
+    margin-block-end: var(--space-8px);
+}
+.personal-log-tabs > a {
+    color: var(--ink);
+    padding: var(--space-8px);
+    border-block-end: 2px solid transparent;
+    text-decoration: none;
+}
+.personal-log-tabs > a[aria-current="page"] {
+    border-block-end-color: currentColor;
+    font-weight: 600;
+}
+
 /* 本人の問い合わせを、対象の呼び出しと同じ画面で確認する。 */
 .personal-log-inquiry {
     display: grid;

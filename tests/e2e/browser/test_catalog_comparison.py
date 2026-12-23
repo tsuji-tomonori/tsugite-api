@@ -12,7 +12,7 @@ from playwright.sync_api import Locator, Page, expect, sync_playwright
 from tests.e2e.browser.test_portal import demo_url
 from tests.support.catalog import FORM, approved, headers, publish_asset
 from tests.support.catalog_journey import navigate
-from tests.support.screenshots import capture_image
+from tests.support.screenshots import capture_image, capture_scene
 
 __all__ = ["demo_url"]
 
@@ -122,11 +122,17 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                 expect(result.get_by_role("cell").nth(1), "[catalog-row-updated]").to_have_text(updated)
 
         theme = page.get_by_role("combobox", name="表示モード")
-        for width in (320, 390, 1440):
+        for width in (320, 390, 1280, 1440):
             page.set_viewport_size({"width": width, "height": 900})
             for mode, color in (("light", "rgb(255, 255, 255)"), ("dark", "rgb(27, 36, 53)")):
                 theme.select_option(mode)
-                if width < 1440:
+                if width == 390:
+                    region.evaluate("el => el.scrollLeft = 0")
+                    search = page.get_by_label("キーワードで検索")
+                    expect(search).to_be_in_viewport()
+                    expect(rows.first).to_be_in_viewport()
+                    capture_scene(request.node, page, 436, 16.5, "consumer", search)
+                if width <= 390:
                     client, scroll, overflow = region.evaluate(
                         "el => [el.clientWidth, el.scrollWidth, getComputedStyle(el).overflowX]"
                     )
@@ -144,7 +150,7 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                 )
                 hint = table.get_by_role("columnheader", name="API名", exact=True)
                 arrow = hint.evaluate("el => getComputedStyle(el, '::after').content")
-                if width == 1440:
+                if width >= 1280:
                     assert arrow == "none"
                     assert region.evaluate("el => el.scrollWidth === el.clientWidth")
                     expect(row.get_by_role("rowheader")).to_have_css("position", "static")
@@ -162,6 +168,9 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                         region.evaluate("(el, end) => el.scrollLeft = end", end)
                         check_row_values()
                 control = open_environment(row)
+                if width == 390:
+                    assert region.evaluate("el => el.scrollLeft") > 0
+                    capture_scene(request.node, page, 436, 19.5, "consumer", control)
                 capture_image(
                     request.node,
                     "catalog-comparison",

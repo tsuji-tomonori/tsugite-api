@@ -6,15 +6,18 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from actions.workspace import KINDS, kind_label, location, toggle
+from actions.workspace import KINDS, kind_label, location, set_usage_state, toggle
+from content.button_style import button_classes
+from js import document
 from puepy import t
 from routing.portal_navigation import load
 from routing.workspace_path import directory_page
-from runtime.portal_ui import ctx
+from runtime.portal_ui import action, ctx, route, viewer
 
 from components import credential_views
 from components import workspace_views as directory
 from components.controls import btn, field, link
+from components.department_trend import scope_hierarchy, trend_chart
 from components.page_heading import page_heading
 from components.stop_reason import stop_reason_field, stop_reason_reference
 from components.workspace_members import affiliation_editor, members_view
@@ -37,6 +40,47 @@ def page_title() -> str:
     return label + suffix.get(parts[0] if parts else "", "一覧")
 
 
+def project_stop_dialog(unit: dict[str, Any]) -> None:
+    """停止の対象と限定保存する理由を、確定前に同じ画面内で確認する。"""
+    dialog_id = "project-stop-dialog"
+
+    def open_dialog(_event: Any) -> None:
+        if not ctx["busy"]:
+            document.getElementById(dialog_id).showModal()
+            document.getElementById("stop-reason").focus()
+
+    def cancel(event: Any) -> None:
+        if not ctx["busy"]:
+            document.getElementById(dialog_id).close()
+        event.preventDefault()
+
+    def submit(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            action(set_usage_state, unit, True)(event)
+
+    t.button(
+        "利用を停止",
+        type="button",
+        classes=button_classes("danger"),
+        on_click=open_dialog,
+    )
+    with t.dialog(
+        id=dialog_id,
+        classes="managed-grants-dialog",
+        aria_labelledby="project-stop-title",
+        on_cancel=cancel,
+    ):
+        t.h3("プロジェクトの利用を停止", id="project-stop-title")
+        t.p("対象：" + unit["name"])
+        t.p("別の部署・プロジェクトの設定は変更しません。")
+        with t.form(on_submit=submit):
+            stop_reason_field()
+            with t.div(classes="actions"):
+                t.button("キャンセル", type="button", on_click=cancel, classes=button_classes("view"))
+                t.button("停止する", type="submit", classes=button_classes("danger"))
+
+
 def usage_settings(unit: dict[str, Any], state: dict[str, Any]) -> None:
     """利用停止と有効期限の編集操作を表示する。"""
     with t.section(classes="box", aria_label="利用設定"):
@@ -47,16 +91,20 @@ def usage_settings(unit: dict[str, Any], state: dict[str, Any]) -> None:
         else:
             t.p("対象：このプロジェクトのAPI呼び出し")
         t.p("対象内の定期処理にも影響します。別の部署・プロジェクトの設定は変更しません。")
-        if not unit["stopped"]:
+        project_stop = unit["kind"] == "project" and not unit["stopped"]
+        if not unit["stopped"] and not project_stop:
             stop_reason_field()
         stop_reason_reference("unit", unit["id"])
         with t.div(classes="btn-grouping"):
-            btn(
-                "利用を再開" if unit["stopped"] else "利用を停止",
-                toggle,
-                unit,
-                intent="danger" if not unit["stopped"] else "execute",
-            )
+            if project_stop:
+                project_stop_dialog(unit)
+            else:
+                btn(
+                    "利用を再開" if unit["stopped"] else "利用を停止",
+                    toggle,
+                    unit,
+                    intent="danger" if not unit["stopped"] else "execute",
+                )
             credential_views.limit_view(state, field, btn, load, kind="units", identifier=unit["id"])
 
 
@@ -114,6 +162,16 @@ def edit_panel(target: UnitView) -> None:
 def monitor_panel(target: UnitView) -> None:
     """組織を管理できる利用者に集計を表示する。"""
     if len(target.parts) == 2 and target.managed:
+        if route().startswith("departments/monitor/") and not target.data["admin"]:
+            identifier, subject = target.unit["id"], viewer()
+            usage = ctx.get("workspace_usage")
+            rows = usage.get("members") if usage and usage.get("unit_id") == identifier else None
+            members = rows if isinstance(rows, list) else None
+            snapshot = ctx.get("workspace_department_trend")
+            trend = snapshot[3] if snapshot and snapshot[:3] == (route(), subject, identifier) else None
+            with t.div(classes="department-scope-monitor"):
+                scope_hierarchy(target.unit, target.by_id, target.data["leads"], members, subject)
+                trend_chart(trend)
         monitoring_view(target.unit, target.paths)
     else:
         unavailable()

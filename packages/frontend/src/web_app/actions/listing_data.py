@@ -91,6 +91,13 @@ async def load_listing(page: str) -> None:
         )
     if page.startswith("edit/"):
         ctx["publication_policy"] = await products_api.publication_policy()
+    elif (
+        page.startswith("api/")
+        and asset["owner"] in ctx["me"]["owners"]
+        and not asset["published"]
+        and not asset.get("publication_stage")
+    ):
+        asset["draft_publication_policy"] = await products_api.publication_policy()
     ctx["rights"] = await access_api.asset_requests(asset["id"])
     ctx["detail"] = asset
     if page.startswith("api/") and (origin := ctx.get("catalog_detail_origin")):

@@ -9,6 +9,7 @@ from urllib.parse import quote
 from actions.members import change_admin_role, filter_members, member_add, member_page, member_remove
 from content.button_style import button_classes
 from content.input_rules import input_rule
+from js import document
 from puepy import t
 from routing.portal_navigation import go, load
 from runtime.portal_ui import action, ctx
@@ -118,10 +119,75 @@ def member_rows(rows: list[dict[str, Any]], subject: str) -> None:
                     )
 
 
+def member_remove_dialog(row: dict[str, Any]) -> None:
+    """対象と削除の影響をWeb画面で確認する。"""
+    dialog_id = "member-remove-dialog"
+    send = action(member_remove, row)
+
+    def open_dialog(_event: Any) -> None:
+        if not ctx["busy"]:
+            document.getElementById(dialog_id).showModal()
+            document.getElementById("member-remove-cancel").focus()
+
+    def cancel(event: Any) -> None:
+        event.preventDefault()
+        if not ctx["busy"]:
+            document.getElementById(dialog_id).close()
+            document.getElementById("member-remove-open").focus()
+
+    def submit(event: Any) -> None:
+        event.preventDefault()
+        selected = ctx.get("managed_member")
+        dialog = document.getElementById(dialog_id)
+        if not ctx["busy"] and dialog.open and selected and selected["subject"] == row["subject"]:
+            send(event)
+
+    t.button(
+        "削除",
+        id="member-remove-open",
+        type="button",
+        classes=button_classes("danger"),
+        on_click=open_dialog,
+    )
+    with t.dialog(
+        id=dialog_id,
+        classes="managed-grants-dialog",
+        aria_labelledby="member-remove-title",
+        on_cancel=cancel,
+    ):
+        t.h3("利用者の削除を確認", id="member-remove-title")
+        t.p("対象：" + row["username"])
+        if full_name := row.get("full_name"):
+            t.p("氏名：" + full_name)
+        if email := row.get("email"):
+            t.p("連絡先：" + email)
+        t.p("所属プロジェクト：" + (row.get("project") or "未確認"))
+        t.p("削除した利用者はログインできなくなります。")
+        t.p("発行済みの個人トークンも使えなくなります。")
+        t.p("同じメールアドレスを再登録しても既存の利用権は復元されません。")
+        with t.form(id="member-remove-form", on_submit=submit), t.div(classes="actions"):
+            t.button(
+                "キャンセル",
+                id="member-remove-cancel",
+                type="button",
+                classes=button_classes("view"),
+                on_click=cancel,
+            )
+            t.button("削除する", type="submit", classes=button_classes("danger"))
+
+
 def manage_member(row: dict[str, Any], subject: str) -> None:
     """選択した利用者と現在の権限を表示してから管理操作を案内する。"""
     t.h2(row["username"])
-    t.p("管理者権限　" + ("あり" if row.get("admin") else "なし"))
+    with t.section(aria_label="アカウントと現在の権限"):
+        if name := row.get("full_name"):
+            t.p("氏名：" + name)
+        t.p("アカウント：" + row["username"])
+        if (email := row.get("email")) and email != row["username"]:
+            t.p("メールアドレス：" + email)
+        t.p("管理者権限　" + ("あり" if row.get("admin") else "なし"))
+        project = row.get("project")
+        t.p("所属プロジェクト：" + (project or "未記録"))
     with operation_area("管理権限・アカウントの変更"):
         if not row.get("deleted"):
             btn(
@@ -131,7 +197,7 @@ def manage_member(row: dict[str, Any], subject: str) -> None:
                 intent="danger",
             )
         if row["subject"] != subject:
-            btn("削除", member_remove, row, intent="danger")
+            member_remove_dialog(row)
 
 
 def management_view() -> None:

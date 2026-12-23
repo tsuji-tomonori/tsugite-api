@@ -317,3 +317,192 @@ def test_audit_detail_displays_only_recorded_provenance(
     assert "自動承認" in automatic and "承認の業務操作履歴を開く" not in automatic
     missing = render(ROW, audit=True)
     assert missing.count("未記録") == 2 and "承認の業務操作履歴を開く" not in missing
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    (
+        pytest.param("logout", marks=pytest.mark.case_detail("ログアウトした場合は再取得しない。")),
+        pytest.param("role", marks=pytest.mark.case_detail("監査権限が失われた場合は再取得しない。")),
+        pytest.param(
+            "subject", marks=pytest.mark.case_detail("閲覧者が切り替わった場合は再取得しない。")
+        ),
+        pytest.param("unknown", marks=pytest.mark.case_detail("履歴にない実行IDを渡さない。")),
+        pytest.param("mixed", marks=pytest.mark.case_detail("別の実行IDが混ざった応答は拒否する。")),
+        pytest.param(
+            "error", marks=pytest.mark.case_detail("再取得に失敗した場合は古い一覧を表示しない。")
+        ),
+        pytest.param("valid", marks=pytest.mark.case_detail("元の期間と同じ実行IDで再取得する。")),
+    ),
+)
+def test_audit_return_requires_same_reader_and_exact_results(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch, invalid: str
+) -> None:
+    """元の権限と期間の再取得だけを許し、異なる結果や失敗を表示しない。"""
+    logs = portal_module("actions.logs")
+    trace = str(ROW["request_id"])
+    reader = {"subject": "auditor-one", "auditor": True, "projects": ["finance"]}
+    period = {"scope": "audit", "from": "2026-12-18", "to": "2026-12-19", "unit": "finance"}
+    filters = {"unit": "finance"}
+    logs.ctx.update(
+        me=reader,
+        audit_list_viewer="auditor-one",
+        log_period=period,
+        filters=filters,
+        log_rows=[ROW],
+        audit_id=trace,
+        rows=[ROW],
+    )
+    monkeypatch.setattr(logs, "route", lambda: "audit-logs/" + trace)
+    logs.remember_audit_return(trace)
+    monkeypatch.setattr(logs, "route", lambda: "audit")
+    entry = logs.audit_return_selection()
+    assert entry is not None
+    if invalid == "logout":
+        logs.ctx["me"] = None
+    elif invalid == "role":
+        logs.ctx["me"] = {**reader, "auditor": False}
+    elif invalid == "subject":
+        logs.ctx["me"] = {**reader, "subject": "auditor-two"}
+    elif invalid == "unknown":
+        logs.ctx["rows"] = [{"request_id": "different"}]
+        assert logs.audit_return_selection() is None
+        return
+    monkeypatch.setattr(logs, "route", lambda: "audit-logs")
+    api = AsyncMock(return_value=[ROW])
+    if invalid == "mixed":
+        api.return_value = [ROW, {**ROW, "request_id": "different"}]
+    if invalid == "error":
+        api.side_effect = ValueError("unavailable")
+    monkeypatch.setattr(logs.activity_api, "logs", api)
+    if invalid in ("mixed", "error"):
+        with pytest.raises(ValueError, match="照合したID|unavailable"):
+            asyncio.run(logs.fetch_audit_return(entry, "audit-logs"))
+    else:
+        asyncio.run(logs.fetch_audit_return(entry, "audit-logs"))
+    if invalid in ("logout", "role", "subject"):
+        api.assert_not_awaited()
+    if invalid == "valid":
+        api.assert_awaited_once_with(
+            {**period, "request_id": trace, "offset": 0, "limit": 21, "numbered": "true"}
+        )
+        assert logs.ctx["log_rows"] == [ROW]
+    else:
+        assert "log_rows" not in logs.ctx
+
+
+@pytest.mark.parametrize(
+    "change",
+    (
+        pytest.param("id", marks=pytest.mark.case_detail("新しい検索IDの結果を保持する。")),
+        pytest.param("period", marks=pytest.mark.case_detail("新しい期間の結果を保持する。")),
+        pytest.param("filters", marks=pytest.mark.case_detail("新しい絞り込みの結果を保持する。")),
+        pytest.param("back", marks=pytest.mark.case_detail("画面を離れて戻った後の結果を保持する。")),
+        pytest.param(
+            "login", marks=pytest.mark.case_detail("同じ利用者で再ログインした結果を保持する。")
+        ),
+        pytest.param("second", marks=pytest.mark.case_detail("後から開始した照合結果を保持する。")),
+        pytest.param("error", marks=pytest.mark.case_detail("期限切れの通信失敗を新画面に出さない。")),
+        pytest.param("empty", marks=pytest.mark.case_detail("同じIDの再取得が0件なら空の結果を出す。")),
+    ),
+)
+def test_audit_return_ignores_a_superseded_response(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    """古い成功・失敗が、別条件や後発の照合を上書きしない。"""
+    logs = portal_module("actions.logs")
+    trace = str(ROW["request_id"])
+    me = {"subject": "auditor-one", "auditor": True, "projects": ["finance"]}
+    period = {"scope": "audit", "start": "2026-12-18", "end": "2026-12-19", "unit": "finance"}
+    filters = {"unit": "finance", "env": "sandbox"}
+    new_row = {**ROW, "request_id": "new"}
+    logs.ctx.update(
+        me=me, filters=filters.copy(), log_period=period.copy(), navigation_read_generation=object()
+    )
+    monkeypatch.setattr(logs, "route", lambda: "audit-logs")
+    entry = logs.AuditReturn(logs.audit_reader(me), trace, period, filters)
+
+    async def late(_: dict[str, Any]) -> list[dict[str, Any]]:
+        if change == "empty":
+            return []
+        if change == "id":
+            logs.ctx["access_id"] = "new"
+        elif change == "period":
+            logs.ctx["log_period"]["end"] = "2026-12-20"
+        elif change == "filters":
+            logs.ctx["filters"]["env"] = "production"
+        elif change in ("back", "error"):
+            logs.ctx["navigation_read_generation"] = object()
+        elif change == "login":
+            logs.ctx.clear()
+            logs.ctx.update(me=me, access_id=trace, log_offset=0, filters=filters, log_period=period)
+        elif change == "second":
+
+            async def current(_: dict[str, Any]) -> list[dict[str, Any]]:
+                return [new_row]
+
+            monkeypatch.setattr(logs.activity_api, "logs", current)
+            await logs.fetch_audit_return(entry._replace(trace="new"), "audit-logs")
+            return [ROW]
+        logs.ctx["log_rows"] = [new_row]
+        if change == "error":
+            raise ValueError("obsolete network failure")
+        return [ROW]
+
+    monkeypatch.setattr(logs.activity_api, "logs", late)
+    asyncio.run(logs.fetch_audit_return(entry, "audit-logs"))
+    assert logs.ctx["log_rows"] == ([] if change == "empty" else [new_row])
+
+
+@pytest.mark.parametrize(
+    "case",
+    (
+        pytest.param("workspace", marks=pytest.mark.case_detail("旧組織応答から候補を要求しない。")),
+        pytest.param("dimensions", marks=pytest.mark.case_detail("旧候補応答を画面へ渡さない。")),
+        pytest.param("error", marks=pytest.mark.case_detail("旧取得の失敗を新画面へ出さない。")),
+        pytest.param("active-error", marks=pytest.mark.case_detail("現在の取得失敗を隠さない。")),
+        pytest.param("scope", marks=pytest.mark.case_detail("消えた所属の候補を全件で代用しない。")),
+        pytest.param("active", marks=pytest.mark.case_detail("同じ範囲の組織と候補だけを返す。")),
+    ),
+)
+def test_audit_return_reads_dimensions_without_stale_commits(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    """復帰中の中間応答はステージし、古い画面状態を復元しない。"""
+    activity = portal_module("actions.activity")
+    activity.ctx.update(me={"auditor": True}, workspace={"new": True}, dims=[{"new": True}])
+    active = True
+    candidate = {"leads": [], "units": [{"id": "finance", "kind": "project"}]}
+
+    async def workspace() -> dict[str, Any]:
+        nonlocal active
+        if case == "workspace":
+            active = False
+        return {"leads": [], "units": []} if case == "scope" else candidate
+
+    async def dimensions(_path: str, _params: dict[str, Any]) -> list[dict[str, Any]]:
+        nonlocal active
+        if case in {"dimensions", "error"}:
+            active = False
+        if case in {"error", "active-error"}:
+            raise ValueError("network failure")
+        return [{"candidate": True}]
+
+    fetch = AsyncMock(side_effect=dimensions)
+    monkeypatch.setattr(activity.organization_api, "workspace", workspace)
+    monkeypatch.setattr(activity.activity_api, "dimensions", fetch)
+    if case == "active-error":
+        with pytest.raises(ValueError, match="network failure"):
+            asyncio.run(activity.read_audit_dimensions("finance", lambda: active))
+    else:
+        result = asyncio.run(activity.read_audit_dimensions("finance", lambda: active))
+        if case == "dimensions":
+            assert result is None, "[audit-return-stale-dimensions] 古い候補は画面へ渡さない"
+        else:
+            assert result == ((candidate, [{"candidate": True}]) if case == "active" else None)
+    if case in {"workspace", "scope"}:
+        fetch.assert_not_awaited()
+    else:
+        fetch.assert_awaited_once_with("/access-logs/dimensions", {"unit": "finance", "scope": "audit"})
+    assert activity.ctx["workspace"] == {"new": True}
+    assert activity.ctx["dims"] == [{"new": True}]

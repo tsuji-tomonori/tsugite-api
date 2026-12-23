@@ -303,6 +303,28 @@ def test_only_explicit_inquiry_submission_contacts_the_operator(
     assert "リクエストID　req-123\n" + note in submit.await_args.args
     _, received = render(draw_inquiry)
     assert "受付番号 inquiry-example" in visible_text(received)
+    assert "送信済みの問い合わせ" in visible_text(received)
+    sent = next(
+        section
+        for section in received.getElementsByTagName("section")
+        if section.getAttribute("aria-label") == "送信済みの問い合わせ"
+    )
+    assert note in visible_text(sent), "[log-inquiry-confirmed-body]"
+    state["log_chat"]["sent_log_inquiry"] = ("different-receipt", "不一致の本文")
+    _, mismatched = render(draw_inquiry)
+    assert "不一致の本文" not in visible_text(mismatched)
+    state["log_chat"]["sent_log_inquiry"] = ("inquiry-example", note)
+    _, other = render(
+        lambda: chat.home(
+            state,
+            Mock(),
+            log={"request_id": "another-log"},
+            path="logs/another-log?view=inquiry",
+            inquiry_only=True,
+        )
+    )
+    assert "inquiry-example" not in visible_text(other)
+    assert note not in visible_text(other)
 
 
 @pytest.mark.parametrize(

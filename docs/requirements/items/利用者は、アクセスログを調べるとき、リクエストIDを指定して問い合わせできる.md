@@ -14,7 +14,7 @@
 <!-- AC-01 -->
 アクセスログを20件ずつ表で表示する。行を選ぶと、その1件の開始・応答時刻、処理時間、結果、エラーコード、各識別子を確認できる。詳細表の全項目をページ全体のスクリーンショットに収められる。一覧に戻るリンクと、選んだ記録について質問・問い合わせを始めるボタンを表示する。詳細からチャットで記録について質問でき、問い合わせを送信するとリクエストIDを本文に含める。
 
-> 実装検証 test_access_log_detail_and_support test_access_log_detail test_admin_pages_only_personal_logs test_dashboard_follows_selected_failure_to_personal_log — ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。本人ログの問い合わせでは、同じ呼び出しの要約と確定後の受付番号を一緒に確認し、取消は送信せず確定だけを一度送信する。
+> 実装検証 test_access_log_detail_and_support test_access_log_detail test_admin_pages_only_personal_logs test_dashboard_follows_selected_failure_to_personal_log test_chapter08_opens_empty_production_log_inquiry — ページングと、選んだリクエストIDが問い合わせに引き継がれることを画面で確認する。本人ログの問い合わせでは、同じ呼び出しの要約と確定後の受付番号を一緒に確認し、取消は送信せず確定だけを一度送信する。本番設定の合成ログを選ぶ場合に、同じ記録、運営宛、空欄の入力位置と未送信を確認する。
 
 ### 受入テスト
 
@@ -22,12 +22,19 @@
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-detail.png`
 - 受入テスト `packages/frontend/tests/test_required_people_logs.py::test_access_log_detail`
 - 受入テスト `tests/e2e/browser/test_dashboard_logs_demo_scenes.py::test_dashboard_follows_selected_failure_to_personal_log` / `log-inquiry-context.png` / `log-inquiry-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_chapter08_production_inquiry.py::test_chapter08_opens_empty_production_log_inquiry` / `log-inquiry-empty.png` / `log-inquiry-empty-highlight.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 
 ## 却下した方針
 
 利用者が問い合わせのたびにリクエストIDを転記する方式は、取り違えが起きるため採用しない。
 
 ### 変更履歴
+
+- 2026-12-23 AC-01 規則変更なし：本人ログから送信する前の空欄と503再送後に確定した受付番号・本文を同じログで確認する。
+
+- 2026-12-22 AC-01 規則変更なし：本人ログの通常検索で固定したUTC期間を選ぶ。論理本番の合成502と同じID、運営宛、空欄のフォーカス、未送信を第8編17秒の幅と配色の組で照合する。
+
+- 2026-12-22 AC-01 規則変更なし：本人ログのリクエストと問い合わせの現在地を同じIDで表示し、取得済みの商品・所属・環境を運営宛の送信前で確認する。本番設定の合成データで入力欄が空、送信が0件の状態を幅と配色の組で照合する。
 
 - 2026-12-22 AC-01 規則変更なし：既存の本人ログから開く問い合わせで同じ呼び出しの要約・受付を合わせて表示する。同じID、取消時0件、確定時1件を幅と配色の組で照合する。
 

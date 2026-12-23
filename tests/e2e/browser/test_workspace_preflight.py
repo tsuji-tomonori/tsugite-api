@@ -3,7 +3,7 @@
 from urllib.parse import urlsplit
 
 import pytest
-from playwright.sync_api import Dialog, Request, expect
+from playwright.sync_api import Request, expect
 
 from tests.e2e.browser.test_layout import assert_action_spacing
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal
@@ -185,12 +185,11 @@ def test_workspace_lifecycle_previews(
     expect(impacts).to_be_in_viewport()
     capture_scene(request.node, page, 452, 25, "admin", impacts)
 
-    def cancel(dialog: Dialog) -> None:
-        assert "廃止前確認" in dialog.message
-        dialog.dismiss()
-
-    page.once("dialog", cancel)
     page.get_by_role("button", name="プロジェクトを削除", exact=True).click()
+    dialog = page.get_by_role("dialog", name="プロジェクトの廃止を確認", exact=True)
+    expect(dialog.get_by_text("削除対象：廃止前確認（empty-finance）", exact=True)).to_be_visible()
+    dialog.get_by_role("button", name="キャンセル", exact=True).click()
+    expect(dialog).to_be_hidden()
     expect(page.get_by_role("heading", name="廃止前確認", exact=True)).to_be_visible()
     assert writes == [("POST", units + source + "/transfer")]
     capture(page, "workspace-preview-delete-cancelled", "未使用の組織でも確定前に取り消せば変更しない")

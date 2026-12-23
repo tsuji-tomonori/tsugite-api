@@ -225,7 +225,15 @@ def confirm_log_inquiry(
     expect(field("リクエストID")).to_have_text(key)
     expect(field("結果")).to_have_text("サーバーエラー（HTTP 502）")
     expect(field("処理時間")).to_have_text("1280 ms")
-    expect(summary.get_by_role("rowheader")).to_have_text(["リクエストID", "結果", "応答", "処理時間"])
+    expect(summary.get_by_role("rowheader")).to_have_text(
+        ["商品", "リクエストID", "結果", "操作", "所属（利用プロジェクト）", "環境", "応答", "処理時間"]
+    )
+    expect(field("商品")).to_have_text("出荷照会")
+    expect(field("操作")).to_have_text("GET /items")
+    expect(field("所属（利用プロジェクト）")).to_have_text("B 出荷")
+    expect(field("環境")).to_have_text("検証")
+    expect(page.get_by_text("送信先：運営", exact=True)).to_be_visible()
+    expect(page.get_by_text("このリクエストIDを添えて送信します。", exact=True)).to_be_visible()
     expect(summary).not_to_contain_text("dispatch-ok")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     summary_box, form_box = summary.bounding_box(), page.locator("form.chat-inquiry").bounding_box()

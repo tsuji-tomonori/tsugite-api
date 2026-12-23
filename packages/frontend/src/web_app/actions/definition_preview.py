@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from typing import Any
 
 from apis import client, products
+from content.openapi_fields import definition_summary
 from js import document
+
+_SUMMARY_ERRORS = (TypeError, ValueError, AttributeError, KeyError, OverflowError, RecursionError)
 
 
 class DefinitionEditor:
     """編集中の定義と検証結果を同じ入力に対応付ける。"""
 
-    def __init__(self) -> None:
+    def __init__(self, show_summary: Callable[[str], None] | None = None) -> None:
+        self.show_summary = show_summary
         self.revision = 0
         self.checked: str | None = None
         self.spec: dict[str, Any] = {}
@@ -27,6 +32,8 @@ class DefinitionEditor:
         if event.target.id == "spec":
             upload.value = ""
         status.textContent = ""
+        if self.show_summary:
+            self.show_summary("")
         if event.type == "change":
             for control in (field, upload):
                 note = document.getElementById(str(control.id) + "-error")
@@ -64,6 +71,7 @@ class DefinitionEditor:
             if revision != self.revision or not field.isConnected:
                 return
             field.value = source
+            filename = str(upload.files.item(0).name) if upload.files.length else ""
             result = await products.preview_definition(source, json_file)
             if revision != self.revision or not field.isConnected:
                 return
@@ -77,6 +85,14 @@ class DefinitionEditor:
             status.textContent = (
                 "JSONをYAMLに変換しました。" if result["converted"] else ""
             ) + f"OpenAPI {version} の検証に成功しました。"
+            if self.show_summary:
+                try:
+                    summary = definition_summary(self.spec, result["converted"], filename)
+                except _SUMMARY_ERRORS:
+                    summary = (
+                        "操作と入力例の概要を表示できません。検証結果と編集用の定義は上にあります。"
+                    )
+                self.show_summary(summary)
         except (client.InputError, client.ResponseError) as exc:
             if revision == self.revision and field.isConnected:
                 control = upload if upload.files.length else field

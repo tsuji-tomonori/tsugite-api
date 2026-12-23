@@ -26,6 +26,8 @@ from tests.support.screen_baseline import (
     require_registry,
     screen_cases,
 )
+from tests.support.screenshots import capture_image, capture_scene
+from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 WIDTHS = (1440, 390)
 HEIGHT = 900
@@ -585,3 +587,145 @@ def test_login_route_baseline(local_portal, chromium, request: pytest.FixtureReq
             "redaction": "全認証フォームの入力、QR画像、手動登録の内容を撮影時にマスク。",
         },
     )
+
+
+@pytest.mark.parametrize(
+    ("width", "mode"),
+    (
+        pytest.param(
+            390,
+            "light",
+            id="mobile-light",
+            marks=pytest.mark.case_detail("390px・明色のログインと初回設定。"),
+        ),
+        pytest.param(
+            390,
+            "dark",
+            id="mobile-dark",
+            marks=pytest.mark.case_detail("390px・暗色のログインと初回設定。"),
+        ),
+        pytest.param(
+            1280,
+            "light",
+            id="standard-light",
+            marks=pytest.mark.case_detail("1280px・明色のログインと初回設定。"),
+        ),
+        pytest.param(
+            1280,
+            "dark",
+            id="standard-dark",
+            marks=pytest.mark.case_detail("1280px・暗色のログインと初回設定。"),
+        ),
+        pytest.param(
+            1440,
+            "light",
+            id="wide-light",
+            marks=pytest.mark.case_detail("1440px・明色のログインと初回設定。"),
+        ),
+        pytest.param(
+            1440,
+            "dark",
+            id="wide-dark",
+            marks=pytest.mark.case_detail("1440px・暗色のログインと初回設定。"),
+        ),
+    ),
+)
+def test_chapter01_signin_and_initial_password(
+    local_portal, chromium, request: pytest.FixtureRequest, width: int, mode: str
+) -> None:
+    """空欄だけを撮影し、初回変更の送信契約を隔離した架空認証で照合する。"""
+    origin, _ = local_portal
+    assert (request.node.callspec.id, width, mode) in DEFAULT_CAPTURE_CASES
+    operations: list[str] = []
+    correct_replacement: list[bool] = []
+    replacement = "DifferentSynthetic42!"
+
+    def identity(route: Route) -> None:
+        operation = route.request.headers["x-amz-target"].split(".")[-1]
+        operations.append(operation)
+        if operation == "InitiateAuth":
+            route.fulfill(json={"ChallengeName": "NEW_PASSWORD_REQUIRED", "Session": "synthetic-state"})
+        elif operation == "RespondToAuthChallenge":
+            payload = route.request.post_data_json
+            correct_replacement.append(
+                payload.get("ChallengeName") == "NEW_PASSWORD_REQUIRED"
+                and payload.get("Session") == "synthetic-state"
+                and payload.get("ChallengeResponses", {}).get("NEW_PASSWORD") == replacement
+            )
+            # ここで外部境界を止める。MFA登録情報や利用可能なセッションを作らない。
+            route.fulfill(status=400, json={"__type": "InvalidSessionException"})
+        else:
+            route.abort()
+
+    with chromium.new_context(viewport={"width": width, "height": HEIGHT}, color_scheme=mode) as context:
+
+        def only_local(route: Route) -> None:
+            if route.request.url.startswith(origin + "/"):
+                route.continue_()
+            else:
+                route.abort()
+
+        context.route("**/*", only_local)
+        context.route(
+            "**/api/config",
+            lambda route: route.fulfill(
+                json={
+                    "demo": False,
+                    "client_id": "synthetic-portal",
+                    "identity_endpoint": origin + "/identity",
+                }
+            ),
+        )
+        context.route(origin + "/identity", identity)
+        page = context.new_page()
+        page.add_init_script(f"localStorage.setItem('visual-mode', '{mode}');")
+        page.goto(origin + "/#/home")
+        ready(page, PHASES["signin"])
+        expect(page.locator("html")).to_have_attribute("data-mode", mode)
+        initial = page.get_by_role("button", name="ログイン", exact=True)
+        user = page.get_by_label("ユーザー名", exact=True)
+        password = page.get_by_label("パスワード", exact=True)
+        blank_signin = not (user.input_value() or password.input_value())
+        assert blank_signin, "ログイン欄の初期値を撮影できません"
+        assert not operations
+        capture_scene(request.node, page, 435, 0, "preauth", initial)
+        capture_image(
+            request.node, f"preauth-{width}-{mode}", page, "signin-empty", "空欄の認証前ログイン"
+        )
+
+        # 入力値は画面撮影前に DOM から消え、テストは値をログに書き出さない。
+        user.fill(EMAIL)
+        password.fill(PASSWORD)
+        initial.press("Enter")
+        ready(page, PHASES["new_password"])
+        check_auth_progress(page, "new_password", width)
+        new = page.get_by_label("新しいパスワード", exact=True)
+        confirm = page.get_by_label("新しいパスワード（確認）", exact=True)
+        blank_replacement = not (new.input_value() or confirm.input_value())
+        assert blank_replacement, "初回設定欄の初期値を撮影できません"
+        expect(page.locator(".auth-qr, .auth-manual, .auth-key, #login-code")).to_have_count(0)
+        assert operations == ["InitiateAuth"]
+        submit = page.get_by_role("button", name="パスワードを設定", exact=True)
+        capture_scene(request.node, page, 435, 3, "preauth", submit)
+        capture_image(
+            request.node,
+            f"preauth-{width}-{mode}",
+            page,
+            "initial-password-empty",
+            "初回パスワード設定の空欄",
+        )
+
+        new.fill(replacement)
+        confirm.fill(replacement)
+        submit.press("Enter")
+        expect(page.get_by_role("alert")).to_be_visible()
+        assert operations == ["InitiateAuth", "RespondToAuthChallenge"]
+        assert correct_replacement == [True]
+        assert page.evaluate("window.portalSession.getItem('access') === null")
+        request.node.user_properties.append(
+            (
+                "finding",
+                "継手APIの認証前フォームだけを空欄で撮影。外部認証はループバックで合成し、"
+                "招待メール、実Cognitoの成功やパスワード保存、認証アプリの登録は未検証。",
+            )
+        )

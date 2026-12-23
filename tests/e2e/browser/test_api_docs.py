@@ -36,6 +36,15 @@ def delivery_service(
             self.send_response(200)
             self.end_headers()
 
+        def do_GET(self) -> None:
+            path = urlsplit(self.path)
+            sku = path.path.removeprefix("/items/")
+            calls.append((path.path, parse_qs(path.query), None, self.headers.get("x-request-id")))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"sku": sku, "stock": 12}).encode())
+
         def do_POST(self) -> None:
             path = urlsplit(self.path)
             body = json.loads(self.rfile.read(int(self.headers["content-length"])))
@@ -340,6 +349,9 @@ def test_openapi_key_console(
                     navigate(page, "APIカタログ")
                     page.get_by_role("link", name="配送見積API").click()
                     docs = page.get_by_role("heading", name="API仕様", exact=True).locator("..")
+                    operation = docs.locator("details.doc-operation").first
+                    expect(operation).not_to_have_attribute("open", "")
+                    operation.locator(":scope > summary").press("Enter")
                     preview = docs.get_by_text("模擬実行（送信しない）", exact=True)
                     preview.click()
                     for status, expected in (
@@ -552,6 +564,7 @@ def test_openapi_key_console(
                     )
                     navigate(page, "APIカタログ")
                     page.get_by_role("link", name="配送見積API").click()
+                    page.locator("details.doc-operation > summary").first.press("Enter")
                     page.get_by_role("button", name="この操作をAPIクライアントで試す").first.click()
                     expect(page.get_by_label("API商品", exact=True)).to_have_value(asset)
                     expect(page.get_by_label("OpenAPIの操作")).to_have_value(
@@ -844,3 +857,151 @@ def test_schema_colors_and_native_copy(tmp_path: Path, request: pytest.FixtureRe
                         request.node, "schema-copy", page, f"schema-{mode}", f"{mode}のスキーマ表示"
                     )
         browser.close()
+
+
+@pytest.mark.parametrize(("width", "theme"), CAPTURE_VIEWS)
+def test_chapter07_manual_production_stock_result(
+    tmp_path: Path, request: pytest.FixtureRequest, width: int, theme: str
+) -> None:
+    """隔離した本番設定へ直接GETし、表示の結果を実応答と一度の転送で照合する。"""
+    with delivery_service(tmp_path) as (target, cert, calls):
+        config = tmp_path / "settings.json"
+        config.write_text(
+            json.dumps(
+                {"targets": {"stock-local": {**target, "owner": "supply", "environment": "production"}}}
+            )
+        )
+        env = {
+            **os.environ,
+            "TSUGITE_DEMO": "1",
+            "HUB_SETTINGS_FILE": str(config),
+            "SSL_CERT_FILE": str(cert),
+            "DATABASE_URL": "sqlite:///" + str(tmp_path / "app.db"),
+        }
+        spec = {
+            "openapi": "3.0.3",
+            "info": {"title": "合成倉庫在庫", "version": "1"},
+            "paths": {
+                "/items/{sku}": {
+                    "get": {
+                        "parameters": [
+                            {
+                                "name": "sku",
+                                "in": "path",
+                                "required": True,
+                                "schema": {"type": "string"},
+                                "example": "ST-01",
+                            }
+                        ],
+                        "responses": {"200": {"description": "在庫"}},
+                    }
+                },
+            },
+        }
+        with serve_portal(env) as portal, httpx.Client(base_url=portal, trust_env=False) as api:
+            owner, consumer = (headers(api, role) for role in ("provider", "consumer"))
+            asset = (
+                api.post(
+                    "/api/apis",
+                    headers=owner,
+                    json={
+                        "name": "合成倉庫在庫",
+                        "slug": "manual-stock",
+                        "summary": "合成在庫照会",
+                        "owner": "supply",
+                        "targets": {"production": "stock-local"},
+                        "spec": spec,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            detail = "/api/apis/" + asset["id"]
+            publish_asset(api, detail, owner).raise_for_status()
+            grant = (
+                api.post(
+                    detail + "/requests",
+                    headers=consumer,
+                    json={
+                        "project": "finance",
+                        "environment": "production",
+                        "reason": "在庫数の照会",
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            api.post(
+                "/api/requests/" + grant["id"],
+                headers=owner,
+                json={
+                    "action": "approve",
+                    "revision": grant["revision"],
+                    "reason": "照会を承認",
+                },
+            ).raise_for_status()
+            key_id = (
+                api.post(
+                    "/api/keys",
+                    headers=consumer,
+                    json={
+                        "name": "合成照会キー",
+                        "kind": "personal",
+                        "project": "finance",
+                        "api_ids": [asset["id"]],
+                    },
+                )
+                .raise_for_status()
+                .json()["id"]
+            )
+            with sync_playwright() as playwright:
+                with playwright.chromium.launch(
+                    executable_path=os.getenv("CHROMIUM_PATH") or None
+                ) as browser:
+                    page = browser.new_page(viewport={"width": width, "height": 900})
+                    page.goto(portal)
+                    page.get_by_role("button", name="利用チーム", exact=True).click()
+                    page.get_by_label("表示モード", exact=True).select_option(theme)
+                    navigate(page, "APIクライアント")
+                    page.get_by_role("button", name="URL直接入力", exact=True).press("Enter")
+                    url = portal + "/api/invoke/manual-stock/production/finance/items/ST-01"
+                    page.get_by_label("リクエストURL", exact=True).fill(url)
+                    page.get_by_label("HTTPメソッド", exact=True).select_option("GET")
+                    page.get_by_label("APIキー（任意）", exact=True).select_option(
+                        label="合成照会キー（個人） · finance · APIキー"
+                    )
+                    expect(page.locator("#manual-headers")).to_have_value("")
+                    expect(page.locator("#manual-body")).to_have_value("")
+                    expect(page.locator("#manual-save-inputs")).not_to_be_checked()
+                    assert not calls
+                    output = page.locator("#manual-response")
+                    run = page.get_by_role("button", name="指定したURLに送信", exact=True)
+                    with page.expect_response(url) as result:
+                        run.press("Enter")
+                    assert result.value.status == 200
+                    assert result.value.json() == {"sku": "ST-01", "stock": 12}
+                    trace = result.value.headers["x-request-id"]
+                    assert trace and calls == [("/items/ST-01", {}, None, trace)]
+                    expect(output).to_contain_text("リクエストID　" + trace)
+                    rendered = output.inner_text()
+                    headline, elapsed, stamp, body = rendered.split("\n", 3)
+                    assert headline == "HTTP 200" and stamp == "リクエストID　" + trace
+                    label, _, measured = elapsed.partition("　")
+                    assert label == "所要時間（ブラウザー計測）" and measured.endswith(" ms")
+                    assert float(measured.removesuffix(" ms")) > 0
+                    assert json.loads(body) == {"sku": "ST-01", "stock": 12}
+                    capture_image(
+                        request.node,
+                        request.node.name,
+                        page,
+                        "manual-stock-result",
+                        "本番設定の合成GETのステータス・応答・計測時間・リクエストID",
+                    )
+                    capture_api_scene(request, page, width, theme, 23, output)
+
+                    api.delete("/api/keys/" + key_id, headers=consumer).raise_for_status()
+                    run.press("Enter")
+                    expect(output).to_contain_text("HTTP 401")
+                    expect(output).not_to_contain_text(trace)
+                    expect(output).not_to_contain_text('"stock"')
+                    assert calls == [("/items/ST-01", {}, None, trace)]

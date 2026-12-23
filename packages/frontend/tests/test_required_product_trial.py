@@ -256,3 +256,61 @@ def test_busy_execute_button_prevents_duplicate_request(
     browser.element("submit").disabled = True
     asyncio.run(browser.click("認証して実行"))
     send.assert_not_awaited()
+
+
+def test_api_docs_transfers_only_path_values_to_current_approved_context(
+    trial: tuple[Any, TrialBrowser], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """選択した操作のパスだけを引き継ぎ、クエリ・本文・未選択では送信しない。"""
+    docs, browser = trial
+    docs.ctx["me"] = {"subject": "reader"}
+    go = AsyncMock()
+    monkeypatch.setattr(docs, "go", go)
+    monkeypatch.setattr(docs, "viewer", lambda: "reader")
+    monkeypatch.setattr(docs, "action", lambda fn, *_: lambda _event: asyncio.create_task(fn()))
+    asset = {"id": "stock-id", "revision": 7, "slug": "stock", "name": "倉庫在庫"}
+    params = [
+        {"name": "sku", "in": "path", "required": True, "schema": {"type": "string"}},
+        {"name": "limit", "in": "query", "required": False, "schema": {"type": "string"}},
+    ]
+    browser.element("docs-0-key").value = "0"
+    browser.element("docs-0-param-0").value = "TS-01"
+    browser.element("docs-0-param-1").value = "99"
+
+    def view() -> None:
+        docs.try_operation(
+            {},
+            asset,
+            [({"id": "key"}, "production", "finance", "本番")],
+            "GET",
+            "/items/{sku}",
+            params,
+            {},
+            "docs-0",
+        )
+
+    render(view)
+    asyncio.run(browser.click("この操作をAPIクライアントで試す"))
+    go.assert_awaited_once()
+    args = go.await_args
+    assert args is not None
+    (route,) = args.args
+    assert "TS-01" not in route and "99" not in route and route.startswith("console/stock-id")
+    transfer = args.kwargs["console_path"]
+    assert (
+        transfer.subject,
+        transfer.revision,
+        transfer.operation,
+        transfer.environment,
+        transfer.project,
+    ) == ("reader", 7, "GET /items/{sku}", "production", "finance")
+    assert transfer.params == {"path:sku": "TS-01"}
+    go.reset_mock()
+    browser.element("docs-0-param-0").value = ""
+    asyncio.run(browser.click("この操作をAPIクライアントで試す"))
+    go.assert_awaited_once_with(route)
+    go.reset_mock()
+    browser.element("docs-0-key").value = ""
+    with pytest.raises(docs.client.InputError, match="利用するプロジェクトと環境"):
+        asyncio.run(browser.click("この操作をAPIクライアントで試す"))
+    go.assert_not_awaited()

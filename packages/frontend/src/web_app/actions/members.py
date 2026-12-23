@@ -8,7 +8,7 @@ from apis import client
 from apis import organization as organization_api
 from js import window
 from routing.portal_navigation import go, load
-from runtime.portal_ui import ctx, route, value
+from runtime.portal_ui import ctx, route, value, viewer
 
 
 async def member_add() -> None:
@@ -33,16 +33,15 @@ async def member_add() -> None:
 
 async def member_remove(row: dict[str, Any]) -> None:
     """確認済みの利用者を削除する。"""
-    if not window.confirm(
-        row["username"]
-        + " を削除してログインを停止しますか？\n"
-        + "発行済みの個人トークンも使えなくなります。\n"
-        + "同じメールアドレスを再登録しても既存の利用権は復元されません。"
-    ):
-        return
+    origin, actor = route(), viewer()
     await organization_api.remove_member(row["subject"])
+    if route() != origin or viewer() != actor:
+        return
     ctx.update(member_cursor="", member_cursors=[""])
     await go("members")
+    if route() == "members" and (me := ctx.get("me")) and me["admin"] and me["subject"] == actor:
+        identity = f"{name}（{row['username']}）" if (name := row.get("full_name")) else row["username"]
+        ctx["message"] = f"{identity} を削除しました。発行済みの個人トークンも利用できません。"
 
 
 async def filter_members() -> None:

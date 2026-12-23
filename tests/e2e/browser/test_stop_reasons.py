@@ -6,12 +6,31 @@ import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
-from tests.support.catalog import approved, headers
+from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
 from tests.support.catalog_journey import navigate
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
 __all__ = ["portal_session"]
+
+
+def submit_project_stop(page: Page, panel: Locator, reason: str, target: str) -> str:
+    """画面内の確認で理由を保存し、既存の限定読取と照合する。"""
+    dialog = page.get_by_role("dialog", name="プロジェクトの利用を停止")
+    dialog.get_by_label("停止理由").fill(reason)
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "PUT" and urlsplit(response.url).path == "/api" + target
+        )
+    ) as sent:
+        dialog.get_by_role("button", name="停止する", exact=True).press("Enter")
+    assert sent.value.ok
+    assert sent.value.request.post_data_json == {"stopped": True, "stop_reason": reason}
+    expect(dialog).to_have_count(0)
+    expect(panel.get_by_label("停止理由")).to_have_count(0)
+    panel.get_by_role("button", name="記録した停止理由を確認", exact=True).click()
+    expect(panel.get_by_text("直近の停止理由：" + reason, exact=True)).to_be_visible()
+    return sent.value.headers["x-request-id"]
 
 
 def confirm_stop(page: Page, panel: Locator, label: str, reason: str, target: str) -> str:
@@ -78,7 +97,23 @@ def test_limited_stop_reason(portal_session: PortalSession, width: int, theme: s
     page.get_by_role("link", name="在庫", exact=True).click()
     panel = page.get_by_role("group", name="呼び出しの停止・再開")
     marker = "合成の商品版を定期保守する"
-    request = confirm_stop(page, panel, "APIへのアクセスを一時停止", marker, asset + "/suspension")
+    panel.get_by_role("button", name="APIへのアクセスを一時停止", exact=True).click()
+    confirmation = page.get_by_role("dialog", name="APIへのアクセスを一時停止しますか？")
+    reason = confirmation.get_by_label("停止理由")
+    reason.fill(marker)
+    confirmation.get_by_role("button", name="キャンセル", exact=True).click()
+    expect(confirmation).to_have_count(0)
+    panel.get_by_role("button", name="APIへのアクセスを一時停止", exact=True).click()
+    expect(reason).to_have_value(marker)
+    with page.expect_response(
+        lambda response: response.request.method == "PUT" and asset + "/suspension" in response.url
+    ) as stopped:
+        confirmation.get_by_role("button", name="停止する", exact=True).click()
+    assert stopped.value.ok and stopped.value.request.post_data_json["stop_reason"] == marker
+    request = stopped.value.headers["x-request-id"]
+    expect(confirmation).to_have_count(0)
+    panel.get_by_role("button", name="記録した停止理由を確認", exact=True).click()
+    expect(panel.get_by_text("直近の停止理由：" + marker, exact=True)).to_be_visible()
     capture(page, "api-stop-reason", "管理者が対象の商品版の確定した停止理由を確認")
     page.once("dialog", lambda dialog: dialog.accept())
     with page.expect_response(
@@ -99,7 +134,18 @@ def test_limited_stop_reason(portal_session: PortalSession, width: int, theme: s
             navigate(leader, label)
             leader.get_by_role("link", name=name, exact=True).click()
             settings = leader.get_by_role("region", name="利用設定", exact=True)
-            confirm_stop(leader, settings, "利用を停止", reason, f"/workspace/units/{key}/state")
+            target = f"/workspace/units/{key}/state"
+            if label == "プロジェクト":
+                settings.get_by_role("button", name="利用を停止", exact=True).click()
+                dialog = leader.get_by_role("dialog", name="プロジェクトの利用を停止")
+                dialog.get_by_label("停止理由").fill(reason)
+                dialog.get_by_role("button", name="キャンセル", exact=True).click()
+                expect(dialog).to_have_count(0)
+                settings.get_by_role("button", name="利用を停止", exact=True).click()
+                expect(dialog.get_by_label("停止理由")).to_have_value(reason)
+                submit_project_stop(leader, settings, reason, target)
+            else:
+                confirm_stop(leader, settings, "利用を停止", reason, target)
             capture(leader, tag, "担当する対象の停止理由を本人が確認")
         enter(auditor, "監査担当")
         navigate(auditor, "業務操作履歴")
@@ -185,6 +231,31 @@ def test_leader_stops_and_resumes_selected_project(
     actor = api.get("/api/me", headers=leader).raise_for_status().json()
     assert not actor["admin"] and actor["leads"] == ["scene-logistics"]
 
+    provider = headers(api, "provider")
+    slug = "scene-project-maintenance"
+    asset = (
+        api.post("/api/apis", headers=provider, json={**FORM, "slug": slug}).raise_for_status().json()
+    )
+    path = f"/api/apis/{asset['id']}"
+    publish_asset(api, path, provider, admin).raise_for_status()
+    grant = (
+        api.post(
+            path + "/requests",
+            headers=leader,
+            json={"project": "scene-logistics", "environment": "sandbox", "reason": "合成の保守検証"},
+        )
+        .raise_for_status()
+        .json()
+    )
+    api.post(
+        "/api/requests/" + grant["id"],
+        headers=provider,
+        json={"action": "approve", "revision": grant["revision"], "reason": "対象を確認"},
+    ).raise_for_status()
+    call = invocation_headers(api, leader, "scene-logistics")
+    invoke = f"/api/invoke/{slug}/sandbox/scene-logistics/items"
+    assert api.get(invoke, headers=call).status_code == 200
+
     def statuses() -> dict[str, bool]:
         units = api.get("/api/workspace", headers=admin).raise_for_status().json()["units"]
         return {
@@ -220,7 +291,50 @@ def test_leader_stops_and_resumes_selected_project(
 
     target = "/workspace/units/scene-logistics/state"
     reason = "合成の定期保守"
-    confirm_stop(page, settings, "利用を停止", reason, target)
+    writes = []
+    page.on(
+        "request",
+        lambda wire: (
+            writes.append(wire)
+            if wire.method in {"PUT", "POST", "PATCH", "DELETE"}
+            and urlsplit(wire.url).path.startswith("/api/")
+            else None
+        ),
+    )
+    stop.press("Enter")
+    dialog = page.get_by_role("dialog", name="プロジェクトの利用を停止")
+    expect(dialog).to_contain_text("対象：合成物流改善")
+    expect(dialog).to_contain_text("別の部署・プロジェクトの設定は変更しません。")
+    field = dialog.get_by_label("停止理由")
+    expect(field).to_be_focused()
+    dialog.get_by_role("button", name="停止する", exact=True).press("Enter")
+    expect(dialog).to_be_visible()
+    assert not writes
+    field.fill(reason)
+    field.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(stop).to_be_focused()
+    stop.press("Enter")
+    expect(dialog.get_by_label("停止理由"), "[project-stop-cancel-keeps-reason]").to_have_value(reason)
+    dialog.get_by_role("button", name="キャンセル", exact=True).click()
+    expect(dialog).to_have_count(0)
+    expect(stop).to_be_focused()
+    assert not writes and statuses() == {"scene-logistics": False, "scene-neighbor": False}
+    stop.press("Enter")
+    expect(dialog.get_by_label("停止理由")).to_have_value(reason)
+    if width == 390:
+        assert dialog.evaluate("(element) => element.getBoundingClientRect().width < innerWidth")
+    capture_scene(request.node, page, 449, 28.5, "leader", dialog)
+    capture_image(
+        request.node,
+        f"project-maintenance/{width}-{theme}",
+        page,
+        "project-stop-confirmation",
+        "対象名と停止理由を画面内で確認する",
+    )
+    submit_project_stop(page, settings, reason, target)
+    assert [(wire.method, urlsplit(wire.url).path) for wire in writes] == [("PUT", "/api" + target)]
+    assert api.get(invoke, headers=call).status_code == 403
     expect(page.get_by_text("利用停止中", exact=True)).to_be_visible()
     assert statuses() == {"scene-logistics": True, "scene-neighbor": False}
     resume = settings.get_by_role("button", name="利用を再開", exact=True)
@@ -249,6 +363,7 @@ def test_leader_stops_and_resumes_selected_project(
     expect(page.get_by_text("利用可能", exact=True)).to_be_visible()
     expect(stop).to_be_enabled()
     assert statuses() == {"scene-logistics": False, "scene-neighbor": False}
+    assert api.get(invoke, headers=call).status_code == 200
     capture_scene(request.node, page, 449, 35.5, "leader", message)
     capture_image(
         request.node,

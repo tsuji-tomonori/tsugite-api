@@ -93,6 +93,11 @@ def test_parallel_groups_cover_each_selected_case_once():
             "[mutation-groups-cover-all-cases]"
         )
         assert groups == mutation_test.parallel_groups(set(reversed(sorted(layers))))
+        if "manual-e2e" in layers:
+            manual_parts = [part for group in groups for part in group if part.startswith("manual-e2e~")]
+            assert len(manual_parts) >= 5, "[mutation-manual-e2e-split]"
+            maximum = (sum(case.layer == "manual-e2e" for case in cases) + 4) // 5
+            assert all(len(mutation_test.work_cases(part)) <= maximum for part in manual_parts)
         if layers == {"manual-e2e"}:
             assert len(groups) > 1
             assert all(part.startswith("manual-e2e~") for group in groups for part in group)
@@ -213,3 +218,32 @@ def test_changed_catalog_layers_combines_files(tmp_path, monkeypatch):
     assert mutation_test.changed_catalog_layers("base", names) is None
     del previous["a.py"]
     assert mutation_test.changed_catalog_layers("base", names) is None
+
+
+def test_parallel_groups_separates_slow_browser_work(monkeypatch):
+    """同じ1件でも長い実画面試験を先に配置し、未知の試験にも正の重みを付ける。"""
+    from collections import Counter
+
+    browser = "tests/e2e/browser/"
+    long_tests = {
+        "long-restoration": browser
+        + "test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory",
+        "long-catalog": browser + "test_portal.py::test_catalog_interest_screen",
+    }
+    tests = {f"future-{i}": browser + "test_future.py::test_case" for i in range(8)} | long_tests
+    cases = tuple(
+        mutation_test.Mutation(layer, layer, "view.py", "True", "False", test)
+        for layer, test in tests.items()
+    )
+    monkeypatch.setattr(mutation_test, "MUTATIONS", cases)
+    groups = mutation_test.parallel_groups(set(tests))
+    assert len(groups) == 8
+    assert Counter(part for group in groups for part in group) == Counter(tests.keys())
+    assert all([layer] in groups for layer in long_tests), "[mutation-measured-work-balance]"
+
+    ordinary = mutation_test.Mutation("future", "単体例", "logic.py", "True", "False", "test_unit.py")
+    unknown_browser = cases[0]
+    assert 0 < mutation_test.estimated_work_seconds([ordinary])
+    assert mutation_test.estimated_work_seconds([ordinary]) < mutation_test.estimated_work_seconds(
+        [unknown_browser]
+    )

@@ -142,6 +142,7 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                 docs = user.get_by_role("heading", name="API仕様", exact=True).locator("..")
                 expect(docs.locator("summary").filter(has_text="GET " + path)).to_have_count(0)
                 expect(docs.locator("summary").filter(has_text="DELETE " + path)).to_have_count(0)
+                docs.locator("summary").filter(has_text="POST " + path).press("Enter")
                 docs.get_by_label("parcel（path）").fill("JP17")
                 docs.get_by_label("送信するリクエスト本文").fill('{"packages":4}')
                 guide_page(docs.get_by_role("button", name="認証して実行"), "invoke-4")

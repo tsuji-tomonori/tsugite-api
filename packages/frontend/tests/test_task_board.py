@@ -339,6 +339,130 @@ def test_task_detail_history(
     asyncio.run(traverse())
 
 
+@pytest.mark.parametrize(
+    ("subject", "target", "loaded", "history_state", "recovered", "expired", "expected"),
+    [
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            True,
+            False,
+            True,
+            id="same-return",
+            marks=pytest.mark.case_detail("同じ利用者が元の一覧へ戻る場合だけ通知を保持する。"),
+        ),
+        pytest.param(
+            "other",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            True,
+            False,
+            False,
+            id="other-subject",
+            marks=pytest.mark.case_detail("閲覧者が変わった場合に通知を破棄する。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks?scope=actionable",
+            "#/tasks/key",
+            None,
+            True,
+            False,
+            False,
+            id="different-list",
+            marks=pytest.mark.case_detail("異なる絞り込みへ移動した場合に通知を破棄する。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/other",
+            None,
+            True,
+            False,
+            False,
+            id="different-detail",
+            marks=pytest.mark.case_detail("異なる詳細から戻った場合に通知を破棄する。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            "other",
+            True,
+            False,
+            False,
+            id="different-state",
+            marks=pytest.mark.case_detail("選択中の別タスクの履歴には通知を出さない。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            False,
+            False,
+            False,
+            id="ordinary-notice",
+            marks=pytest.mark.case_detail("更新競合以外の通知を引き継がない。"),
+        ),
+        pytest.param(
+            "leader",
+            "#/tasks",
+            "#/tasks/key",
+            None,
+            True,
+            True,
+            False,
+            id="same-subject-after-expiration",
+            marks=pytest.mark.case_detail("失効後に同じ利用者で入り直しても、前の通知を表示しない。"),
+        ),
+    ],
+)
+def test_role_change_discards_board_but_keeps_same_return_conflict_notice(
+    portal_module: Callable[[str], ModuleType],
+    monkeypatch: pytest.MonkeyPatch,
+    subject: str,
+    target: str,
+    loaded: str,
+    history_state: str | None,
+    recovered: bool,
+    expired: bool,
+    expected: bool,
+) -> None:
+    """役割の変わった古い一覧を捨て、本人の同じ復帰だけに再取得通知を一度引き継ぐ。"""
+    actions = portal_module("actions.task_board")
+    message = "承認できません　最新のタスクを表示しました。"
+    actions.ctx.update(me={"subject": subject, "leads": []}, loaded_hash=loaded, message="", error=False)
+    actions.ctx["board"] = {
+        "anchor": ("key", 20, 100),
+        "share_path": "#/tasks/key",
+        "list_hash": "#/tasks",
+        "confirmed_viewer": {"subject": "leader", "leads": ["review"]},
+        "selected": ("prior detail", ()),
+        "grants": ["prior row"],
+        "return_notice": (message, True),
+        "recovered_conflict": recovered,
+    }
+    window = Mock()
+    window.location.hash = target
+    window.history.state = history_state
+    monkeypatch.setattr(actions, "window", window)
+    if expired:
+        portal_module("runtime.portal_ui").expire_session(None)
+        assert actions.ctx["me"] is None
+        actions.ctx["me"] = {"subject": subject, "leads": []}
+    assert not actions.restore_board_history()
+    assert "board" not in actions.ctx
+    assert actions.ctx["message"] == (message if expected else ""), "[review-role-return-notice]"
+    assert actions.ctx["error"] is expected
+    actions.ctx.update(message="", error=False)
+    assert not actions.restore_board_history()
+    assert not actions.ctx["message"]
+
+
 def test_conflict_notice_on_return(
     portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -367,7 +491,7 @@ def test_conflict_notice_on_return(
             actions.ctx.update(message="", error=False)
             assert actions.restore_board_history()
             await asyncio.sleep(0)
-            assert actions.ctx["message"] == expected
+            assert actions.ctx["message"] == expected, "[review-same-role-return-notice]"
             assert actions.ctx["error"] == bool(expected)
         assert actions.ctx["board"]["scope"] == "mine"
         assert actions.ctx["board"]["offsets"] == {"completed": 20}
@@ -664,3 +788,129 @@ def test_inbox_review_controls_match_current_assignee(
     assert selected == [[], []]
     active = draw({**legacy, "status": "approved", "tasks": []}).toxml()
     assert "権限を取り消す" in active and "reason-review-1" in active
+
+
+def test_keep_only_confirmed_own_access_review(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """確定した同じIDの最終承認だけを、現在の一覧条件と履歴へ引き継ぐ。"""
+    actions = portal_module("actions.task_board")
+    window = Mock()
+    path = "#/tasks/REV-exact/access/asset/finance/production"
+    window.location.hash = path
+    window.matchMedia.return_value.matches = True
+    monkeypatch.setattr(actions, "window", window)
+    detail = Mock()
+    row = {"id": "exact", "name": "同名の商品", "action": "approve", "final": True}
+
+    async def exercise() -> None:
+        for reply, paired in ((False, True), (True, False), (True, True)):
+            window.history.reset_mock()
+            window.matchMedia.return_value.matches = paired
+            original = {
+                "offsets": {"review": 20},
+                "selected": (Mock(), ()),
+                "anchor": ("access-asset-0", 25, 120),
+                "list_hash": "#/tasks?scope=actionable",
+                "share_path": path,
+                "lane": "要対応",
+                "scope": "actionable",
+            }
+            updated = {
+                "offsets": original["offsets"],
+                "reviews": [{**row, "id": "other-receipt"}, row],
+            }
+            actions.ctx.update(
+                board=original, me={"subject": "owner", "leads": ["chapter09"]}, message="", error=False
+            )
+
+            async def operate() -> bool:
+                assert actions.ctx["active_board_view"] == (path, "owner", "要対応", "actionable")
+                actions.ctx["board"] = updated
+                return reply
+
+            await actions.process_card(original, operate, approved_detail=detail)
+            assert "active_board_view" not in actions.ctx
+            assert updated["scope"] == "actionable" and updated["lane"] == "要対応"
+            if not (reply and paired):
+                window.history.back.assert_called_once_with()
+                assert "selected" not in updated
+                continue
+            window.history.back.assert_not_called()
+            window.history.replaceState.assert_called_once_with("ticket-review-exact", "", path)
+            assert updated["selected"] == (detail, (row,))
+            assert updated["anchor"] == ("review-exact", 25, 120)
+            window.history.state = "ticket-review-exact"
+            actions.ctx["me"] = {"subject": "owner", "leads": ["chapter09"]}
+            assert actions.restore_board_history()
+            actions.ctx["me"]["leads"].clear()
+            assert not actions.restore_board_history() and "board" not in actions.ctx
+            actions.ctx.update(board=updated, me={"subject": "another-person", "leads": ["chapter09"]})
+            assert not actions.restore_board_history() and "board" not in actions.ctx
+
+    asyncio.run(exercise())
+
+
+def test_ignore_late_or_unmatched_review_response(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """履歴ページにない完了を同じキーで取得し、役割変更後・別人・別受付・中間判断を表示しない。"""
+    actions = portal_module("actions.task_board")
+    window = Mock()
+    path = "#/tasks/REV-exact/access/asset/finance/production"
+    monkeypatch.setattr(actions, "window", window)
+    window.matchMedia.return_value.matches = True
+    original = {"selected": (Mock(), ()), "anchor": ("pending", 25, 120), "share_path": path}
+    correct = {"id": "exact", "name": "本人の判断", "action": "approve", "final": True}
+
+    async def exercise() -> None:
+        for boundary in (
+            "page",
+            "subject",
+            "role",
+            "reread",
+            "wrong",
+            "middle",
+            "rejected",
+            "missing",
+            "ok",
+        ):
+            window.location.hash = path
+            window.history.reset_mock()
+            updated: dict[str, Any] = {"reviews": []}
+            actions.ctx.update(
+                board=updated,
+                me={"subject": "owner", "leads": ["chapter09"]},
+                navigation_read_generation=object(),
+            )
+
+            async def delayed(key: str, source: str) -> dict[str, Any]:
+                assert (key, source) == ("REV-exact", "")
+                match boundary:
+                    case "page":
+                        window.location.hash = "#/tasks/REV-another"
+                    case "subject":
+                        actions.ctx["me"] = {"subject": "another-person"}
+                    case "role":
+                        actions.ctx["me"]["leads"].clear()
+                    case "reread":
+                        actions.ctx["navigation_read_generation"] = object()
+                    case "wrong":
+                        return {**correct, "id": "another-receipt"}
+                    case "middle":
+                        return {**correct, "final": False}
+                    case "rejected":
+                        return {**correct, "action": "reject"}
+                    case "missing":
+                        raise actions.client.ResponseError("閲覧できません", status=404)
+                return correct
+
+            monkeypatch.setattr(actions.messages, "shared_task", delayed)
+            assert await actions.keep_approved_access(original, updated, path, "owner", Mock()) == (
+                boundary == "ok"
+            )
+            if boundary != "ok":
+                assert "selected" not in updated
+                window.history.replaceState.assert_not_called()
+
+    asyncio.run(exercise())

@@ -14,7 +14,8 @@ def test_definition_editor_uses_latest_input(
 ) -> None:
     """新しい入力を古い応答が上書きせず、検証済みのYAMLだけを対応する商品定義として再利用する。"""
     module = portal_module("actions.definition_preview")
-    editor = module.DefinitionEditor()
+    show = Mock()
+    editor = module.DefinitionEditor(show)
     field = SimpleNamespace(value="old", isConnected=True, setAttribute=Mock(), removeAttribute=Mock())
     upload = SimpleNamespace(files=SimpleNamespace(length=0), value="")
     status = SimpleNamespace(textContent="")
@@ -41,11 +42,13 @@ def test_definition_editor_uses_latest_input(
         pending.set_result(response)
         await old
         assert field.value == "new" and status.textContent == "" and editor.checked is None
+        show.assert_called_once_with("")
         validation = AsyncMock(return_value=response)
         monkeypatch.setattr(module.products, "preview_definition", validation)
         await editor.preview(field, upload, status, editor.revision)
         assert field.value == response["yaml_text"] and "YAMLに変換" in status.textContent
         assert name.value == "在庫"
+        assert "OpenAPI 3.1.0" in show.call_args.args[0]
         assert await editor.definition() == response["spec"]
         validation.assert_awaited_once_with("new", False)
         validation.side_effect = module.client.ResponseError("#/info：version が必要です", status=422)
@@ -53,6 +56,7 @@ def test_definition_editor_uses_latest_input(
         editor.changed(SimpleNamespace(target=SimpleNamespace(id="spec"), type="input"))
         await editor.preview(field, upload, status, editor.revision)
         assert "#/info" in status.textContent and field.value == "broken"
+        assert show.call_args.args == ("",)
         field.setAttribute.assert_called_once_with("aria-invalid", "true")
         with pytest.raises(module.client.FieldError, match="#/info"):
             await editor.definition()
@@ -139,3 +143,75 @@ def test_save_rechecks_changed_or_oversized_definition(
     with pytest.raises(module.client.FieldError, match="定義が変更されました"):
         asyncio.run(editor.definition())
     validate.assert_awaited_once_with("openapi: 3.1.0", False)
+
+
+def test_definition_summary_only_shows_explicit_current_examples(
+    portal_module: Callable[[str], ModuleType],
+) -> None:
+    """根拠のある入力例を表示し、既定値・拡張属性・外部参照を操作や例に数えない。"""
+    fields = portal_module("content.openapi_fields")
+    query = {"name": "warehouse", "in": "query"}
+    operation = {
+        "parameters": [
+            {**query, "examples": {"ref": {"$ref": "#/components/examples/stock"}}},
+            {"name": "old", "in": "query", "schema": {"default": "guessed"}},
+            {"name": "flag", "in": "query", "schema": {"examples": [False]}},
+            {"name": "private-header", "in": "header", "example": "not-in-preview"},
+        ]
+    }
+    spec = {
+        "openapi": "3.1.0",
+        "paths": {
+            "/current": {
+                "parameters": [{**query, "example": "overridden"}],
+                "get": operation,
+                "x-info": {},
+            },
+            "/external": {"$ref": "https://example.test/spec"},
+            "x-info": {"get": {}},
+        },
+        "components": {"examples": {"stock": {"value": "east-01"}}},
+    }
+    summary = fields.definition_summary(spec, True, "stock.json")
+    for value in (
+        "stock.json",
+        "OpenAPI 3.1.0",
+        "操作 1 件",
+        "編集用YAML",
+        "GET /current",
+        '"east-01"',
+        "false",
+    ):
+        assert value in summary
+    for value in ("overridden", "guessed", "private-header", "not-in-preview", "/external", "x-info"):
+        assert value not in summary
+    no_paths = fields.definition_summary({"openapi": "3.0.3"}, False, "")
+    assert no_paths == "OpenAPI 3.0.3\n操作 0 件"
+
+    many = {"openapi": "3.1.0", "paths": {f"/path-{n:02d}": {"get": {}} for n in range(21)}}
+    limited = fields.definition_summary(many, False, "")
+    assert "操作 21 件（先頭 20 件を表示）" in limited
+    assert limited.count("GET ") == 20 and "GET /path-20" not in limited
+
+
+def test_definition_summary_error_does_not_change_success_or_save(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """表示用の概要を作れなくても正規の検証成功・YAML・保存用仕様は保持する。"""
+    module = portal_module("actions.definition_preview")
+    display = Mock()
+    editor = module.DefinitionEditor(display)
+    field = SimpleNamespace(value="OpenAPI", isConnected=True)
+    upload = SimpleNamespace(files=SimpleNamespace(length=0), value="")
+    status = SimpleNamespace(textContent="")
+    elements = {"name": SimpleNamespace(value="既存値"), "spec": field, "spec-file": upload}
+    monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=elements.__getitem__))
+    spec = {"openapi": "3.1.0", "info": {"title": "在庫"}}
+    validate = AsyncMock(return_value={"spec": spec, "converted": True, "yaml_text": "validated"})
+    monkeypatch.setattr(module.products, "preview_definition", validate)
+    monkeypatch.setattr(module, "definition_summary", Mock(side_effect=TypeError("表示形式")))
+    asyncio.run(editor.preview(field, upload, status, editor.revision))
+    assert "検証に成功" in status.textContent and field.value == "validated"
+    assert asyncio.run(editor.definition()) == spec
+    assert "概要を表示できません" in display.call_args.args[0]
+    validate.assert_awaited_once()

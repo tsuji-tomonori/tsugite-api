@@ -54,6 +54,10 @@ def finish_review(page: Page, detail: Locator, reason: str, operation: str) -> N
     ) as response:
         detail.get_by_role("button", name=operation, exact=True).click()
     assert response.value.ok
+    viewport = page.viewport_size
+    if viewport and viewport["width"] >= 1100 and response.value.json()["status"] == "approved":
+        expect(detail.get_by_role("region", name="最終承認の結果")).to_contain_text(reason)
+        page.get_by_role("link", name="タスクボードへ戻る").press("Enter")
     expect(page).to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
     expect(detail).to_have_count(0)
 
@@ -623,6 +627,8 @@ def test_review_role_change_reloads_old_detail(
     expect(following).to_contain_text("未到達")
     detail.get_by_label("判断理由").fill("担当中に記入した理由")
     capture(page, "review-role-before", "部署リーダーの担当状態で開いた審査")
+    original_viewer = api.get("/api/me", headers=provider).raise_for_status().json()
+    assert "review" in original_viewer["leads"]
     api.put(
         "/api/workspace/memberships",
         headers=admin,
@@ -630,16 +636,30 @@ def test_review_role_change_reloads_old_detail(
     ).raise_for_status()
 
     page.once("dialog", lambda dialog: dialog.accept())
-    with page.expect_response(
-        lambda response: (
-            response.request.method == "POST"
-            and urlsplit(response.url).path == "/api/requests/" + request["id"]
-        )
-    ) as decision:
+    with (
+        page.expect_response(
+            lambda response: (
+                response.request.method == "POST"
+                and urlsplit(response.url).path == "/api/requests/" + request["id"]
+            )
+        ) as decision,
+        page.expect_response(
+            lambda response: (
+                response.request.method == "GET" and urlsplit(response.url).path == "/api/me"
+            )
+        ) as latest_viewer,
+    ):
         detail.get_by_role("button", name="この段階を承認", exact=True).press("Enter")
     assert decision.value.status == 403
+    refreshed_viewer = latest_viewer.value.json()
+    assert latest_viewer.value.ok and refreshed_viewer["subject"] == original_viewer["subject"]
+    assert "review" not in refreshed_viewer["leads"]
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(page, "[review-role-refresh]").to_have_url(re.compile(r"/#/tasks(?:\?.*)?$"))
-    expect(page.get_by_text(re.compile("最新のタスクを表示しました。"))).to_be_visible()
+    expect(
+        page.get_by_text(re.compile("最新のタスクを表示しました。")),
+        "[review-role-return-notice]",
+    ).to_be_visible()
     expect(page.get_by_text("申請状態を更新しました", exact=True)).to_have_count(0)
     expect(detail).to_have_count(0)
     expect(pending.get_by_role("button", name=label)).to_have_count(0)

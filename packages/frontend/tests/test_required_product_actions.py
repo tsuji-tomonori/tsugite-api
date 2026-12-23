@@ -543,7 +543,7 @@ def test_listing_loads_appropriate_details(
     state = portal_module("runtime.portal_ui").ctx
     state.update(me={"owners": ["supply"] if owner else [], "admin": False})
     forms = {
-        "/apis/stock": {"id": "stock", "owner": "supply"},
+        "/apis/stock": {"id": "stock", "owner": "supply", "published": True},
         "/apis/stock/policy": {"visibility": "restricted"},
         "/apis/stock/operation-policy": {"permissions": {}},
         "/workspace": {"units": []},
@@ -1026,3 +1026,83 @@ def test_reapply_source_visibility(portal_module: Module, monkeypatch: pytest.Mo
         monkeypatch.setattr(screen.access_api, "asset_requests", AsyncMock(return_value=[source]))
         asyncio.run(screen.load_application("apply/a"))
         assert screen.ctx["reapply_source"] == ({} if changes else row)
+
+
+def test_withdraw_dialog_validates_current_owner_row_before_writing(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """本人の最新申請だけが確定でき、古い行・空欄・別画面・別人では送信しない。"""
+    action = portal_module("actions.requests")
+    client = portal_module("apis.client")
+    row = {"id": "r1", "revision": 12, "status": "pending", "applicant": "owner"}
+    review = AsyncMock()
+    load = AsyncMock()
+    reason = Mock(return_value="不要になった")
+    monkeypatch.setattr(action, "viewer", lambda: "owner")
+    monkeypatch.setattr(action, "route", lambda: "mine")
+    monkeypatch.setattr(action, "value", reason)
+    monkeypatch.setattr(action.access_api, "review", review)
+    monkeypatch.setattr(action, "load", load)
+    action.ctx["rows"] = [row]
+    for viewer, route, selected in (
+        ("other", "mine", row),
+        ("", "mine", row),
+        ("owner", "inbox", row),
+        ("owner", "mine", dict(row)),
+    ):
+        monkeypatch.setattr(action, "viewer", lambda: viewer)
+        monkeypatch.setattr(action, "route", lambda: route)
+        with pytest.raises(client.FieldError):
+            asyncio.run(action.withdraw_from_dialog(selected, "reason"))
+    row["status"] = "approved"
+    with pytest.raises(client.FieldError):
+        asyncio.run(action.withdraw_from_dialog(row, "reason"))
+    row["status"] = "pending"
+    reason.return_value = ""
+    with pytest.raises(client.FieldError):
+        asyncio.run(action.withdraw_from_dialog(row, "reason"))
+    review.assert_not_awaited()
+    load.assert_not_awaited()
+    reason.return_value = "不要になった"
+    asyncio.run(action.withdraw_from_dialog(row, "reason"))
+    review.assert_awaited_once_with(
+        "r1", {"action": "withdraw", "revision": 12, "reason": "不要になった"}
+    )
+    load.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        pytest.param(409, marks=pytest.mark.case_detail("競合後に最新申請を読む")),
+        pytest.param(503, marks=pytest.mark.case_detail("障害時に成功扱いしない")),
+    ],
+)
+def test_withdraw_dialog_handles_conflict_without_retry_or_false_success(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    """競合は最新状態へ戻し、他の障害は成功表示や再送をしない。"""
+    action = portal_module("actions.requests")
+    client = portal_module("apis.client")
+    row = {"id": "r1", "revision": 12, "status": "pending", "subject": "owner"}
+    review = AsyncMock(side_effect=client.ResponseError("失敗", status=status))
+    load = AsyncMock()
+    monkeypatch.setattr(action, "viewer", lambda: "owner")
+    monkeypatch.setattr(action, "route", lambda: "mine")
+    monkeypatch.setattr(action, "value", lambda _: "不要になった")
+    monkeypatch.setattr(action.access_api, "review", review)
+    monkeypatch.setattr(action, "load", load)
+    action.ctx.update(rows=[row], message="")
+    if status == 409:
+        asyncio.run(action.withdraw_from_dialog(row, "reason"))
+        load.assert_awaited_once()
+        assert action.ctx["error"] is True
+        assert "別の操作" in action.ctx["message"]
+    else:
+        with pytest.raises(client.ResponseError):
+            asyncio.run(action.withdraw_from_dialog(row, "reason"))
+        load.assert_not_awaited()
+        assert action.ctx["message"] == ""
+    review.assert_awaited_once_with(
+        "r1", {"action": "withdraw", "revision": 12, "reason": "不要になった"}
+    )

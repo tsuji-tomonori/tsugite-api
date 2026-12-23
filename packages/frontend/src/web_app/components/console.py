@@ -167,6 +167,8 @@ def approved_view() -> None:
         i: draft.get("params", {}).get(param["in"] + ":" + param["name"], "")
         for i, param in enumerate(params)
     }
+    if draft.get("from_specification"):
+        t.p("商品・環境・操作とパスの入力を引き継ぎました。", role="status")
     t.p("送信先")
     t.code(destination(initial, entered), id="console-destination")
     with t.div(on_input=update_destination, on_change=update_destination):

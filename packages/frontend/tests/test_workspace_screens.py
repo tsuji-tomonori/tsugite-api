@@ -136,6 +136,8 @@ def test_scoped_monitor_and_edit_routes(
     }
     api = AsyncMock(side_effect=[data, usage, data, data])
     monkeypatch.setattr(portal_module("apis.client"), "api", api)
+    metrics = AsyncMock(return_value={})
+    monkeypatch.setattr(portal_module("apis.activity"), "metrics", metrics)
     asyncio.run(portal_module("actions.workspace").load_workspace("departments/monitor/d00"))
     _, dom = render(page.view)
     assert [m.getAttribute("value") for m in dom.getElementsByTagName("meter")] == ["4", "4"]
@@ -147,6 +149,8 @@ def test_scoped_monitor_and_edit_routes(
         _, dom = render(page.view)
         assert not dom.getElementsByTagName("meter")
     assert [c.args[0] for c in api.await_args_list].count("/workspace/units/d00/usage") == 1
+    metrics.assert_awaited_once()
+    assert metrics.await_args is not None and metrics.await_args.args[0]["unit"] == "d00"
     page = screen(portal_module, "departments/edit/d00", data)
     assert not render(page.view)[1].getElementsByTagName("input")
     data["admin"] = True

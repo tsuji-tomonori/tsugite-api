@@ -1,6 +1,7 @@
 /* 定義の検証を開始しても、直下の設定や操作の位置を保つ。 */
 #spec-status { min-block-size: 1lh; }
 #listing-impact { overflow-wrap: anywhere; }
+#listing-errors[hidden] { display: none; }
 
 .input-preview > .btn { justify-self: start; }
 .input-preview > :is(.description-preview, #listing-impact) { margin-block: 0; }
@@ -9,3 +10,17 @@
 /* 説明のプレビューとタグ、承認条件と変更内容の操作領域を離す。 */
 [data-editor] > .input-preview + .field:has(#catalog-tags),
 [data-editor] > #approval-settings + .field { margin-block-start: var(--space-8px); }
+
+
+/* 現在の定義と実際の検証結果を、幅がある時だけ横に並べる。 */
+.definition-layout > * { min-inline-size: 0; }
+#spec-result { padding: var(--space-8px); }
+#spec-result-text { margin-block: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 1100px) {
+  .definition-layout:has(#spec-result:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--action-gap);
+    align-items: start;
+  }
+}

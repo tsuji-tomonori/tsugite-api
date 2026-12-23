@@ -12,6 +12,8 @@ from apis import client
 from js import document, window
 from puepy import Application
 
+from runtime.console_path import clear_path_handoff
+
 
 class PortalApplication(Application):
     def handle_error(self, exception: Exception) -> None:
@@ -129,7 +131,9 @@ def expire_session(snapshot: Any) -> None:
         ctx["editor_draft"] = (ctx["me"]["subject"], snapshot)
     discard_grant_comparison()
     ctx.pop("managed_grants_needs_read", None)
+    clear_path_handoff(ctx)
     ctx.update(me=None, badge=0, actionable=0)
+    ctx.pop("board", None)
     ctx.pop("keep_form", None)
     ctx.pop("nav_open", None)
 

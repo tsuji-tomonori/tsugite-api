@@ -4,6 +4,15 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "project-stop-cancel",
+        "プロジェクトの利用停止を取り消すと入力中の理由を失う",
+        "packages/frontend/src/web_app/components/workspace.py",
+        '        if not ctx["busy"]:\n            document.getElementById(dialog_id).close()',
+        '        if not ctx["busy"]:\n            document.getElementById("stop-reason").value = ""\n            document.getElementById(dialog_id).close()',
+        "tests/e2e/browser/test_stop_reasons.py::test_leader_stops_and_resumes_selected_project[mobile-light]",
+        "project-stop-cancel-keeps-reason",
+    ),
+    Mutation(
         "manual-e2e",
         "運営あての問い合わせで先に確定した回答を表示したことを案内しない",
         "packages/frontend/src/web_app/actions/inquiries.py",
@@ -50,9 +59,46 @@ MUTATIONS = (
     ),
     Mutation(
         "manual-e2e",
-        "利用者削除の確認から既発行の個人トークンへの案内を外す",
+        "利用者の削除確定後に名簿の結果を案内しない",
         "packages/frontend/src/web_app/actions/members.py",
-        "発行済みの個人トークンも使えなくなります。\\n",
+        'ctx["message"] = f"{identity} を削除しました。発行済みの個人トークンも利用できません。"',
+        'ctx["message"] = ""',
+        "tests/e2e/browser/test_chapter17_member_retirement.py::test_admin_sees_only_confirmed_member_retirement[wide-light]",
+        "member-retirement-confirmed-notice",
+    ),
+    Mutation(
+        "project-retirement-confirm-preview",
+        "廃止確認から識別子の再利用不可を案内しない",
+        "packages/frontend/src/web_app/components/workspace_lifecycle.py",
+        't.p("廃止した識別子は再使用できません。確定時は最新の状態で再判定します。")',
+        't.p("確定時は最新の状態で再判定します。")',
+        "tests/e2e/browser/test_project_retirement_confirmation.py::test_admin_confirms_project_retirement[mobile-light]",
+        "project-retirement-identifier-warning",
+    ),
+    Mutation(
+        "project-retirement-confirm-preview",
+        "廃止確認の内訳に固定の高さを使い、注意の行間が増えると操作を隠す",
+        "packages/frontend/src/web_app/components/workspace.css",
+        "#project-retirement-dialog[open] {\n"
+        "  display: flex;\n"
+        "  flex-direction: column;\n"
+        "}\n"
+        "#project-retirement-dialog[open] > :not(.project-retirement-impacts) {\n"
+        "  flex: none;\n"
+        "}\n"
+        "#project-retirement-dialog .project-retirement-impacts {\n"
+        "  flex: 0 1 auto;\n"
+        "  min-block-size: 0;",
+        "#project-retirement-dialog .project-retirement-impacts {\n"
+        "  max-block-size: max(6rem, calc(100dvh - 19rem));",
+        "tests/e2e/browser/test_project_retirement_confirmation.py::test_admin_confirms_project_retirement[mobile-light]",
+        "project-retirement-visible-together",
+    ),
+    Mutation(
+        "manual-e2e",
+        "利用者削除の確認から既発行の個人トークンへの案内を外す",
+        "packages/frontend/src/web_app/components/members.py",
+        "発行済みの個人トークンも使えなくなります。",
         "",
         "tests/e2e/browser/test_member_removal_confirmation.py::test_member_removal_warns_about_issued_tokens[mobile-dark]",
         "member-removal-token-warning",
@@ -65,6 +111,15 @@ MUTATIONS = (
         "        ctx.update(message=str(exc), error=True)\n        return",
         "tests/e2e/browser/test_personal_review_board.py::test_stale_review_refreshes_the_task_board",
         "stale-review-refresh",
+    ),
+    Mutation(
+        "task-board",
+        "担当を外れた本人が元の一覧に戻ったときに再取得の通知だけを引き継がない",
+        "packages/frontend/src/web_app/actions/task_board.py",
+        '            and notice\n        ):\n            ctx["message"], ctx["error"] = notice',
+        "            and notice\n        ):\n            pass",
+        "packages/frontend/tests/test_task_board.py::test_role_change_discards_board_but_keeps_same_return_conflict_notice[same-return]",
+        "review-role-return-notice",
     ),
     Mutation(
         "manual-e2e",
@@ -487,8 +542,8 @@ MUTATIONS = (
         "manual-e2e",
         "URL直接入力の結果にHTTP応答の本文を表示しない",
         "packages/frontend/src/web_app/components/manual_request.py",
-        'output.textContent = f"HTTP {response.status}\\n{body[:12000]}"',
-        'output.textContent = f"HTTP {response.status}"',
+        'output.textContent = f"{result}\\n{body[:12000]}"',
+        "output.textContent = result",
         "tests/e2e/browser/test_manual_http_response.py::test_manual_url_displays_http_response",
         "manual-http-displays-body",
     ),
@@ -1489,9 +1544,10 @@ MUTATIONS = (
         "task-board",
         "競合後の履歴復帰で更新結果の通知を破棄する",
         "packages/frontend/src/web_app/actions/task_board.py",
-        'ctx["message"], ctx["error"] = notice',
-        "pass",
+        'if notice := board.pop("return_notice", None):\n            ctx["message"], ctx["error"] = notice',
+        'if notice := board.pop("return_notice", None):\n            pass',
         "packages/frontend/tests/test_task_board.py::test_conflict_notice_on_return",
+        "review-same-role-return-notice",
     ),
     Mutation(
         "task-board",
@@ -1682,6 +1738,15 @@ MUTATIONS = (
         "elif len(slug) > 63:",
         "tests/e2e/browser/test_product_identifier_retry.py::test_product_identifier_retry[mobile-dark]",
         observation="identifier-format-before-save",
+    ),
+    Mutation(
+        "product-register-feedback",
+        "API識別名を訂正しても空になったエラー概要を表示する",
+        "packages/frontend/src/web_app/components/listing_editor.css",
+        "#listing-errors[hidden] { display: none; }",
+        "#listing-errors[hidden] { display: flex; }",
+        "tests/e2e/browser/test_product_identifier_retry.py::test_product_identifier_retry[mobile-dark]",
+        "identifier-old-summary-clears",
     ),
     Mutation(
         "manual-e2e",

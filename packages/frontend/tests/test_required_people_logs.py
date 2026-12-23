@@ -158,6 +158,7 @@ def test_access_log_table_initial_disclosure(
     monkeypatch.setattr(org, "workspace", AsyncMock(return_value={"units": [], "leads": []}))
     monkeypatch.setattr(service, "dimensions", AsyncMock(return_value=[]))
     monkeypatch.setattr(service, "logs", AsyncMock(return_value=[log_record()]))
+    monkeypatch.setattr(actions, "route", lambda: "access-logs")
     asyncio.run(actions.load_logs("access-logs"))
     dom = render(logs.logs_view)[1]
     conditions = next(el for el in dom.getElementsByTagName("details") if "検索条件" in content(el))
@@ -224,6 +225,7 @@ def test_log_pagination_scope(
     monkeypatch.setattr(api, "dimensions", AsyncMock(return_value=[]))
     monkeypatch.setattr(org, "workspace", AsyncMock(return_value={"units": [], "leads": []}))
     page = "audit-logs" if auditor else "access-logs"
+    monkeypatch.setattr(actions, "route", lambda: page)
     asyncio.run(actions.load_logs(page))
     first = render(views.logs_view, scope)[1]
     first_text = content(first)

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
+from apis import activity as activity_api
 from apis import client
 from apis import organization as organization_api
 from components import workspace_views as directory
@@ -12,6 +14,7 @@ from routing.portal_navigation import load
 from routing.workspace_path import directory_page, split_location
 from runtime.portal_ui import ctx, route, viewer
 
+from actions.department_trend import period, read_trend
 from actions.stop_reason import entered_stop_reason
 
 KINDS = {"departments": ("department", "部署"), "projects": ("project", "プロジェクト")}
@@ -51,6 +54,7 @@ async def load_workspace(page: str) -> None:
     for key in (
         "workspace",
         "workspace_usage",
+        "workspace_department_trend",
         "workspace_summaries",
         "workspace_lifecycle",
         "member_form",
@@ -99,21 +103,52 @@ async def load_workspace(page: str) -> None:
         )
         if unit and (data["admin"] or unit["id"] in data["leads"]):
             usage = await organization_api.unit_usage(directory.endpoint(unit))
-            if current():
-                ctx["workspace_usage"] = usage
+            if not current():
+                return
+            ctx["workspace_usage"] = usage
+            if page.startswith("departments/monitor/") and not data["admin"]:
+                start, end = period(datetime.now(UTC))
+                try:
+                    result = await activity_api.metrics(
+                        {
+                            "unit": unit["id"],
+                            "start": start.isoformat(),
+                            "end": end.isoformat(),
+                            "minutes": 60,
+                        }
+                    )
+                except client.ResponseError as exc:
+                    if current() and exc.status == 401:
+                        raise
+                    return
+                if current():
+                    ctx["workspace_department_trend"] = (
+                        page,
+                        subject,
+                        unit["id"],
+                        read_trend(result, start, end),
+                    )
 
 
-async def toggle(unit: dict[str, Any]) -> None:
-    """選択した組織の利用停止状態を切り替える。"""
-    stopped = not unit["stopped"]
+async def set_usage_state(unit: dict[str, Any], stopped: bool) -> None:
+    """選択した組織の状態を既存のAPIで変更する。"""
     verb = "停止" if stopped else "再開"
     data: dict[str, Any] = {"stopped": stopped}
     if stopped:
         data["stop_reason"] = entered_stop_reason()
+    await organization_api.unit_state(directory.endpoint(unit), data)
+    ctx.pop("stop_reason_result", None)
+    await load()
+    ctx["message"] = "API利用を" + verb + "しました"
+
+
+async def toggle(unit: dict[str, Any]) -> None:
+    """部署の停止と、組織の再開を従来の方法で確認する。"""
+    stopped = not unit["stopped"]
+    verb = "停止" if stopped else "再開"
+    if stopped:
+        entered_stop_reason()
     if window.confirm(unit["name"] + " のAPI利用を" + verb + "しますか？"):
-        await organization_api.unit_state(directory.endpoint(unit), data)
-        ctx.pop("stop_reason_result", None)
-        await load()
-        ctx["message"] = "API利用を" + verb + "しました"
+        await set_usage_state(unit, stopped)
     else:
         ctx["keep_form"] = True

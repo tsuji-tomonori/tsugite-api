@@ -56,13 +56,17 @@ def test_member_removal_warns_about_issued_tokens(
             deletions.append(request.url)
 
     page.on("request", observe)
-    page.once("dialog", lambda dialog: dialog.dismiss())
-    with page.expect_event("dialog") as confirmation:
-        removal.press("Enter")
-    message = confirmation.value.message
-    assert "provider を削除してログインを停止しますか？" in message
-    assert "発行済みの個人トークンも使えなくなります。" in message, "[member-removal-token-warning]"
-    assert "既存の利用権は復元されません" in message
+    removal.press("Enter")
+    dialog = page.get_by_role("dialog", name="利用者の削除を確認")
+    expect(dialog.get_by_text("対象：provider", exact=True)).to_be_visible()
+    expect(dialog.get_by_text("削除した利用者はログインできなくなります。")).to_be_visible()
+    expect(
+        dialog.get_by_text("発行済みの個人トークンも使えなくなります。", exact=True),
+        "[member-removal-token-warning]",
+    ).to_be_visible()
+    expect(dialog.get_by_text("既存の利用権は復元されません", exact=False)).to_be_visible()
+    dialog.get_by_role("button", name="キャンセル", exact=True).press("Enter")
+    expect(dialog).not_to_be_visible()
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(page).to_have_url(location)
     expect(removal).to_be_focused()

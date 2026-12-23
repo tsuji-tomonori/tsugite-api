@@ -26,7 +26,7 @@
 ### 受入テスト
 
 - 受入テスト `tests/e2e/browser/test_stop_scope_preview.py::test_stop_scope_before_confirmation` / `org-before-stop-プロジェクト.png` / `org-before-stop-部署.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark`
-- 受入テスト `tests/e2e/browser/test_stop_reasons.py::test_leader_stops_and_resumes_selected_project` / `project-before-stop.png` / `project-awaits-resume.png` / `project-resumed.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+- 受入テスト `tests/e2e/browser/test_stop_reasons.py::test_leader_stops_and_resumes_selected_project` / `project-before-stop.png` / `project-stop-confirmation.png` / `project-awaits-resume.png` / `project-resumed.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_workspace_console.py::test_workspace_key_console` / `stopped.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_entitlement_policy`
 - 受入テスト `packages/backend/tests/test_required_usage_settings.py::test_project_pause_and_resume_preserves_active_key`
@@ -44,6 +44,10 @@
 担当外の部署・プロジェクトまで変更する方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-22 規則変更なし：共用の test_stop_scope_before_confirmation と test_limited_stop_reason を商品版の確認に追従させる。部署とプロジェクトの停止・再開の検証は変更しない。
+
+- 2026-12-22 AC-01・02 規則変更なし：test_leader_stops_and_resumes_selected_project で担当プロジェクトの停止と理由保管を画面内で確認する。test_stop_scope_before_confirmation と test_limited_stop_reason は確認の変更に追従し、部署と商品版の範囲を維持する。
 
 - 2026-12-22 AC-01・02 規則変更なし：test_leader_stops_and_resumes_selected_project で、担当プロジェクトの影響表示・確定停止・再開を3画面幅の明暗で照合し、別対象は変えず確定した停止にだけ理由を送ることを確認する。
 

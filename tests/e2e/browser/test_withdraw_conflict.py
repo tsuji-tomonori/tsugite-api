@@ -58,11 +58,12 @@ def test_withdraw_conflict_reloads_latest_request(portal_session: PortalSession)
             requests.append(request.method + " " + endpoint)
 
     page.on("request", watch)
-    page.once("dialog", lambda dialog: dialog.accept(dialog.default_value))
+    main_row.get_by_role("button", name="申請を取り下げる", exact=True).press("Enter")
+    dialog = page.get_by_role("dialog", name="申請を取り下げますか？")
     with page.expect_response(
         lambda res: urlsplit(res.url).path == path and res.request.method == "POST"
     ) as event:
-        main_row.get_by_role("button", name="申請を取り下げる", exact=True).press("Enter")
+        dialog.get_by_role("button", name="取り下げる", exact=True).press("Enter")
     assert event.value.status == 409
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     assert main_row.get_by_text("利用中", exact=True).count() == 1, (
@@ -152,10 +153,11 @@ def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> 
                 calls.append((request.method, endpoint))
 
         page.on("request", watch)
-        page.once("dialog", lambda dialog: dialog.dismiss())
-        with page.expect_event("dialog") as cancelled:
-            button.press("Enter")
-        assert cancelled.value.default_value == "集計を中止"
+        button.press("Enter")
+        dialog = page.get_by_role("dialog", name="申請を取り下げますか？")
+        expect(dialog.get_by_label("確定時に記録する理由")).to_have_value("集計を中止")
+        dialog.get_by_role("button", name="キャンセル", exact=True).click()
+        expect(dialog).to_have_count(0)
         expect(reason).to_have_value("集計を中止")
         assert not calls
         capture(page, f"withdraw-cancelled-{variant}", "確定を中止した後も本人の理由が残る")
@@ -170,11 +172,11 @@ def test_withdraw_conflict_displays_rejection(portal_session: PortalSession) -> 
             .json()
         )
         assert decision["status"] == "rejected"
-        page.once("dialog", lambda dialog: dialog.accept(dialog.default_value))
+        button.press("Enter")
         with page.expect_response(
             lambda res: urlsplit(res.url).path == path and res.request.method == "POST"
         ) as conflict:
-            button.press("Enter")
+            dialog.get_by_role("button", name="取り下げる", exact=True).press("Enter")
         assert conflict.value.status == 409
         expect(target.get_by_text("却下", exact=True)).to_be_visible()
         expect(target.get_by_text("判断理由　用途を明記", exact=True)).to_be_visible()

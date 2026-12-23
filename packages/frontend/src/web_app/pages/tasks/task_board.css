@@ -79,3 +79,10 @@
   background: var(--rollover);
   box-shadow: inset 3px 0 var(--ink);
 }
+
+.task-completion-label {
+  margin: 0 0 var(--space-p5rem);
+  color: var(--cs-color-text-status-success);
+  font-weight: var(--weight-bold);
+}
+.task-completion-counts { display: flex; flex-wrap: wrap; gap: var(--action-gap); }
