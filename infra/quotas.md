@@ -48,7 +48,7 @@
 
 | 考慮する場面 | 公式Quota名 | 既定値 | 引き上げ |
 | --- | --- | --- | --- |
-| プロジェクト・環境用のアプリクライアント追加 | [Apps per user pool](https://docs.aws.amazon.com/general/latest/gr/cognito.html) | Each supported Region: 1,000 | 可 |
+| プロジェクト・環境用のアプリクライアント追加 | [Apps per user pool](https://docs.aws.amazon.com/general/latest/gr/cognito.html) | 1,000 | 可 |
 | ログインと認証チャレンジが集中する場合 | [Rate of UserAuthentication requests](https://docs.aws.amazon.com/general/latest/gr/cognito.html) | Each supported Region: 120 per second | 可 |
 | 無人実行のトークン発行が集中する場合 | [Rate of ClientAuthentication requests per account](https://docs.aws.amazon.com/general/latest/gr/cognito.html) | Each supported Region: 150 per second | 不可 |
 
