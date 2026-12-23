@@ -76,6 +76,25 @@ MUTATIONS = (
         "project-retirement-identifier-warning",
     ),
     Mutation(
+        "project-retirement-confirm-preview",
+        "廃止確認の内訳に固定の高さを使い、注意の行間が増えると操作を隠す",
+        "packages/frontend/src/web_app/components/workspace.css",
+        "#project-retirement-dialog[open] {\n"
+        "  display: flex;\n"
+        "  flex-direction: column;\n"
+        "}\n"
+        "#project-retirement-dialog[open] > :not(.project-retirement-impacts) {\n"
+        "  flex: none;\n"
+        "}\n"
+        "#project-retirement-dialog .project-retirement-impacts {\n"
+        "  flex: 0 1 auto;\n"
+        "  min-block-size: 0;",
+        "#project-retirement-dialog .project-retirement-impacts {\n"
+        "  max-block-size: max(6rem, calc(100dvh - 19rem));",
+        "tests/e2e/browser/test_project_retirement_confirmation.py::test_admin_confirms_project_retirement[mobile-light]",
+        "project-retirement-visible-together",
+    ),
+    Mutation(
         "manual-e2e",
         "利用者削除の確認から既発行の個人トークンへの案内を外す",
         "packages/frontend/src/web_app/components/members.py",
@@ -514,8 +533,8 @@ MUTATIONS = (
         "manual-e2e",
         "URL直接入力の結果にHTTP応答の本文を表示しない",
         "packages/frontend/src/web_app/components/manual_request.py",
-        'output.textContent = f"HTTP {response.status}\\n{body[:12000]}"',
-        'output.textContent = f"HTTP {response.status}"',
+        'output.textContent = f"{result}\\n{body[:12000]}"',
+        "output.textContent = result",
         "tests/e2e/browser/test_manual_http_response.py::test_manual_url_displays_http_response",
         "manual-http-displays-body",
     ),

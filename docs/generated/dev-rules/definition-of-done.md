@@ -1923,11 +1923,11 @@
 | 同じ単体テストが元の実装で成功し変異で失敗した場合だけ検出に数える。 | 値の変化で対象のテストが失敗すれば検出する<br>変更後も成功するテストを検出に含めない<br>元の実装で失敗するテストを検出に含めない<br>スキップを変異の検出に含めない | [test_local_mutation_compares_target_before_and_after](../../../packages/tools/tests/test_required_ci_mutation.py#L39) |
 | 定義だけの差分を層単位で合算し、共通処理や動的定義の変更は全層に戻す。 | — | [test_catalogue_diff_selects_only_affected_layers](../../../packages/tools/tests/test_required_ci_mutation.py#L56) |
 | 選んだ論理層の全ケースを、重複・欠落なしで既定の最大8組へ割り当てる。 | — | [test_parallel_groups_cover_each_selected_case_once](../../../packages/tools/tests/test_required_ci_mutation.py#L81) |
-| ワークフローの分割指定を使い、その範囲の正例と変異だけを実行する。 | — | [test_mutation_work_argument_keeps_exact_baselines](../../../packages/tools/tests/test_required_ci_mutation.py#L104) |
-| 一つの分割が失敗しても残りを実行し、全体を失敗にする。空の割当も成功にしない。 | — | [test_mutation_workflow_fails_if_any_part_fails](../../../packages/tools/tests/test_required_ci_mutation.py#L135) |
-| 変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。 | — | [test_mutation_layer_selection_tracks_package_and_runner_changes](../../../packages/tools/tests/test_required_ci_mutation.py#L170) |
-| 対象別の定義ファイルをすべて実行器に登録し、共通処理の変更では全層を検査する。 | — | [test_every_mutation_catalog_is_selected](../../../packages/tools/tests/test_required_ci_mutation.py#L180) |
-| 複数の定義ファイルの変更を合算し、新規ファイルや動的な変更は全層で検証する。 | — | [test_changed_catalog_layers_combines_files](../../../packages/tools/tests/test_required_ci_mutation.py#L193) |
+| ワークフローの分割指定を使い、その範囲の正例と変異だけを実行する。 | — | [test_mutation_work_argument_keeps_exact_baselines](../../../packages/tools/tests/test_required_ci_mutation.py#L109) |
+| 一つの分割が失敗しても残りを実行し、全体を失敗にする。空の割当も成功にしない。 | — | [test_mutation_workflow_fails_if_any_part_fails](../../../packages/tools/tests/test_required_ci_mutation.py#L140) |
+| 変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。 | — | [test_mutation_layer_selection_tracks_package_and_runner_changes](../../../packages/tools/tests/test_required_ci_mutation.py#L175) |
+| 対象別の定義ファイルをすべて実行器に登録し、共通処理の変更では全層を検査する。 | — | [test_every_mutation_catalog_is_selected](../../../packages/tools/tests/test_required_ci_mutation.py#L185) |
+| 複数の定義ファイルの変更を合算し、新規ファイルや動的な変更は全層で検証する。 | — | [test_changed_catalog_layers_combines_files](../../../packages/tools/tests/test_required_ci_mutation.py#L198) |
 | PR用の実行計画と比較元で補完する計測を分けてGitHubの出力に記録する。 | PRテンプレートのみでも要件に指定した受入層を実行する<br>画面の単体テストの追加ではフロントのスイートだけを選択する | [test_plan_records_changed_suites_and_baseline_gaps](../../../packages/tools/tests/test_required_ci_plan.py#L89) |
 | パッケージ別ジョブと集約ジョブのJUnitを残し、合算したXMLに両方の実行行を反映する。 | — | [test_selected_suites_retain_separate_measurements_and_combined_result](../../../packages/tools/tests/test_required_ci_plan.py#L108) |
 | テストが失敗したスイート名を示して不合格にし、そのJUnitを保存する。 | — | [test_suite_failure_reports_which_run_failed](../../../packages/tools/tests/test_required_ci_plan.py#L133) |

@@ -157,6 +157,10 @@ def test_admin_confirms_project_retirement(
         # 短い画面でも対象・注意を失わず、10分類の内訳を選んでキーボードで読める。
         page.set_viewport_size({"width": width, "height": 480})
         assert_dialog_fits(dialog, include_impacts=False)
+        # 字間の差や文言の折り返しで外側の説明が高くなっても、操作を隠さない。
+        spacing = page.add_style_tag(content="#project-retirement-dialog > p { line-height: 2; }")
+        assert_dialog_fits(dialog, include_impacts=False)
+        assert dialog.evaluate("el => el.scrollHeight <= el.clientHeight + 1")
         details = dialog.get_by_role("region", name="廃止の影響内訳", exact=True)
         page.keyboard.press("Shift+Tab")
         expect(details).to_be_focused()
@@ -177,6 +181,7 @@ def test_admin_confirms_project_retirement(
         )
         page.keyboard.press("Tab")
         expect(cancel).to_be_focused()
+        spacing.evaluate("el => el.remove()")
         page.set_viewport_size({"width": width, "height": 844})
         assert_dialog_fits(dialog)
     cancel.press("Enter")

@@ -93,6 +93,11 @@ def test_parallel_groups_cover_each_selected_case_once():
             "[mutation-groups-cover-all-cases]"
         )
         assert groups == mutation_test.parallel_groups(set(reversed(sorted(layers))))
+        if "manual-e2e" in layers:
+            manual_parts = [part for group in groups for part in group if part.startswith("manual-e2e~")]
+            assert len(manual_parts) >= 5, "[mutation-manual-e2e-split]"
+            maximum = (sum(case.layer == "manual-e2e" for case in cases) + 4) // 5
+            assert all(len(mutation_test.work_cases(part)) <= maximum for part in manual_parts)
         if layers == {"manual-e2e"}:
             assert len(groups) > 1
             assert all(part.startswith("manual-e2e~") for group in groups for part in group)

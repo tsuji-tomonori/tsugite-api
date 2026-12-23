@@ -209,6 +209,9 @@ def parallel_groups(layers: set[str]) -> list[list[str]]:
     for layer, cases in cases_by_layer.items():
         load = weight(cases)
         count = min(len(cases), ceil(load / target)) if any(map(browser_case, cases)) else 1
+        if layer == "manual-e2e":
+            # 3区分では一部だけで約33分かかり、同じ組の後続検証が40分以内に終わらなかった。
+            count = min(len(cases), max(count, 5))
         if count == 1:
             work[layer] = load
         else:

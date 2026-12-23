@@ -84,9 +84,17 @@
 .department-scope-monitor table { inline-size: 100%; text-align: start; }
 .department-scope-monitor th { text-align: start; }
 
-/* 廃止確認の対象と操作を残し、低い画面だけ内訳をキーボードでもスクロールできるようにする。 */
+/* 対象・注意・操作の実際の高さを残し、収まらない内訳だけを縮めてスクロールする。 */
+#project-retirement-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#project-retirement-dialog[open] > :not(.project-retirement-impacts) {
+  flex: none;
+}
 #project-retirement-dialog .project-retirement-impacts {
-  max-block-size: max(6rem, calc(100dvh - 19rem));
+  flex: 0 1 auto;
+  min-block-size: 0;
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
