@@ -19,20 +19,7 @@ from components.list_layout import result_table
 from components.member_identity import full_name_cell
 from components.operation_area import operation_area
 from components.pagination import pagination
-from components.work_tabs import route_tabs
-
-
-def member_tabs(admins: bool) -> None:
-    """ユーザーと管理者の一覧、属性の管理へ案内する。"""
-    route_tabs(
-        "利用者・組織の表示",
-        "members?scope=admin" if admins else "members?scope=all",
-        (
-            ("members?scope=all", "ユーザー"),
-            ("members?scope=admin", "管理者"),
-            ("metadata", "属性一覧"),
-        ),
-    )
+from components.work_tabs import destination_list, member_tabs
 
 
 def invite_form(projects: Sequence[str], names: dict[str, str] | None = None) -> None:
@@ -40,33 +27,14 @@ def invite_form(projects: Sequence[str], names: dict[str, str] | None = None) ->
     labels = names or {}
     initial = projects[0] if len(projects) == 1 else ""
 
-    def select_project(event: Any) -> None:
-        key = str(event.currentTarget.value)
-        document.getElementById("member-project").value = key
-        for index, project in enumerate(projects):
-            document.getElementById(f"invite-target-{index}").ariaPressed = str(key == project).lower()
-
-    with t.form(on_submit=action(member_add), classes="work-pair invite-form"):
-        with t.section(classes="work-panel invite-destinations"):
-            with t.h2():
-                t.span("登録先")
-                t.small(f"{len(projects)} 件")
-            with t.div(classes="invite-list"):
-                for index, project in enumerate(projects):
-                    with t.button(
-                        type="button",
-                        value=project,
-                        id=f"invite-target-{index}",
-                        classes=button_classes("view"),
-                        data_icon="team",
-                        aria_pressed=str(initial == project).lower(),
-                        on_click=select_project,
-                    ):
-                        with t.span():
-                            t.strong(labels.get(project) or project)
-                            if project in labels and labels[project] != project:
-                                t.small(project)
-        with t.section(classes="work-panel invite-person"):
+    with t.form(on_submit=action(member_add), classes="work-pair destination-layout"):
+        select_project = destination_list(
+            "登録先",
+            "member-project",
+            [(p, labels.get(p) or p, p if labels.get(p, p) != p else "") for p in projects],
+            initial,
+        )
+        with t.section(classes="work-panel destination-form"):
             t.h2("招待する利用者", data_icon="team")
             field(
                 "ユーザー名（メールアドレス）",
@@ -95,7 +63,7 @@ def invite_form(projects: Sequence[str], names: dict[str, str] | None = None) ->
                 else "登録できるプロジェクトがありません。",
                 classes="info-line",
             )
-            with t.div(classes="btn-grouping invite-actions"):
+            with t.div(classes="btn-grouping destination-actions"):
                 link("キャンセル", "members", button=True)
                 t.button(
                     "追加する", type="submit", classes=button_classes("execute"), disabled=not projects
@@ -115,7 +83,7 @@ def members_view() -> None:
         t.p("ユーザー一覧を閲覧する権限がありません。", role="alert")
         return
     data = ctx.get("members")
-    member_tabs(bool(ctx.get("member_admins")))
+    member_tabs("members?scope=admin" if ctx.get("member_admins") else "members?scope=all")
     with t.form(
         classes="member-search", on_submit=action(filter_members), data_list_forget_return="true"
     ):

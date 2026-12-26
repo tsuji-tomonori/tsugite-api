@@ -114,6 +114,7 @@ def list_view(
     custom = root.startswith("attributes/")
     if not custom:
         directory_tabs(root)
+        t.p("名称から詳細を開けます。", classes="directory-description")
     rows = directory_rows(root, kind, by_id, paths)
     descending = ctx.get("directory_descending", {}).get(root, False)
 
@@ -124,12 +125,6 @@ def list_view(
     number, pages, displayed = directory_slice(rows, number)
     start = (number - 1) * PAGE_SIZE
     own = set(data["my_units"])
-    description = {
-        "departments": "部署名で所属を確認。親部署は一覧に表示されます。",
-        "projects": "プロジェクト名で所属を確認できます。",
-    }.get(root)
-    if description:
-        t.p(description, classes="directory-description")
     with t.div(classes="directory-toolbar"):
         t.strong(f"全 {len(rows)} 件")
         if data["admin"]:

@@ -191,8 +191,20 @@ def test_admin_confirms_exact_api_version_stop(
     page.get_by_role("link", name="利用者に通知を送る", exact=True).press("Enter")
     destination = page.get_by_label("送信先", exact=True)
     audience = "全利用者（所属プロジェクトを問わない）"
+    if width >= 900:
+        project = page.locator("#notify-project-choice-1")
+        project.press("Enter")
+        expect(destination, "[notice-destination-sync]").to_have_value(
+            project.get_attribute("value") or ""
+        )
+        expect(project).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#notice-audience"), "[notice-recipient-review]").to_have_text(
+            destination.locator("option:checked").inner_text()
+        )
     destination.select_option("*")
+    expect(page.locator("#notify-project-choice-0")).to_have_attribute("aria-pressed", "true")
     expect(destination.locator("option:checked")).to_have_text(audience)
+    expect(page.locator("#notice-audience")).to_have_text(audience)
     notice_title = title + " 1.0.0 の一時停止"
     notice_body = "配送追跡の旧版を一時停止しています。"
     page.get_by_label("件名", exact=True).fill(notice_title)

@@ -6,6 +6,7 @@ from typing import Any
 
 from apis import client
 from apis import organization as organization_api
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from js import document
 from puepy import t
@@ -13,6 +14,7 @@ from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
 
 from components.controls import btn, field, link
+from components.work_tabs import member_tabs
 
 BUILTIN_ROUTES = {"department": "departments", "project": "projects"}
 
@@ -22,6 +24,7 @@ def field_list() -> None:
     data = ctx.get("workspace")
     if not data:
         return
+    member_tabs("metadata")
     labels = {item["key"]: item["label"] for item in data["metadata_fields"]}
     with t.section(classes="box"):
         if data["admin"]:
@@ -180,6 +183,32 @@ def field_editor() -> None:
         t.p("編集できる項目が見つかりません。")
         return
 
+    member_tabs("metadata")
+    with t.div(classes="work-pair destination-layout metadata-settings"):
+        with t.nav(classes="work-panel destinations", aria_label="属性の設定先"):
+            with t.h2():
+                t.span("属性一覧")
+                t.small(f"{len(fields)} 件")
+            with t.div(classes="destination-list"):
+                for key, option in fields.items():
+                    with t.a(
+                        href="#/metadata/edit/" + key,
+                        classes=button_classes("view"),
+                        data_icon="team",
+                        aria_current="page" if key == item.get("key") else "false",
+                    ):
+                        with t.span():
+                            t.strong(option["label"])
+                            t.small("標準項目" if option.get("builtin") else "任意項目")
+        with t.div(classes="metadata-panels"):
+            field_settings(item, data, fields, editing)
+
+
+def field_settings(
+    item: dict[str, Any], data: dict[str, Any], fields: dict[str, Any], editing: bool
+) -> None:
+    """選択中の項目と個別の値に対する公開条件を分けて表示する。"""
+
     async def save() -> None:
         key = item["key"] if editing else value("metadata-key")
         label = item["label"] if item.get("builtin") else value("metadata-label")
@@ -199,7 +228,8 @@ def field_editor() -> None:
         await go("metadata")
         ctx["message"] = "メタデータ項目を保存しました"
 
-    with t.section(classes="box"):
+    with t.section(classes="box work-panel destination-form"):
+        t.h2(item["label"] + "の公開範囲" if editing else "項目を追加", data_icon="team")
         if item.get("builtin"):
             t.p("項目名　" + item["label"])
         else:
@@ -236,7 +266,7 @@ def field_editor() -> None:
             text=scope,
         )
         t.p("リーダーには、担当するグループとその配下のメンバーが所属している値が見えます。")
-        with t.div(classes="btn-grouping"):
+        with t.div(classes="btn-grouping destination-actions"):
             btn("保存", save, intent="execute")
             link("キャンセル", "metadata", button=True)
     if editing and not item.get("builtin"):

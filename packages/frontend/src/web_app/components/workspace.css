@@ -15,10 +15,10 @@
   grid-column: 1; grid-row: 1; margin-bottom: 4px;
 }
 .content > .work-tabs:has(+ .directory-description) {
-  grid-column: 2; grid-row: 1; align-self: center; margin-bottom: 4px;
+  grid-column: 2; grid-row: 1 / 3; align-self: center; margin-bottom: var(--action-gap);
 }
+.content > .work-tabs + .directory-description { grid-column: 1; grid-row: 2; }
 @media (max-width: 780px) {
-  .content:has(> .directory-description) { padding-top: 4px; }
   .content:has(> .directory-description) .page-heading h1 { font-size: var(--space-1p25rem); }
 }
 @media (max-width: 370px) {

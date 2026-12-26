@@ -56,6 +56,60 @@ def choice_tabs(
     return choose
 
 
+def member_tabs(current: str) -> None:
+    """ユーザーと管理者の一覧、属性の設定を共通の順で開く。"""
+    route_tabs(
+        "利用者・組織の表示",
+        current,
+        (
+            ("members?scope=all", "ユーザー"),
+            ("members?scope=admin", "管理者"),
+            ("metadata", "属性一覧"),
+        ),
+    )
+
+
+def destination_list(
+    title: str,
+    field_id: str,
+    items: Sequence[tuple[str, str, str]],
+    selected: str,
+    *,
+    on_select: Callable[[str], None] | None = None,
+) -> Callable[[Any], None]:
+    """招待先や配信先の一覧と入力フォームの選択を同期する。"""
+    prefix = field_id + "-choice-"
+
+    def choose(event: Any) -> None:
+        key = str(event.currentTarget.value)
+        document.getElementById(field_id).value = key
+        for index, (value, _, _) in enumerate(items):
+            document.getElementById(prefix + str(index)).ariaPressed = str(key == value).lower()
+        if on_select:
+            on_select(key)
+
+    with t.section(classes="work-panel destinations"):
+        with t.h2():
+            t.span(title)
+            t.small(f"{len(items)} 件")
+        with t.div(classes="destination-list"):
+            for index, (value, name, detail) in enumerate(items):
+                with t.button(
+                    type="button",
+                    value=value,
+                    id=prefix + str(index),
+                    classes=button_classes("view"),
+                    data_icon="bell" if value == "*" else "team",
+                    aria_pressed=str(value == selected).lower(),
+                    on_click=choose,
+                ):
+                    with t.span():
+                        t.strong(name)
+                        if detail:
+                            t.small(detail)
+    return choose
+
+
 def task_tabs(current: str) -> None:
     """完了したタスクを含め、申請から対応状況へ直接移動できるようにする。"""
     route_tabs(
