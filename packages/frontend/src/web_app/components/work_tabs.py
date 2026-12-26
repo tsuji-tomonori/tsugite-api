@@ -84,8 +84,8 @@ def audit_tabs(current: str) -> None:
     )
 
 
-def panel_tabs(title: str, panels: Sequence[tuple[str, str]]) -> None:
-    """同一画面の入力を破棄せず、一つの内容を選んで表示する。"""
+def panel_switch(panels: Sequence[tuple[str, str]]) -> Callable[[Any], None]:
+    """選択したタブまたは項目と、対応するパネルの表示を同期する。"""
 
     def choose(event: Any) -> None:
         current = str(event.currentTarget.value)
@@ -93,6 +93,13 @@ def panel_tabs(title: str, panels: Sequence[tuple[str, str]]) -> None:
             document.getElementById(key).hidden = key != current
             document.getElementById(key + "-button").ariaPressed = str(key == current).lower()
 
+    return choose
+
+
+def panel_tabs(title: str, panels: Sequence[tuple[str, str]]) -> None:
+    """同一画面の入力を破棄せず、一つの内容を選んで表示する。"""
+
+    choose = panel_switch(panels)
     with t.div(classes="work-tabs", role="group", aria_label=title):
         for key, label in panels:
             t.button(

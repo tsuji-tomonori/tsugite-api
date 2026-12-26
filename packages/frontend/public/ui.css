@@ -89,6 +89,7 @@
   --brand-ring-first: light-dark(#252420, #efeeeb);
   --brand-ring-second: light-dark(#585753, #c0bdb6);
   --focus: light-dark(#4358bf, #a6adff);
+  --guide-example-offset: calc(0px - var(--space-1p5em) - var(--space-p35rem));
   --guide-mark-color: #d63232;
   --guide-mark-stroke: 3px;
   --guide-mark-gap: 2px;

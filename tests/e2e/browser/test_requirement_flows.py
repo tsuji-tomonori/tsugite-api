@@ -19,7 +19,12 @@ from tests.support.accessibility import axe_script as axe_script
 from tests.support.accessibility import check_controls
 from tests.support.browser_time import expect_tokyo_time
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
-from tests.support.catalog_journey import approve_in_browser, browser_evidence, navigate
+from tests.support.catalog_journey import (
+    approve_in_browser,
+    browser_evidence,
+    confirm_credential_options,
+    navigate,
+)
 from tests.support.guide_pages import guide_page
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
@@ -139,7 +144,10 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     page.locator('#listing-errors a[href="#sandbox"]').press("Enter")
     expect(page.locator("#sandbox")).to_be_focused()
     expect(page.locator("#sandbox-error")).to_be_visible()
-    assert_action_spacing(page)
+    try:
+        assert_action_spacing(page)
+    except AssertionError as failure:
+        raise AssertionError(f"[registration-error-spacing] {failure}") from failure
     page.get_by_role("button", name="基本情報", exact=True).press("Enter")
     expect(page.locator("#api-slug-error")).to_be_visible()
     page.get_by_role("button", name="商品説明", exact=True).press("Enter")
@@ -153,10 +161,7 @@ def test_editor_keeps_input_on_error_and_session_expiry(
         and narrow_preview
         and narrow_preview["y"] >= narrow_note["y"] + narrow_note["height"]
     )
-    try:
-        assert_action_spacing(page)
-    except AssertionError as failure:
-        raise AssertionError(f"[registration-error-spacing] {failure}") from failure
+    assert_action_spacing(page)
     capture(page, "register-errors-390", "狭幅で識別名と接続先のエラーを示した商品登録")
     page.set_viewport_size(viewport)
     wide_note, wide_preview = description.bounding_box(), preview.bounding_box()
@@ -850,8 +855,7 @@ def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None
             navigate(consumer, "APIキー")
             consumer.get_by_role("link", name="APIキーを作成", exact=True).click()
             consumer.get_by_label("発行先プロジェクト").select_option("finance")
-            consumer.get_by_role("button", name="発行条件を確認").click()
-            expect(consumer.locator("#app")).not_to_have_attribute("aria-busy", "true")
+            confirm_credential_options(consumer)
             consumer.get_by_label("対象APIの選び方").select_option("selected")
             consumer.locator("#cred-api-list").get_by_label("在庫", exact=True).check()
             expect(consumer.get_by_label("トークンの有効期限（分）")).to_have_attribute(

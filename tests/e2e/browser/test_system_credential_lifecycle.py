@@ -9,7 +9,7 @@ from playwright.sync_api import Locator, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import approved, headers
-from tests.support.catalog_journey import choose_view, navigate
+from tests.support.catalog_journey import choose_view, confirm_credential_options, navigate
 from tests.support.screenshots import PRIVATE_CONTEXTS, capture_scene
 
 __all__ = ["portal_session"]
@@ -67,8 +67,7 @@ def test_project_leader_rotates_and_retires_system_credential(
     )
     page.get_by_role("link", name="APIキーを作成", exact=True).click()
     page.get_by_label("発行先プロジェクト").select_option("finance")
-    page.get_by_role("button", name="発行条件を確認").click()
-    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    confirm_credential_options(page)
     name = "無人集計の動作確認"
     page.get_by_label("APIキーの名前").fill(name)
     choose_view(page, "cred-mode", "system")

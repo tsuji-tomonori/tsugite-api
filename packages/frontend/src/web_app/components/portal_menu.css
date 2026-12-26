@@ -51,7 +51,17 @@
 .personal-menu[open]::details-content { padding: var(--action-gap); border: 1px solid var(--line); }
 .personal-menu > :is(.membership, a) { display: block; margin: 0 0 14px; padding: 4px; overflow-wrap: anywhere; }
 .personal-menu > .btn { width: 100%; }
-.global-search kbd { display: none; }
+.global-search kbd, .compact-prompt { display: none; }
+@media (max-width: 780px) {
+  .global-search { container: header-search / inline-size; }
+}
+@container header-search (width < 13.5rem) {
+  .global-search input::placeholder { color: transparent; }
+  .global-search input:placeholder-shown + .compact-prompt {
+    display: block; position: absolute; left: 34px; top: 50%; transform: translateY(-50%);
+    color: var(--secondary); pointer-events: none; white-space: nowrap; font-size: var(--portal-caption);
+  }
+}
 .mode-control { position: relative; justify-content: center; }
 .mode-control select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .mode-control:focus-within { outline: 2px solid var(--focus); border-radius: var(--control-radius); }
@@ -82,7 +92,7 @@
 @media (min-width: 781px) {
   .mast-portal {
     padding-inline: 0 24px; gap: 12px;
-    background: linear-gradient(to right, var(--rail-surface) 212px, var(--surface) 212px);
+    background-image: linear-gradient(to right, var(--rail-surface) 212px, transparent 212px);
   }
   .mast-portal .identity {
     width: 154px; padding-left: 24px; background: var(--rail-surface);

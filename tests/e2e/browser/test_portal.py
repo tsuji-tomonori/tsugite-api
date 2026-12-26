@@ -520,6 +520,8 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             for theme, ink, primary, surface, background, mark_colors in palettes:
                 mode.select_option(theme)
                 expect(link).to_have_css("color", ink)
+                # 検索条件を開いたポインターが、後から重なるログアウトの色を変えないようにする。
+                page.mouse.move(0, 0)
                 page.get_by_label("個人メニュー").press("Enter")
                 expect(logout).to_have_css("background-color", primary)
                 logout_ratio = contrast(logout)

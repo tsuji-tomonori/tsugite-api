@@ -87,7 +87,7 @@
 .api-docs .operation-definition { padding-inline: var(--space-12px); }
 .api-docs .operation-columns { gap: var(--section-space); }
 .api-control .operation-area {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12px);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--action-gap);
   padding: var(--section-space); background: var(--surface);
 }
 .api-control .operation-area p { margin: 0; }

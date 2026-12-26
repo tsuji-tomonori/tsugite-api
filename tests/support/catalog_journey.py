@@ -4,7 +4,7 @@ import os
 import re
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager, suppress
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from playwright.sync_api import Locator, Page, expect, sync_playwright
@@ -36,6 +36,16 @@ def open_guide_action(page: Page, article: str, screen: str) -> None:
     navigate(page, "使い方ガイド")
     page.locator("#guide-grid").get_by_role("link", name=article, exact=True).click()
     page.locator(".guide-article").get_by_role("button", name=f"「{screen}」を開く", exact=True).click()
+
+
+def confirm_credential_options(page: Page) -> None:
+    """選んだプロジェクトの発行条件が再取得され、入力を再開できるまで待つ。"""
+    project = page.get_by_label("発行先プロジェクト").input_value()
+    with page.expect_response("**/api/credentials/options?project=*") as loaded:
+        page.get_by_role("button", name="発行条件を確認", exact=True).click()
+    assert loaded.value.ok
+    assert parse_qs(urlsplit(loaded.value.url).query)["project"] == [project]
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
 
 
 def choose_view(page: Page, identifier: str, key: str) -> None:

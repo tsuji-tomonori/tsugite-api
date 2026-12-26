@@ -31,6 +31,16 @@ def test_catalog_guide_entry_shows_tag(
     page.get_by_label("表示モード").select_option(theme)
     expect(page.locator("html")).to_have_attribute("data-mode", theme)
     navigate(page, "使い方ガイド")
+    lesson = page.locator("#lesson-apply")
+    expect(lesson.locator("[data-guide-target]"), "[guide-lesson-tag]").to_have_attribute(
+        "data-guide-target", "#filter-tag"
+    )
+    expect(lesson.locator("[data-guide-target]")).to_have_css("outline-style", "solid")
+    expect(lesson.locator("#lesson-apply-search")).to_have_value("在庫")
+    expect(lesson.get_by_role("link", name="カタログを開く")).to_have_attribute("href", "#/catalog")
+    assert lesson.locator(".guide-preview").evaluate(
+        "el => el.inert && el.scrollWidth <= el.clientWidth"
+    )
     page.locator(".guide-start").locator('a[href="#/guide/apply"]').first.click()
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/guide/apply")
     preview = page.locator(".guide-preview").filter(

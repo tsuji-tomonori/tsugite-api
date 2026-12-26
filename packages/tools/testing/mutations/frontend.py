@@ -1796,7 +1796,7 @@ MUTATIONS = (
         'elif len(slug) > 63 or not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", slug):',
         "elif len(slug) > 63:",
         "tests/e2e/browser/test_product_identifier_retry.py::test_product_identifier_retry[mobile-dark]",
-        observation="identifier-format-before-save",
+        observation="registration-live-format",
     ),
     Mutation(
         "product-register-feedback",

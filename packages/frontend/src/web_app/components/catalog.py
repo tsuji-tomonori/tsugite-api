@@ -43,6 +43,19 @@ def search_facets(ctx: dict[str, Any]) -> None:
     )
 
 
+def search_fields(ctx: dict[str, Any], *, comparison: bool) -> None:
+    """カタログと操作例で同じキーワード・環境・タグを描画する。"""
+    field(
+        "キーワードで検索",
+        "search",
+        text=ctx["query"],
+        placeholder="API名・用途などで検索",
+    )
+    if comparison:
+        with t.div(classes="catalog-facets"):
+            search_facets(ctx)
+
+
 def asset_icon(name: str) -> None:
     """商品を見分けるため、用途に対応する絵記号を添える。"""
     symbols = (
@@ -109,15 +122,7 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
         filtered = ctx["query"] or ctx["env"] or ctx["tag"]
         with t.form(on_submit=action(search, screen), classes="catalog-search"):
             with t.div(classes="catalog-keyword"):
-                field(
-                    "キーワードで検索",
-                    "search",
-                    text=ctx["query"],
-                    placeholder="API名・用途などで検索",
-                )
-                if comparison:
-                    with t.div(classes="catalog-facets"):
-                        search_facets(ctx)
+                search_fields(ctx, comparison=comparison)
                 t.button(
                     "検索", type="submit", classes=button_classes("execute" if comparison else "view")
                 )

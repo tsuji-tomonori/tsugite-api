@@ -232,7 +232,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                             btn("APIを開く", go, "api/" + row["asset_id"], intent="view")
                             btn("APIクライアントで開く", go, "console/" + row["asset_id"], intent="view")
             if not incoming:
-                with t.tr(role="row"), t.td(colspan=5, role="cell"):
+                with t.tr(role="row"), t.td(colspan="5", role="cell"):
                     if offset == 0:
                         approval_timeline(row)
                     request_progress(row, timeline_inside=offset > 0)

@@ -371,7 +371,7 @@ def inspect_details(page: Page, label: str, case: pytest.Item, role: str) -> Non
     else:
         entries = entries[:1]
     for path, name in entries:
-        page.locator(f'.content a[href="{path}"]').first.click()
+        page.locator(selector).and_(page.locator(f'a[href="{path}"]')).first.click()
         expected = label + "の詳細" if label in {"部署", "プロジェクト"} else name
         expect(page.locator(".content h1")).to_have_text(expected)
         expect(page.locator(".notice.error")).to_have_count(0)

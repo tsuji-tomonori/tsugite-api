@@ -23,7 +23,7 @@ SCREENS = (
                     "query": "",
                     "env": "",
                     "tag": "",
-                    "available_tags": [],
+                    "available_tags": ["在庫管理"],
                     "rows": [{**example.ASSET, "summary": "在庫を確認", "owner": "提供チーム"}],
                 },
                 inventory=False,
