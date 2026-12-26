@@ -11,7 +11,12 @@ from playwright.sync_api import Locator, Page, Route, expect, sync_playwright
 
 from tests.e2e.browser.test_theme_contract import contrast
 from tests.support.catalog import approved, headers
-from tests.support.catalog_journey import browser_evidence, navigate
+from tests.support.catalog_journey import (
+    browser_evidence,
+    choose_view,
+    confirm_credential_options,
+    navigate,
+)
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 
@@ -81,7 +86,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             create.click()
             expect(page).to_have_url(url + "/#/keys/create")
             expect(page.get_by_role("heading", name="APIキー一覧")).to_have_count(0)
-            page.get_by_role("button", name="発行条件を確認").click()
+            confirm_credential_options(page)
             page.get_by_label("APIキーの名前").fill("中止したキー")
             page.get_by_role("link", name="キャンセル").click()
             expect(page).to_have_url(url + "/#/keys")
@@ -89,7 +94,7 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
             expect(page.get_by_text("中止したキー")).to_have_count(0)
             page.go_back()
             expect(page.get_by_label("発行先プロジェクト")).to_be_visible()
-            expect(page.get_by_label("APIキーの名前")).to_have_count(0)
+            expect(page.get_by_label("APIキーの名前")).to_have_value("")
             page.go_forward()
             expect(create).to_be_visible()
             for mode, label in result_labels.items():
@@ -97,9 +102,9 @@ def test_credentials_console(tmp_path: Path, request: pytest.FixtureRequest) -> 
                 page.get_by_label("発行先プロジェクト").select_option("finance")
                 if mode == "bearer":
                     guide_page(page.get_by_role("button", name="発行条件を確認"), "credential-1")
-                page.get_by_role("button", name="発行条件を確認").click()
+                confirm_credential_options(page)
                 page.get_by_label("APIキーの名前").fill(label)
-                page.get_by_label("認証方式", exact=True).select_option(mode)
+                choose_view(page, "cred-mode", mode)
                 if mode == "bearer":
                     guide_page(page.get_by_label("APIキーの名前"), "credential-2")
                 page.get_by_label("対象APIの選び方").select_option("selected")

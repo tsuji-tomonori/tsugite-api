@@ -6,7 +6,10 @@ from puepy import t
 from runtime.portal_ui import ctx
 from runtime.request_history import records, toggle_pin
 
+from components.catalog import asset_icon
 from components.controls import btn
+from components.list_layout import result_table
+from components.work_tabs import route_tabs
 
 
 def asset_links(keys: list[str], assets: dict[str, str]) -> None:
@@ -55,15 +58,55 @@ def history_view() -> None:
         for r in records("calls")
         if not r.get("asset") or (r["asset"], r["env"], r["project"]) in rights
     ]
+    route_tabs(
+        "APIクライアントの表示",
+        "console-history",
+        (
+            ("console", "承認済みAPI"),
+            ("console?mode=direct", "URL直接入力"),
+            ("console-history", "実行履歴"),
+        ),
+    )
     if not entries:
         t.p("実行履歴はありません。")
-    for r in entries:
-        if r.get("asset"):
-            name = rights[r["asset"], r["env"], r["project"]]
-            label = f"{name} · {r['operation']} · {LABEL.get(r['env'], r['env'])} · {r['project']}"
-        else:
-            label = f"{r['method']} {r['url']}"
-        with t.div(classes="box"):
-            t.strong(label)
-            t.p(f"{local_time(r['at'])} · HTTP {r['status']}")
-            t.a("入力画面に戻す", href="#/console?history=" + r["id"])
+        return
+    with t.div(classes="results-head"):
+        t.h2("この端末の実行履歴")
+        t.span("直近30件", classes="tag-label")
+    with result_table(
+        "実行履歴",
+        ("実行時刻", "商品", "操作", "環境", "結果", "入力"),
+        stacked_rows="history-table",
+    ):
+        for r in entries:
+            approved = bool(r.get("asset"))
+            with t.tr(role="row"):
+                t.th(local_time(r["at"]), scope="row", role="rowheader")
+                with t.td(role="cell"):
+                    if approved:
+                        name = rights[r["asset"], r["env"], r["project"]]
+                        with t.div(classes="history-product"):
+                            asset_icon(name)
+                            with t.div():
+                                t.strong(name)
+                                t.small(r["project"], classes="muted")
+                    else:
+                        t.span("URL直接入力")
+                with t.td(classes="mono", role="cell"):
+                    if approved:
+                        t.code(r["operation"])
+                    else:
+                        t.strong(f"{r['method']} {r['url']}")
+                t.td(LABEL.get(r.get("env", ""), r.get("env", "—")), role="cell")
+                with t.td(role="cell"):
+                    status = r.get("status")
+                    if isinstance(status, int) and 100 <= status <= 599:
+                        t.span(
+                            f"HTTP {status}",
+                            classes="status-chip " + ("rejected" if status >= 400 else "approved"),
+                        )
+                    else:
+                        t.span("未確認", classes="status-chip")
+                with t.td(role="cell"):
+                    t.a("入力画面に戻す", href="#/console?history=" + r["id"])
+    t.p("保存を選んだ入力だけを復元します。認証ヘッダーは保存しません。", classes="info-line")

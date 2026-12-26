@@ -1,13 +1,17 @@
 """選んだ商品の環境別の終了予定を登録する。"""
 
+from typing import Any
+
 from apis import client, products
+from content.button_style import button_classes
 from content.portal_labels import LABEL
-from js import window
+from js import document, window
 from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import ctx, value
 
-from components.controls import btn, field
+from components.catalog import asset_icon
+from components.controls import btn, field, link
 
 
 async def load_version(page: str) -> None:
@@ -45,8 +49,47 @@ def view() -> None:
     if not choices:
         t.p("終了予定を設定できる環境はありません。")
         return
-    t.p(old["name"] + "の旧版を利用中の対象に、移行先と終了日時を通知します。")
-    field("終了する環境", "retirement-env", options=choices)
-    field("移行先のAPI識別名", "retirement-successor")
-    field("終了日時（タイムゾーン付き）", "retirement-date", placeholder="2027-01-31T23:59:00+09:00")
-    btn("提供終了を予約", schedule, intent="danger")
+
+    def select_environment(event: Any) -> None:
+        env = str(event.currentTarget.value)
+        document.getElementById("retirement-env").value = env
+        for key, _ in choices:
+            document.getElementById("retirement-choice-" + key).ariaPressed = str(key == env).lower()
+
+    with t.div(classes="work-pair retirement-pair"):
+        with t.section(classes="work-panel retirement-versions", aria_label="提供終了の対象"):
+            t.h2("提供終了の対象")
+            version = (old.get("releases") or [{}])[0].get("api_version", "")
+            for index, (env, label) in enumerate(choices):
+                with t.button(
+                    type="button",
+                    id="retirement-choice-" + env,
+                    classes=button_classes("view"),
+                    on_click=select_environment,
+                    aria_pressed=str(index == 0).lower(),
+                    value=env,
+                ):
+                    asset_icon(old["name"])
+                    with t.span():
+                        t.strong(old["name"])
+                        t.small(label + ("　／　" + version if version else ""))
+                        status = old.get("provider_version_status", {}).get(env, {})
+                        if type(count := status.get("effective_records")) is int:
+                            t.small(f"有効な利用権の記録　{count}件")
+        with t.section(classes="work-panel"):
+            t.h2("旧版の掲載管理", data_icon="calendar")
+            field("終了する環境", "retirement-env", options=choices, on_change=select_environment)
+            field("移行先のAPI識別名", "retirement-successor")
+            field(
+                "終了日時（タイムゾーン付き）",
+                "retirement-date",
+                placeholder="2027-01-31T23:59:00+09:00",
+            )
+            t.p(
+                old["name"] + "の旧版を利用中の対象に、移行先と終了日時を通知します。",
+                classes="info-line",
+            )
+            with t.div(classes="btn-grouping"):
+                if old.get("id"):
+                    link("キャンセル", "api/" + old["id"], button=True)
+                btn("提供終了を予約", schedule, intent="danger")

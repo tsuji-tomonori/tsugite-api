@@ -1,0 +1,111 @@
+/* 画面を移動するリンクと選択中のタブ、左右の作業欄を揃える。 */
+.work-tabs, .personal-log-tabs {
+  display: flex; gap: var(--action-gap); flex-wrap: wrap; align-items: center;
+  border-bottom: 1px solid var(--line); margin: 0 0 var(--section-space);
+}
+.content .work-tabs > :is(a, .btn), .content .personal-log-tabs > a {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: .5rem .75rem; font-weight: 600; font-size: var(--panel-text);
+  color: var(--secondary); background: transparent; min-height: var(--control-height);
+  text-decoration: none; border: none; border-bottom: 3px solid transparent; border-radius: 0;
+}
+.content .work-tabs > :is(a, .btn):hover, .content .personal-log-tabs > a:hover { background: var(--rollover); }
+.content :is(.work-tabs, .personal-log-tabs) > :is([aria-pressed="true"], [aria-current="page"]) {
+  color: var(--primary); border-color: currentColor; font-weight: 700;
+}
+.content > .page-heading:has(+ .work-tabs) { margin-bottom: var(--space-12px); }
+.work-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--section-space); }
+.work-pair > * { min-width: 0; overflow-wrap: anywhere; }
+.work-pair > .box { margin: 0; }
+.work-panel {
+  border: 1px solid var(--line); border-radius: var(--surface-radius); padding: var(--section-space);
+  min-width: 0; overflow-wrap: anywhere; background: var(--surface);
+}
+.work-panel > :is(h2, h3):first-child, .panel-heading {
+  display: flex; align-items: center; gap: 10px; font-size: var(--panel-heading);
+  border-bottom: 1px solid var(--line); padding-bottom: 18px; margin: 0 0 var(--section-space);
+}
+.work-panel > [data-icon]::before, .panel-heading::before { color: var(--primary); }
+.info-line { background: var(--selected); color: var(--ink); padding: 12px 16px; border-radius: var(--control-radius); font-size: var(--portal-caption); }
+.work-fields { display: grid; grid-template-columns: minmax(6rem, 30%) 1fr; gap: var(--section-space) var(--action-gap); }
+.work-fields dt { color: var(--secondary); font-size: var(--portal-caption); font-weight: 600; }
+.work-fields dd { margin: 0; font-weight: 600; min-width: 0; }
+@media (max-width: 1000px) {
+  .work-pair { grid-template-columns: minmax(0, 1fr); gap: var(--action-gap); }
+}
+@media (max-width: 600px) {
+  .work-tabs { row-gap: var(--action-gap); margin-bottom: var(--action-gap); }
+  .content .work-tabs > :is(a, .btn) { padding-inline: 4px; font-size: var(--portal-caption); }
+  .work-panel { padding: var(--action-gap); }
+}
+@media (max-width: 480px) {
+  .choice-tabs { display: none; }
+}
+@media (min-width: 481px) {
+  .choice-tabs + :is(.field, select.form-select) { display: none; }
+}
+
+.work-pair[hidden] { display: none; }
+.client-panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+.client-panels .box > h2 { font-size: var(--panel-heading); padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.client-panels .form-select { text-overflow: ellipsis; }
+.client-panels .code { max-width: 100%; overflow-wrap: anywhere; }
+.client-panels #console-destination { overflow-wrap: anywhere; display: block; margin-bottom: var(--action-gap); }
+.response-panel .code { padding: 16px; min-height: 8rem; border: 0; border-radius: var(--control-radius); }
+.history-table th[scope="row"] { color: var(--primary); font-size: var(--portal-caption); }
+.history-table :is(th, td) { vertical-align: middle; }
+.history-table td small { display: block; }
+.history-table :is(.status-chip, a) { white-space: nowrap; }
+.history-table .mono { color: var(--primary); max-width: 32rem; }
+.history-product { display: flex; align-items: center; gap: 10px; }
+.history-table a::after { content: " ›" / ""; }
+.status-chip.rejected { background: var(--danger-surface); color: var(--danger-ink); border-color: transparent; }
+@media (min-width: 901px) {
+  .history-table table { table-layout: auto; }
+  .history-table td:nth-child(2) { min-width: 10rem; }
+  .history-table td:nth-child(4) { white-space: nowrap; }
+}
+@media (max-width: 900px) {
+  .content .history-table table:has(th:nth-child(4)), .history-table tbody { display: block; min-width: 0; }
+  .history-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .history-table tbody tr {
+    display: grid; padding: var(--action-gap); gap: 10px; align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "stamp stamp" "asset result" "method method" "env restore";
+  }
+  .history-table tr + tr { border-top: 1px solid var(--line); }
+  .content .history-table tbody :is(th, td) { border: 0; padding: 0; min-width: 0; }
+  .history-table tbody th { grid-area: stamp; }
+  .history-table td:nth-child(2) { grid-area: asset; }
+  .history-table .mono { grid-area: method; }
+  .history-table td:nth-child(4) { grid-area: env; }
+  .history-table td:nth-child(5) { grid-area: result; justify-self: end; }
+  .history-table td:last-child { grid-area: restore; }
+  .history-table td a { display: inline-flex; align-items: center; min-height: var(--control-height); }
+  .history-table .product-symbol { display: none; }
+}
+.inquiry-tools .work-tabs { flex: 1; margin: 0; }
+.inquiry-tools { margin-bottom: var(--section-space); }
+
+.retirement-versions { background: var(--rail-surface); }
+.retirement-versions .btn {
+  display: flex; width: 100%; padding: var(--action-gap); gap: var(--action-gap);
+  align-items: center; justify-content: start; text-align: left; white-space: normal;
+  margin-top: var(--action-gap); background: var(--surface); border: 1px solid var(--line);
+}
+.retirement-versions .btn[aria-pressed="true"] {
+  border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--selected);
+}
+.retirement-versions .btn small { display: block; color: var(--secondary); font-weight: 500; margin-top: 4px; }
+.retirement-pair .btn-grouping { justify-content: end; margin-top: var(--section-space); }
+@media (min-width: 1001px) {
+  .work-pair.retirement-pair { grid-template-columns: minmax(0, 7fr) minmax(0, 13fr); }
+  .retirement-pair .field {
+    display: grid; grid-template-columns: minmax(10rem, 34%) minmax(0, 1fr);
+    align-items: baseline; gap: var(--action-gap); font-size: var(--panel-text);
+  }
+}
+@media (max-width: 600px) {
+  .retirement-versions .btn { min-height: 48px; padding: 10px; }
+  .retirement-versions .btn small { margin-top: 0; }
+}

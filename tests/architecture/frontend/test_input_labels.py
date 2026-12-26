@@ -14,7 +14,7 @@ ADAPTERS = {
     ("controls", "field"),
     ("console", "select"),
     ("credential_views", "number"),
-    ("credential_views", "choose"),
+    ("credential_scope", "choose"),
     ("login_views", "auth_input"),
     ("api_docs", "option_list"),
     ("review_flow", "menu"),

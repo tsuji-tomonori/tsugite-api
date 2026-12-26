@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 
 from apis import client
 from apis import organization as organization_api
-from components.members import invite_form, member_rows, members_view
+from components.members import invite_form, invite_link, member_rows, members_view
 from content import guide_examples as example
 from routing.screen_registry import Screen
 from runtime.portal_ui import ctx
@@ -49,6 +49,7 @@ SCREENS = (
         "ユーザー管理",
         members_view,
         load_members,
+        heading_action=invite_link,
         group="組織・管理",
         order=50,
         examples={

@@ -60,7 +60,7 @@ __all__ = ["portal_session"]
 def test_chapter10_validated_definition(
     portal_session: PortalSession, request: pytest.FixtureRequest, width: int, mode: str
 ) -> None:
-    """同じ検証用定義の版・操作・明示例を確認し、下書きだけを一度保存する。"""
+    """定義の検証後も保存位置を保ち、版・操作・明示例を確認して下書きだけを一度保存する。"""
     api, page, _ = portal_session
     owner = headers(api, "provider")
     old = api.post("/api/apis", headers=owner, json=FORM).raise_for_status().json()
@@ -89,7 +89,7 @@ def test_chapter10_validated_definition(
     page.get_by_role("button", name="APIを登録", exact=True).press("Enter")
     page.locator("#name").fill("入出庫予定")
     page.locator("#api-slug").fill("warehouse-plan")
-    page.locator("#connection-summary").press("Enter")
+    page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
     target = page.locator("#sandbox")
     target.select_option("sample-sandbox")
     writes: list[str] = []
@@ -116,7 +116,17 @@ def test_chapter10_validated_definition(
         )
         expect(result).to_contain_text("GET /outbound")
 
+    save = page.get_by_role("button", name="下書きを保存", exact=True)
+
+    def save_position() -> list[float]:
+        return save.evaluate("""button => {
+            const rect = button.getBoundingClientRect();
+            return [rect.left + scrollX, rect.top + scrollY];
+        }""")
+
+    before_check = save_position()
     choose()
+    assert save_position() == pytest.approx(before_check, abs=1), "[registration-save-position]"
     editor.fill("openapi: [")
     expect(result).to_have_count(0)
     editor.blur()

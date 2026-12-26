@@ -64,13 +64,15 @@ async def load_dimensions(scope: str = "metrics") -> LoadedDimensions:
     return LoadedDimensions(workspace, options)
 
 
-async def read_audit_dimensions(unit: str, current: Callable[[], bool]) -> LoadedDimensions | None:
-    """復帰操作中だけ、組織と候補を画面へ書かずに揃える。"""
+async def read_log_dimensions(
+    scope: str, unit: str, current: Callable[[], bool]
+) -> LoadedDimensions | None:
+    """同じ詳細または復帰操作の間だけ、組織と候補を現在の検索条件へ書かずに揃える。"""
     try:
         workspace = await organization_api.workspace()
-        if not current() or dimension_unit("audit", workspace, unit) != unit:
+        if not current() or dimension_unit(scope, workspace, unit) != unit:
             return None
-        options = await query_dimensions("audit", unit)
+        options = await query_dimensions(scope, unit)
     except Exception:
         if current():
             raise

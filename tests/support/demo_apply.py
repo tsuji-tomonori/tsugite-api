@@ -111,6 +111,12 @@ def _apply(page: Page, capture: DemoCapture, automatic: bool) -> list[str]:
     env, label = ("production", "本番") if automatic else ("sandbox", "検証")
     for selector, value in (("#project", "finance"), ("#grant-kind", "project"), ("#environment", env)):
         field = page.locator(selector)
+        if selector == "#grant-kind" and not field.is_visible():
+            choice = page.locator("#grant-kind-tab-project")
+            with capture.operation("apply-4", "click", choice):
+                choice.click()
+                expect(field).to_have_value(value)
+            continue
         with capture.operation("apply-4", "select", field):
             field.select_option(value)
             expect(field).to_have_value(value)

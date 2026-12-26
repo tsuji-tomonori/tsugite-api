@@ -140,7 +140,7 @@ def header_search(submit: Callable[[], Awaitable[None]], screens: list[tuple[str
         t.input(
             id="global-query",
             type="search",
-            placeholder=LABEL,
+            placeholder="商品・ガイドを検索",
             aria_label=LABEL,
             maxlength="120",
             autocomplete="off",
@@ -149,4 +149,6 @@ def header_search(submit: Callable[[], Awaitable[None]], screens: list[tuple[str
             on_compositionend=suggestions.input,
             required=input_rule("global-query"),
         )
+        t.span("検索", classes="compact-prompt", aria_hidden="true")
+        t.kbd("Ctrl K", aria_hidden="true")
         t.div(id="global-suggestions", classes="search-suggestions", hidden=True, aria_live="polite")

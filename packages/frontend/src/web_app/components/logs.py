@@ -6,6 +6,7 @@ from typing import Any
 
 from actions.logs import (
     PAGE_SIZE,
+    audit_names,
     audit_pair_rows,
     audit_selection,
     can_audit,
@@ -28,6 +29,7 @@ from components.activity_filters import filters_view
 from components.controls import btn
 from components.list_layout import download_button
 from components.pagination import page_limit, pagination
+from components.work_tabs import audit_tabs
 
 
 def select_audit_link(path: str, event: Any) -> None:
@@ -59,6 +61,8 @@ def logs_view(scope: str = "personal") -> None:
     if scope == "audit" and not can_audit(ctx["me"]):
         t.p("監査履歴を閲覧する権限がありません。")
         return
+    if scope == "audit":
+        audit_tabs("audit-logs")
     if "log_rows" not in ctx:
         retry = scope == "audit" and ctx.get("audit_list_retry_pending")
         attrs = {"data_list_retry_pending": "true"} if retry else {}
@@ -146,6 +150,8 @@ def detail_view() -> None:
         return
     path, row, unit, view = detail
     key = row["request_id"]
+    if audit and not view:
+        audit_tabs("audit-logs")
     if not audit and view in ("", "inquiry"):
         personal_log_tabs(key, unit, view)
     if view in ("inquiry", "chat"):
@@ -210,15 +216,90 @@ def inquiry_log_summary(row: dict[str, Any]) -> None:
 
 
 def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:
-    """元の詳細表と、同じリクエストに対応する関連操作を表示する。"""
+    """商品・リクエストと実行結果を並べ、同じ表に追跡用の識別子を残す。"""
     key = row["request_id"]
+    fields = dict(detail_fields(row, show_limit=not audit))
+    if audit:
+        product, project, actor = audit_names(row, unit)
+    else:
+        product, project = inquiry_labels(row)
+    environment = LABEL.get(fields["環境"], fields["環境"])
+
+    def heading(title: str, icon: str) -> None:
+        with t.tr(role="row"), t.td(colspan="2", role="cell"):
+            t.h2(title, classes="panel-heading", data_icon=icon)
+
+    def fact(label: str, data: str, style: str = "") -> None:
+        with t.tr(role="row", classes="log-request-id" if label == "リクエストID" else ""):
+            t.th(label, scope="row", role="rowheader")
+            t.td(data, classes=style, role="cell")
+
     with t.div(classes="box log-detail"):
-        with t.table(aria_label="呼び出しの詳細"):
-            with t.tbody():
-                for label, data in detail_fields(row, show_limit=not audit):
-                    with t.tr():
-                        t.th(label, scope="row")
-                        t.td(data)
+        with t.table(classes="log-record", aria_label="呼び出しの詳細", role="table"):
+            with t.tbody(classes="work-panel log-request", role="rowgroup"):
+                heading(
+                    "アクセスログ" if audit else product if product != "未確認" else "リクエスト",
+                    "shield" if audit else "box",
+                )
+                if audit:
+                    fact("実行者", actor or fields["呼び出し元ID"])
+                    fact("商品", product or fields["API ID"])
+                    if version := row.get("spec_api_version"):
+                        fact("実行時の仕様版", version)
+                with t.tr(role="row"):
+                    t.th("結果", scope="row", role="rowheader")
+                    with t.td(role="cell"):
+                        t.span(
+                            fields["結果"],
+                            classes="status-chip "
+                            + ("rejected" if row["status"] >= 400 else "approved"),
+                        )
+                if not audit:
+                    for label in ("HTTPメソッド", "操作パス", "リクエストID"):
+                        fact(label, fields[label], "mono")
+                fact(
+                    "プロジェクト",
+                    project if project and project != "未確認" else fields["利用プロジェクトID"],
+                )
+                fact("環境", environment)
+            with t.tbody(classes="work-panel log-response", role="rowgroup"):
+                heading("リクエスト詳細" if audit else "呼び出し結果", "history")
+                if audit:
+                    for label in ("リクエストID", "HTTPメソッド", "操作パス"):
+                        fact(label, fields[label], "mono")
+                for label in ("呼び出し開始", "応答", "処理時間", "エラーコード", "制限の種類"):
+                    if label in fields:
+                        fact(label, fields[label], "mono" if label == "エラーコード" else "")
+                if row["status"] >= 400:
+                    guidance = {
+                        401: "認証情報の有効期限を確認してください。",
+                        403: "対象のプロジェクトと環境での利用権を確認してください。",
+                        429: "利用上限を確認し、時間をおいて再度お試しください。",
+                        502: "接続先から正常な応答が得られませんでした。",
+                    }
+                    with t.tr(role="row"), t.td(colspan="2", role="cell"):
+                        t.p(
+                            guidance.get(
+                                row["status"], "エラーコードとリクエストIDを添えて問い合わせできます。"
+                            ),
+                            classes="log-warning",
+                        )
+                with t.tr(role="row"), t.td(colspan="2", role="cell"):
+                    with t.div(classes="btn-grouping log-links"):
+                        for label, target in (
+                            ("このIDで問い合わせる", "inquiry"),
+                            ("このIDでチャットに質問", "chat"),
+                        ):
+                            btn(label, go, detail_path(key, unit, target, audit=audit), intent="view")
+                        if ctx["me"]["admin"]:
+                            t.a("対象APIを開く", href="#/api/" + row["asset_id"])
+                        if can_audit(ctx["me"]):
+                            btn("業務操作履歴で照合", trace_lookup, key, intent="view")
+            with t.tbody(classes="work-panel log-identifiers", role="rowgroup"):
+                heading("記録された識別子と実行情報", "clipboard")
+                for label in ("API ID", "呼び出し元ID", "キーID", "提供元ID", "利用プロジェクトID"):
+                    fact(label, fields[label], "mono")
+                fact("環境コード", fields["環境"])
                 if audit:
                     basis = {"manual": "人による承認", "automatic": "自動承認"}
                     for label, value in (
@@ -226,18 +307,9 @@ def log_detail_body(row: dict[str, Any], unit: str, *, audit: bool) -> None:
                         ("実行時のOpenAPI仕様バージョン", row.get("spec_api_version")),
                         ("利用権の承認根拠", basis.get(str(row.get("approval_basis")), "未記録")),
                     ):
-                        with t.tr():
-                            t.th(label, scope="row")
-                            t.td(str(value) if value is not None else "未記録")
+                        fact(label, str(value) if value is not None else "未記録")
         if audit and (approval := row.get("approval_request_id")):
             with t.p():
                 t.span("承認のリクエストID：")
                 t.code(approval)
             btn("承認の業務操作履歴を開く", trace_lookup, approval, intent="view")
-    with t.div(classes="btn-grouping log-links"):
-        for label, target in (("このIDで問い合わせる", "inquiry"), ("このIDでチャットに質問", "chat")):
-            btn(label, go, detail_path(key, unit, target, audit=audit), intent="view")
-        if ctx["me"]["admin"]:
-            t.a("対象APIを開く", href="#/api/" + row["asset_id"])
-        if can_audit(ctx["me"]):
-            btn("業務操作履歴で照合", trace_lookup, key, intent="view")

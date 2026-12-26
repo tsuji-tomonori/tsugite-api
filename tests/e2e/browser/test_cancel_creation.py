@@ -9,7 +9,7 @@ from packages.tools.design.creation_requirements import FORMS, Creation
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal
 from tests.e2e.browser.test_requirement_flows import portal_session as portal_session
 from tests.support.catalog import approved, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import confirm_credential_options, navigate
 
 
 @pytest.mark.parametrize(
@@ -50,7 +50,7 @@ def test_cancel_creation(portal_session: PortalSession, form: Creation):
     create.click()
     expect(page).to_have_url(f"{str(api.base_url).rstrip('/')}/#/{form.route}/create")
     if form.route == "keys":
-        page.get_by_role("button", name="発行条件を確認").click()
+        confirm_credential_options(page)
         page.get_by_label("APIキーの名前").fill("中止するキー")
     elif form.route == "members":
         page.get_by_label("ユーザー名（メールアドレス）（必須）", exact=True).fill("cancel@example.test")

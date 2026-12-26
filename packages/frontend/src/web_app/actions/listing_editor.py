@@ -20,6 +20,15 @@ from actions.definition_preview import DefinitionEditor
 from actions.listing_data import publication
 
 
+def slug_error(slug: str) -> str:
+    """入力中と保存時で同じ識別名の形式を検査する。"""
+    if not slug:
+        return "API識別名を入力してください"
+    elif len(slug) > 63 or not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", slug):
+        return "API識別名は63文字以内で、半角英小文字で始め、英小文字・数字・単語間のハイフンで入力してください。"
+    return ""
+
+
 async def listing_input(editor: DefinitionEditor | None) -> dict[str, Any]:
     """保存と事前確認に共通する入力を読み、修正が必要な欄をまとめる。"""
     summary = value("summary")
@@ -28,13 +37,8 @@ async def listing_input(editor: DefinitionEditor | None) -> dict[str, Any]:
     editing = route().startswith("edit/")
     slug = (ctx["detail"].get("slug") if editing else "") or value("api-slug").strip()
     errors = {}
-    if not editing:
-        if not slug:
-            errors["api-slug"] = "API識別名を入力してください"
-        elif len(slug) > 63 or not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", slug):
-            errors["api-slug"] = (
-                "API識別名は63文字以内で、半角英小文字で始め、英小文字・数字・単語間のハイフンで入力してください。"
-            )
+    if not editing and (problem := slug_error(slug)):
+        errors["api-slug"] = problem
     chosen = {env: value(env) for env in product_views.ENV if value(env)}
     if not chosen:
         errors["sandbox"] = "接続先を一つ以上選んでください"
@@ -160,7 +164,12 @@ async def register(publish_now: bool = False, editor: DefinitionEditor | None = 
     else:
         if original := route_params().get("version_of"):
             data["version_of"] = original
-        asset = await products_api.create_asset(data)
+        try:
+            asset = await products_api.create_asset(data)
+        except client.ResponseError as exc:
+            if exc.status == 409 and str(exc) == "このAPI識別名はすでに使われています":
+                raise client.FieldError({"api-slug": str(exc)}) from exc
+            raise
     ctx.pop("editor_dirty", None)
     await go("api/" + asset["id"])
     if publish_now and not asset["published"]:

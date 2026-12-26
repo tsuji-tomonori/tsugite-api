@@ -63,3 +63,34 @@
   }
   .chat-index { max-height: min(60vh, 700px); }
 }
+
+/* 相談履歴は本人がこのセッションで送った質問のみを表示する。 */
+.content[data-screen="chat"] .chat { max-width: none; margin-top: 0; }
+.chat-index, .chat-layout:has(.chat-index) .chat-conversation {
+  padding: var(--section-space); border: 1px solid var(--line); border-radius: var(--surface-radius);
+}
+.chat-index { background: var(--page); gap: var(--action-gap); }
+.chat-index h2 { font-size: 1.05rem; }
+.chat-index .btn { padding: 12px; gap: 12px; border-color: var(--line); font-size: .9rem; }
+.chat-index .btn[aria-pressed="true"] { background: var(--selected); border-color: var(--primary); color: var(--primary); }
+.chat-index .btn:hover { border-color: var(--primary); }
+.chat-index .muted { font-size: var(--portal-caption); margin: 0; }
+.chat-layout:has(.chat-index) .chat-conversation { display: flex; flex-direction: column; }
+.chat-layout:has(.chat-index) .chat-welcome { text-align: center; margin-block: auto; padding-block: 2rem; }
+.chat-welcome [data-icon]::before { display: block; margin: 0 auto 1.5rem; font-size: 1.6rem; color: var(--primary); }
+.chat-welcome .chat-actions { justify-content: center; }
+.chat-layout:has(.chat-index) .chat-conversation > .chat-actions { margin-bottom: 0; font-size: var(--portal-caption); }
+.chat-layout:has(.chat-index) .chat-history { margin-bottom: 1rem; }
+@media (min-width: 1100px) {
+  .chat-layout:has(> .chat-index) {
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr); gap: var(--section-space); align-items: stretch;
+  }
+  .chat-index { margin-bottom: 0; max-height: min(74vh, 50rem); }
+  .chat-index .btn { min-height: 78px; padding-inline: 1.125rem; }
+  .chat-layout:has(.chat-index) .chat-conversation { min-height: clamp(28rem, 61vh, 38rem); }
+  .chat-layout:has(.chat-index) .chat-history:not(:empty) { flex: 1; }
+}
+@media (max-width: 1099px) {
+  .chat-index, .chat-layout:has(.chat-index) .chat-conversation { padding: var(--action-gap); }
+  .chat-index.empty-index { display: none; }
+}

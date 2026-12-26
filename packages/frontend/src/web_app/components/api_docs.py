@@ -609,8 +609,8 @@ def try_operation(
         action(trace_lookup, str(event.currentTarget.dataset.trace))(event)
 
     t.button(submit_label, type="button", classes=button_classes("execute"), on_click=submit)
-    response = "まだ送信していません。" if draft.get("from_specification") else ""
-    t.pre(response, id=prefix + "-response", classes="code", aria_live="polite")
+    if prefix != "console-call":
+        t.pre("", id=prefix + "-response", classes="code", aria_live="polite")
     with t.section(id=prefix + "-replay", hidden=True):
         t.h4("今回のcurlコマンド")
         t.p("シェル変数 ACCESS_TOKEN に、この認証情報の有効なアクセストークンを設定してください。")
@@ -715,8 +715,8 @@ def view(
     bindings = available_bindings(asset["id"], rights, keys, subject)
     trial = trial_bindings(rights, personal_project) if not bindings else []
     issue_key = trial_key_issuer(asset) if trial else None
-    with t.section(classes="box api-docs"):
-        t.h2("API仕様")
+    with t.section(classes="box api-docs", id="api-operations", tabindex="-1"):
+        t.h2("API仕様", data_icon="code")
         info = spec.get("info", {})
         t.p(
             f"{info.get('title', asset['name'])} · {info.get('version', '')} · OpenAPI {spec.get('openapi', '')}"
@@ -766,7 +766,7 @@ def view(
                             if asset.get("published"):
                                 mock_responses(spec, operation)
                         with t.section(classes="operation-console"):
-                            t.h3("この操作を呼び出す")
+                            t.h3("この操作を呼び出す", data_icon="box")
                             if method not in INVOKABLE:
                                 t.p("このメソッドはポータルから実行できません。")
                             elif asset.get("suspended"):

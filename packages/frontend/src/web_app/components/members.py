@@ -19,28 +19,62 @@ from components.list_layout import result_table
 from components.member_identity import full_name_cell
 from components.operation_area import operation_area
 from components.pagination import pagination
+from components.work_tabs import destination_list, member_tabs
 
 
-def invite_form(projects: Sequence[str]) -> None:
-    """利用者の招待フォームを描画する。"""
-    with t.form(on_submit=action(member_add)):
-        field(
-            "ユーザー名（メールアドレス）",
-            "member-email",
-            required=input_rule("member-email"),
-        )
-        field("氏名", "member-full-name", required=input_rule("member-full-name"))
-        field(
-            "表示名",
-            "member-display-name",
-            required=input_rule("member-display-name"),
-        )
-        field(
-            "所属プロジェクト",
+def invite_form(projects: Sequence[str], names: dict[str, str] | None = None) -> None:
+    """登録先の指定と招待内容を別の欄に並べ、同じ所属を表示する。"""
+    labels = names or {}
+    initial = projects[0] if len(projects) == 1 else ""
+
+    with t.form(on_submit=action(member_add), classes="work-pair destination-layout"):
+        select_project = destination_list(
+            "登録先",
             "member-project",
-            options=[(p, p) for p in projects],
+            [(p, labels.get(p) or p, p if labels.get(p, p) != p else "") for p in projects],
+            initial,
         )
-        t.button("追加する", type="submit", classes=button_classes("execute"))
+        with t.section(classes="work-panel destination-form"):
+            t.h2("招待する利用者", data_icon="team")
+            field(
+                "ユーザー名（メールアドレス）",
+                "member-email",
+                required=input_rule("member-email"),
+            )
+            field("氏名", "member-full-name", required=input_rule("member-full-name"))
+            field(
+                "表示名",
+                "member-display-name",
+                required=input_rule("member-display-name"),
+            )
+            field(
+                "所属プロジェクト",
+                "member-project",
+                options=[("", "登録先を選択してください"), *((p, labels.get(p) or p) for p in projects)],
+                text=initial,
+                on_change=select_project,
+            )
+            with t.dl(classes="work-fields"):
+                t.dt("役割")
+                t.dd("メンバー")
+            t.p(
+                "メールアドレスと氏名を入力し、登録先を確認してください。"
+                if projects
+                else "登録できるプロジェクトがありません。",
+                classes="info-line",
+            )
+            with t.div(classes="btn-grouping destination-actions"):
+                link("キャンセル", "members", button=True)
+                t.button(
+                    "追加する", type="submit", classes=button_classes("execute"), disabled=not projects
+                )
+
+
+def invite_link() -> None:
+    """一覧を閲覧できる管理者にユーザーの招待画面を案内する。"""
+    user = ctx.get("me") or {}
+    if ctx.get("member_failure") != 403 and "members/create" in user.get("allowed_screens", ()):
+        link("ユーザーを追加", "members/create", button=True)
 
 
 def members_view() -> None:
@@ -49,9 +83,10 @@ def members_view() -> None:
         t.p("ユーザー一覧を閲覧する権限がありません。", role="alert")
         return
     data = ctx.get("members")
-    with t.div(classes="list-tools"):
-        link("ユーザーを追加", "members/create", button=True)
-    with t.form(on_submit=action(filter_members), data_list_forget_return="true"):
+    member_tabs("members?scope=admin" if ctx.get("member_admins") else "members?scope=all")
+    with t.form(
+        classes="member-search", on_submit=action(filter_members), data_list_forget_return="true"
+    ):
         field("ユーザー名の前方一致", "member-prefix", text=ctx.get("member_prefix", ""))
         field(
             "権限で絞り込み",
@@ -101,7 +136,11 @@ def member_rows(rows: list[dict[str, Any]], subject: str) -> None:
                 full_name_cell(row)
                 t.td(row.get("email") if row.get("email") and row["email"] != row["username"] else "—")
                 t.td(row.get("project") or "—")
-                t.td("あり" if row.get("admin") else "なし")
+                with t.td():
+                    if row.get("admin"):
+                        t.span("あり", classes="status-chip approved")
+                    else:
+                        t.span("なし", classes="muted")
                 with t.td(), t.div(classes="btn-grouping"):
                     if not row.get("deleted"):
                         path = "member-profile/" + quote(row["subject"], safe="")

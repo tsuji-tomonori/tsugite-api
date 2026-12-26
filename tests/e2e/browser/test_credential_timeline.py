@@ -8,7 +8,7 @@ from playwright.sync_api import Locator, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, approved, headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, navigate
 from tests.support.screenshots import capture_scene
 
 __all__ = ["portal_session"]
@@ -84,6 +84,7 @@ def test_bearer_validity_timeline(portal_session: PortalSession, width: int, mod
     page.get_by_label("発行先プロジェクト").select_option("finance")
     with page.expect_response("**/api/credentials/options?project=finance") as response:
         page.get_by_role("button", name="発行条件を確認").press("Enter")
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     assert response.value.ok and response.value.json()["max_minutes"] == 60
 
     expect(page.get_by_label("認証方式", exact=True)).to_have_value("bearer")
@@ -188,6 +189,7 @@ def test_bearer_demo_refresh_before_issue(
     project.select_option("finance")
     with page.expect_response("**/api/credentials/options?project=finance") as prepared:
         page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     assert prepared.value.request.method == "GET" and prepared.value.ok
     options = prepared.value.json()
     assert ("在庫", 60) == next(
@@ -373,12 +375,13 @@ def test_personal_app_demo_scope_before_issue(
         page.get_by_label("発行先プロジェクト", exact=True).select_option("finance")
         with page.expect_response("**/api/credentials/options?project=finance") as result:
             page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+        expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
         assert result.value.ok
         options = next(r for r in result.value.json()["assets"] if r["id"] == product["id"])
         assert set(options["operations"]) == {"GET " + p for p in paths}
         assert options["approved_environments"] == ["production"]
         mode = page.get_by_label("認証方式", exact=True)
-        mode.select_option(mode_value)
+        choose_view(page, "cred-mode", mode_value)
         expect(mode).to_have_value(mode_value)
         expect(page.get_by_label("APIキーの所有者", exact=True)).to_have_value("personal")
         page.get_by_label("対象APIの選び方", exact=True).select_option("environment")
@@ -398,7 +401,7 @@ def test_personal_app_demo_scope_before_issue(
     assert not writes
     capture_scene(request.node, page, 440, 0, "consumer", environment)
     capture(page, "scoped-bearer-before-issue", "同じ商品の本番環境を指定した本人限定キー。発行前。")
-    mode.select_option("app")
+    choose_view(page, "cred-mode", "app")
     expect(mode).to_have_value("app")
     expect(environment).to_have_value("production")
     name.fill("棚卸しビューア（合成）")
@@ -411,7 +414,14 @@ def test_personal_app_demo_scope_before_issue(
         expect(operation).not_to_be_checked()
     assert not writes
     assert page.locator('[id^="credential-value-"]').count() == 0
-    capture_scene(request.node, page, 440, 11.5, "consumer", mode)
+    capture_scene(
+        request.node,
+        page,
+        440,
+        11.5,
+        "consumer",
+        mode if mode.is_visible() else page.locator("#cred-mode-tab-app"),
+    )
     capture(page, "personal-app-before-issue", "本人アプリで同じ商品と一覧の操作を選ぶ。発行前。")
     operations[1].press("Space")
     expect(operations[1]).to_be_focused()
@@ -520,11 +530,30 @@ def test_selected_environment_updates_credential_limit(portal_session: PortalSes
     page.get_by_label("発行先プロジェクト").select_option("finance")
     with page.expect_response("**/api/credentials/options?project=finance") as response:
         page.get_by_role("button", name="発行条件を確認").click()
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     assert response.value.ok
     scope = page.get_by_label("対象APIの選び方")
-    scope.select_option("environment")
+    expect(scope).to_have_value("single")
+    single = page.get_by_label("対象API", exact=True)
+    expect(single).to_have_value("")
+    grant = page.locator("#cred-quick-personal .credential-grant")
+    expect(grant).to_be_hidden()
+    expect(page.locator("#cred-api-list")).to_be_hidden()
     cap = page.locator("#cred-policy-cap")
     ttl = page.get_by_label("トークンの有効期限（分）")
+    single.select_option(label="cap-left　/　本番")
+    expect(grant).to_be_visible()
+    expect(grant).to_contain_text("承認済み")
+    expect(ttl).to_have_attribute("max", "5")
+    expect(page.locator(".credential-target:visible")).to_have_count(1)
+    expect(page.locator(".credential-target:visible")).to_contain_text("利用承認済み　本番")
+    choose_view(page, "cred-mode", "app")
+    expect(single.locator("option:checked")).to_have_text("cap-left　/　本番")
+    expect(page.get_by_role("heading", name="実行できる操作")).to_be_visible()
+    choose_view(page, "cred-mode", "bearer")
+    assert not writes
+    scope.select_option("environment")
+    expect(grant).to_be_hidden()
     left = page.get_by_label("cap-left", exact=True)
     right = page.get_by_label("cap-right", exact=True)
     left_env = page.get_by_label("cap-left：本人が使う環境")

@@ -1,0 +1,22 @@
+/* 保存前の変更と実際の所属を並べて確認できるようにする。 */
+#profile-basics > .work-panel { min-height: 29rem; }
+.profile-fields, .profile-preview { display: flex; flex-direction: column; }
+.profile-fields > p { margin: 10px 0 var(--section-space); color: var(--secondary); }
+.profile-fields .btn-grouping { margin-top: auto; padding-top: 16px; justify-content: end; }
+.profile-fields .btn-execute { min-width: 11rem; }
+.profile-preview > :not(h2) { align-self: center; text-align: center; margin-block: 6px; }
+.profile-preview > .avatar {
+  width: 5.75rem; height: 5.75rem; border-radius: 50%; font-size: 2rem;
+  margin: 2rem auto; font-weight: 700;
+}
+#profile-display-name-preview { font-size: 1.25rem; }
+@media (min-width: 1001px) {
+  .profile-fields .field { display: grid; grid-template-columns: 24% minmax(0, 1fr); align-items: center; }
+  .profile-fields .field > span { margin: 0; color: var(--secondary); font-size: var(--portal-caption); }
+}
+@media (max-width: 1000px) {
+  #profile-basics > .work-panel { min-height: 0; }
+  .profile-preview > .avatar { width: 4rem; height: 4rem; font-size: 1.5rem; margin: 8px auto; }
+  .profile-fields .btn-grouping { padding-top: 0; }
+  .profile-fields .btn { min-width: 0; flex: 1 1 auto; }
+}

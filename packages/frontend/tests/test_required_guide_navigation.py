@@ -779,13 +779,18 @@ def test_home_combines_roles_and_revokes_links(
     assert links["#/notifications"] == "未読の通知5件"
     assert links["#/tasks?scope=actionable"] == "要対応のタスク2件"
     assert {"#/inventory", "#/members", "#/profile", "#/guide", "#/chat"} <= links.keys()
-    assert dom.toxml().count('href="#/inbox"') == 1
+    main = next(
+        node for node in dom.getElementsByTagName("section") if node.getAttribute("class") == "content"
+    )
+    assert main.toxml().count('href="#/inbox"') == 1
     header = dom.getElementsByTagName("header")[0]
     assert [a.getAttribute("href") for a in header.getElementsByTagName("a")] == ["#/profile"]
     user["allowed_screens"] = ["home", "guide"]
     _, limited = render(shell.Portal.populate, Mock())
     assert "使い方ガイド" in visible_text(limited)
-    assert not limited.getElementsByTagName("details")
+    assert not any(
+        n.getAttribute("class") == "personal-menu" for n in limited.getElementsByTagName("details")
+    )
     assert "通知を開く" not in limited.toxml(), "[header-notice-permission]"
     assert "global-query" not in limited.toxml()
     assert {n.getAttribute("href") for n in limited.getElementsByTagName("a")} == {"#/home", "#/guide"}

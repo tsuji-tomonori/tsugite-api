@@ -10,6 +10,7 @@ from components.guide_preview import sync_preview_links
 from components.header_search import header_search
 from components.list_return import list_return
 from components.page_heading import page_heading
+from components.portal_menu import open_section_link, shortcuts
 from content.input_rules import input_rule
 from js import document, window
 from pages.organization.login import login_page
@@ -88,6 +89,12 @@ def close_navigation_on_escape(event: Any) -> None:
         toggle.focus({"preventScroll": True})
 
 
+def remember_menu(event: Any) -> None:
+    """分類を開いている間は、画面が変わっても同じ一覧から選べるようにする。"""
+    if event.currentTarget.isConnected:
+        ctx["all_menu"] = bool(event.currentTarget.open)
+
+
 def adapt_navigation(event: Any) -> None:
     """画面幅に合わせてメニューを開閉する。"""
     set_navigation(not event.matches)
@@ -96,11 +103,6 @@ def adapt_navigation(event: Any) -> None:
 async def global_search() -> None:
     """ヘッダーの検索語でカタログを開く。"""
     await go("catalog", query=value("global-query"))
-
-
-async def open_section_link(path: str) -> None:
-    """子項目から移動し、移動先の主見出しにフォーカスを移す。"""
-    await go(path, focus_heading=True)
 
 
 async def toggle_section(path: str, expanded: bool) -> None:
@@ -184,7 +186,7 @@ class Portal(Page):
             if user and destination("catalog"):
                 header_search(global_search, menu_shortcuts(groups))
             with t.label(classes="mode-control"):
-                t.span("表示", classes="mode-label")
+                t.span("表示", classes="mode-label", data_icon="moon", aria_hidden="true")
                 with t.select(
                     aria_label="表示モード", on_change=theme_changed, required=input_rule("theme")
                 ):
@@ -206,17 +208,37 @@ class Portal(Page):
                     pending = ctx.get("actionable", 0)
                     t.small(f"要対応{pending}" if pending else "", id="actionable-count")
             if user:
-                t.span(
-                    " / ".join(sorted(set(user["owners"] + user["projects"]))) or role_title(),
-                    classes="project",
+                membership = " / ".join(sorted(set(user["owners"] + user["projects"])))
+                subject, display = ctx.get("header_name", (None, ""))
+                role = role_title()
+                if role == "利用者":
+                    if user.get("leads"):
+                        role = "リーダー"
+                    elif user.get("targets"):
+                        role = "提供者"
+                name = (
+                    (display if subject and subject == user.get("subject") else "")
+                    or user.get("display_name")
+                    or user.get("full_name")
+                    or user.get("username")
+                    or membership
+                    or role
                 )
                 if profile := destination("profile"):
                     with t.details(classes="personal-menu", on_keydown=close_navigation_on_escape):
                         with t.summary(aria_label="個人メニュー"):
-                            t.span("個人メニュー", classes="personal-menu-label")
-                            t.span("個人", classes="personal-menu-short", aria_hidden="true")
+                            t.span(name[:1].upper(), classes="avatar", aria_hidden="true")
+                            with t.span(classes="account", title=name):
+                                t.strong(name)
+                                if name != role:
+                                    t.small(role)
+                        if membership:
+                            t.span(membership, classes="membership")
                         t.a(profile, href="#/profile")
-                btn("ログアウト", logout, intent="execute")
+                        btn("ログアウト", logout, intent="execute")
+                else:
+                    t.span(membership or role_title(), classes="project")
+                    btn("ログアウト", logout, intent="execute")
         if not ctx["config"] or not user:
             with t.section(classes="login box"):
                 result_banner()
@@ -240,29 +262,33 @@ class Portal(Page):
                 aria_label="ポータル",
                 on_keydown=close_navigation_on_escape,
             ):
-                t.strong("作業メニュー", classes="rail-title")
-                for label, entries in groups.items():
-                    expanded = label == current and ctx.get("section_open", True)
-                    with t.div(classes="rail-group"):
-                        t.a(
-                            label,
-                            href="#/" + entries[0].path,
-                            classes="nav-item active" if label == current else "nav-item",
-                            aria_current="location" if label == current else "false",
-                            aria_expanded="true" if expanded else "false",
-                            on_click=action(toggle_section, entries[0].path, expanded),
-                        )
-                        if expanded:
-                            with t.div(classes="rail-links"):
-                                for entry in entries:
-                                    selected = entry.active_in_menu(active, page)
-                                    t.a(
-                                        entry.menu_label or entry.page_title(),
-                                        href="#/" + entry.path,
-                                        aria_current="page" if selected else "false",
-                                        on_click=action(open_section_link, entry.path),
-                                    )
-            with t.section(classes="content"):
+                shortcuts(user, active, current)
+                with t.details(
+                    classes="rail-directory", open=ctx.get("all_menu", False), on_toggle=remember_menu
+                ):
+                    t.summary("すべてのメニュー")
+                    for label, entries in groups.items():
+                        expanded = label == current and ctx.get("section_open", True)
+                        with t.div(classes="rail-group"):
+                            t.a(
+                                label,
+                                href="#/" + entries[0].path,
+                                classes="nav-item active" if label == current else "nav-item",
+                                aria_current="location" if label == current else "false",
+                                aria_expanded="true" if expanded else "false",
+                                on_click=action(toggle_section, entries[0].path, expanded),
+                            )
+                            if expanded:
+                                with t.div(classes="rail-links"):
+                                    for entry in entries:
+                                        selected = entry.active_in_menu(active, page)
+                                        t.a(
+                                            entry.menu_label or entry.page_title(),
+                                            href="#/" + entry.path,
+                                            aria_current="page" if selected else "false",
+                                            on_click=action(open_section_link, entry.path),
+                                        )
+            with t.section(classes="content", data_screen=screen.path if screen else ""):
                 if screen:
                     list_return(screen.path, screen.parent, destination)
                 result_banner()

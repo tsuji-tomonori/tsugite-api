@@ -587,9 +587,17 @@ def test_openapi_key_console(
 
                     before_resume = len(calls)
                     page.get_by_role("link", name="実行履歴を開く").click()
-                    entry = page.get_by_text(
-                        "配送見積API · POST /parcels/{parcel}/estimate · 検証 · finance", exact=True
-                    ).first.locator("..")
+                    entry = (
+                        page.get_by_role("table", name="実行履歴")
+                        .get_by_role("row")
+                        .filter(has_text="配送見積API")
+                        .first
+                    )
+                    expect(
+                        entry.get_by_role("cell", name="POST /parcels/{parcel}/estimate")
+                    ).to_be_visible()
+                    expect(entry.get_by_role("cell", name="検証", exact=True)).to_be_visible()
+                    expect(entry).to_contain_text("finance")
                     restore = entry.get_by_role("link", name="入力画面に戻す", exact=True)
                     expect(entry).to_contain_text("HTTP 200")
                     assert len(calls) == before_resume

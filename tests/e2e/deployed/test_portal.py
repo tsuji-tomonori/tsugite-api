@@ -78,11 +78,11 @@ def test_consumer_login_and_catalog(signed_in_consumer) -> None:
     origin = portal_origin(os.environ["E2E_PORTAL_URL"])
     sample = tomllib.loads((root / "deploy/config/catalog-sample.toml").read_text())
     rail = page.get_by_role("navigation", name="ポータル", exact=True)
-    catalog_link = rail.get_by_role("link", name="APIカタログ", exact=True)
+    catalog_link = rail.get_by_role("link", name="カタログ", exact=True)
     with page.expect_response(origin + "/api/catalog-page?*"):
         catalog_link.click()
-    expect(catalog_link).to_have_attribute("aria-current", "page")
-    page.locator("summary").filter(has_text="検索条件").click()
+    expect(catalog_link).to_have_attribute("aria-current", "location")
+    expect(page.get_by_role("heading", name="APIカタログ", exact=True)).to_be_visible()
     page.get_by_label("キーワードで検索").fill(sample["name"])
     with page.expect_response(origin + "/api/catalog-page?*") as catalog:
         page.get_by_role("button", name="検索", exact=True).click()

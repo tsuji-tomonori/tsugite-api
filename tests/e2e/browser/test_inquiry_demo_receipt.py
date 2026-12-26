@@ -8,7 +8,7 @@ from playwright.sync_api import Locator, Page, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, navigate
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -123,7 +123,7 @@ def test_inquiry_demo_receipt_and_answer(
         admin.get_by_label("表示モード").select_option(theme)
         expect(admin.locator("html")).to_have_attribute("data-mode", theme)
         navigate(admin, "問い合わせ")
-        admin.get_by_label("問い合わせの表示対象", exact=True).select_option("incoming")
+        choose_view(admin, "inquiry-scope", "incoming")
         incoming = admin.get_by_role("table", name="運営への問い合わせ", exact=True)
         target = incoming.get_by_role("row").filter(has_text=key)
         expect(target.get_by_text(question, exact=True)).to_be_visible()
@@ -132,12 +132,24 @@ def test_inquiry_demo_receipt_and_answer(
             "Enter"
         )
         chosen = admin.get_by_role("region", name="運営あての問い合わせの詳細", exact=True)
+        reply_field = chosen.get_by_label("回答", exact=True)
+        expect(reply_field).to_be_visible()
         expect(chosen.get_by_text("受付番号 " + key, exact=True)).to_be_visible()
         expect(chosen.get_by_text(sender, exact=True)).to_be_visible()
         expect(chosen.get_by_text(new_title, exact=True)).to_be_visible()
         expect(chosen.get_by_text("未回答", exact=True)).to_be_visible()
+        if width == 390:
+            expect(incoming).to_be_hidden()
+        else:
+            tab = admin.get_by_role("button", name="運営あて", exact=True)
+            expect(tab).to_have_attribute("aria-pressed", "true")
+            left, right = incoming.bounding_box(), chosen.bounding_box()
+            assert left and right and left["x"] + left["width"] < right["x"], (
+                f"[inquiry-incoming-layout] 受付一覧 {left} を詳細 {right} の左に並べる"
+            )
+        assert admin.evaluate("document.documentElement.scrollWidth === innerWidth")
         capture_scene(request.node, admin, 454, 0, "admin", chosen)
-        chosen.get_by_label("回答", exact=True).fill(answer)
+        reply_field.fill(answer)
         reply_path = f"{path}/{key}/reply"
         with admin.expect_response(
             lambda response: (

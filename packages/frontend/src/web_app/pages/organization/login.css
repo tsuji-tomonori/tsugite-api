@@ -30,19 +30,39 @@
   border-radius: var(--surface-radius);
   background: var(--rail-surface);
 }
-.auth-progress h2 { font-size: var(--portal-body); }
-.auth-progress ol { margin: var(--space-8px) 0 0; padding-inline-start: var(--space-1p5em); }
-.auth-progress li { padding: var(--space-3px) var(--space-6px); overflow-wrap: anywhere; }
-.auth-progress [aria-current="step"] { font-weight: var(--weight-bold); border-inline-start: 3px solid var(--primary); }
+.auth-progress h2 { font-size: var(--panel-heading); }
+.auth-progress ol { list-style: none; padding: 0; margin: var(--space-1rem) 0 0; counter-reset: login; }
+.auth-progress li {
+  display: flex; position: relative; align-items: center; gap: var(--space-12px);
+  color: var(--secondary); font-size: var(--portal-caption); min-height: 40px;
+  counter-increment: login; overflow-wrap: anywhere;
+}
+.auth-progress li::before {
+  display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  content: counter(login) / ""; color: var(--primary); background: var(--selected);
+}
+.auth-progress li:has(~ [aria-current])::before { content: "✓" / ""; background: var(--success); color: var(--surface); }
+.auth-progress [aria-current="step"] { font-weight: var(--weight-bold); color: var(--ink); }
+.auth-progress [aria-current="step"]::before { color: var(--warning); background: var(--warning-soft); }
 @media (min-width: 781px) {
-  .login.box:has(.auth-progress) { width: min(49rem, calc(100% - 2rem)); }
+  .login.box:has(.auth-progress) { width: min(54rem, calc(100% - 2rem)); padding: 0; }
+  .login.box:has(.auth-progress) > .notice { margin: var(--space-1rem); }
   .auth-layout:has(> .auth-progress) {
-    display: grid;
-    grid-template-columns: minmax(12rem, 1.12fr) minmax(0, 2fr);
-    align-items: start;
-    gap: var(--section-space);
+    display: grid; grid-template-columns: minmax(14rem, 1.1fr) minmax(0, 2fr);
+    min-height: 30rem;
   }
-  .auth-progress { margin-block-end: 0; }
+  .auth-layout:has(.auth-progress) .auth-main { padding: var(--auth-inset); }
+  .auth-progress {
+    padding: var(--auth-inset); margin: 0; border: none;
+    border-radius: var(--surface-radius) 0 0 var(--surface-radius);
+  }
+  .auth-progress h2 { font-size: var(--space-1p5rem); }
+  .auth-progress ol { margin-top: var(--section-space); }
+  .auth-progress li { min-height: 72px; }
+  .auth-progress li:not(:last-child)::after {
+    content: ""; position: absolute; left: 13px; top: calc(50% + 14px); width: 2px; height: 44px; background: var(--line);
+  }
+  .auth-progress li:has(~ [aria-current])::after { background: var(--success); }
 }
 @media (max-width: 520px) {
   .login.box:has(.auth-progress) { margin-block: var(--space-16px); }

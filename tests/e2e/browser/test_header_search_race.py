@@ -69,9 +69,17 @@ def test_header_keeps_latest_suggestions(
             page.get_by_role("combobox", name="表示モード").select_option(mode)
             panel = page.locator("#global-suggestions")
             field = page.get_by_label("画面・API・マニュアルを検索")
+            compact = page.locator(".global-search .compact-prompt")
+            if width == 390:
+                expect(compact, "[header-compact-prompt]").to_be_visible()
+                expect(compact).to_have_text("検索")
+            else:
+                expect(compact).to_be_hidden()
+                expect(field).to_have_attribute("placeholder", "商品・ガイドを検索")
             page.route("**/api/catalog-page?*", reply)
             with page.expect_request(lambda request: search_term(request.url) == FIRST):
                 field.fill(FIRST)
+            expect(compact).to_be_hidden()
             shortcut = panel.get_by_role("link", name="画面 アクセスログ", exact=True)
             expect(shortcut).to_be_visible()
             assert len(delayed) == 1 and not received

@@ -63,14 +63,24 @@ def test_profile_preview_and_invalid_name(
     monkeypatch.setattr(profile.organization_api, "update_profile", api)
     inputs = {"profile-display-name": " 仮の表示名 ", "profile-full-name": "　"}
     preview = {key + "-preview": SimpleNamespace() for key in inputs}
+    preview.update({key: SimpleNamespace(value=text) for key, text in inputs.items()})
+    preview["profile-initial"] = SimpleNamespace()
     monkeypatch.setattr(screen, "document", SimpleNamespace(getElementById=preview.__getitem__))
     monkeypatch.setattr(profile, "value", lambda key: inputs[key].strip())
     for key, text in inputs.items():
         screen.update_preview(SimpleNamespace(target=SimpleNamespace(id=key, value=text)))
     assert preview["profile-full-name-preview"].textContent == "未入力"
+    assert preview["profile-initial"].textContent == "仮"
     assert preview["profile-display-name-preview"].textContent == "仮の表示名", (
         "[profile-preview-live] 編集中の表示名がプレビューに反映されません"
     )
+    assert not preview["profile-full-name-preview"].hidden
+    preview["profile-display-name"].value = ""
+    preview["profile-full-name"].value = " テスト氏名 "
+    screen.update_preview(None)
+    assert preview["profile-display-name-preview"].textContent == "テスト氏名"
+    assert preview["profile-initial"].textContent == "テ"
+    assert preview["profile-full-name-preview"].hidden
     with pytest.raises(profile.client.FieldError) as failure:
         asyncio.run(profile.save("/me/profile", 4))
     assert failure.value.fields == {"profile-full-name": "氏名を入力してください"}, (
@@ -95,3 +105,26 @@ def test_profile_save_preserves_revision_and_clears_blank_names(
         "/me/profile", {"revision": 4, "full_name": "新しい氏名", "display_name": None}
     )
     assert profile.ctx == {"member_profile": {"revision": 5}, "message": "プロフィールを保存しました"}
+
+
+def test_header_shows_only_saved_name_for_current_account(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """個人メニューに表示する名前は本人の保存値を使い、別アカウントの応答を無視する。"""
+    profile = portal_module("actions.profile")
+    monkeypatch.setattr(profile, "ctx", {"me": {"subject": "active"}})
+    read = AsyncMock(return_value={"subject": "active", "display_name": "表示名", "full_name": "氏名"})
+    monkeypatch.setattr(profile.organization_api, "profile", read)
+    asyncio.run(profile.load_header_name())
+    read.assert_awaited_once_with("/me/profile")
+    assert profile.ctx["header_name"] == ("active", "表示名")
+    profile.remember_name({"subject": "active", "display_name": None, "full_name": "氏名"})
+    profile.remember_name({"subject": "other", "display_name": "別の表示名"})
+    assert profile.ctx["header_name"] == ("active", "氏名"), (
+        "[header-name-owner] 他人の名前に置き換えない"
+    )
+    read.side_effect = profile.client.ResponseError("接続不能", status=503)
+    asyncio.run(profile.load_header_name())
+    read.side_effect = profile.client.ResponseError("認証期限切れ", status=401)
+    with pytest.raises(profile.client.ResponseError, match="認証期限切れ"):
+        asyncio.run(profile.load_header_name())

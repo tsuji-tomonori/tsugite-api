@@ -16,6 +16,7 @@ from components.controls import field
 from components.list_layout import disclosure, download_button, result_table
 from components.pagination import page_limit, pagination
 from components.stop_reason import stop_reason_reference
+from components.work_tabs import audit_tabs
 
 
 def audit_search(request_id: str, selected_action: str) -> None:
@@ -38,6 +39,7 @@ def audit_download_button() -> None:
 
 def audit_view() -> None:
     """検索結果とページ移動を表示する。"""
+    audit_tabs("audit")
     with t.div(classes="list-tools operation-history-tools"):
         with disclosure(
             "検索条件", status="絞り込み中" if ctx["audit_id"] or ctx["audit_action"] else ""

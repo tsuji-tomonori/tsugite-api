@@ -108,16 +108,16 @@ def bundle_styles(source: Path, dist: Path) -> None:
 
 
 def copy_app_modules(source: Path, dist: Path) -> dict[str, str]:
-    files = {}
-    for src in sorted(source.rglob("*.py")):
-        relative = src.relative_to(source)
-        dest = dist / relative
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dest)
-        path = relative.as_posix()
-        if path != "app.py":
-            files["/" + path] = "./" + path
-    return files
+    """起動スクリプト以外を一括で取得し、元の階層に展開できるようにする。"""
+    dist.mkdir(parents=True, exist_ok=True)
+    with ZipFile(dist / "portal.zip", "w") as bundle:
+        for src in sorted(source.rglob("*.py")):
+            path = src.relative_to(source).as_posix()
+            if path == "app.py":
+                shutil.copyfile(src, dist / path)
+            else:
+                bundle.writestr(ZipInfo(path), src.read_bytes(), ZIP_DEFLATED)
+    return {"/portal.zip": "./*"}
 
 
 def archive_file(archive: tarfile.TarFile, member: tarfile.TarInfo) -> IO[bytes]:

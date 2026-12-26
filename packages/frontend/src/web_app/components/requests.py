@@ -24,15 +24,18 @@ from routing.portal_navigation import go
 from runtime.portal_ui import action, ctx, route_params
 
 from components import product_views
+from components.catalog import asset_icon
 from components.controls import btn, field
 from components.list_layout import result_table
 from components.operation_area import operation_area
-from components.request_progress import request_progress, request_status
+from components.request_progress import approval_timeline, request_progress, request_status
 from components.review_flow import flow_editor
+from components.work_tabs import task_tabs
 
 
 def personal_requests() -> None:
     """本人の申請を先に示し、所属先の利用権も確認できるようにする。"""
+    task_tabs("mine")
     subject = ctx["me"]["subject"]
     own: list[dict[str, Any]] = []
     shared: list[dict[str, Any]] = []
@@ -132,22 +135,26 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
         ("API", "プロジェクト・環境・状態", "申請内容", "操作")
         if incoming
         else ("API", "利用先・環境", "申請状況", "申請内容", "操作"),
+        stacked_rows="" if incoming else "request-list",
     ):
-        for row in rows:
+        for offset, row in enumerate(rows):
             is_applicant = bool(subject and (row.get("applicant") or row.get("subject")) == subject)
             review = (
                 pending_review(row, subject or "") if incoming and row["status"] == "pending" else None
             )
-            with t.tr():
-                t.th(row.get("asset_name") or row["asset_id"], scope="row")
+            with t.tr(role="row"):
+                name = row.get("asset_name") or row["asset_id"]
+                with t.th(name, scope="row", role="rowheader"):
+                    if not incoming:
+                        asset_icon(name)
                 context = f"{row['project']} · {LABEL[row['environment']]}"
                 if incoming:
                     t.td(f"{context} · {LABEL[row['status']]}", classes=row["status"])
                 else:
-                    t.td(context)
-                    with t.td():
+                    t.td(context, role="cell")
+                    with t.td(role="cell"):
                         request_status(row)
-                with t.td():
+                with t.td(role="cell"):
                     if row.get("applicant"):
                         t.p(
                             ("個人申請" if row.get("subject") else "プロジェクト申請")
@@ -178,7 +185,7 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                         t.p(label + "　" + answer)
                     if row.get("decision_reason"):
                         t.p("判断理由　" + row["decision_reason"], classes="decision")
-                with t.td():
+                with t.td(role="cell"):
                     acts: tuple[str, ...]
                     if incoming:
                         acts = ("approve", "reject") if review else ()
@@ -225,8 +232,10 @@ def rights_page(incoming: bool, rows: list[dict[str, Any]], *, subject: str | No
                             btn("APIを開く", go, "api/" + row["asset_id"], intent="view")
                             btn("APIクライアントで開く", go, "console/" + row["asset_id"], intent="view")
             if not incoming:
-                with t.tr(), t.td(colspan=5):
-                    request_progress(row)
+                with t.tr(role="row"), t.td(colspan="5", role="cell"):
+                    if offset == 0:
+                        approval_timeline(row)
+                    request_progress(row, timeline_inside=offset > 0)
 
 
 def inbox() -> None:

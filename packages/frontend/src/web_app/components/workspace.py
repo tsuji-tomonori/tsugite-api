@@ -20,6 +20,7 @@ from components.controls import btn, field, link
 from components.department_trend import scope_hierarchy, trend_chart
 from components.page_heading import page_heading
 from components.stop_reason import stop_reason_field, stop_reason_reference
+from components.workspace_lifecycle import LifecyclePreview
 from components.workspace_members import affiliation_editor, members_view
 from components.workspace_monitor import monitoring_view
 
@@ -133,21 +134,58 @@ def unit_heading(target: UnitView) -> None:
         t.span(target.unit["id"], classes="mono")
 
 
-def detail_panel(target: UnitView) -> None:
+def detail_panel(target: UnitView, preview: LifecyclePreview | None) -> None:
     """所属メンバーと管理者向けの操作を表示する。"""
     root, unit = target.root, target.unit
-    if root in KINDS:
-        t.p(directory.unit_state(unit, target.by_id))
-    with t.div(classes="btn-grouping"):
-        if target.data["admin"]:
-            link(kind_label(root)[1] + "を編集", directory.url(root, "edit", unit["id"]), button=True)
-        if target.managed:
-            monitor_link(root, unit["id"])
+    with t.div(classes="unit-heading"):
+        unit_heading(target)
+        if root in KINDS:
+            t.span(directory.unit_state(unit, target.by_id), classes="status-chip")
+        if target.data["admin"] or target.managed:
+            with t.div(classes="btn-grouping"):
+                if target.data["admin"]:
+                    link(
+                        kind_label(root)[1] + "を編集",
+                        directory.url(root, "edit", unit["id"]),
+                        button=True,
+                    )
+                if target.managed:
+                    monitor_link(root, unit["id"])
+    if target.data["admin"]:
+        directory.retirement_form(root, kind_label(root)[1], unit, target.by_id, target.paths, preview)
     members_view(root, unit, target.data)
     if target.managed:
         usage_settings(unit, ctx)
-    if target.data["admin"]:
-        directory.retirement_form(root, kind_label(root)[1], unit, target.by_id, target.paths)
+
+
+def unit_detail(target: UnitView, kind: str, label: str) -> None:
+    """選んだ組織の一覧と、閲覧権限に応じた操作を同じ画面にまとめる。"""
+    root, unit, paths = target.root, target.unit, target.paths
+    preview = None
+    if target.managed and target.data["admin"] and (ctx.get("me") or {}).get("admin") is True:
+        preview = LifecyclePreview(unit["id"], paths, directory.destinations(unit, target.by_id, paths))
+    if root in KINDS:
+        directory.directory_tabs(root, preview)
+    if not (ctx.get("directory_origin") or preview):
+        detail_panel(target, preview)
+        return
+    with t.div(classes="paired-layout unit-pair"):
+        rows = directory.directory_rows(root, kind, target.by_id, paths)
+        start = rows.index(unit) // directory.PAGE_SIZE * directory.PAGE_SIZE
+        with t.nav(classes="paired-list box", aria_label=label + "一覧"):
+            with t.div(classes="unit-list-title"):
+                t.strong(label)
+                t.span(f"{len(rows)} 件")
+            for row in rows[start : start + directory.PAGE_SIZE]:
+                key = row["id"]
+                with t.a(
+                    data_icon="team",
+                    href="#/" + directory.url(root, "detail", key),
+                    aria_current="page" if key == unit["id"] else "false",
+                ):
+                    t.span(paths[key])
+        with t.div():
+            detail_panel(target, preview)
 
 
 def edit_panel(target: UnitView) -> None:
@@ -218,26 +256,10 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         return
     managed = root in KINDS and (data["admin"] or unit["id"] in data["leads"])
     target = UnitView(root, parts, unit, data, by_id, paths, managed)
-    if parts[0] == "detail" and len(parts) == 2 and ctx.get("directory_origin"):
-        with t.div(classes="paired-layout"):
-            rows = directory.directory_rows(root, kind, by_id, paths)
-            start = rows.index(unit) // directory.PAGE_SIZE * directory.PAGE_SIZE
-            with t.nav(classes="paired-list box", aria_label=label + "一覧"):
-                for row in rows[start : start + directory.PAGE_SIZE]:
-                    key = row["id"]
-                    t.a(
-                        paths[key],
-                        href="#/" + directory.url(root, "detail", key),
-                        aria_current="page" if key == unit["id"] else "false",
-                    )
-            with t.div():
-                unit_heading(target)
-                detail_panel(target)
+    if parts[0] == "detail" and len(parts) == 2:
+        unit_detail(target, kind, label)
         return
     unit_heading(target)
-    if parts[0] == "detail" and len(parts) == 2:
-        detail_panel(target)
-        return
     link("詳細に戻る", directory.url(root, "detail", unit["id"]))
     # 旧URLやパーセント符号化された操作名でも同じ権限検査を通す。
     panel = draw or {"edit": edit_panel, "monitor": monitor_panel, "member": affiliation_panel}.get(

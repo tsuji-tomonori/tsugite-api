@@ -33,6 +33,16 @@ def test_chat_conversation_index(portal_session: PortalSession) -> None:
         "月面の走行距離を取るAPIを探して",
         "在庫を確認できるAPIを探して",
     )
+    field.fill(questions[0])
+    page.locator("#chat-help-button").press("Enter")
+    expect(page.locator("#chat-help")).to_be_visible()
+    expect(page.locator("#chat-find")).to_be_hidden()
+    expect(field).to_have_value(questions[0])
+    page.locator("#chat-find-button").press("Enter")
+    expect(page.locator("#chat-find")).to_be_visible()
+    expect(page.locator("#chat-help")).to_be_hidden()
+    expect(field, "[chat-topic-draft]").to_have_value(questions[0])
+    assert not sent
     for number, question in enumerate(questions[:2], 1):
         field.fill(question)
         field.press("Enter")

@@ -220,6 +220,7 @@ def graph(
     period: tuple[str, str] | None = None,
     *,
     project: str = "",
+    highlight: dict[str, Any] | None = None,
 ) -> None:
     """時間帯別の集計値を棒グラフで描画する。"""
 
@@ -229,6 +230,9 @@ def graph(
         return local_time(at)
 
     maximum = max([1] + [p[key] for p in pts])
+    peak = highlight or max(
+        (p for p in pts if p["calls"]), key=lambda p: (p[key], p["at"]), default=None
+    )
     t.small("最大目盛 " + str(maximum))
     if any(not point["calls"] for point in pts):
         note = "「—」は呼び出しがなかった時間帯です。"
@@ -250,6 +254,14 @@ def graph(
                         title=label,
                         aria_label=label,
                         classes="time-bar",
+                        data_peak="true" if p is peak else "false",
+                        data_tooltip=(
+                            bucket_time(p["at"])[11:16]
+                            + "　"
+                            + (f"{p['calls']:,}件" if p["calls"] else "—")
+                            if project
+                            else None
+                        ),
                         style=f"--height:{100 * p[key] / maximum:.2f}%",
                         on_click=action(inspect_bucket, p["at"], minutes, period, project),
                     )

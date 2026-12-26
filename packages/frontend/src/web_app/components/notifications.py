@@ -9,28 +9,65 @@ from actions.management_targets import target_options
 from actions.notifications import GLOBAL_AUDIENCE, more_notices, read_notice, send_notice
 from content.access_log_display import local_time
 from content.button_style import button_classes
+from js import document
 from puepy import t
 from runtime.portal_ui import ctx, viewer
 
 from components.controls import btn, field, link
 from components.list_layout import result_table
 from components.pagination import page_limit, pagination
+from components.work_tabs import destination_list, route_tabs
 
 
 def notice_form(me: dict[str, Any], targets: Sequence[tuple[str, str]]) -> None:
     """閲覧者に応じた送信先の選択欄を描画する。"""
     if me["admin"]:
         names = me.get("known_project_labels", {})
-        field(
-            "送信先",
-            "notify-project",
-            options=[("*", GLOBAL_AUDIENCE)] + [(p, names.get(p, p)) for p in me["known_projects"]],
-        )
+        destinations = [("*", GLOBAL_AUDIENCE)] + [(p, names.get(p, p)) for p in me["known_projects"]]
+        field_id = "notify-project"
     else:
-        field("送信先のAPIと利用プロジェクト", "notify-target", options=targets)
-    field("件名", "notify-title")
-    field("お知らせ本文", "notify-body", textarea=True)
-    btn("通知を送信", send_notice, intent="execute")
+        destinations = list(targets)
+        field_id = "notify-target"
+
+    current = destinations[0][0] if destinations else ""
+    labels = dict(destinations)
+
+    def review(key: str) -> None:
+        document.getElementById("notice-audience").textContent = labels.get(key, "")
+
+    with t.div(classes="work-pair destination-layout"):
+        choose = destination_list(
+            "配信先",
+            field_id,
+            [
+                (key, "全利用者", "所属プロジェクトを問わない") if key == "*" else (key, name, "")
+                for key, name in destinations
+            ],
+            current,
+            on_select=review,
+        )
+        with t.section(classes="work-panel destination-form"):
+            t.h2("新しい通知", data_icon="bell")
+            if me["admin"]:
+                field("送信先", "notify-project", options=destinations, text=current, on_change=choose)
+            else:
+                field(
+                    "送信先のAPIと利用プロジェクト",
+                    "notify-target",
+                    options=destinations,
+                    text=current,
+                    on_change=choose,
+                )
+            field("件名", "notify-title")
+            field("お知らせ本文", "notify-body", textarea=True)
+            with t.p(classes="info-line notice-summary", aria_live="polite"):
+                t.span("配信先　")
+                t.strong(labels.get(current, ""), id="notice-audience")
+                if not me["admin"]:
+                    t.span("環境で宛先は絞りません。")
+            with t.div(classes="btn-grouping destination-actions"):
+                link("キャンセル", "notifications", button=True)
+                btn("通知を送信", send_notice, intent="execute")
 
 
 def create_link() -> None:
@@ -88,9 +125,17 @@ def notices_view() -> None:
 
 def notice_create() -> None:
     """一覧へ戻るリンクと入力欄を表示する。"""
-    link("キャンセル", "notifications", button=True)
+    route_tabs(
+        "通知の表示",
+        "notifications/create",
+        (
+            ("notifications/create", "新しい配信"),
+            ("notifications", "受信した通知"),
+        ),
+    )
     me = ctx["me"]
     if me["admin"] or me["owners"] and ctx.get("targets"):
         notice_form(me, target_options())
     else:
         t.p("通知を送信できる宛先がありません。")
+        link("キャンセル", "notifications", button=True)

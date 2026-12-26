@@ -2,21 +2,27 @@
 
 from __future__ import annotations
 
+import asyncio
 from copy import deepcopy
 from urllib.parse import quote, urlencode
 
+from actions.profile import load_header_name
 from apis import client
 from apis import session as session_api
 from js import window
 from routing.portal_navigation import can_leave, go, load
 
-from runtime.portal_ui import INITIAL_STATE, ctx, value
+from runtime.portal_ui import INITIAL_STATE, ctx, route, value
 
 
 async def refresh_session() -> None:
     """利用者情報を再取得して画面を更新する。"""
+    ctx.pop("header_name", None)
     ctx["me"] = await session_api.me()
-    await load()
+    if "profile" in ctx["me"].get("allowed_screens", ()) and route() != "profile":
+        await asyncio.gather(load(), load_header_name())
+    else:
+        await load()
 
 
 async def login(persona: str) -> None:

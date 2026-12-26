@@ -8,7 +8,7 @@ from playwright.sync_api import Request, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, navigate
 
 __all__ = ["portal_session"]
 
@@ -269,7 +269,7 @@ def test_operations_inquiry_list_resolves_conflict(
             tab.get_by_label("表示モード").select_option(mode)
             expect(tab.locator("html")).to_have_attribute("data-mode", mode)
             navigate(tab, "問い合わせ")
-            tab.get_by_label("問い合わせの表示対象").select_option("incoming")
+            choose_view(tab, "inquiry-scope", "incoming")
             expect(tab.get_by_role("table", name="運営への問い合わせ")).to_be_visible()
 
         row, stale = (tab.get_by_role("row").filter(has_text=key) for tab in (first, peer))

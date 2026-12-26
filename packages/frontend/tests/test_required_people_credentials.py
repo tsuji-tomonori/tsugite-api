@@ -484,6 +484,7 @@ def test_change_credential_scope(
                 value=element.getAttribute("value"),
                 hidden=element.hasAttribute("hidden"),
                 checked=element.hasAttribute("checked"),
+                disabled=element.hasAttribute("disabled"),
             )
     for identifier, value in {
         "cred-mode": mode,
@@ -495,6 +496,7 @@ def test_change_credential_scope(
         elements[identifier].value = value
     elements["cred-api-0"].checked = True
     monkeypatch.setattr(view, "document", SimpleNamespace(getElementById=elements.get))
+    monkeypatch.setattr(portal_module("components.work_tabs"), "document", view.document)
     choices["cred-mode"](SimpleNamespace(target=elements["cred-mode"]))
     for expected_mode in ("bearer", "app", "system"):
         assert elements[f"cred-note-{expected_mode}"].hidden == (expected_mode != mode)
@@ -930,6 +932,80 @@ def test_scoped_issue_uses_current_environment_limit(
     assert submitted.await_args is not None
     assert submitted.await_args.args[0]["ttl_minutes"] == 7
     assert submitted.await_args.args[0]["environments"] == {"stock": "sandbox"}
+
+
+def test_single_target_respects_owner_and_operation(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """商品と環境の初期選択は空で、所有者を切り替えても以前の商品の権限を送らない。"""
+    view = portal_module("components.credential_views")
+    ctrl = portal_module("components.controls")
+    issue = AsyncMock(return_value={})
+    monkeypatch.setattr(view.access_api, "issue", issue)
+    buttons = Buttons(ctrl)
+    data = options(manager=True, limit=60)
+    data["assets"][0].update(
+        approved_environments=["production"],
+        shared_environments=["sandbox"],
+        environment_max_minutes={"production": 30, "sandbox": 10},
+    )
+    data["assets"].append(
+        {
+            **data["assets"][0],
+            "id": "dispatch",
+            "name": "配送照会",
+            "approved_environments": [],
+            "shared_environments": ["production"],
+        }
+    )
+    me = {"subject": "u-1", "personal_project": "person-1", "scoped_write_available": True}
+    dom = render(view.render_form, {"me": me}, "finance", data, ctrl.field, buttons, AsyncMock())[1]
+
+    def choices(identifier: str) -> list[str]:
+        return [
+            item.getAttribute("value")
+            for item in control(dom, identifier).getElementsByTagName("option")
+        ]
+
+    assert choices("cred-scope")[0] == "single", "[credential-single-default] 対象APIを1つ選んで開始する"
+    assert choices("cred-single-personal") == ["", "0/production"]
+    assert choices("cred-single-shared") == ["", "0/sandbox", "1/production"], (
+        "[credential-shared-options] 共有を承認された環境だけを並べる"
+    )
+    inputs = {
+        "cred-name": "照会",
+        "credential-project": "finance",
+        "cred-mode": "app",
+        "cred-kind": "personal",
+        "cred-scope": "single",
+        "cred-actions-0": "all",
+        "cred-actions-1": "selected",
+        "cred-single-personal": "",
+        "cred-single-shared": "",
+        "cred-ttl": "15",
+        "cred-refresh": "10",
+        "cred-user-scope": "all",
+    }
+    monkeypatch.setattr(view, "val", inputs.__getitem__)
+    monkeypatch.setattr(view, "checked", {"cred-api-0", "cred-op-1-0"}.__contains__)
+    with pytest.raises(view.client.InputError, match="対象APIを1件以上"):
+        buttons.click("APIキーを発行")
+    inputs["cred-single-personal"] = "0/production"
+    inputs["cred-kind"] = "shared"
+    with pytest.raises(view.client.InputError, match="対象APIを1件以上"):
+        buttons.click("APIキーを発行")
+    inputs["cred-single-shared"] = "0/sandbox"
+    with pytest.raises(view.client.InputError, match="1～10分"):
+        buttons.click("APIキーを発行")
+    issue.assert_not_awaited()
+    inputs["cred-single-shared"] = "1/production"
+    buttons.click("APIキーを発行")
+    issue.assert_awaited_once()
+    assert issue.await_args is not None
+    request = issue.await_args.args[0]
+    assert request["api_ids"] == ["dispatch"]
+    assert request["environments"] == {"dispatch": "production"}
+    assert request["operations"] == {"dispatch": ["GET /items"]}
 
 
 def test_unselected_environment_hides_credential_timeline(

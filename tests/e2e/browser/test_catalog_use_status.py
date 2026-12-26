@@ -52,10 +52,15 @@ def test_catalog_distinguishes_current_use(
         return loaded.value.status
 
     table = page.get_by_role("table", name="API一覧")
-    row = table.get_by_role("rowheader").filter(has=page.get_by_role("link", name=ACTIVE, exact=True))
-    other = table.get_by_role("rowheader").filter(has=page.get_by_role("link", name=OTHER, exact=True))
-    expect(row.get_by_text(NEUTRAL, exact=True), "[catalog-current-use-none]").to_be_visible()
-    expect(other.get_by_text(NEUTRAL, exact=True)).to_be_visible()
+    row = table.get_by_role("row").filter(has=page.get_by_role("link", name=ACTIVE, exact=True))
+    other = table.get_by_role("row").filter(has=page.get_by_role("link", name=OTHER, exact=True))
+    expect(
+        row.locator(".catalog-state:visible, .pinned-status:visible").get_by_text(NEUTRAL, exact=True),
+        "[catalog-current-use-none]",
+    ).to_be_visible()
+    expect(
+        other.locator(".catalog-state:visible, .pinned-status:visible").get_by_text(NEUTRAL, exact=True)
+    ).to_be_visible()
     capture_image(
         request.node, f"catalog-use/{mode}", page, "catalog-use-none", "申請と利用がない二商品"
     )
@@ -70,9 +75,15 @@ def test_catalog_distinguishes_current_use(
     )
     assert pending["status"] == "pending"
     assert read_after_reload() == 200
-    expect(row.get_by_text("承認待ち", exact=True)).to_be_visible()
-    expect(row.get_by_text(NEUTRAL, exact=True)).to_have_count(0)
-    expect(other.get_by_text(NEUTRAL, exact=True)).to_be_visible()
+    expect(
+        row.locator(".catalog-state:visible, .pinned-status:visible").get_by_text("承認待ち", exact=True)
+    ).to_be_visible()
+    expect(
+        row.locator(".catalog-state:visible, .pinned-status:visible").get_by_text(NEUTRAL, exact=True)
+    ).to_have_count(0)
+    expect(
+        other.locator(".catalog-state:visible, .pinned-status:visible").get_by_text(NEUTRAL, exact=True)
+    ).to_be_visible()
 
     decision = api.post(
         "/api/requests/" + pending["id"],
@@ -81,9 +92,15 @@ def test_catalog_distinguishes_current_use(
     ).raise_for_status()
     assert decision.json()["status"] == "approved"
     assert read_after_reload() == 200
-    expect(row.get_by_text("利用中", exact=True)).to_be_visible()
-    expect(row.get_by_text("承認待ち", exact=True)).to_have_count(0)
-    expect(other.get_by_text(NEUTRAL, exact=True)).to_be_visible()
+    expect(
+        row.locator(".catalog-state:visible, .pinned-status:visible").get_by_text("利用中", exact=True)
+    ).to_be_visible()
+    expect(
+        row.locator(".catalog-state:visible, .pinned-status:visible").get_by_text("承認待ち", exact=True)
+    ).to_have_count(0)
+    expect(
+        other.locator(".catalog-state:visible, .pinned-status:visible").get_by_text(NEUTRAL, exact=True)
+    ).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     capture_image(
         request.node, f"catalog-use/{mode}", page, "catalog-use-mixed", "利用中と申請なしを区別"

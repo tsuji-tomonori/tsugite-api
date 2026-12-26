@@ -20,12 +20,33 @@
     trigger.after(notice);
     notice.textContent = text;
   }
+  function listingStep(step) {
+    const tabs = byId("registration-tabs");
+    if (!tabs || !byId("listing-" + step)) return;
+    for (const button of tabs.querySelectorAll("[data-listing-target]"))
+      button.setAttribute("aria-pressed", String(button.dataset.listingTarget === step));
+    for (const panel of tabs.parentElement.querySelectorAll("[data-listing-panel]"))
+      panel.hidden = panel.dataset.listingPanel !== step;
+  }
+  document.addEventListener("click", event => {
+    const trigger = event.target.closest("[data-listing-target]");
+    if (!trigger) return;
+    const step = trigger.dataset.listingTarget;
+    listingStep(step);
+    if (trigger.classList.contains("listing-next")) {
+      const active = byId("registration-tabs").querySelector('[aria-pressed="true"]');
+      active.focus({preventScroll:true});
+      active.scrollIntoView({block:"nearest"});
+    }
+  });
   function fields(trigger, encoded) {
     let first;
-    const region = trigger.closest("tr, form, .box") || document;
+    const region = trigger.closest(".listing-registration") || trigger.closest("tr, form, .box") || document;
     const summary = region.querySelector("#listing-errors");
     const list = document.createElement("ul");
     function focusField(input) {
+      const panel = input.closest("[data-listing-panel]");
+      if (panel) listingStep(panel.dataset.listingPanel);
       for (let parent = input.parentElement; parent; parent = parent.parentElement)
         if (parent.tagName === "DETAILS") parent.open = true;
       input.focus();
@@ -85,6 +106,23 @@
       else input.removeAttribute("aria-describedby");
     }
   }
+  function closeAccount(event) {
+    const account = document.querySelector(".personal-menu[open]");
+    if (account && !account.contains(event.target)) account.open = false;
+  }
+  document.addEventListener("pointerdown", closeAccount);
+  document.addEventListener("focusin", closeAccount);
+  document.addEventListener("keydown", event => {
+    if (event.isComposing || event.defaultPrevented || event.altKey || event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k" ||
+        document.querySelector("dialog[open]")) return;
+    const search = document.getElementById("global-query");
+    if (search) {
+      event.preventDefault();
+      search.focus();
+      search.select();
+    }
+  });
   document.addEventListener("input", event => {
     const input = event.target;
     clearField(input);
@@ -94,7 +132,7 @@
       if (item.dataset.control === input.id) item.remove();
     }
     if (!summary.querySelector("li")) summary.hidden = true;
-  });
+  }, true);
   // 比較列を隠す境界を越えたとき、選択中のリンクだけを可視の戻り先に引き継ぐ。
   const detailNarrow = window.matchMedia("(width < 1100px)");
   const detailPanel = ".paired-layout > .paired-list";
@@ -203,6 +241,7 @@
     const groups = editor ? Array.from(editor.querySelectorAll('[id$="-steps"], [id$="-fields"], #selected-tags'),
       group => [group.id, Array.from(group.children, el => el.cloneNode(true))]) : [];
     return {hash: location.hash, id: focused.id, text: focused.matches("button,a") ? focused.textContent : "",
+      step: editor?.querySelector("[data-listing-panel]:not([hidden])")?.dataset.listingPanel,
       tag: focused.tagName, groups, sections: editor ? Array.from(editor.querySelectorAll("details[id][open]"), el => el.id) : [], flows: editor ? Array.from(editor.querySelectorAll(".flow-editor"), el =>
         ({id:el.id, flow:el.dataset.flow, selected:el.dataset.selected || "0"})) : [], values: editor ? controls(editor).map(el =>
         ({id:el.id, value:el.value, checked:el.checked, files:el.files})) : []};
@@ -220,6 +259,7 @@
     if (draft) {
       const editor = document.querySelector("[data-editor]");
       if (!editor) return;
+      if (snapshot.step) listingStep(snapshot.step);
       for (const id of snapshot.sections || []) if (byId(id)) byId(id).open = true;
       for (const [id, children] of snapshot.groups) byId(id)?.replaceChildren(...children);
       controls(editor).forEach((el, index) => {
@@ -257,6 +297,12 @@
     if (destination.startsWith("incoming-inquiry-row:")) {
       const id = destination.slice("incoming-inquiry-row:".length);
       document.getElementById("incoming-inquiry-select-" + id)?.focus();
+      return;
+    }
+    if (destination === "unit-lifecycle-result") {
+      const result = document.getElementById(destination);
+      result?.focus({preventScroll: true});
+      result?.scrollIntoView({block: "start"});
       return;
     }
     if (destination === "incoming-inquiry-detail") {

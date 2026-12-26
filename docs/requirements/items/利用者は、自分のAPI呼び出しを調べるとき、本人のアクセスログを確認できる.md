@@ -19,12 +19,15 @@
 
 ### 受入テスト
 
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_direct_personal_log_detail_uses_approved_labels`
 - 受入テスト `tests/e2e/browser/test_personal_log_pagination.py::test_admin_pages_only_personal_logs` / `personal-log-first-page.png`
 - 受入テスト `packages/backend/tests/test_org_access.py::test_access_log_scopes`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support` / `log-list.png`
 - 受入テスト `packages/backend/tests/test_quint_governance.py::test_log_history`
 
 ### 変更履歴
+
+- 2026-12-26 AC-01 規則変更なし：本人のログ詳細を直接開く場合も、許可された同じ所属と商品の表示名だけを使用する。
 
 - 2026-12-18 AC-01 規則変更なし：管理者で本人アクセスログを開き、20件の次ページにあるエラーの時刻・IDを確認し、同じIDで問い合わせを開く。
 

@@ -14,6 +14,7 @@ from js import document
 from puepy import t
 
 from components.guide_preview import step_preview
+from components.guide_start import quick_start
 from components.list_layout import disclosure, result_table
 
 ROLES = ("すべて", "利用者", "提供者", "管理者")
@@ -54,18 +55,7 @@ def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
         panel.open = False
         panel.querySelector("summary").focus()
 
-    with t.section(classes="guide-start"):
-        t.h2("役割別クイックスタート")
-        with t.div(classes="guide-grid"):
-            for audience, (goal, path) in QUICK_STARTS.items():
-                with t.section(classes="box"):
-                    t.h3(audience)
-                    t.p(goal)
-                    with t.ol():
-                        for article_id, instruction in path.items():
-                            with t.li():
-                                t.p(instruction)
-                                t.a(BY_ID[article_id].title, href="#/guide/" + article_id)
+    quick_start(ctx.get("me") or {}, routes)
 
     results = search(query, role)
     with t.div(classes="list-tools"):

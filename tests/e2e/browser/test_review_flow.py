@@ -603,8 +603,8 @@ def test_owner_reads_future_graph_after_closed_review(tmp_path, request, width, 
             if suffix == "withdrawn":
                 row = link.locator("xpath=ancestor::tr")
                 expect(row).to_contain_text("公開承認待ち")
-                row.get_by_text("提供元・環境", exact=True).press("Enter")
-                expect(row.get_by_text("supply · 検証、本番", exact=True)).to_be_visible()
+                expect(row.get_by_role("cell", name="supply", exact=True)).to_be_visible()
+                expect(row.get_by_role("cell", name="検証、本番", exact=True)).to_be_visible()
                 capture_image(
                     request.node,
                     evidence,

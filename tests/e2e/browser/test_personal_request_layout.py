@@ -21,7 +21,7 @@ __all__ = ["portal_session"]
 def test_personal_request_keeps_title_and_status_readable(
     portal_session: PortalSession, request: pytest.FixtureRequest, width: int, theme: str
 ) -> None:
-    """狭幅の初期位置で商品・対象環境・審査状況を読め、見出しが折り返さず隣の列にも重ならない。"""
+    """狭幅では申請全体を横移動せずに読み書きでき、広幅では見出しが隣の列と重ならない。"""
     api, page, _ = portal_session
     owner, requester = (headers(api, role) for role in ("provider", "consumer"))
     title = "全国倉庫の在庫状況照会"
@@ -60,6 +60,29 @@ def test_personal_request_keeps_title_and_status_readable(
         assert box and box["x"] >= left and box["x"] + box["width"] <= right + 1, (
             "[my-request-status-visible] 初期位置で商品・対象環境・審査状況が読める"
         )
+    assert region.evaluate("el => el.scrollWidth <= el.clientWidth"), (
+        "[my-request-title-readable] 申請先・状態・利用目的・操作まで横移動なしで読める"
+    )
+    expect(row.get_by_text("finance · 本番", exact=True)).to_be_visible()
+    expect(row.get_by_text("1/1段階　管理者", exact=True)).to_be_visible()
+    expect(region.get_by_role("columnheader"), "[my-request-heading-in-cell]").to_have_text(
+        ["API", "利用先・環境", "申請状況", "申請内容", "操作"]
+    )
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    capture_image(
+        request.node, f"my-request-layout/{width}-{theme}", page, "request-status", "申請と審査状況"
+    )
+    reason = row.get_by_label("取下げ理由")
+    reason.focus()
+    expect(reason).to_be_focused()
+    reason.press("Tab")
+    action = row.get_by_role("button", name="申請を取り下げる", exact=True)
+    expect(action).to_be_focused()
+    expect(action).to_be_in_viewport()
+    assert region.evaluate("el => el.scrollLeft === 0")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    region.scroll_into_view_if_needed()
+    expect(region.get_by_role("columnheader").first).to_be_in_viewport()
     headings = region.locator("table > thead th").evaluate_all("""cells => cells.map(cell => {
         const range = document.createRange();
         range.selectNodeContents(cell);
@@ -76,13 +99,3 @@ def test_personal_request_keeps_title_and_status_readable(
         assert (
             heading["tops"] and heading["inCell"] and max(heading["tops"]) < min(heading["bottoms"])
         ), f"[my-request-heading-in-cell] {width}px {heading['label']} の見出しが一行で列内に収まる"
-    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-    capture_image(
-        request.node, f"my-request-layout/{width}-{theme}", page, "request-status", "申請と審査状況"
-    )
-    region.focus()
-    region.press("ArrowRight")
-    expect(region).to_be_focused()
-    page.wait_for_function("document.activeElement.scrollLeft > 0")
-    row.get_by_role("button", name="申請を取り下げる", exact=True).focus()
-    expect(row.get_by_role("button", name="申請を取り下げる", exact=True)).to_be_in_viewport()

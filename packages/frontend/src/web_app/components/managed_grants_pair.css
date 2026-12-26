@@ -46,3 +46,40 @@
 @media (max-width: 1099px) {
   .managed-grants-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 取消の対象を選んでも、別の環境やプロジェクトの権限を見比べられるようにする。 */
+.work-pair.grant-manager {
+  grid-template-columns: minmax(16rem, 34%) minmax(0, 1fr); margin-block-start: var(--section-space);
+}
+.grant-directory { background: var(--page); }
+.grant-directory h2 { justify-content: space-between; }
+.grant-directory small { font-size: var(--portal-caption); color: var(--secondary); font-weight: normal; }
+.grant-directory table { width: 100%; display: block; }
+.grant-directory thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.grant-directory tbody {
+  display: grid; gap: var(--action-gap); max-height: 32rem; padding: 4px; overflow-y: auto;
+}
+.grant-directory tbody tr {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--control-radius);
+  padding: 8px 14px 14px; text-align: left; overflow-wrap: anywhere;
+}
+.grant-directory tbody tr:hover { border-color: var(--primary); }
+.grant-directory tr:has([aria-pressed="true"]) { background: var(--selected); border-color: var(--primary); }
+.grant-directory th { text-align: start; }
+.grant-directory .btn {
+  white-space: normal; text-align: start; padding: 0; background: transparent; color: var(--ink);
+  border: 0; font-size: var(--panel-text); max-width: 100%; overflow-wrap: anywhere;
+}
+.grant-directory .btn[aria-pressed="true"] { color: var(--primary); }
+.grant-directory .btn::after { position: absolute; content: ""; inset: 0; }
+.grant-directory td { color: var(--secondary); font-size: var(--portal-caption); }
+.grant-directory td:first-of-type { align-self: center; }
+.grant-directory td:last-child { grid-column: 1 / -1; }
+.grant-info[hidden] { display: none; }
+.grant-info .work-fields { margin: 0 0 var(--section-space); }
+.grant-info .btn-grouping { justify-content: end; }
+@media (max-width: 900px) {
+  .work-pair.grant-manager { grid-template-columns: minmax(0, 1fr); }
+  .grant-directory tbody { max-height: 15rem; }
+}

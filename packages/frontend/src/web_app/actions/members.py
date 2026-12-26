@@ -19,12 +19,15 @@ async def member_add() -> None:
     full_name = value("member-full-name")
     if not full_name:
         raise client.InputError("氏名を入力してください")
+    project = value("member-project")
+    if not project:
+        raise client.InputError("登録先のプロジェクトを選んでください")
     await organization_api.add_member(
         {
             "email": username,
             "full_name": full_name,
             "display_name": value("member-display-name") or None,
-            "project": value("member-project"),
+            "project": project,
         }
     )
     await go("members")

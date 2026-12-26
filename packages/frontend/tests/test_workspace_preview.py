@@ -293,3 +293,32 @@ def test_project_product_counts_only_for_current_membership(
     markup = render(page.view)[1].toxml()
     assert "本人が利用できるAPI商品数" in markup
     assert ">0<" in markup and "未確認" in markup
+
+
+def test_transfer_tab_keeps_only_the_current_destination(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """管理者が移管・削除を開閉すると、同じ組織で選んだ候補だけを再表示する。"""
+    data = directory()
+    data["admin"] = True
+    page = screen(portal_module, "departments/detail/d01", data)
+    module = portal_module("components.workspace_lifecycle")
+    module.ctx["me"].update(admin=True, allowed_screens=["departments", "projects"])
+    preview = module.LifecyclePreview("d01", {}, [("d02", "部署02")])
+    panel = SimpleNamespace(hidden=True)
+    nodes = {"unit-transfer": panel}
+    monkeypatch.setattr(module, "document", SimpleNamespace(getElementById=nodes.get))
+    preview.change(SimpleNamespace(target=SimpleNamespace(value="d02")))
+    button = SimpleNamespace()
+    event = SimpleNamespace(currentTarget=button)
+    rendered, _ = render(preview.transfer_tab)
+    tag = next(tag for tag in rendered.refs.values() if tag.attrs.get("id") == "unit-transfer-tab")
+    toggle = next(listener for _, name, listener in tag._added_event_listeners if name == "click")
+    toggle(event)
+    assert panel.hidden and button.ariaExpanded == "false"
+    toggle(event)
+    assert not panel.hidden and button.ariaExpanded == "true", "[transfer-open-panel]"
+    assert preview.destination == "d02"
+    assert module.LifecyclePreview("d03", {}, [("d02", "部署02")]).destination == ""
+    markup = render(page.view)[1].toxml()
+    assert 'aria-controls="unit-transfer"' in markup and 'id="unit-transfer"' in markup

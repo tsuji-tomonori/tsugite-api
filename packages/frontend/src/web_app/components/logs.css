@@ -18,25 +18,6 @@
 .audit-correlation-note { overflow-wrap: anywhere; }
 .log-links { align-items: center; flex-wrap: wrap; gap: 1.25rem; }
 
-/* 一件の詳細と問い合わせのうち、表示中の方を示す。 */
-.personal-log-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-8px);
-    border-block-end: 1px solid var(--line);
-    margin-block-end: var(--space-8px);
-}
-.personal-log-tabs > a {
-    color: var(--ink);
-    padding: var(--space-8px);
-    border-block-end: 2px solid transparent;
-    text-decoration: none;
-}
-.personal-log-tabs > a[aria-current="page"] {
-    border-block-end-color: currentColor;
-    font-weight: 600;
-}
-
 /* 本人の問い合わせを、対象の呼び出しと同じ画面で確認する。 */
 .personal-log-inquiry {
     display: grid;
@@ -104,7 +85,7 @@
     .audit-log-tools > .btn { grid-area: 1 / 3; }
 }
 @media (max-width: 360px) and (max-height: 700px) {
-    .content:has(> .page-heading:first-child + .audit-log-tools) {
+    .content:has(> .page-heading:first-child ~ .audit-log-tools) {
         display: grid;
         grid-template-columns: max-content minmax(0, 1fr) max-content;
         align-content: start;
@@ -113,27 +94,27 @@
         padding-block-start: 0;
         padding-inline: var(--space-8px);
     }
-    .content:has(> .page-heading:first-child + .audit-log-tools) > * { grid-column: 1 / -1; min-width: 0; }
-    .content:has(> .page-heading:first-child + .audit-log-tools) > .page-heading { grid-column: 1; }
-    .content:has(> .page-heading:first-child + .audit-log-tools) > .page-heading h1 {
+    .content:has(> .page-heading:first-child ~ .audit-log-tools) > * { grid-column: 1 / -1; min-width: 0; }
+    .content:has(> .page-heading:first-child ~ .audit-log-tools) > .page-heading { grid-column: 1; }
+    .content:has(> .page-heading:first-child ~ .audit-log-tools) > .page-heading h1 {
         font-size: var(--cs-font-size-heading-m);
     }
-    .page-heading:first-child + .audit-log-tools,
-    .page-heading:first-child + .audit-log-tools > .list-disclosure { display: contents; }
-    .page-heading:first-child + .audit-log-tools > .audit-id-search {
+    .page-heading:first-child ~ .audit-log-tools,
+    .page-heading:first-child ~ .audit-log-tools > .list-disclosure { display: contents; }
+    .page-heading:first-child ~ .audit-log-tools > .audit-id-search {
         grid-column: 2 / -1;
         margin-block-end: 4px;
     }
-    .page-heading:first-child + .audit-log-tools .audit-id-search .field > span { inset-inline-end: 4px; }
-    .page-heading:first-child + .audit-log-tools > .list-disclosure > summary { grid-column: 1 / 3; }
-    .page-heading:first-child + .audit-log-tools > .list-disclosure[open]::details-content { display: contents; }
-    .page-heading:first-child + .audit-log-tools.log-tools > .list-disclosure > .disclosure-body {
+    .page-heading:first-child ~ .audit-log-tools .audit-id-search .field > span { inset-inline-end: 4px; }
+    .page-heading:first-child ~ .audit-log-tools > .list-disclosure > summary { grid-column: 1 / 3; }
+    .page-heading:first-child ~ .audit-log-tools > .list-disclosure[open]::details-content { display: contents; }
+    .page-heading:first-child ~ .audit-log-tools.log-tools > .list-disclosure > .disclosure-body {
         grid-column: 1 / -1;
         grid-row: 3;
         width: auto;
     }
-    .page-heading:first-child + .audit-log-tools > .btn { grid-column: 3; grid-row: 2; }
-    .content:has(> .page-heading:first-child + .audit-log-tools) > .log-table { margin-block-start: 0; }
+    .page-heading:first-child ~ .audit-log-tools > .btn { grid-column: 3; grid-row: 2; }
+    .content:has(> .page-heading:first-child ~ .audit-log-tools) > .log-table { margin-block-start: 0; }
     /* 表にキーボードフォーカスを置いても、上の検索条件と保存を覆わない。 */
     .audit-log-tools ~ .log-table:focus-visible { outline-offset: -3px; }
 }
@@ -143,4 +124,74 @@
 }
 @media (max-height: 800px) {
     .content:has(> .operation-history-tools) { padding-block-start: var(--space-8px); }
+}
+
+/* 二つのカードを同じ詳細表の行グループとして配置し、識別子は全幅で残す。 */
+.content .box.log-detail:has(> .log-record) {
+    margin: 0; padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere;
+}
+.log-detail .log-record {
+    display: grid; gap: var(--section-space);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.log-record tbody { display: flex; flex-direction: column; gap: 20px; }
+.log-record tr { display: grid; gap: 12px; grid-template-columns: minmax(6rem, 29%) minmax(0, 1fr); }
+.log-record :is(th, td) {
+    width: auto; min-width: 0; border: none; padding: 0; overflow-wrap: anywhere; white-space: normal;
+    font-size: var(--panel-text); line-height: 1.65;
+}
+.log-record th { color: var(--secondary); font-size: var(--portal-caption); }
+.log-record .log-request .log-request-id { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.log-record .log-response td:not([colspan]) { font-weight: 600; }
+.log-record .mono { color: var(--primary); font-size: .9rem; }
+.log-record td[colspan], .log-record .log-identifiers { grid-column: 1 / -1; }
+.log-record .panel-heading { margin: 0 0 4px; color: var(--ink); }
+.log-record .log-response > tr:last-child { margin-top: auto; }
+.log-record .log-links { justify-content: flex-end; gap: var(--action-gap); }
+.log-record .log-links .btn:first-child {
+    background: var(--primary); color: var(--primary-ink); border-color: transparent; order: 1;
+}
+.log-record .log-links .btn:first-child:hover { background: var(--primary-hover); }
+.log-warning {
+    border-radius: var(--control-radius); color: var(--warning); background: var(--warning-soft);
+    padding: 12px 16px; margin: 0; font-size: var(--portal-caption);
+}
+.log-record .log-identifiers { gap: 12px; }
+.log-record .log-identifiers td { color: var(--secondary); }
+.log-detail:has(.log-record) + .btn-grouping { margin-top: var(--section-space); }
+@media (min-width: 781px) {
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .work-tabs {
+        margin-bottom: var(--space-12px);
+    }
+}
+@media (max-height: 899px) {
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .page-heading:has(+ .work-tabs) {
+        margin-bottom: 0;
+    }
+}
+@media (max-height: 700px) {
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) { padding-block-start: 0; }
+}
+@media (min-width: 781px) and (max-height: 899px) {
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .page-heading {
+        float: left; margin: 0 var(--section-space) 0 0;
+    }
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .work-tabs {
+        margin-bottom: 0; border: none;
+    }
+    .content > :is(.audit-log-tools, .operation-history-tools) { clear: both; }
+    .content > .audit-log-tools:not(:has(details[open])) + .log-table { margin-block-start: 4px; }
+}
+@media (max-width: 780px) {
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .work-tabs {
+        display: none;
+    }
+}
+@media (max-width: 1100px) {
+    .log-detail .log-record { grid-template-columns: minmax(0, 1fr); gap: var(--action-gap); }
+}
+@media (max-width: 620px) {
+    .log-record tbody { gap: var(--action-gap); }
+    .log-record tr { grid-template-columns: minmax(0, 33%) minmax(0, 1fr); gap: var(--space-8px); }
+    .log-record .log-links > .btn { flex: 1 1 100%; }
 }

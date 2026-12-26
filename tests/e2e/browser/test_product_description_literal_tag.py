@@ -65,8 +65,7 @@ def test_product_description_literal_tag_round_trip(
     page.get_by_role("button", name="APIを登録", exact=True).click()
     page.locator("#name").fill("商品説明確認API")
     page.locator("#api-slug").fill("description-example")
-    page.locator("#connection-summary").click()
-    page.locator("#sandbox").select_option("sample-sandbox")
+    page.get_by_role("button", name="商品説明へ", exact=True).press("Enter")
     field = page.get_by_role("textbox", name="用途・説明", exact=True)
     synopsis = (
         "## 商品説明の確認\n\n"
@@ -78,12 +77,14 @@ def test_product_description_literal_tag_round_trip(
     source = source[:1000]
     assert len(source) == 1000
     field.fill(source)
-    page.get_by_text("説明のプレビュー", exact=True).click()
+    expect(page.get_by_text("説明のプレビュー", exact=True)).to_be_visible()
     preview = page.locator(".description-preview")
     expect(preview.get_by_text("1000 / 1,000文字", exact=True)).to_be_visible()
     _expect_description(preview.locator(".product-description"))
     capture(page, "description-literal-before", "保存前の文字数とタグの文字表示")
 
+    page.get_by_role("button", name="接続先と仕様へ", exact=True).press("Enter")
+    page.locator("#sandbox").select_option("sample-sandbox")
     page.get_by_role("button", name="下書きを保存", exact=True).click()
     edit = page.get_by_role("button", name="内容を編集", exact=True)
     expect(edit).to_be_visible()

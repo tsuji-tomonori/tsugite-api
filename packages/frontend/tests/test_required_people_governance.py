@@ -88,6 +88,11 @@ def test_alert_rule_table(portal_module: Module) -> None:
         ],
     )
     dom = render(alerts.alerts_view)[1]
+    meters = dom.getElementsByTagName("progress")
+    assert [(bar.getAttribute("value"), bar.getAttribute("max")) for bar in meters] == [
+        ("21", "37"),
+        ("69", "71"),
+    ], "[quota-progress-values]"
     notify_only = content(row_with(dom, "在庫照会"))
     stopping = content(row_with(dom, "配送照会"))
     for text in ("stock", "検証", "15分", "37件", "21件", "通知"):

@@ -61,6 +61,10 @@ def test_applicant_distinguishes_route_history(portal_session: PortalSession) ->
                 if toggle.evaluate("el => el.parentElement.open"):
                     toggle.press("Enter")
             expect(listing.locator("details[open]")).to_have_count(0)
+            timelines = listing.get_by_role("list", name="申請から利用開始までの経過")
+            expect(timelines).to_have_count(1)
+            if width == 390:
+                assert listing.evaluate("el => el.scrollWidth <= el.clientWidth")
             capture(page, f"route-closed-{width}-{mode}", "本人の利用中の申請3件を展開する前")
             for title, description in labels.items():
                 item = listing.get_by_role("row").filter(
@@ -89,6 +93,22 @@ def test_applicant_distinguishes_route_history(portal_session: PortalSession) ->
                         r.left >= Math.max(0, box.left) && r.right <= Math.min(innerWidth, box.right) &&
                         r.top >= 0 && r.bottom <= innerHeight);
                 }"""), "[applicant-route-visible]"
+            expect(timelines).to_have_count(3)
             capture(
                 page, f"route-history-{width}-{mode}", "本人の利用中の申請に保存された承認経路の違い"
             )
+
+    tabs = page.get_by_role("navigation", name="タスクの表示")
+    expect(tabs.get_by_role("link", name="自分の申請")).to_have_attribute("aria-current", "page")
+    decision_history = tabs.get_by_role("link", name="判断履歴")
+    decision_history.press("Enter")
+    expect(decision_history).to_have_attribute("aria-current", "page")
+    history = page.get_by_role("region", name="自分の判断履歴", exact=True)
+    expect(history).to_contain_text("このページに判断履歴はありません")
+    expect(history).not_to_contain_text("配送照会")
+    completed = tabs.get_by_role("link", name="完了", exact=True)
+    completed.press("Enter")
+    expect(completed).to_have_attribute("aria-current", "page")
+    expect(page.locator('.task-lane[data-lane="完了"]'), "[task-completed-tab]").to_be_visible()
+    tabs.get_by_role("link", name="対応待ち").press("Enter")
+    expect(page.locator("#task-filter-すべて")).to_have_attribute("aria-pressed", "true")

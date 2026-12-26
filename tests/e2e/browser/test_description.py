@@ -73,17 +73,20 @@ def test_product_description_round_trip(tmp_path: Path, request: pytest.FixtureR
         page.get_by_role("button", name="APIを登録", exact=True).click()
         page.locator("#name").fill("倉庫在庫API")
         page.locator("#api-slug").fill("warehouse-stock")
-        page.locator("#connection-summary").click()
-        page.locator("#sandbox").select_option("sample-sandbox")
+        page.get_by_role("button", name="商品説明へ", exact=True).press("Enter")
         field = page.get_by_role("textbox", name="用途・説明", exact=True)
         for length, source in ((200, DESCRIPTION_200), (400, DESCRIPTION_400), (1000, DESCRIPTION_1000)):
             assert len(source) == length
             field.fill(source)
-            page.get_by_text("説明のプレビュー", exact=True).click()
+            if length != 200:
+                page.get_by_text("説明のプレビュー", exact=True).click()
             preview = page.locator(".description-preview")
             expect(preview.get_by_text(f"{length} / 1,000文字", exact=True)).to_be_visible()
             expect(preview.locator("table").first).to_be_visible()
             preview_text = preview.locator(".product-description").inner_text()
+            if length == 200:
+                page.get_by_role("button", name="接続先と仕様へ", exact=True).press("Enter")
+                page.locator("#sandbox").select_option("sample-sandbox")
             page.get_by_role(
                 "button", name="下書きを保存" if length == 200 else "変更を保存", exact=True
             ).click()
@@ -186,9 +189,15 @@ def test_chapter10_previews_unsaved_markdown(
                     written.append(path)
 
             page.on("request", writes)
-            panel = page.locator(".paired-layout.input-preview").filter(has=field)
+            expect(
+                page.locator("#catalog-preview #preview-name"), "[registration-live-name]"
+            ).to_have_text("倉庫在庫API")
+            expect(page.locator("#preview-slug")).to_have_text("warehouse-preview")
+            expect(page.locator("#summary")).to_be_hidden()
+            page.get_by_role("button", name="商品説明へ", exact=True).press("Enter")
+            panel = page.locator(".input-preview").filter(has=field)
             preview = panel.locator(".description-preview")
-            preview.get_by_text("説明のプレビュー", exact=True).press("Enter")
+            expect(preview.get_by_text("説明のプレビュー", exact=True)).to_be_visible()
             field.fill("""## 倉庫の在庫
 - **引当数**を照会します。""")
             expect(preview.get_by_role("heading", name="倉庫の在庫", level=2)).to_be_visible()
@@ -213,6 +222,13 @@ def test_chapter10_previews_unsaved_markdown(
                 assert editor_box["y"] + editor_box["height"] <= preview_box["y"]
             else:
                 assert editor_box["x"] + editor_box["width"] <= preview_box["x"]
+            page.get_by_role("button", name="接続先と仕様へ", exact=True).press("Enter")
+            expect(page.locator("#spec")).to_be_visible()
+            page.get_by_role("button", name="基本情報", exact=True).press("Enter")
+            expect(slug).to_have_value("warehouse-preview")
+            page.get_by_role("button", name="商品説明へ", exact=True).press("Enter")
+            expect(field, "[registration-tab-preserves-description]").to_have_value(source)
+            expect(entry).to_have_count(2)
             assert written == []
             capture_image(
                 request.node,

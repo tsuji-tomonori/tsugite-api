@@ -50,14 +50,21 @@ def diagram(nodes: list[Node], names: dict[str, str], selected: int = -1) -> str
     """承認経路と選択中の段階を示す図を生成する。"""
     width, height, points = layout(nodes)
     end = (width / 2, height - 16)
-    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">']
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">',
+        "<style>text{font-family:system-ui,sans-serif;font-weight:600;fill:#202c4d}"
+        ".node{fill:#fff;stroke:#b0bed5}.focus{fill:#e8edff;stroke:#4d57d9}"
+        ".terminal{fill:#edf1fb;stroke:#b0bed5}"
+        "@media(prefers-color-scheme:dark){text{fill:#e5edff}.node,.terminal{fill:#202e44;stroke:#4d6081}"
+        ".focus{fill:#313e64;stroke:#a6b6ff}}</style>",
+    ]
 
     def edge(source: Point, dest: Point) -> None:
         x, y = source
         u, v = dest
         middle = (y + v) / 2
         parts.append(
-            f'<path d="M{x} {y} V{middle} H{u} V{v}" fill="none" stroke="#658192" stroke-width="2"/>'
+            f'<path d="M{x} {y} C{x} {middle} {u} {middle} {u} {v}" fill="none" stroke="#8297ba" stroke-width="2"/>'
         )
 
     used = {i for node in nodes for i in node["after"]}
@@ -70,7 +77,7 @@ def diagram(nodes: list[Node], names: dict[str, str], selected: int = -1) -> str
     for point, title in [((width / 2, 15), "申請"), (end, "全承認で完了")]:
         x, y = point
         parts.append(
-            f'<rect x="{x - 55}" y="{y - 12}" width="110" height="24" rx="12" fill="#24465a"/><text x="{x}" y="{y + 5}" fill="white" text-anchor="middle" font-size="14">{title}</text>'
+            f'<rect x="{x - 55}" y="{y - 12}" width="110" height="24" rx="12" class="terminal"/><text x="{x}" y="{y + 5}" text-anchor="middle" font-size="14">{title}</text>'
         )
     for i, (node, (x, y)) in enumerate(zip(nodes, points)):
         condition = node.get("when") or {}
@@ -80,14 +87,14 @@ def diagram(nodes: list[Node], names: dict[str, str], selected: int = -1) -> str
             else ""
         )
         name = names.get(node["reviewer"]) or str(node["reviewer"])
-        stroke = "#007482" if selected == i else "#79909c"
+        style = "focus" if selected == i else "node"
         parts.append(
-            f'<rect x="{x - 101}" y="{y - 24}" width="202" height="48" rx="7" fill="#f1f8f9" stroke="{stroke}" stroke-width="{3 if i == selected else 1}"/>'
+            f'<rect x="{x - 101}" y="{y - 24}" width="202" height="48" rx="10" class="{style}" stroke-width="{3 if i == selected else 1}"/>'
         )
         parts.append("<g><title>" + escape(name + "：" + detail) + "</title>")
         for dy, label in [(-3, f"{i + 1}. {name}"), (16, detail)]:
             parts.append(
-                f'<text x="{x}" y="{y + dy}" text-anchor="middle" font-size="13" fill="#173645">{escape(label[:15])}{"…" if len(label) > 15 else ""}</text>'
+                f'<text x="{x}" y="{y + dy}" text-anchor="middle" font-size="13">{escape(label[:15])}{"…" if len(label) > 15 else ""}</text>'
             )
         parts.append("</g>")
     return "data:image/svg+xml," + quote("".join(parts) + "</svg>")

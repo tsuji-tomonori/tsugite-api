@@ -101,16 +101,20 @@ def test_project_dashboard_summary_and_recommendation(
     _, dom = render(dashboard.dashboard_view)
     content = visible_text(dom)
     assert "現在の絞り込み：会計" in content and heading in content
+    peaks = [b for b in dom.getElementsByTagName("button") if b.getAttribute("data-peak") == "true"]
+    assert [b.getAttribute("data-tooltip") for b in peaks] == ["23:00　4件"], (
+        "[dashboard-graph-window] 件数の最大値でなく調査先の時間帯を強調する"
+    )
     assert f"2026-02-11 {slot} UTC ～ 2026-02-12 00:00:00 UTC · {value}" in content
     cards = [el for el in dom.getElementsByTagName("article") if el.getAttribute("class") == "stat"]
     assert [visible_text(card) for card in cards] == [
         "直近24時間の呼び出し107",
         f"直近24時間のエラー{4 if errors else 0}",
+        "承認待ち1",
+        "有効なAPI・環境2",
         f"直近24時間の拒否（401・403・429）{1 if errors else 0}",
         "直近24時間の最大応答時間" + ("1,800 ms" if errors else "730 ms"),
-        "承認待ち1",
         "承認済みの利用申請1",
-        "有効なAPI・環境2",
         "利用できるAPI商品数（版・環境の重複を除く）1",
     ]
     assert "確認時刻：2026-02-12 00:15:00 UTC" in content

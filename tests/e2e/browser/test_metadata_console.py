@@ -99,6 +99,7 @@ def test_metadata_assignment_console(tmp_path, request, width: int, mode: str) -
         user.get_by_label("表示モード").select_option(mode)
         expect(user.locator("html")).to_have_attribute("data-mode", mode)
         navigate(user, "自分のプロフィール")
+        user.get_by_role("button", name="所属・役割", exact=True).click()
         profile = user.get_by_role("table", name="利用者のメタデータ")
         employment = profile.get_by_role("row").filter(has_text="雇用区分")
         expect(employment).to_have_count(1)

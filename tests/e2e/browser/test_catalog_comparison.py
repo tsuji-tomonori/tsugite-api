@@ -22,13 +22,14 @@ def left_edge(item: Locator) -> float:
     return float(item.evaluate("el => el.getBoundingClientRect().left"))
 
 
-def open_environment(row: Locator) -> Locator:
-    """提供元・環境を実際に操作し、利用状態と一緒に確認する。"""
-    control = row.locator("summary").filter(has_text="提供元・環境")
+def environment_cell(row: Locator) -> Locator:
+    """個別に展開せず提供元・環境・利用状態を同じ行で比較できる。"""
+    control = row.get_by_role("cell", name="検証、本番")
+    if row.page.viewport_size["width"] <= 390:
+        control.evaluate("el => el.scrollIntoView({block: 'nearest', inline: 'start'})")
     expect(control).to_be_in_viewport()
-    control.press("Enter")
-    expect(row.get_by_text("supply · 検証、本番")).to_be_in_viewport()
-    expect(row.get_by_text("利用中", exact=True)).to_be_in_viewport()
+    expect(row.get_by_role("cell", name="supply", exact=True)).to_be_visible()
+    expect(row.get_by_text("利用中", exact=True).filter(visible=True)).to_be_in_viewport()
     assert (
         left_edge(control)
         >= row.get_by_role("rowheader").evaluate("el => el.getBoundingClientRect().right") - 1
@@ -48,10 +49,19 @@ def compare_and_return(page: Page, region: Locator, row: Locator, width: int) ->
     expect(region).to_be_focused()
     page.keyboard.press("ArrowRight")
     page.wait_for_function("document.querySelector('.catalog-comparison').scrollLeft > 0")
+    # 矢印キーによる慣性スクロールが終わってから、列の比較と復帰位置を測る。
+    region.evaluate("""async el => {
+        let last = -1;
+        while (el.scrollLeft !== last) {
+            last = el.scrollLeft;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }
+    }""")
     end = region.evaluate("el => { el.scrollLeft = el.scrollWidth; return el.scrollLeft; }")
     assert abs(left_edge(product) - original) <= 1, f"[catalog-name-sticky] {width}px"
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth && scrollX === 0")
-    open_environment(row).press("Enter")
+    environment_cell(row)
+    region.evaluate("el => el.scrollLeft = el.scrollWidth")
     product.focus()
     expect(product).to_be_focused()
     offset = region.evaluate("el => el.scrollLeft")
@@ -88,7 +98,7 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
         products = api.get("/api/catalog-page", headers=consumer).raise_for_status().json()["items"]
     expected = {
         product["name"]: (
-            "タグ　" + "、".join(product["tags"]) if product["tags"] else "",
+            "".join(product["tags"]) if product["tags"] else "",
             datetime.fromisoformat(product["updated_at"])
             .astimezone(ZoneInfo("Asia/Tokyo"))
             .strftime("%Y/%m/%d %H:%M:%S JST"),
@@ -113,13 +123,12 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
         def check_row_values() -> None:
             for title, (tags, updated) in expected.items():
                 result = rows.filter(has=page.get_by_role("link", name=title, exact=True))
-                header = result.get_by_role("rowheader")
-                tag_line = header.get_by_text("タグ", exact=False)
+                tag_line = result.locator(".catalog-tags .tag-label")
                 if tags:
                     expect(tag_line, "[catalog-row-tags]").to_have_text(tags)
                 else:
                     expect(tag_line, "[catalog-row-tags]").to_have_count(0)
-                expect(result.get_by_role("cell").nth(1), "[catalog-row-updated]").to_have_text(updated)
+                expect(result.locator(".catalog-update"), "[catalog-row-updated]").to_have_text(updated)
 
         theme = page.get_by_role("combobox", name="表示モード")
         for width in (320, 390, 1280, 1440):
@@ -140,7 +149,14 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                         f"[catalog-internal-scroll] {width}px {client}/{scroll}px、横スクロール：{overflow}"
                     )
                 expect(table.get_by_role("columnheader")).to_have_text(
-                    ["API名", "用途", "更新日", "提供情報"]
+                    [
+                        "商品・用途",
+                        "タグ",
+                        "提供元",
+                        "環境",
+                        *(["利用状態"] if width >= 1280 else []),
+                        "更新日",
+                    ]
                 )
                 expect(row.get_by_role("rowheader")).to_contain_text("在庫")
                 assert 'table "API一覧"' in table.aria_snapshot()
@@ -148,7 +164,7 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                 expect(region).to_have_accessible_description(
                     "画面に収まらない列は横にスクロールできます。"
                 )
-                hint = table.get_by_role("columnheader", name="API名", exact=True)
+                hint = table.get_by_role("columnheader", name="商品・用途", exact=True)
                 arrow = hint.evaluate("el => getComputedStyle(el, '::after').content")
                 if width >= 1280:
                     assert arrow == "none"
@@ -167,7 +183,7 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                         assert end > 0
                         region.evaluate("(el, end) => el.scrollLeft = end", end)
                         check_row_values()
-                control = open_environment(row)
+                control = environment_cell(row)
                 if width == 390:
                     assert region.evaluate("el => el.scrollLeft") > 0
                     capture_scene(request.node, page, 436, 19.5, "consumer", control)
@@ -178,5 +194,4 @@ def test_mobile_catalog_comparison(demo_url: str, request: pytest.FixtureRequest
                     f"catalog-compare-{width}-{mode}",
                     f"{width}px・{mode}の公開カタログ。合成データによる比較検証",
                 )
-                control.press("Enter")
         browser.close()

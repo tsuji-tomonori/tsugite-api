@@ -1,0 +1,88 @@
+/* 利用申請は商品ごとにまとめ、進捗と判断の詳細を同じ行で読めるようにする。 */
+.request-list {
+  border: none; border-radius: 0;
+}
+.request-list > table {
+  border-collapse: separate; border-spacing: 0; --card-line: 1px solid var(--line);
+}
+.request-list > table > thead > tr > th {
+  color: var(--secondary); background: var(--surface); font-size: var(--portal-caption);
+}
+.request-list > table > tbody > tr > :is(th, td) {
+  border-block: none; vertical-align: middle; font-size: var(--panel-text); padding-block: 14px;
+}
+.request-list > table > tbody > tr > th {
+  border-left: var(--card-line); border-top-left-radius: var(--surface-radius); font-size: var(--portal-body);
+}
+.request-list > table > tbody > tr > td:last-child {
+  border-right: var(--card-line); border-top-right-radius: var(--surface-radius);
+}
+.request-list > table > tbody > tr > :is(th, td):not([colspan]) {
+  border-top: var(--card-line);
+}
+.request-list > table > tbody > tr > td[colspan]:last-child {
+  border: var(--card-line); border-radius: 0 0 var(--surface-radius) var(--surface-radius);
+}
+.request-list > table > tbody > tr:has(.approval-timeline):not(:last-child) > td {
+  box-shadow: 0 8px var(--surface); border-bottom: var(--card-line);
+}
+.request-list td[colspan] > details > .approval-timeline { margin-top: var(--action-gap); }
+.request-list td[colspan] > details > summary {
+  color: var(--secondary); font-size: var(--portal-caption); font-weight: 600; padding: 4px 0;
+}
+.request-list td[colspan] > details > summary:hover { color: var(--primary); }
+.request-list td > .field:has(+ .operation-area) { margin: 0 0 var(--action-gap); }
+.request-list td > .operation-area { margin: 0; border: 0; padding: 0; }
+.request-list td > .operation-area > legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.request-list td > .operation-area > .btn-danger { min-width: 10rem; }
+.request-list > table > tbody > tr > td > p {
+  margin: .375rem 0; font-size: var(--portal-caption);
+}
+.my-request-tables td > strong:is(.approved, .pending, .revoked, .rejected, .withdrawn) {
+  display: inline-block; font-size: .8125rem; padding: 4px 8px; border-radius: 6px;
+  background: var(--rail-surface); white-space: nowrap;
+}
+.my-request-tables td > strong.approved { color: var(--success); background: var(--success-soft); }
+.my-request-tables td > strong.pending { color: var(--warning); background: var(--warning-soft); }
+.my-request-tables td > strong:is(.revoked, .rejected) { background: var(--danger-surface); color: var(--danger-ink); }
+.approval-timeline {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--action-gap);
+  margin: 2px 0 16px; padding: 0; list-style: none; white-space: normal;
+}
+.approval-timeline li {
+  display: flex; align-items: center; gap: 10px; max-width: 100%; margin: 0; font-size: var(--portal-caption);
+}
+.approval-timeline li > div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; max-width: 16rem; }
+.approval-timeline li::before {
+  display: grid; place-items: center; border-radius: 50%; width: 24px; height: 24px; flex: none;
+  content: ""; border: 1px solid var(--field-edge); font-weight: 700;
+}
+.approval-timeline li:not(:last-child)::after {
+  content: ""; background: var(--field-edge); width: clamp(24px, 6vw, 96px); height: 10px; margin-left: 10px;
+  clip-path: polygon(0 45%, 90% 45%, 90% 0, 100% 50%, 90% 100%, 90% 55%, 0 55%);
+}
+.approval-timeline .route-done::before { content: "✓"; background: var(--success); color: var(--surface); border-color: transparent; }
+.approval-timeline .route-current { color: var(--warning); }
+.approval-timeline .route-current::before { content: "◷"; background: var(--warning-soft); border-color: transparent; }
+.approval-timeline .route-ended::before { content: "×"; background: var(--danger-surface); color: var(--danger-ink); border-color: transparent; }
+.approval-timeline small, .approval-timeline time, .approval-timeline .route-next {
+  color: var(--secondary); font-size: .8125rem;
+}
+@media (max-width: 780px) {
+  .approval-timeline { display: grid; width: min(100%, 75vw); }
+  .approval-timeline li:not(:last-child)::after { display: none; }
+}
+
+.my-request-tables .product-symbol { display: none; }
+@media (min-width: 1101px) {
+  .request-list > table > tbody > tr > th {
+    position: relative; padding-inline-start: 5rem; min-width: 12rem; overflow-wrap: anywhere;
+  }
+  .my-request-tables .product-symbol { display: inline-grid; position: absolute; left: 20px; top: calc(50% - 1.35rem); }
+  .request-list > table > tbody > tr > td[colspan]:last-child { padding: 10px 24px; }
+  .request-list > table > tbody > tr > td[colspan]:has(> .approval-timeline) { padding-top: 22px; }
+  .request-list > table > tbody > tr > td:nth-child(5) { min-width: 13rem; }
+  .request-list > table > tbody > tr > td:nth-child(2) { color: var(--secondary); min-width: 9rem; }
+  .my-request-tables .approval-timeline { gap: 24px; margin-bottom: var(--action-gap); }
+  .my-request-tables .approval-timeline li:not(:last-child)::after { width: clamp(40px, 9vw, 125px); margin-left: 24px; }
+}

@@ -7,6 +7,7 @@ from typing import Any
 
 from actions.application import apply
 from content.application_status import active_applications, application_targets
+from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.portal_labels import LABEL
 from js import document
@@ -16,6 +17,7 @@ from runtime.portal_ui import action, ctx, value
 
 from components import product_views
 from components.controls import btn, field
+from components.work_tabs import choice_tabs
 
 
 def application_page() -> None:
@@ -24,13 +26,18 @@ def application_page() -> None:
     if not a:
         t.p("APIを読み込み中…")
         return
-    t.h2(a["name"])
     detail = "api/" + a["id"]
 
     async def return_to_detail() -> None:
         await go(detail, focus_heading=True)
 
-    t.a("APIの詳細に戻る", href="#/" + detail, on_click=action(return_to_detail))
+    with t.div(classes="application-heading"):
+        with t.div(classes="product-cell"):
+            t.span("", classes="product-symbol", data_icon="box", aria_hidden="true")
+            with t.div():
+                t.h2(a["name"])
+                t.small(a.get("owner", ""), classes="muted")
+        t.a("APIの詳細に戻る", href="#/" + detail, on_click=action(return_to_detail))
     if not a["published"]:
         t.p("このAPIは現在、新規の利用申請を受け付けていません。")
         return
@@ -101,7 +108,9 @@ def application_panel(
         env = a["environments"][0]
 
     def selection_changed(event: Any) -> None:
-        if event.target.id not in ("project", "grant-kind", "environment"):
+        if event.target.id not in ("project", "grant-kind", "environment") and not str(
+            event.target.id
+        ).startswith("grant-kind-tab-"):
             return
         selected_project, one, selected_env = (
             value("project"),
@@ -125,6 +134,11 @@ def application_panel(
         control.disabled = personal
         if personal:
             control.value = "personal"
+        if show_summary:
+            for target in ("personal", "project"):
+                option = document.getElementById("grant-kind-tab-" + target)
+                option.disabled = personal
+                option.ariaPressed = str(control.value == target).lower()
 
     def purpose() -> None:
         field(
@@ -151,14 +165,30 @@ def application_panel(
                 required=input_rule("project"),
                 options=[(p, p) for p in projects] + [(me["personal_project"], "個人ワークスペース")],
             )
-            field(
-                "申請対象",
-                "grant-kind",
-                disabled=project == me["personal_project"],
-                text="personal" if personal else "project",
-                required=input_rule("grant-kind"),
-                options=[("project", "プロジェクト全員"), ("personal", "自分だけ")],
-            )
+            targets = [("project", "プロジェクト全員"), ("personal", "自分だけ")]
+            selected = "personal" if personal else "project"
+            fixed = project == me["personal_project"]
+            with t.div(classes="application-target") if show_summary else nullcontext():
+                switch = None
+                if show_summary:
+                    t.strong("申請対象", classes="target-caption")
+                    switch = choice_tabs(
+                        "grant-kind",
+                        "申請対象",
+                        targets[::-1],
+                        selected,
+                        selection_changed,
+                        disabled=fixed,
+                    )
+                field(
+                    "申請対象",
+                    "grant-kind",
+                    disabled=fixed,
+                    text=selected,
+                    required=input_rule("grant-kind"),
+                    options=targets,
+                    on_change=switch,
+                )
             product_views.application_form(a, field, env)
             if show_summary:
                 with t.div(id="application-purpose", hidden=bool(status)):
@@ -169,7 +199,12 @@ def application_panel(
                 classes="box application-summary",
                 aria_labelledby="application-summary-heading",
             ):
-                t.h2("申請内容の確認", id="application-summary-heading")
+                t.h2(
+                    "申請内容の確認",
+                    id="application-summary-heading",
+                    classes="panel-heading",
+                    data_icon="clipboard",
+                )
                 with t.dl(aria_live="polite", aria_atomic="true"):
                     for key, label, text in summary_values(
                         a, project, personal, env, me["personal_project"]
@@ -183,4 +218,6 @@ def application_panel(
             with t.div(id="application-submit", hidden=bool(status)):
                 if not show_summary:
                     purpose()
+                if show_summary:
+                    t.a("キャンセル", href="#/api/" + a["id"], classes=button_classes("view"))
                 btn("申請する", apply, a, intent="execute")

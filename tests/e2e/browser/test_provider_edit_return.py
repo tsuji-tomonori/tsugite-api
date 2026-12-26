@@ -67,11 +67,13 @@ def compare_inventory(
     search.press("Enter")
     expect(page.get_by_role("heading", name="API一覧（2件）")).to_be_visible()
     table = page.get_by_role("table", name="API一覧", exact=True)
-    expect(table.locator("thead th")).to_have_text(["API名", "用途", "更新日", "提供情報", "公開状態"])
+    expect(table.locator("thead th")).to_have_text(
+        ["商品・用途", "タグ", "提供元", "環境", "公開状態", "更新日"]
+    )
     for name, tag, _, published, environments in INVENTORY_CASES:
         title = f"{INVENTORY_QUERY}｜{name}"
         row = table.get_by_role("row").filter(has=page.get_by_role("link", name=title, exact=True))
-        expect(row.get_by_text("タグ　" + tag, exact=True)).to_be_visible()
+        expect(row.locator(".catalog-tags").get_by_text(tag, exact=True)).to_be_visible()
         timestamp = datetime.fromisoformat(timestamps[name])
         assert timestamp.utcoffset() is not None
         date = timestamp.astimezone(ZoneInfo("Asia/Tokyo")).strftime("%Y/%m/%d %H:%M:%S")
@@ -79,10 +81,8 @@ def compare_inventory(
         expect(
             row.get_by_role("cell", name="公開中" if published else "未掲載", exact=True)
         ).to_be_visible()
-        disclosure = row.locator("details")
-        expect(disclosure.get_by_text("supply · " + environments, exact=True)).to_be_hidden()
-        disclosure.locator("summary").press("Enter")
-        values = disclosure.get_by_text("supply · " + environments, exact=True)
+        expect(row.get_by_role("cell", name="supply", exact=True)).to_be_visible()
+        values = row.get_by_role("cell", name=environments, exact=True)
         expect(values, "[inventory-compare-environment]").to_be_visible()
         values.scroll_into_view_if_needed()
         expect(values, "[inventory-compare-environment]").to_be_in_viewport(ratio=1)

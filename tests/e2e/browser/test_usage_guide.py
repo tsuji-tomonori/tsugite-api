@@ -46,13 +46,28 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             entry.click()
             expect(page).to_have_url(url + "/#/catalog")
             navigate(page, "使い方ガイド")
-            start = page.locator(".guide-start section").filter(
-                has=page.get_by_role("heading", name=role, exact=True)
-            )
+            start = page.locator(".guide-start")
+            tab = start.get_by_role("button", name=role, exact=True)
+            tab.press("Enter")
+            expect(tab).to_have_attribute("aria-pressed", "true")
+            expect(start.get_by_role("heading", name=role + "向けガイド")).to_be_visible()
             goal, path = QUICK_STARTS[role]
-            links = start.get_by_role("link")
-            expect(links).to_have_text([BY_ID[key].title for key in path])
-            links.first.click()
+            for key in path:
+                topic = start.locator(f"#lesson-{key}-button")
+                topic.press("Enter")
+                expect(topic).to_have_attribute("aria-pressed", "true")
+                panel = start.locator(f"#lesson-{key}")
+                expect(start.get_by_role("article")).to_have_count(1)
+                expect(panel).to_be_visible()
+                expect(panel.locator(".guide-preview")).to_have_js_property("inert", True)
+                expect(panel.locator("[data-guide-target]").first).to_be_visible()
+                expect(panel.get_by_role("link", name=BY_ID[key].title, exact=True)).to_have_attribute(
+                    "href", "#/guide/" + key
+                )
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            first_key = next(iter(path))
+            start.locator(f"#lesson-{first_key}-button").click()
+            start.get_by_role("link", name=BY_ID[first_key].title, exact=True).click()
             for number, key in enumerate(path, 1):
                 expect(page).to_have_url(url + "/#/guide/" + key)
                 expect(

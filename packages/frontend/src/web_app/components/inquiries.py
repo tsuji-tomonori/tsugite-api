@@ -24,6 +24,7 @@ from runtime.portal_ui import action, ctx, route_params
 from components.controls import btn, link
 from components.list_layout import disclosure, result_table
 from components.pagination import page_limit, pagination
+from components.work_tabs import choice_tabs
 
 
 def inquiries() -> None:
@@ -31,17 +32,27 @@ def inquiries() -> None:
     admin_view = ctx.get("inquiry_incoming", False)
     if not admin_view and (receipt := ctx.get("inquiry_receipt")):
         t.p("問い合わせを受け付けました。受付番号 " + receipt, role="status")
-    with t.div(classes="list-tools"):
+    with t.div(classes="list-tools inquiry-tools"):
         if ctx["me"]["admin"]:
+            switch = choice_tabs(
+                "inquiry-scope",
+                "問い合わせの切り替え",
+                (("mine", "自分の問い合わせ"), ("incoming", "運営あて")),
+                "incoming" if admin_view else "mine",
+                action(change_scope),
+            )
             with t.select(
                 id="inquiry-scope",
                 aria_label="問い合わせの表示対象",
                 classes="form-select",
-                on_change=action(change_scope),
+                on_change=switch,
                 required=input_rule("inquiry-scope"),
             ):
                 t.option("自分の分", value="mine", selected=not admin_view)
                 t.option("運営あて", value="incoming", selected=admin_view)
+        else:
+            with t.div(classes="work-tabs"):
+                t.a("自分の問い合わせ", href="#/inquiries?scope=mine", aria_current="page")
         if not admin_view:
             link("新しい問い合わせ", "inquiries/create", button=True)
     entries = visible_inquiry_rows()
@@ -53,58 +64,84 @@ def inquiries() -> None:
     detail = own_inquiry_row(selected) if args.get("scope") == "mine" else None
     if admin_view and args.get("scope") == "incoming":
         detail = incoming_inquiry_row(selected)
+    preview = not selected
+    if preview and entries:
+        first = entries[0]["inquiry_id"]
+        detail = incoming_inquiry_row(first) if admin_view else own_inquiry_row(first)
     if detail is None:
         inquiry_list(entries, offset, admin_view)
         return
-    with t.div(classes="own-inquiry-pair"):
+    with t.div(classes="own-inquiry-pair inquiry-preview" if preview else "own-inquiry-pair"):
         with t.div(classes="own-inquiry-list"):
-            inquiry_list(entries, offset, admin_view, selected)
+            with t.h2(classes="inquiry-list-title"):
+                t.span("運営あて" if admin_view else "自分の問い合わせ")
+                t.small(f"{getattr(entries, 'total', None) or len(entries)} 件")
+            inquiry_list(entries, offset, admin_view, selected, highlighted=detail["inquiry_id"])
         if admin_view:
-            incoming_detail(detail, offset)
+            incoming_detail(detail, offset, preview=preview)
         else:
-            own_detail(detail, offset)
+            own_detail(detail, offset, preview=preview)
 
 
-def own_detail(row: dict[str, Any], offset: int) -> None:
+def inquiry_heading(row: dict[str, Any], title: str, identifier: str) -> None:
+    """件名を強調し、件名がない受付にも番号と同じ操作先を残す。"""
+    with t.h2(
+        id=identifier,
+        tabindex="-1",
+        data_icon="chat",
+        classes="panel-heading",
+        aria_label=title,
+    ):
+        t.span(row.get("title") or title)
+        t.small(title if row.get("title") else "件名未設定", classes="inquiry-caption")
+    t.p("受付番号 " + row["inquiry_id"], classes="inquiry-number mono")
+
+
+def own_detail(row: dict[str, Any], offset: int, *, preview: bool = False) -> None:
     """現在ページの本人の受付と回答を表示する。"""
     key = row["inquiry_id"]
     with t.section(classes="box own-inquiry-detail", aria_labelledby="own-inquiry-detail"):
-        t.h2("問い合わせの詳細", id="own-inquiry-detail", tabindex="-1")
-        t.p("受付番号 " + key)
-        t.h3("件名")
-        t.p(row.get("title") or "件名未設定")
+        inquiry_heading(row, "問い合わせの詳細", "own-inquiry-detail")
         t.h3("問い合わせ内容")
         t.p(row["question"], classes="chat-text")
         t.h3("回答")
         if row["answer"] is None:
-            t.p("回答待ち")
+            t.p("回答待ち", classes="inquiry-state")
         else:
-            t.p("利用者確認待ち" if row.get("awaiting_confirmation") else "完了")
+            t.p(
+                "利用者確認待ち" if row.get("awaiting_confirmation") else "完了",
+                classes="inquiry-state replied",
+            )
             t.p(row["answer"], classes="chat-text")
         link("タスク詳細を開く", task_path("INQ-" + key).removeprefix("#/"), button=True)
-        btn("問い合わせ一覧に戻る", return_to_own_inquiries, offset, key, intent="view")
+        if not preview:
+            btn("問い合わせ一覧に戻る", return_to_own_inquiries, offset, key, intent="view")
 
 
-def incoming_detail(row: dict[str, Any], offset: int) -> None:
+def incoming_detail(row: dict[str, Any], offset: int, *, preview: bool = False) -> None:
     """運営に届いた同じ受付の返信と状態を、一覧の文脈で表示する。"""
     key = row["inquiry_id"]
     with t.section(classes="box own-inquiry-detail", aria_labelledby="incoming-inquiry-detail"):
-        t.h2("運営あての問い合わせの詳細", id="incoming-inquiry-detail", tabindex="-1")
-        t.p("受付番号 " + key)
+        inquiry_heading(row, "運営あての問い合わせの詳細", "incoming-inquiry-detail")
         t.h3("送信者")
         t.p(row.get("sender_name") or "氏名未登録")
-        t.h3("件名")
-        t.p(row.get("title") or "件名未設定")
         t.h3("問い合わせ内容")
         t.p(row["question"], classes="chat-text")
         t.h3("運営の回答")
         if row["answer"] is None:
-            t.p("未回答")
-            inquiry_reply_form(key)
+            t.p("未回答", classes="inquiry-state")
+            if preview:
+                btn("この受付に回答する", select_incoming_inquiry, offset, key, intent="view")
+            else:
+                inquiry_reply_form(key)
         else:
-            t.p("利用者確認待ち" if row["awaiting_confirmation"] else "完了")
+            t.p(
+                "利用者確認待ち" if row["awaiting_confirmation"] else "完了",
+                classes="inquiry-state replied",
+            )
             t.p(row["answer"], classes="chat-text")
-        btn("問い合わせ一覧に戻る", return_to_incoming_inquiries, offset, key, intent="view")
+        if not preview:
+            btn("問い合わせ一覧に戻る", return_to_incoming_inquiries, offset, key, intent="view")
 
 
 def inquiry_reply_form(key: str) -> None:
@@ -122,7 +159,12 @@ def inquiry_reply_form(key: str) -> None:
 
 
 def inquiry_list(
-    entries: list[dict[str, Any]], offset: int, admin_view: bool, selected: str = ""
+    entries: list[dict[str, Any]],
+    offset: int,
+    admin_view: bool,
+    selected: str = "",
+    *,
+    highlighted: str = "",
 ) -> None:
     """既存の一覧、タスクリンク、運営の回答操作を表示する。"""
     if not entries:
@@ -131,23 +173,25 @@ def inquiry_list(
         with result_table(
             "運営への問い合わせ" if admin_view else "自分の問い合わせ",
             ("受付番号", "問い合わせ内容", "回答"),
+            stacked_rows="inquiry-rows",
         ):
             for record in entries[:20]:
                 key = record["inquiry_id"]
-                with t.tr():
+                with t.tr(role="row", data_displayed="true" if key == highlighted else "false"):
                     if admin_view:
-                        t.th(key, scope="row", classes="mono")
+                        t.th(key, scope="row", role="rowheader", classes="mono")
                     else:
-                        with t.th(scope="row", classes="mono", aria_label=key):
+                        with t.th(scope="row", role="rowheader", classes="mono", aria_label=key):
                             t.a(
                                 key,
                                 href=task_path("INQ-" + key),
                                 aria_label="問い合わせの詳細・受付番号 " + key,
                             )
-                    with t.td(classes="chat-text"):
+                    with t.td(classes="chat-text", role="cell"):
+                        t.span("", classes="product-symbol", data_icon="chat", aria_hidden="true")
                         if record.get("title"):
                             t.strong(record["title"])
-                        t.span(record["question"])
+                        t.span(record["question"], classes="inquiry-question")
                         if admin_view:
                             t.span(record.get("sender_name") or "氏名未登録")
                             t.button(
@@ -167,7 +211,7 @@ def inquiry_list(
                                 on_click=action(show_own_inquiry, offset, key),
                                 **({"aria_current": "true"} if key == selected else {}),
                             )
-                    with t.td():
+                    with t.td(role="cell"):
                         if record["answer"] is not None:
                             t.strong("利用者確認待ち" if record.get("awaiting_confirmation") else "完了")
                             t.div(record["answer"], classes="chat-text")

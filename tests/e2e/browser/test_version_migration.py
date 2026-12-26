@@ -11,7 +11,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import FORM, SPEC, approved, headers, invocation_headers, publish_asset
-from tests.support.catalog_journey import approve_in_browser
+from tests.support.catalog_journey import approve_in_browser, choose_view
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
@@ -158,9 +158,10 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
         ).to_be_visible()
         provider.get_by_label("API名", exact=True).fill("在庫・次期版")
         provider.locator("#api-slug").fill("stock-v2")
+        provider.get_by_role("button", name="商品説明へ", exact=True).press("Enter")
         provider.locator("#summary").fill("新しい仕様で在庫を確認する")
+        provider.get_by_role("button", name="接続先と仕様へ", exact=True).press("Enter")
         provider.locator("#spec").fill(json.dumps({**SPEC, "info": {**SPEC["info"], "version": "2.0"}}))
-        provider.get_by_text("環境ごとの接続先", exact=False).first.click()
         provider.locator("#sandbox").select_option(FORM["targets"]["sandbox"])
         provider.get_by_role("button", name="下書きを保存", exact=True).click()
         expect(provider.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()
@@ -197,6 +198,14 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
         provider.get_by_label("終了する環境").select_option("sandbox")
         successor = provider.get_by_label("移行先のAPI識別名")
         successor.fill("stock-v2")
+        target = provider.locator("#retirement-choice-sandbox")
+        expect(target).to_have_attribute("aria-pressed", "true")
+        if provider.locator("#retirement-choice-production").count():
+            provider.locator("#retirement-choice-production").press("Enter")
+            expect(provider.get_by_label("終了する環境")).to_have_value("production")
+            target.press("Enter")
+            expect(provider.get_by_label("終了する環境")).to_have_value("sandbox")
+            expect(successor, "[version-selection-draft]").to_have_value("stock-v2")
         deadline = (datetime.now(UTC) + timedelta(days=1)).isoformat()
         provider.get_by_label("終了日時").fill(deadline)
         if scene_only:
@@ -297,7 +306,7 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
         expect(consumer.get_by_role("heading", name="在庫・次期版", exact=True)).to_be_visible()
         consumer.get_by_role("link", name="利用申請へ進む").click()
         consumer.get_by_label("利用プロジェクト").select_option("finance")
-        consumer.get_by_label("申請対象").select_option("project")
+        choose_view(consumer, "grant-kind", "project")
         consumer.locator("#environment").select_option("sandbox")
         next_version = f"/api/invoke/{old}~stock-v2/sandbox/finance/items"
         assert api.get(legacy, headers=auth).status_code == 200

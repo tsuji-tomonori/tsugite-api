@@ -49,14 +49,11 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         guide_page(owner.get_by_role("button", name="APIを登録", exact=True), "publish-1")
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.get_by_label("API識別名（必須）", exact=True).fill("stock-and-orders")
-        guide_page(owner.locator("#api-slug"), "publish-3")
-        owner.locator("#approval-summary").click()
-        owner.locator("#connection-summary").click()
-        expect(owner.get_by_text("規約と接続仕様を確認")).to_be_visible()
-        capture_screen(request.node, owner, "provider", "開始", "公開申請")
-        owner.get_by_label("公開責任者", exact=False).fill("consumer")
         owner.locator("#name").fill("在庫")
         guide_page(owner.locator("#name"), "publish-2")
+        owner.get_by_role("button", name="商品説明へ", exact=True).press("Enter")
+        guide_page(owner.locator("#summary"), "publish-3")
+        owner.get_by_text("タグを設定", exact=True).click()
         tags = owner.get_by_label("タグ", exact=True)
         tags.fill("ピッキング")
         owner.get_by_role("button", name="物流を選択").click()
@@ -78,6 +75,12 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         )
         owner.get_by_role("button", name="在庫を削除").click()
         expect(owner.get_by_role("button", name="在庫を削除")).to_have_count(0)
+        owner.get_by_role("button", name="接続先と仕様へ", exact=True).press("Enter")
+        owner.locator("#approval-summary").click()
+        expect(owner.get_by_text("規約と接続仕様を確認")).to_be_visible()
+        capture_screen(request.node, owner, "provider", "開始", "公開申請")
+        owner.locator("#responsibility-settings > summary").click()
+        owner.get_by_label("公開責任者", exact=False).fill("consumer")
         for name in ("sandbox", "staging", "production"):
             owner.locator("#" + name).select_option("sample-" + name)
         guide_page(owner.locator("#connection-summary"), "publish-4")
@@ -135,7 +138,8 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         guide_page(user.locator("#search"), "apply-1")
         user.get_by_role("button", name="検索", exact=True).click()
         expect(user.get_by_text("絞り込み中", exact=True)).to_be_visible()
-        expect(user.get_by_role("row").filter(has_text="在庫")).to_contain_text("タグ　物流、棚卸")
+        tags = user.get_by_role("row").filter(has_text="在庫").locator(".catalog-tags .tag-label")
+        expect(tags).to_contain_text(["物流", "棚卸"])
         capture_image(request.node, "publication", user, "tag-filter", "棚卸タグで絞り込んだAPI一覧")
         user.get_by_role("link", name="在庫", exact=True).click()
         orders = inspect_operation(user, "POST /orders")
@@ -174,9 +178,12 @@ def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest)
         page.get_by_role("button", name="提供チーム", exact=True).click()
         navigate(page, "提供するAPI")
         page.get_by_role("button", name="APIを登録", exact=True).click()
+        expect(page.locator("#spec")).to_be_hidden()
+        expect(page.locator("#sandbox")).to_be_hidden()
+        page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
         expect(page.locator("#spec")).to_be_visible()
         expect(page.locator("#connection-summary")).to_have_text("環境ごとの接続先　未設定")
-        expect(page.locator("#sandbox")).to_be_hidden()
+        expect(page.locator("#sandbox")).to_be_visible()
         expect(page.locator("#approval-settings")).not_to_have_attribute("open", "")
         page.get_by_role("button", name="下書きを保存").click()
         expect(page.locator("#listing-errors")).to_be_focused()
@@ -185,7 +192,7 @@ def test_save_public_destination(tmp_path: Path, request: pytest.FixtureRequest)
         expect(page.locator("#name-error")).to_have_text("API名を入力してください")
         page.locator("#name").fill("公開在庫")
         page.locator("#api-slug").fill("public-stock")
-        page.locator("#connection-summary").click()
+        page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
         page.locator("#sandbox").select_option("sample-sandbox")
         expect(page.locator("#connection-summary")).to_contain_text("設定済み")
         expect(page.locator("#approval-summary")).to_contain_text("設定済み")
@@ -287,7 +294,10 @@ def test_draft_keeps_settings_by_environment(
     }
 
     def inspect_editor(*, reopened: bool) -> None:
-        page.locator("#connection-summary").click()
+        if reopened:
+            page.locator("#connection-summary").click()
+        else:
+            page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
         expect(page.locator("#staging")).to_have_value("")
         for env, (binding, _, _, _) in cases.items():
             target = page.locator("#" + env)
@@ -409,7 +419,7 @@ def test_check_definition_before_publication(
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.locator("#name").fill("在庫")
         owner.get_by_label("API識別名（必須）", exact=True).fill("checked-definition")
-        owner.locator("#connection-summary").click()
+        owner.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
         owner.locator("#sandbox").select_option("sample-sandbox")
         owner.locator("#spec-file").set_input_files(
             {
@@ -480,7 +490,7 @@ def test_definition_examples_keep_saved_yaml(
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.locator("#name").fill("入力例のある在庫")
         owner.locator("#api-slug").fill("inventory-example")
-        owner.locator("#connection-summary").click()
+        owner.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
         owner.locator("#sandbox").select_option("sample-sandbox")
         field, status, upload = (
             owner.locator("#spec"),
@@ -604,7 +614,7 @@ def test_definition_invalid_upload_and_paste(
         owner.get_by_role("button", name="APIを登録", exact=True).click()
         owner.locator("#name").fill("定義検証の在庫")
         owner.locator("#api-slug").fill("inventory-validation")
-        owner.locator("#connection-summary").click()
+        owner.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
         owner.locator("#sandbox").select_option("sample-sandbox")
         field, status, upload = (
             owner.locator("#spec"),

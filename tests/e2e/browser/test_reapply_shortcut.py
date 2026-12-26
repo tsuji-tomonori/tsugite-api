@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers, publish_asset
-from tests.support.catalog_journey import navigate, restore_cognito_session
+from tests.support.catalog_journey import choose_view, navigate, restore_cognito_session
 
 __all__ = ["portal_session"]
 
@@ -243,9 +243,9 @@ def test_application_status_by_target(portal_session: PortalSession) -> None:
     expect(submit).to_be_visible()
     page.locator("#environment").select_option("sandbox")
     expect(submit).to_be_hidden()
-    page.locator("#grant-kind").select_option("personal")
+    choose_view(page, "grant-kind", "personal")
     expect(submit).to_be_visible()
-    page.locator("#grant-kind").select_option("project")
+    choose_view(page, "grant-kind", "project")
     expect(submit).to_be_hidden()
     page.locator("#project").select_option(label="個人ワークスペース")
     expect(page.locator("#grant-kind")).to_have_value("personal")
@@ -307,7 +307,7 @@ def test_submit_selected_application_target(
     else:
         project.select_option(project_id)
         expect(target).to_be_enabled()
-        target.select_option(selection)
+        choose_view(page, "grant-kind", selection)
     page.locator("#environment").select_option(environment)
     purpose = page.locator("#reason")
     purpose.fill("在庫の件数を確認する")

@@ -263,11 +263,15 @@ def test_alert_period_and_history_reason(portal_session: PortalSession, width: i
         "table => table.parentElement.scrollWidth <= table.parentElement.clientWidth + 1"
     ), "[alerts-period-no-horizontal-scroll]"
     labels = table.get_by_role("row").last.locator(".alert-rule-label")
+    expect(labels).to_have_count(6)
     for label in labels.all():
-        if width == 390:
-            expect(label).to_be_visible()
-        else:
-            expect(label).to_be_hidden()
+        expect(label).to_be_visible()
+    expect(table.locator("progress")).to_have_attribute("data-reached", "true")
+    assert table.evaluate("""table => {
+        const calls = table.querySelector(".alert-calls").getBoundingClientRect();
+        const action = table.querySelector(".alert-rule-action").getBoundingClientRect();
+        return innerWidth > 1000 ? calls.right < action.left : calls.bottom < action.top;
+    }"""), "[alert-window-pair]"
     capture(provider, "alert-utc-stop", "停止中の個別上限だけにサーバー基準のUTC解除予定を示す")
 
     api.put("/api/alerts", headers=owner, json={**rule, "stop": False}).raise_for_status()
