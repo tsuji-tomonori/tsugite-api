@@ -9,7 +9,7 @@ from playwright.sync_api import Locator, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import approved, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, confirm_credential_options, navigate
 from tests.support.screenshots import PRIVATE_CONTEXTS, capture_scene
 
 __all__ = ["portal_session"]
@@ -67,10 +67,10 @@ def test_project_leader_rotates_and_retires_system_credential(
     )
     page.get_by_role("link", name="APIキーを作成", exact=True).click()
     page.get_by_label("発行先プロジェクト").select_option("finance")
-    page.get_by_role("button", name="発行条件を確認").click()
+    confirm_credential_options(page)
     name = "無人集計の動作確認"
     page.get_by_label("APIキーの名前").fill(name)
-    page.get_by_label("認証方式", exact=True).select_option("system")
+    choose_view(page, "cred-mode", "system")
     expect(page.get_by_label("APIキーの所有者")).to_be_disabled()
     note = page.locator("#cred-note-system")
     expect(note).to_be_visible()
@@ -227,16 +227,25 @@ def test_leader_prepares_approved_system_credential_without_issuing(
     project.select_option("finance")
     with page.expect_response("**/api/credentials/options?project=finance") as loaded:
         page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     options = loaded.value.json()
     assert loaded.value.ok and options["may_manage"]
     assert any((row["id"], row["name"]) == (asset, "在庫") for row in options["assets"])
     mode = page.get_by_label("認証方式", exact=True)
-    mode.select_option("system")
+    choose_view(page, "cred-mode", "system")
     expect(mode).to_have_value("system")
     owner = page.get_by_label("APIキーの所有者", exact=True)
     expect(owner).to_have_value("shared")
     expect(owner).to_be_disabled()
+    selected = page.get_by_label("共有する対象API", exact=True)
+    grant = page.locator("#cred-quick-shared .credential-grant")
+    expect(grant).to_be_hidden()
+    selected.select_option(label="在庫　/　検証")
+    expect(grant).to_be_visible()
+    expect(grant).to_contain_text("承認済み")
+    expect(page.locator("#cred-quick-personal .credential-grant")).to_be_hidden()
     page.get_by_label("対象APIの選び方", exact=True).select_option("environment")
+    expect(grant).to_be_hidden()
     product = page.locator("#cred-api-list").get_by_label("在庫", exact=True)
     product.check()
     expect(product).to_be_checked()
@@ -261,8 +270,11 @@ def test_leader_prepares_approved_system_credential_without_issuing(
 
     page.get_by_role("link", name="APIキーを作成", exact=True).press("Enter")
     project.select_option("finance")
-    page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
-    mode.select_option("system")
+    with page.expect_response("**/api/credentials/options?project=finance") as refreshed:
+        page.get_by_role("button", name="発行条件を確認", exact=True).press("Enter")
+    assert refreshed.value.ok
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    choose_view(page, "cred-mode", "system")
     page.get_by_label("対象APIの選び方", exact=True).select_option("environment")
     product.check()
     environment.select_option("sandbox")

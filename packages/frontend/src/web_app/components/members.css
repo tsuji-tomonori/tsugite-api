@@ -1,0 +1,43 @@
+/* 登録先を照合しながら、役割と招待先を入力する。 */
+.work-pair.invite-form { grid-template-columns: minmax(15rem, 34%) minmax(0, 1fr); }
+.invite-destinations { background: var(--page); }
+.invite-destinations h2 { justify-content: space-between; }
+.invite-destinations small { display: block; font-size: var(--portal-caption); font-weight: 400; color: var(--secondary); }
+.invite-list { max-height: 28rem; overflow-y: auto; display: grid; gap: var(--action-gap); padding: 4px; }
+.invite-list .btn {
+    display: flex; align-items: center; justify-content: start; text-align: start; gap: 12px;
+    min-height: 76px; padding: 14px; border-color: var(--line); background: var(--surface);
+    font-size: var(--portal-caption); overflow-wrap: anywhere; white-space: normal;
+}
+.invite-list .btn::after {
+    content: ""; margin-inline-start: auto; border-right: 2px solid; border-top: 2px solid;
+    width: 6px; height: 6px; transform: rotate(45deg); flex: none;
+}
+.invite-list .btn[aria-pressed="true"] { color: var(--primary); border-color: var(--primary); background: var(--selected); }
+.invite-list .btn:hover { background: var(--rollover); }
+.invite-person .field {
+    display: grid; grid-template-columns: 30% minmax(0, 1fr); align-items: center;
+    gap: var(--action-gap); margin: 0 0 var(--section-space);
+}
+.invite-person .field span { margin: 0; font-size: var(--portal-caption); color: var(--secondary); }
+.invite-person :is(.form-select, .form-control) { min-width: 0; text-overflow: ellipsis; }
+.invite-person .work-fields { margin-bottom: 36px; }
+.invite-actions { justify-content: flex-end; margin-top: var(--section-space); }
+.invite-actions .btn { min-width: 8rem; }
+.member-search { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: var(--action-gap); align-items: end; }
+.member-search .field { margin: 0; min-width: 0; }
+[data-screen="members"] .page-heading > a.btn {
+    color: var(--primary-ink); background: var(--primary); border-color: var(--primary);
+}
+[data-screen="members"] .page-heading > a.btn::before { content: "＋" / ""; }
+[data-screen="members"] .page-heading > a.btn:hover { filter: brightness(.93); }
+@media (max-width: 900px) {
+    .work-pair.invite-form, .member-search { grid-template-columns: minmax(0, 1fr); }
+    .invite-list { max-height: 12rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+    .invite-list .btn { min-height: var(--control-height); }
+}
+@media (max-width: 600px) {
+    .invite-person .field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .invite-actions .btn { min-width: 0; flex: 1; }
+    .invite-destinations { display: none; }
+}

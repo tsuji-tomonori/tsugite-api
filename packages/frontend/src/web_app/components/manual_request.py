@@ -137,4 +137,6 @@ def view() -> None:
             t.input(type="checkbox", id="manual-save-inputs", required=input_rule("manual-save-inputs"))
             t.span("クエリと本文もこの端末の履歴に保存（認証ヘッダーは毎回入力）")
         t.button("指定したURLに送信", type="button", classes=button_classes("execute"), on_click=submit)
-        t.pre("", id="manual-response", classes="code", aria_live="polite")
+    with t.section(classes="work-panel response-panel"):
+        t.h2("レスポンス", data_icon="code")
+        t.pre("まだ送信していません。", id="manual-response", classes="code", aria_live="polite")

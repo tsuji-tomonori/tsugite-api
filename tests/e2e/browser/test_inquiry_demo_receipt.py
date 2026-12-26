@@ -8,7 +8,7 @@ from playwright.sync_api import Locator, Page, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, navigate
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -123,7 +123,7 @@ def test_inquiry_demo_receipt_and_answer(
         admin.get_by_label("表示モード").select_option(theme)
         expect(admin.locator("html")).to_have_attribute("data-mode", theme)
         navigate(admin, "問い合わせ")
-        admin.get_by_label("問い合わせの表示対象", exact=True).select_option("incoming")
+        choose_view(admin, "inquiry-scope", "incoming")
         incoming = admin.get_by_role("table", name="運営への問い合わせ", exact=True)
         target = incoming.get_by_role("row").filter(has_text=key)
         expect(target.get_by_text(question, exact=True)).to_be_visible()

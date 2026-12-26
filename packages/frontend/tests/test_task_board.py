@@ -288,6 +288,12 @@ def test_board_history_tickets(portal_module: Callable[[str], ModuleType]) -> No
         )
     )
 
+    view.ctx["board"]["lane"] = "判断履歴"
+    history = render(view.task_board)[1]
+    cards = history.getElementsByTagName("article")
+    assert [card.getAttribute("id") for card in cards] == ["review-0", "step-1"], "[task-history-both]"
+    assert "利用終了日" not in history.toxml()
+
 
 def test_task_detail_history(
     portal_module: Callable[[str], ModuleType],

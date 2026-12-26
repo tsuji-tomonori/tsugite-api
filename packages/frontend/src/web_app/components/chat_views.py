@@ -19,6 +19,7 @@ from puepy import t
 
 from components.inquiry_form import inquiry_form
 from components.product_description import description_excerpt
+from components.work_tabs import panel_tabs
 
 SUGGESTIONS = ("在庫を確認できるAPIを探して", "APIキーを発行する手順を教えて")
 ENVIRONMENTS = {"sandbox": "検証", "staging": "準本番", "production": "本番"}
@@ -101,6 +102,10 @@ def home(
         target = document.getElementById(f"chat-turn-{number}")
         if history and target:
             state["selected_turn"] = number
+            for index in range(1, len(turns) + 1):
+                item = document.querySelector(f'.chat-index [aria-controls="chat-turn-{index}"]')
+                if item:
+                    item.ariaPressed = str(number == index).lower()
             position_turn(history, target, focus=True)
 
     async def ask(question: str) -> None:
@@ -249,21 +254,15 @@ def home(
         if log:
             t.h2("この呼び出しについて質問する")
             t.p(prefix, classes="mono")
-        if not turns:
-            with t.div(classes="chat-welcome"):
-                if not log:
-                    t.h2("どのAPIをお探しですか？")
-                    t.p("利用目的からAPIを探したり、使い方ガイドの手順を確認したりできます。")
-                with t.div(classes="chat-actions"):
-                    for question in LOG_QUESTIONS if log else SUGGESTIONS:
-                        t.button(
-                            question,
-                            type="button",
-                            classes=button_classes("view") + " chat-suggestion",
-                            on_click=suggestion(question),
-                        )
+        dedicated = path == "chat" and not log
+        if dedicated and not turns:
+            panel_tabs("相談の目的", (("chat-find", "商品を探す"), ("chat-help", "操作を調べる")))
         with t.div(classes="chat-layout"):
-            if turns and path == "chat" and not log:
+            if dedicated and not turns:
+                with t.aside(classes="chat-index empty-index"):
+                    t.h2("最近の相談")
+                    t.p("質問を送信すると、この画面で相談履歴を読み返せます。", classes="muted")
+            if turns and dedicated:
                 with t.nav(classes="chat-index", aria_label="相談履歴"):
                     t.h2("相談履歴")
                     for number, turn in enumerate(turns, 1):
@@ -271,10 +270,53 @@ def home(
                             type="button",
                             classes=button_classes("view"),
                             aria_controls=f"chat-turn-{number}",
+                            aria_pressed=str(number == state.get("selected_turn", len(turns))).lower(),
+                            data_icon="chat",
                             on_click=lambda event, index=number: jump_to_turn(event, index),
                         ):
                             t.span(f"{number}. {turn['question']}", classes="chat-index-label")
             with t.div(classes="chat-conversation"):
+                if not turns:
+                    with t.div(classes="chat-welcome"):
+                        if dedicated:
+                            for index, (key, title, hint) in enumerate(
+                                (
+                                    (
+                                        "chat-find",
+                                        "どのAPIをお探しですか？",
+                                        "必要なデータや、実現したいことを書いてください。",
+                                    ),
+                                    (
+                                        "chat-help",
+                                        "どの操作を調べますか？",
+                                        "手順や使い方について質問できます。",
+                                    ),
+                                )
+                            ):
+                                with t.div(id=key, hidden=index != 0):
+                                    t.h2(title, data_icon="chat")
+                                    t.p(hint)
+                                    with t.div(classes="chat-actions"):
+                                        t.button(
+                                            SUGGESTIONS[index],
+                                            type="button",
+                                            classes=button_classes("view") + " chat-suggestion",
+                                            on_click=suggestion(SUGGESTIONS[index]),
+                                        )
+                        else:
+                            if not log:
+                                t.h2("どのAPIをお探しですか？")
+                                t.p(
+                                    "利用目的からAPIを探したり、使い方ガイドの手順を確認したりできます。"
+                                )
+                            with t.div(classes="chat-actions"):
+                                for question in LOG_QUESTIONS if log else SUGGESTIONS:
+                                    t.button(
+                                        question,
+                                        type="button",
+                                        classes=button_classes("view") + " chat-suggestion",
+                                        on_click=suggestion(question),
+                                    )
                 with t.div(id="chat-history", classes="chat-history", role="log", aria_label="会話"):
                     for number, turn in enumerate(turns, 1):
                         with t.article(

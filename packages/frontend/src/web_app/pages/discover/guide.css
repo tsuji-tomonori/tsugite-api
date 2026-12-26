@@ -1,9 +1,6 @@
 /* ガイドの検索・記事・画面例を配置する。 */
 .guide-search { display: grid; grid-template-columns: minmax(12rem, 1fr) auto auto; align-items: end; gap: var(--space-12px); }
 .guide-search .field { margin: 0; }
-.guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--space-12px); }
-.guide-grid .box { margin: 0; }
-.guide-grid h3 { margin-top: var(--space-6px); }
 .guide-article { max-width: 58rem; }
 .guide-article ol { padding-inline-start: var(--space-1p7em); }
 .guide-article li { margin-bottom: var(--space-p7em); }
@@ -16,7 +13,7 @@
   .guide-search { grid-template-columns: 1fr auto; }
   .guide-search .field:first-child { grid-column: 1 / -1; }
 }
-.guide-grid [hidden], #guide-empty[hidden] { display: none; }
+.guide-start [hidden], #guide-empty[hidden] { display: none; }
 
 @media (max-width: 30rem) {
   .guide-search { grid-template-columns: minmax(0, 1fr); gap: var(--action-gap); }
@@ -26,9 +23,6 @@
 #guide-screen-index, #guide-screen-index li { display: grid; gap: var(--action-gap); }
 #guide-screen-index li { justify-items: start; }
 
-.guide-start { margin-block-end: var(--section-space); }
-.guide-start ol { padding-inline-start: var(--space-1p6em); }
-.guide-start li + li { margin-top: var(--space-p55em); }
 .guide-preview [data-guide-target] { outline: var(--guide-mark-stroke) solid var(--guide-mark-color); outline-offset: var(--guide-mark-gap); }
 .guide-preview { padding: var(--section-inset); overflow-wrap: anywhere; }
 .guide-preview .result-table { overflow: visible; }
@@ -48,3 +42,57 @@
 
 .guide-article figure > a { display: inline-block; margin-block-start: var(--space-p5rem); }
 .guide-whole [data-guide-target] { outline: var(--guide-mark-stroke) solid var(--guide-mark-color); outline-offset: var(--guide-mark-gap); }
+
+
+/* 役割別の目次と、選んだ操作の見本を並べる。 */
+.guide-start { margin-block-end: var(--section-space); }
+.lesson-layout {
+  display: grid; grid-template-columns: minmax(18rem, 34%) minmax(0, 1fr); gap: var(--section-space);
+}
+.lesson-topics {
+  padding: var(--space-12px); background: var(--rail-surface); border: 1px solid var(--line);
+  border-radius: var(--surface-radius); display: flex; flex-direction: column; gap: var(--action-gap);
+}
+.lesson-count { display: flex; justify-content: space-between; align-items: center; padding: var(--space-8px); }
+.lesson-count h2 { margin: 0; font-size: var(--panel-text); }
+.lesson-count span, .lesson-topics strong + span, .lesson figcaption {
+  color: var(--secondary); font-size: var(--portal-caption); font-weight: normal;
+}
+.lesson-topics .btn {
+  display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-12px); text-align: start;
+  min-height: 5.6rem; padding: var(--space-16px); font-size: var(--panel-text); white-space: normal;
+}
+.lesson-topics .btn[aria-pressed="true"] { background: var(--selected); color: var(--primary); border-color: currentColor; }
+.lesson-topics .btn[aria-pressed="true"] .product-symbol { background: var(--surface); }
+.lesson-topics strong { display: block; }
+.lesson-topics .btn > span:last-child { font-size: var(--panel-heading); font-weight: normal; }
+.lesson { display: flex; flex-direction: column; min-height: 29rem; container-type: inline-size; }
+.lesson > ol { padding-inline-start: var(--space-1p5em); margin: 0; }
+.lesson > ol > li { padding-inline-start: var(--space-p35rem); margin-block: var(--space-12px) var(--space-18px); }
+.lesson > ol > li::marker { font-weight: var(--weight-bold); }
+.lesson figure { margin: var(--space-16px) 0 0 var(--guide-example-offset); }
+.lesson figcaption { margin: 0 0 var(--space-6px); }
+.lesson .guide-preview { background: var(--rail-surface); }
+.lesson-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--action-gap); margin-top: auto; }
+.lesson-actions a { font-size: var(--panel-text); }
+.lesson-actions .btn {
+  margin-inline-start: auto; background: var(--primary); color: var(--primary-ink); border-color: var(--primary);
+}
+.lesson-actions .btn::before { content: "→ " / ""; }
+.lesson .catalog-keyword .catalog-facets { flex: 1.5; display: flex; gap: var(--space-12px); }
+@container (width < 33rem) {
+  .lesson .catalog-keyword:has(.catalog-facets) {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+  }
+  .lesson .catalog-keyword .catalog-facets { min-width: 0; flex-wrap: wrap; }
+}
+@container (width < 25rem) {
+  .lesson .catalog-keyword .catalog-facets { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) {
+  .lesson-layout { grid-template-columns: minmax(0, 1fr); gap: var(--action-gap); }
+  .lesson-topics { padding: var(--space-8px); }
+  .lesson-topics .btn { min-height: var(--control-height); padding: var(--space-8px); gap: var(--space-8px); }
+  .lesson-topics .product-symbol { width: 2rem; height: 2rem; }
+  .lesson { min-height: 0; }
+}

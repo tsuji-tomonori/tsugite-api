@@ -77,7 +77,10 @@ def test_workspace_lifecycle_previews(
     stop_data = stopped_preview.value.json()
     assert stop_data["source"] == source and stop_data["destination"] == stopped
     assert stop_data["impacts"]["approved_grants"] == 1
-    expect(region.get_by_text("移管先：停止先確認", exact=True)).to_be_visible()
+    result = region.get_by_role("group", name="確認結果", exact=True)
+    expect(result).to_be_focused()
+    expect(result).to_be_in_viewport()
+    expect(result.get_by_text("移管先：停止先確認", exact=True)).to_be_visible()
     expect(region.get_by_text("利用停止中の組織は移管できません", exact=True)).to_be_visible()
     capture(page, "workspace-preview-stopped", "停止中の後継は移管できず、確定前に理由を示す")
     close.click()

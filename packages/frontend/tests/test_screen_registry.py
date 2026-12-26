@@ -8,9 +8,11 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 from xml.dom.minidom import Document
+from zipfile import ZipFile
 
 import pytest
 from puepy.core import Tag
+from test_components import render
 from test_required_guide import profile
 
 from packages.tools.packaging.build_frontend import bundle_styles, copy_app_modules
@@ -36,9 +38,10 @@ def test_new_screen_is_packaged_loaded_and_rendered(
     (pages / "discover/sample.css").write_text(".sample { color: green; }")
     dist = tmp_path / "dist"
     files = copy_app_modules(source, dist)
-    assert files == {
-        "/pages/discover/sample.py": "./pages/discover/sample.py",
-    }
+    assert files == {"/portal.zip": "./*"}
+    with ZipFile(dist / "portal.zip") as bundle:
+        assert bundle.namelist() == ["pages/discover/sample.py"], "[portal-module-hierarchy]"
+        bundle.extract("pages/discover/sample.py", dist)
     (dist / "ui.css").write_text(".shared { color: blue; }")
     bundle_styles(source, dist)
     css = (dist / "ui.css").read_text()
@@ -199,3 +202,31 @@ def test_history_checks_permission_before_restoring_previous_location(
     asyncio.run(nav.history_changed())
     restore.assert_called_once()
     assert "board" not in nav.ctx
+
+
+def test_quick_links_follow_role_and_screen_permissions(
+    portal_module: Callable[[str], ModuleType],
+) -> None:
+    """管理者の公開条件と通知配信を区別し、権限のない画面や役割の近道を作らない。"""
+    menu = portal_module("components.portal_menu")
+    window = portal_module("js").window
+    window.location = SimpleNamespace(hash="#/inbox?settings=publication")
+    allowed = ["inbox", "members", "notifications/create", "projects", "alerts", "catalog"]
+
+    def links(admin: bool, screens: list[str]) -> dict[str, str]:
+        user = {"admin": admin, "allowed_screens": screens}
+        _, dom = render(menu.shortcuts, user, "inbox", "APIを提供する")
+        return {
+            anchor.getAttribute("href"): anchor.getAttribute("aria-current")
+            for anchor in dom.getElementsByTagName("a")
+        }
+
+    quick = links(True, allowed)
+    policy = "#/inbox?settings=publication"
+    assert quick.get(policy) == "location", "[publication-quick-link]"
+    assert "#/notifications/create" in quick and "#/inbox" not in quick
+    assert "#/projects" in quick and "#/alerts" not in quick
+    assert links(True, ["catalog"]) == {"#/catalog": "false"}
+    normal = links(False, allowed)
+    assert policy not in normal and "#/notifications/create" not in normal
+    assert normal["#/inbox"] == "location"

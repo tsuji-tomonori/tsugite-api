@@ -101,8 +101,17 @@ def test_guide_indexes_authorized_screens(portal_module: Callable[[str], ModuleT
         "metadata_fields": [{"key": "unit", "label": "部署区分", "builtin": False}],
     }
     for allowed in (set(routes), {"catalog", "api/"}, {"api/"}, set()):
-        _, dom = render(guide.screen_index, {**user, "allowed_screens": sorted(allowed)}, routes)
-        rows = elements(dom)["guide-screen-index"].getElementsByTagName("li")
+        _, dom = render(guide.index, {"me": {**user, "allowed_screens": sorted(allowed)}}, routes)
+        by_id = elements(dom)
+        for _, path in guide.QUICK_STARTS.values():
+            for key in path:
+                start = guide.BY_ID[key].start
+                links = by_id["lesson-" + key].getElementsByTagName("a")
+                hrefs = [link.getAttribute("href") for link in links if link.hasAttribute("href")]
+                assert hrefs == ["#/guide/" + key] + (["#/" + start] if start in allowed else []), (
+                    "[guide-lesson-permission]"
+                )
+        rows = by_id["guide-screen-index"].getElementsByTagName("li")
         actual = {row.getAttribute("data-guide-route"): row for row in rows}
         assert set(actual) == allowed
         for route, row in actual.items():

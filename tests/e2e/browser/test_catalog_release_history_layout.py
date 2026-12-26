@@ -86,4 +86,24 @@ def test_catalog_release_history_keeps_current_conditions(portal_session: Portal
             capture(page, f"release-history-{width}-{theme}", "現在の利用条件と同じ商品の公開版履歴")
             toggle.press("Enter")
             expect(region).to_be_hidden()
+
+        sections = page.get_by_role("group", name="商品の情報", exact=True)
+        expect(sections.get_by_role("button")).to_have_text(["API操作", "利用条件", "変更履歴"])
+        conditions.locator("summary").press("Enter")
+        expect(conditions.get_by_text(current, exact=True)).to_be_hidden()
+        for name, target in (
+            ("利用条件", conditions.locator("summary")),
+            ("変更履歴", toggle),
+            ("API操作", page.locator("#api-operations")),
+        ):
+            button = sections.get_by_role("button", name=name, exact=True)
+            button.press("Enter")
+            expect(target).to_be_focused()
+            expect(target).to_be_in_viewport()
+            expect(sections.locator('[aria-pressed="true"]')).to_have_text(name)
+            expect(page).to_have_url(address)
+        expect(conditions.get_by_text(current, exact=True)).to_be_visible()
+        expect(region).to_be_visible()
+        toggle.press("Enter")
+        expect(region).to_be_hidden()
     assert api.get(resource, headers=user).raise_for_status().json() == published

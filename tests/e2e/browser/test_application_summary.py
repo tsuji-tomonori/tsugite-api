@@ -8,7 +8,7 @@ from playwright.sync_api import Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, navigate
 from tests.support.screenshots import capture_image
 
 __all__ = ["portal_session"]
@@ -61,7 +61,7 @@ def test_application_summary_tracks_choices(
     )
     submit = page.get_by_role("button", name="申請する", exact=True)
     project.select_option("finance")
-    target.select_option("project")
+    choose_view(page, "grant-kind", "project")
     environment.select_option("sandbox")
     assert shown("product") == form["name"]
     assert shown("project") == "finance"
@@ -71,10 +71,11 @@ def test_application_summary_tracks_choices(
     expect(submit).to_be_hidden()
     expect(page.get_by_text("承認待ち", exact=True)).to_be_visible()
 
-    target.focus()
-    target.select_option("personal")
+    toggle = target if target.is_visible() else page.locator("#grant-kind-tab-personal")
+    toggle.focus()
+    choose_view(page, "grant-kind", "personal")
     assert shown("target") == "自分だけ", "[apply-summary-current-target] 同じ画面で対象の変更を反映する"
-    expect(target).to_be_focused()
+    expect(toggle).to_be_focused()
     expect(submit).to_be_visible()
     project.select_option(label="個人ワークスペース")
     expect(target).to_be_disabled()
@@ -82,6 +83,7 @@ def test_application_summary_tracks_choices(
     expect(submit).to_be_visible()
     project.select_option("finance")
     expect(target).to_be_enabled()
+    expect(toggle).to_be_enabled()
     environment.select_option("production")
     assert shown("environment") == "本番"
     assert shown("approval") == "提供プロジェクトのメンバー → 管理者"
@@ -166,7 +168,7 @@ def test_application_summary_distinguishes_projects(portal_session: PortalSessio
             page.get_by_label("表示モード").select_option(mode)
             expect(page.locator("html")).to_have_attribute("data-mode", mode)
             project.select_option("finance")
-            target.select_option("project")
+            choose_view(page, "grant-kind", "project")
             environment.select_option("sandbox")
             expect(submit).to_be_hidden()
             expect(page.get_by_text("承認待ち", exact=True)).to_be_visible()
@@ -410,7 +412,7 @@ def test_application_blocks_only_matching_approved_personal_target(
 
     project.select_option("finance")
     environment.select_option("sandbox")
-    target.select_option("personal")
+    choose_view(page, "grant-kind", "personal")
     expect(status, "[apply-approved-on-team]").to_have_text("利用中")
     expect(status).to_be_visible()
     expect(submit, "[apply-approved-on-team-no-submit]").to_be_hidden()
@@ -437,7 +439,7 @@ def test_application_blocks_only_matching_approved_personal_target(
     expect(submit, "[apply-other-workspace-environment-remains]").to_be_visible()
     expect(status).to_be_hidden()
     project.select_option("finance")
-    target.select_option("project")
+    choose_view(page, "grant-kind", "project")
     expect(submit, "[apply-shared-target-remains]").to_be_visible()
     expect(status).to_be_hidden()
     expect(page.locator("#application-summary-target")).to_have_text("プロジェクト全員")

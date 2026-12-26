@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from content.access_log_display import local_time
 from content.portal_labels import LABEL
 from puepy import t
 
@@ -55,7 +56,64 @@ def request_status(row: dict[str, Any]) -> None:
         t.p("提供者または委任先が審査")
 
 
-def request_progress(row: dict[str, Any]) -> None:
+def approval_timeline(row: dict[str, Any]) -> None:
+    """判断は記録順に、並行して待っている段階は一つの現在地にまとめて示す。"""
+    status = row["status"]
+    evidence = row.get("application", {})
+    decisions = evidence.get("decisions", [])
+    steps = evidence.get("steps", [])
+
+    def point(label: str, state: str, detail: str = "", moment: str = "") -> None:
+        with t.li(classes="route-" + state, aria_current="step" if state == "current" else "false"):
+            with t.div():
+                t.strong(label)
+                if detail:
+                    t.small(detail)
+                if moment:
+                    t.time(local_time(moment), datetime=moment)
+
+    with t.ol(classes="approval-timeline", aria_label="申請から利用開始までの経過"):
+        point("申請済み", "done", row.get("applicant") or "", evidence.get("submitted_at", ""))
+        for index, decision in enumerate(decisions):
+            stage = decision.get("node", index) + 1
+            rejected = decision["action"] == "reject"
+            point(
+                f"第{stage}段階 " + ("却下" if rejected else "承認済み"),
+                "ended" if rejected else "done",
+                reviewer(decision["stage"]) + " · " + decision["actor"],
+                decision.get("at", ""),
+            )
+        if status == "pending":
+            if evidence.get("flow"):
+                current = "、".join(
+                    f"第{i}段階 {reviewer(node['reviewer'])}"
+                    for i, (node, state) in enumerate(graph_progress(evidence), start=1)
+                    if state == "承認待ち"
+                )
+            elif len(decisions) < len(steps):
+                current = f"{len(decisions) + 1} / {len(steps)}段階 " + reviewer(steps[len(decisions)])
+            elif evidence.get("route") == "legacy":
+                current = "提供者または委任先"
+            else:
+                current = reviewer(row["stage"]) if row.get("stage") else ""
+            point("承認を待っています", "current", current)
+            point("利用開始", "next")
+        elif status in ("approved", "revoked"):
+            if not decisions:
+                if evidence.get("route") == "auto":
+                    point("自動承認", "done")
+                elif evidence.get("route") == "legacy":
+                    point("承認済み", "done", "商品共通の承認ルール")
+                else:
+                    point("経路の記録なし", "next")
+            point("利用開始", "done")
+            if status == "revoked":
+                point("利用権の取消", "ended")
+        elif not any(d["action"] == "reject" for d in decisions):
+            point("申請の取下げ" if status == "withdrawn" else "申請の却下", "ended")
+
+
+def request_progress(row: dict[str, Any], *, timeline_inside: bool = False) -> None:
     """一覧の全列を使い、申請時の承認順と各段階の判断を表示する。"""
     status = row["status"]
     evidence = row.get("application", {})
@@ -64,6 +122,8 @@ def request_progress(row: dict[str, Any]) -> None:
     current = len(decisions)
     with t.details():
         t.summary("承認経路")
+        if timeline_inside:
+            approval_timeline(row)
         if evidence.get("flow"):
             records = {d["node"]: d for d in decisions}
             with result_table("承認経路", ("段階", "承認担当", "状態", "判断者・理由")):

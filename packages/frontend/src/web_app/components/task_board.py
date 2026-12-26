@@ -19,10 +19,12 @@ from puepy import t
 from routing.portal_navigation import load
 from runtime.portal_ui import action, ctx
 
+from components.catalog import asset_icon
 from components.controls import btn, field, link
 from components.page_heading import page_heading
 from components.pagination import page_limit, pagination
 from components.task_detail import history_detail, inquiry_detail, review_detail, review_kind
+from components.work_tabs import task_tabs
 
 
 def ticket(
@@ -48,6 +50,10 @@ def ticket(
             on_click=action(open_ticket, key, path, summary, detail, *args),
             **({"aria_current": "page"} if selected == key else {}),
         ):
+            if kind == "問い合わせ":
+                t.span("", classes="product-symbol", data_icon="chat", aria_hidden="true")
+            else:
+                asset_icon(summary)
             t.span(kind, classes="task-kind")
             if context:
                 t.small(context, classes="task-context")
@@ -113,10 +119,17 @@ def pager(label: str, source: str, rows: list[dict[str, Any]]) -> None:
         )
 
 
+def board_tabs(board: dict[str, Any]) -> None:
+    """一覧でも選択中の詳細でも、同じ絞り込みを現在位置として示す。"""
+    path = {"完了": "tasks?lane=completed", "判断履歴": "tasks?lane=reviews"}
+    task_tabs(path.get(board.get("lane", ""), "tasks"))
+
+
 def task_detail_page() -> None:
     """共有リンクまたは一覧から開いた一件のタスクを描画する。"""
     board = ctx.get("board") or {}
     if board.get("selected") and board.get("anchor") and board.get("share_path") != "#/tasks":
+        board_tabs(board)
         with t.div(classes="paired-layout task-detail-layout"):
             with t.section(classes="paired-list", aria_label="タスクボードの一覧"):
                 board_list(board, paired=True)
@@ -161,6 +174,8 @@ def task_board() -> None:
     """受信タスクと自分の判断履歴を業務上の状態に沿って並べる。"""
     board = ctx.get("board")
     page_heading("タスク詳細" if board and board.get("selected") else "タスクボード")
+    if not (board and board.get("selected")):
+        board_tabs(board or {})
     if (ctx.get("me") or {}).get("admin"):
         with t.div(classes="publication-route-entry"):
             link("公開条件・承認経路を編集", "inbox?settings=publication", button=True)
@@ -271,6 +286,20 @@ def board_toolbar(
                     t.span(str(counts[label]) + "件", classes="task-count")
 
 
+def history_ticket(index: int, row: dict[str, Any]) -> None:
+    """途中判断と最終判断を区別し、元の申請と対応する履歴を開く。"""
+    prefix = "review" if row.get("final", True) else "step"
+    ticket(
+        f"{prefix}-{row.get('id', index)}",
+        review_kind(row["action"].startswith("publication.")),
+        row["name"],
+        history_detail,
+        row,
+        status=ACTIONS.get(row["action"], "判断済み"),
+        path=task_path("REV-" + row["id"]) if row.get("id") else "#/tasks",
+    )
+
+
 def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
     """同じページ・表示条件のカードを、専用一覧または詳細の横に表示する。"""
     admin = ctx["me"]["admin"]
@@ -279,6 +308,15 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
     awaiting = board.get("awaiting", [row for row in legacy if row.get("awaiting_confirmation")])
     completed = board.get("completed", [row for row in legacy if not row.get("awaiting_confirmation")])
     reviews = board["reviews"][:20]
+    if board.get("lane") == "判断履歴":
+        with t.section(classes="task-lane", aria_label="自分の判断履歴"):
+            t.h2("自分の判断履歴")
+            for index, row in enumerate(reviews):
+                history_ticket(index, row)
+            if not reviews:
+                t.p("このページに判断履歴はありません。", classes="task-empty")
+            pager("自分の判断履歴", "review", board["reviews"])
+        return
     tasks = [
         (row, publication, stage)
         for publication, source in ((True, "publications"), (False, "grants"))
@@ -383,29 +421,14 @@ def board_list(board: dict[str, Any], *, paired: bool = False) -> None:
                 if not paired:
                     pager("完了した問い合わせ", "completed", completed)
                 for index, row in enumerate(finals):
-                    ticket(
-                        f"review-{row.get('id', index)}",
-                        review_kind(row["action"].startswith("publication.")),
-                        row["name"],
-                        history_detail,
-                        row,
-                        status=ACTIONS[row["action"]],
-                        path=task_path("REV-" + row["id"]) if row.get("id") else "#/tasks",
-                    )
+                    history_ticket(index, row)
                 if not finals and not completed:
                     t.p("完了したタスクはありません。", classes="task-empty")
     if lane == "すべて" and intermediates:
         with t.section(aria_label="途中段階の判断履歴"):
             t.h2("途中段階の判断履歴")
             for index, row in enumerate(intermediates):
-                ticket(
-                    f"step-{row.get('id', index)}",
-                    review_kind(row["action"].startswith("publication.")),
-                    row["name"],
-                    history_detail,
-                    row,
-                    path=task_path("REV-" + row["id"]) if row.get("id") else "#/tasks",
-                )
+                history_ticket(index, row)
     if "history" in board:
         if lane != "担当中":
             pager("問い合わせ", "history", board["history"])

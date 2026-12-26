@@ -19,7 +19,12 @@ from tests.support.accessibility import axe_script as axe_script
 from tests.support.accessibility import check_controls
 from tests.support.browser_time import expect_tokyo_time
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
-from tests.support.catalog_journey import approve_in_browser, browser_evidence, navigate
+from tests.support.catalog_journey import (
+    approve_in_browser,
+    browser_evidence,
+    confirm_credential_options,
+    navigate,
+)
 from tests.support.guide_pages import guide_page
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
@@ -113,6 +118,7 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     slug = page.locator("#api-slug")
     name.fill("在庫照会の編集")
     slug.fill("Bad Slug")
+    page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
     save = page.get_by_role("button", name="下書きを保存")
     creations = []
     page.on(
@@ -137,8 +143,14 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     page.set_viewport_size({"width": 390, "height": 844})
     page.locator('#listing-errors a[href="#sandbox"]').press("Enter")
     expect(page.locator("#sandbox")).to_be_focused()
-    for field_error in ("api-slug-error", "sandbox-error"):
-        expect(page.locator("#" + field_error)).to_be_visible()
+    expect(page.locator("#sandbox-error")).to_be_visible()
+    try:
+        assert_action_spacing(page)
+    except AssertionError as failure:
+        raise AssertionError(f"[registration-error-spacing] {failure}") from failure
+    page.get_by_role("button", name="基本情報", exact=True).press("Enter")
+    expect(page.locator("#api-slug-error")).to_be_visible()
+    page.get_by_role("button", name="商品説明", exact=True).press("Enter")
     expect(name).to_have_value("在庫照会の編集")
     page.evaluate("document.fonts.ready")
     preview = page.get_by_text("説明のプレビュー", exact=True)
@@ -149,16 +161,15 @@ def test_editor_keeps_input_on_error_and_session_expiry(
         and narrow_preview
         and narrow_preview["y"] >= narrow_note["y"] + narrow_note["height"]
     )
-    try:
-        assert_action_spacing(page)
-    except AssertionError as failure:
-        raise AssertionError(f"[registration-error-spacing] {failure}") from failure
+    assert_action_spacing(page)
     capture(page, "register-errors-390", "狭幅で識別名と接続先のエラーを示した商品登録")
     page.set_viewport_size(viewport)
     wide_note, wide_preview = description.bounding_box(), preview.bounding_box()
     assert wide_note and wide_preview and wide_preview["x"] >= wide_note["x"] + wide_note["width"]
     assert_action_spacing(page)
     assert creations == []
+    description.fill("架空の倉庫で在庫を照会する")
+    page.get_by_role("button", name="基本情報", exact=True).press("Enter")
     slug.fill("stock-edit")
     page.locator('#listing-errors a[href="#sandbox"]').press("Enter")
     expect(page.locator("#sandbox")).to_be_focused()
@@ -167,7 +178,7 @@ def test_editor_keeps_input_on_error_and_session_expiry(
     page.set_viewport_size({"width": 390, "height": 844})
     expect(destination).to_be_visible()
     expect(destination).to_have_js_property("required", True)
-    description.fill("架空の倉庫で在庫を照会する")
+    expect(description).to_have_value("架空の倉庫で在庫を照会する")
     bad_url = "http://inventory.example.test/v1"
     destination.fill(bad_url)
     save.press("Enter")
@@ -844,7 +855,7 @@ def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None
             navigate(consumer, "APIキー")
             consumer.get_by_role("link", name="APIキーを作成", exact=True).click()
             consumer.get_by_label("発行先プロジェクト").select_option("finance")
-            consumer.get_by_role("button", name="発行条件を確認").click()
+            confirm_credential_options(consumer)
             consumer.get_by_label("対象APIの選び方").select_option("selected")
             consumer.locator("#cred-api-list").get_by_label("在庫", exact=True).check()
             expect(consumer.get_by_label("トークンの有効期限（分）")).to_have_attribute(
@@ -973,6 +984,7 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
     open_portal(api, page, "管理者")
     bell = page.get_by_role("button", name=re.compile("通知を開く"))
     expect(bell).to_have_accessible_name("通知を開く（未読0件、要対応2件）")
+    expect(page.locator("#task-count")).to_have_text("2")
     bell.press("Enter")
     expect(page.get_by_text("未読通知 0件")).to_be_visible()
     page.get_by_role("link", name="自分が対応できるタスク 2件").press("Enter")
@@ -1093,6 +1105,15 @@ def test_notification_task_board(portal_session: PortalSession) -> None:
         == "本日から利用できます"
     )
     capture(page, "completed-tasks", "再読込後の完了列に並ぶ公開承認依頼と確認済みの問い合わせ")
+    tabs = page.get_by_role("navigation", name="タスクの表示")
+    tabs.get_by_role("link", name="判断履歴", exact=True).press("Enter")
+    history = page.get_by_role("region", name="自分の判断履歴", exact=True)
+    expect(history).to_contain_text("公開申請を承認")
+    expect(history).not_to_contain_text(question)
+    history.get_by_role("button", name=re.compile("公開承認依頼")).press("Enter")
+    expect(detail).to_contain_text("自分の判断　公開申請を承認")
+    page.get_by_role("link", name="タスクボードへ戻る").click()
+    expect(tabs.get_by_role("link", name="判断履歴")).to_have_attribute("aria-current", "page")
 
 
 def test_assign_review_from_board(portal_session: PortalSession) -> None:

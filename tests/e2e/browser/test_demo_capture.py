@@ -6,6 +6,7 @@ import os
 import struct
 import traceback
 from pathlib import Path, PurePosixPath
+from zipfile import ZipFile
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -53,6 +54,8 @@ def verify_frontend_distribution(tmp_path: Path) -> int:
     files = {file.relative_to(dist).as_posix() for file in dist.rglob("*") if file.is_file()}
     assert positives <= files, "[demo-release-produced] 正規の本体とガイド参照を確認する"
     configuration = json.loads((dist / "pyscript.json").read_bytes())
+    with ZipFile(dist / "portal.zip") as bundle:
+        files.update(bundle.namelist())
     entries = files | configuration["files"].keys() | set(configuration["files"].values())
     assert not (found := recording_release_entries(entries)), (
         f"[demo-release-recording] 製品配布に録画専用資材が含まれます: {sorted(found)}"

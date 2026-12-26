@@ -359,6 +359,11 @@ def test_profile_preview_keeps_edits(portal_session: PortalSession) -> None:
             else:
                 assert panel["x"] >= field["x"] + field["width"]
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(preview.locator("#profile-initial")).to_have_text("窓")
+    page.get_by_role("button", name="所属・役割", exact=True).press("Enter")
+    expect(page.get_by_role("table", name="利用者のメタデータ")).to_be_visible()
+    page.get_by_role("button", name="基本情報", exact=True).press("Enter")
+    expect(display).to_have_value("窓口担当")
     capture(page, "profile-preview", "保存前に氏名と表示名を確認する")
     name.fill("　")
     save.click()

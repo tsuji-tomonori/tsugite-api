@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers, invocation_headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, navigate
 from tests.support.screenshots import capture_image
 
 __all__ = ["portal_session"]
@@ -99,7 +99,7 @@ def test_catalog_application_preserves_selection(
     page.get_by_role("link", name="別の環境・申請対象を選ぶ", exact=True).press("Enter")
     expect(page.get_by_role("heading", name="利用申請", level=1, exact=True)).to_be_visible()
     page.locator("#project").select_option("finance")
-    page.locator("#grant-kind").select_option("personal")
+    choose_view(page, "grant-kind", "personal")
     page.locator("#environment").select_option("production")
     purpose = "倉庫の棚卸し対象を確認"
     page.locator("#reason").fill(purpose)

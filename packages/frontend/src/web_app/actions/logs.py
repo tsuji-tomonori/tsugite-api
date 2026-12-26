@@ -11,7 +11,7 @@ from js import window
 from runtime.portal_download import DownloadNotice, audit_reader, save_blob
 from runtime.portal_ui import ctx, route, viewer
 
-from actions.activity import LoadedDimensions, load_dimensions, read_audit_dimensions, time_params
+from actions.activity import LoadedDimensions, load_dimensions, read_log_dimensions, time_params
 
 PAGE_SIZE = 20
 
@@ -166,6 +166,52 @@ def inquiry_labels(row: dict[str, Any]) -> tuple[str, str]:
     )
 
 
+class AuditLogLabels(NamedTuple):
+    """同じ閲覧権限と監査範囲で受け取った商品・利用者・組織の名前。"""
+
+    reader: tuple[object, ...]
+    unit: str
+    products: dict[tuple[str, str], str]
+    people: dict[str, str]
+    units: dict[str, str]
+
+
+def audit_log_labels(
+    reader: tuple[object, ...], unit: str, dimensions: LoadedDimensions
+) -> AuditLogLabels:
+    """監査条件の候補と、閲覧できる名簿の表示名だけを使う。"""
+    products = {
+        (r["asset_id"], r["project"]): r["name"]
+        for r in dimensions.options
+        if r.get("asset_id") and r.get("name") and r.get("project")
+    }
+    people = {
+        u["subject"]: u.get("full_name") or u.get("display_name") or u.get("username")
+        for u in dimensions.workspace.get("users", ())
+    }
+    units = {u["id"]: u["name"] for u in dimensions.workspace.get("units", ()) if u.get("name")}
+    return AuditLogLabels(reader, unit, products, people, units)
+
+
+def audit_names(row: dict[str, Any], unit: str) -> tuple[str, str, str]:
+    """権限変更後や別の担当範囲の名称は再利用しない。"""
+    labels: object = ctx.get("audit_log_labels")
+    me = ctx.get("me") or {}
+    if (
+        not isinstance(labels, AuditLogLabels)
+        or not can_audit(me)
+        or not viewer()
+        or labels.reader != audit_reader(me)
+        or labels.unit != unit
+    ):
+        return "", "", ""
+    return (
+        labels.products.get((row["asset_id"], row["project"]), ""),
+        labels.units.get(row["project"], ""),
+        labels.people.get(row["actor"]) or "",
+    )
+
+
 def can_audit(me: dict[str, Any]) -> bool:
     """利用者に監査範囲があるか判定する。"""
     return bool(me.get("admin") or me.get("auditor") or me.get("leads"))
@@ -261,6 +307,8 @@ async def load_logs(page: str) -> None:
     if scope == "audit" and not can_audit(ctx["me"]):
         return
     ctx.pop("personal_log_labels", None)
+    ctx.pop("audit_log_labels", None)
+    reader = audit_reader(ctx.get("me") or {})
     selected = object()
     ctx["personal_log_label_read"] = selected
     subject = viewer()
@@ -290,8 +338,11 @@ async def load_logs(page: str) -> None:
 
             if not current():
                 return
-            if (fresh := await read_audit_dimensions(pending.filters["unit"], current)) is not None:
+            if (
+                fresh := await read_log_dimensions("audit", pending.filters["unit"], current)
+            ) is not None:
                 ctx.update(workspace=fresh.workspace, dims=fresh.options, filters=pending.filters.copy())
+                ctx["audit_log_labels"] = audit_log_labels(reader, pending.filters["unit"], fresh)
                 await fetch_audit_return(pending, page)
             return
         dimensions = await load_dimensions(scope)
@@ -299,14 +350,16 @@ async def load_logs(page: str) -> None:
         period = ctx.get("log_period") if offset else None
         await fetch_log_rows(period or {**time_params(), "scope": scope}, offset)
         if (
-            scope == "personal"
-            and subject
+            subject
             and subject == viewer()
             and isinstance(dimensions, LoadedDimensions)
             and route() == page
             and ctx.get("personal_log_label_read") is selected
         ):
-            ctx["personal_log_labels"] = personal_log_labels(subject, dimensions)
+            if scope == "personal":
+                ctx["personal_log_labels"] = personal_log_labels(subject, dimensions)
+            elif reader == audit_reader(ctx["me"]):
+                ctx["audit_log_labels"] = audit_log_labels(reader, ctx["filters"]["unit"], dimensions)
     except ResponseError as exc:
         if scope == "audit" and exc.status == 503 and route() == page and subject == viewer():
             ctx["audit_list_retry_pending"] = True
@@ -363,3 +416,42 @@ async def load_detail(page: str) -> None:
             and any(item["request_id"] == request_id for item in selected.rows[:PAGE_SIZE])
         ):
             ctx["audit_pair"] = selected
+
+
+async def load_named_detail(page: str) -> None:
+    """一覧を経由しない詳細では、閲覧できた記録と同じ範囲で名称を補う。"""
+    me = ctx.get("me") or {}
+    subject = viewer()
+    await load_detail(page)
+    detail = ctx.get("log_detail")
+
+    def current() -> bool:
+        return (
+            ctx.get("me") is me
+            and ctx.get("log_detail") is detail
+            and route() == page
+            and subject == viewer()
+        )
+
+    if not subject or not detail or detail[0] != page or detail[3] or not current():
+        return
+    _, row, unit, _view = detail
+    audit = page.startswith("audit-logs/")
+    reader = audit_reader(me)
+    if audit:
+        if not can_audit(me) or audit_names(row, unit)[0]:
+            return
+    elif row.get("actor") != subject or inquiry_labels(row)[0] != "未確認":
+        return
+    try:
+        names = await read_log_dimensions("audit" if audit else "personal", unit, current)
+    except ResponseError as exc:
+        if exc.status == 401:
+            raise
+        return
+    if names is None or not current() or reader != audit_reader(me):
+        return
+    if audit:
+        ctx["audit_log_labels"] = audit_log_labels(reader, unit, names)
+    else:
+        ctx["personal_log_labels"] = personal_log_labels(subject, names)

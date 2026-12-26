@@ -99,9 +99,16 @@ def test_product_identifier_retry(
     expect(guidance).to_contain_text("設定後は変更できません。")
     name, slug, summary = (page.locator("#" + key) for key in ("name", "api-slug", "summary"))
     name.fill("識別名を訂正する在庫API")
+    expect(page.locator("#preview-name"), "[registration-live-name]").to_have_text(
+        "識別名を訂正する在庫API"
+    )
     slug.fill("Stock_lookup")
+    expect(page.locator("#slug-format"), "[registration-live-format]").to_contain_text("半角英小文字")
+    expect(page.get_by_role("button", name="商品説明へ")).to_be_disabled()
+    expect(page.locator("#preview-slug")).to_have_text("Stock_lookup")
+    page.get_by_role("button", name="商品説明", exact=True).press("Enter")
     summary.fill("架空の倉庫の在庫を集計する。")
-    page.locator("#connection-summary").click()
+    page.get_by_role("button", name="接続先と仕様へ", exact=True).press("Enter")
     target = page.locator("#sandbox")
     target.select_option("sample-sandbox")
     save = page.get_by_role("button", name="下書きを保存", exact=True)
@@ -135,6 +142,7 @@ def test_product_identifier_retry(
     assert attempts == [] and statuses == []
     capture_scene(request.node, page, 444, 13, "provider", slug)
     slug.fill(original["slug"])
+    page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
     with page.expect_response(created) as conflict:
         save.click()
     assert conflict.value.status == 409
@@ -143,8 +151,11 @@ def test_product_identifier_retry(
     expect(name).to_have_value("識別名を訂正する在庫API")
     expect(summary).to_have_value("架空の倉庫の在庫を集計する。")
     expect(target).to_have_value("sample-sandbox")
+    page.locator('#listing-errors a[href="#api-slug"]').press("Enter")
+    expect(slug).to_be_focused()
     capture(page, "duplicate-identifier", "重複した識別名と保持された登録内容")
     slug.fill("stock-corrected")
+    page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
 
     def expire(route: Route) -> None:
         """作成前にセッションが切れた応答だけを合成する。"""

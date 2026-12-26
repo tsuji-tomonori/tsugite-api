@@ -1,5 +1,29 @@
 /* 部署とプロジェクトの一覧・詳細の配置を定義する。 */
 .page-heading:has(+ .directory-description) { margin-bottom: 4px; }
+/* 一覧の縦幅を保ち、部署とプロジェクトを同じ位置で切り替える。 */
+.content:has(> .work-tabs + .directory-description) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  column-gap: var(--space-12px);
+}
+.content:has(> .work-tabs + .directory-description) > * { grid-column: 1 / -1; min-width: 0; }
+.directory-toolbar + .resource-table { margin-block-start: 0; }
+.directory-toolbar + .resource-table td.mono { min-inline-size: 8rem; }
+.directory-description + .directory-toolbar + .resource-table td:nth-child(4) { min-inline-size: 7rem; }
+.content:has(> .directory-description) > .page-heading:has(+ .work-tabs) {
+  grid-column: 1; grid-row: 1; margin-bottom: 4px;
+}
+.content > .work-tabs:has(+ .directory-description) {
+  grid-column: 2; grid-row: 1; align-self: center; margin-bottom: 4px;
+}
+@media (max-width: 780px) {
+  .content:has(> .directory-description) { padding-top: 4px; }
+  .content:has(> .directory-description) .page-heading h1 { font-size: var(--space-1p25rem); }
+}
+@media (max-width: 370px) {
+  .content:has(> .work-tabs + .directory-description) { display: block; }
+}
 .directory-description { margin: 0 0 var(--action-gap); color: var(--secondary); font-size: .875rem; line-height: 1.4; }
 .directory-toolbar {
   display: flex;
@@ -21,6 +45,10 @@
 .resource-table thead th { white-space: nowrap; }
 .resource-table thead { background: var(--bar); }
 .resource-table tbody th a { display: inline-block; padding-block: 8px; }
+.membership-table table { min-width: 51rem; }
+.membership-table td { overflow-wrap: anywhere; }
+.membership-table td:first-child, .membership-table td:nth-child(3) { min-width: 11rem; }
+.membership-table td:nth-child(2), .membership-table td:nth-child(4) { min-width: 7rem; }
 .membership-table th, .membership-actions { white-space: nowrap; }
 .membership-actions { display: inline-flex; gap: var(--action-gap); }
 .field-actions { margin-block: 0 24px; }
@@ -104,4 +132,79 @@
     gap: calc(var(--action-gap) / 2) var(--action-gap);
   }
   #project-retirement-dialog .managed-grants-fields > :is(dt, dd) { margin: 0; }
+}
+
+/* 移管の影響は、名簿の人数と内部記録を区別して表示する。 */
+.unit-heading, .unit-list-title {
+    display: flex; align-items: center; gap: var(--action-gap); flex-wrap: wrap;
+    margin-bottom: var(--action-gap);
+}
+.unit-heading > .resource-heading { margin: 0; flex: 1 1 10rem; min-width: 0; }
+.unit-heading h2 { margin: 0; font-size: var(--panel-heading); }
+.unit-heading .status-chip { white-space: nowrap; }
+.unit-heading > .btn-grouping { margin: 0; }
+.unit-list-title { justify-content: space-between; margin: 0 6px 6px; }
+.unit-list-title span { color: var(--secondary); font-size: var(--portal-caption); }
+.content .work-tabs:has(#unit-transfer-tab[aria-expanded="true"]) > [aria-current="page"] {
+    color: var(--secondary); border-color: transparent;
+}
+.content .work-tabs #unit-transfer-tab[aria-expanded="true"], .transfer-panel[open] > summary {
+    color: var(--primary); border-color: currentColor;
+}
+.transfer-panel[hidden] { display: none; }
+#unit-transfer { margin-top: 0; }
+#unit-transfer .panel-heading { margin: 0 0 var(--action-gap); padding-bottom: 12px; }
+#unit-transfer .workspace-lifecycle-preview > .btn-grouping { justify-content: end; }
+#unit-transfer .workspace-lifecycle-preview > .btn-grouping > .btn:first-child {
+    color: var(--primary-ink); border-color: var(--primary); background: var(--primary);
+}
+#unit-transfer .workspace-lifecycle-preview > .btn-grouping > .btn:first-child:hover {
+    filter: brightness(.93);
+}
+.transfer-panel > p { margin-block: 12px; font-size: var(--portal-caption); }
+.transfer-panel > .panel-heading { margin-top: var(--action-gap); }
+.transfer-panel > .field, .transfer-origin {
+    display: grid; align-items: center; grid-template-columns: minmax(6rem, 18%) minmax(0, 1fr); gap: 12px;
+}
+.transfer-origin span, .transfer-panel > .field > span { font-weight: 600; font-size: var(--portal-caption); margin: 0; }
+.transfer-panel .form-select { min-width: 0; text-overflow: ellipsis; }
+.transfer-names, .transfer-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--action-gap); }
+.transfer-names p, .transfer-people p { margin: 0; padding: 4px 0; font-weight: 600; }
+#unit-lifecycle-result > p { margin-block: 10px; }
+#unit-lifecycle-result .info-line { padding: 8px 12px; }
+.transfer-people { color: var(--secondary); }
+#unit-lifecycle-result { scroll-margin-block-start: 6rem; margin: 16px 0; padding: 16px 0; border-block: 1px solid var(--line); font-size: var(--portal-caption); }
+.transfer-counts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr) auto);
+    align-items: stretch; gap: 8px 0;
+}
+.transfer-counts dt, .transfer-counts dd { display: flex; align-items: center; margin: 0; padding: 6px 10px; background: var(--page); }
+.transfer-counts dt { border-radius: 6px 0 0 6px; }
+.transfer-counts dd { border-radius: 0 6px 6px 0; font-weight: 700; justify-content: end; font-variant-numeric: tabular-nums; }
+.transfer-counts dd:nth-child(4n+2) { margin-right: 12px; }
+.transfer-total { color: var(--primary); font-weight: 600; text-wrap: balance; }
+@media (min-width: 1100px) {
+    .content .unit-pair { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.2fr); }
+    .unit-pair > .paired-list {
+        position: sticky; top: var(--section-space); align-self: start; background: var(--page);
+        max-height: calc(100dvh - 100px); overflow: auto; padding: var(--action-gap);
+    }
+    .unit-pair > .paired-list > a {
+        display: flex; align-items: center; text-decoration: none; font-size: var(--portal-caption); font-weight: 600;
+        padding: 12px; gap: 10px; min-height: 64px; border: 1px solid var(--line); background: var(--surface);
+    }
+    .unit-pair > .paired-list > a::after {
+        content: ""; width: 6px; height: 6px; transform: rotate(-45deg);
+        border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+        margin-left: auto; flex: none;
+    }
+    .unit-pair > .paired-list > a:hover { border-color: var(--primary); }
+    .unit-pair > .paired-list > a[aria-current="page"] {
+        background: var(--selected); border-color: var(--primary); color: var(--primary); box-shadow: none;
+    }
+}
+@media (max-width: 760px) {
+    .transfer-counts { grid-template-columns: minmax(0, 1fr) auto; }
+    .transfer-counts dd:nth-child(4n+2) { margin-right: 0; }
+    .transfer-panel > .field { grid-template-columns: minmax(0, 1fr); }
 }

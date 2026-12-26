@@ -27,7 +27,9 @@ async def load_console(page: str) -> None:
         else {}
     )
     key = entry.get("asset") or page.partition("/")[2]
-    ctx["console_mode"] = "direct" if entry.get("url") and not key else "approved"
+    ctx["console_mode"] = (
+        "direct" if not key and (entry.get("url") or query.get("mode") == "direct") else "approved"
+    )
     ctx.update(console_context={}, console_draft={})
     if key:
         await open_asset(key)

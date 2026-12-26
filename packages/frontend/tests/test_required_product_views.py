@@ -175,7 +175,7 @@ def test_catalog_displays_matching_product(portal_module: Module, portal: dict[s
     assert all(value in visible(row) for value in ("倉庫ごとの在庫を確認", "supply", "検証", "本番"))
     assert row.getElementsByTagName("a")[0].getAttribute("href") == "#/api/s1"
     assert not doc.getElementsByTagName("details")[0].hasAttribute("open")
-    assert "タグ　物流" in visible(row)
+    assert visible(row.getElementsByTagName("td")[0]) == "物流"
     assert choices(control(doc, "select", "filter-tag")) == ["", "物流", "経理"]
     assert choices(control(doc, "select", "filter-env")) == ["", "sandbox", "staging", "production"]
 

@@ -16,6 +16,7 @@ from runtime.portal_ui import action, ctx, route, value, viewer
 from components.controls import btn, field, link
 from components.list_layout import result_table
 from components.pagination import pagination
+from components.work_tabs import route_tabs
 from components.workspace_lifecycle import LifecyclePreview
 
 PAGE_SIZE = 10
@@ -90,6 +91,16 @@ def summary_cells(row: dict[str, Any]) -> None:
                     t.li(name)
 
 
+def directory_tabs(root: str, preview: LifecyclePreview | None = None) -> None:
+    """閲覧できる組織の一覧と、選んだ組織の管理操作を並べる。"""
+    route_tabs(
+        "組織の表示",
+        root,
+        (("departments", "部署"), ("projects", "プロジェクト")),
+        extra=preview.transfer_tab if preview else None,
+    )
+
+
 def list_view(
     root: str,
     label: str,
@@ -101,6 +112,8 @@ def list_view(
 ) -> None:
     """組織一覧をページ単位で描画する。"""
     custom = root.startswith("attributes/")
+    if not custom:
+        directory_tabs(root)
     rows = directory_rows(root, kind, by_id, paths)
     descending = ctx.get("directory_descending", {}).get(root, False)
 
@@ -274,17 +287,30 @@ def unit_editor(
             link("キャンセル", cancel, button=True)
 
 
-def retirement_form(
-    root: str, label: str, unit: dict[str, Any], by_id: dict[str, dict[str, Any]], paths: dict[str, str]
-) -> None:
-    """組織の移管と削除操作を表示する。"""
+def destinations(
+    unit: dict[str, Any], by_id: dict[str, dict[str, Any]], paths: dict[str, str]
+) -> list[tuple[str, str]]:
+    """移管元とその配下を除いた同種の組織を候補にする。"""
     key = unit["id"]
-    selected_receipt = ctx.get("project_transfer_receipt")
-    candidates = sorted(
+    return sorted(
         (other, paths[other])
         for other, row in by_id.items()
         if row["kind"] == unit["kind"] and key not in {u["id"] for u in ancestors(row, by_id)}
     )
+
+
+def retirement_form(
+    root: str,
+    label: str,
+    unit: dict[str, Any],
+    by_id: dict[str, dict[str, Any]],
+    paths: dict[str, str],
+    preview: LifecyclePreview | None = None,
+) -> None:
+    """組織の移管と削除操作を表示する。"""
+    key = unit["id"]
+    candidates = list(preview.candidates.items()) if preview else destinations(unit, by_id, paths)
+    selected_receipt = ctx.get("project_transfer_receipt")
 
     async def remove_confirmed() -> None:
         scope = (route(), viewer()) if root == "projects" else None
@@ -341,11 +367,6 @@ def retirement_form(
             await go(url(root, "detail", destination))
             ctx["message"] = label + "を移管しました"
 
-    preview = (
-        None
-        if (ctx.get("me") or {}).get("admin") is not True or route().startswith("attributes/")
-        else LifecyclePreview(key, paths, candidates)
-    )
     if (
         root == "projects"
         and preview
@@ -360,13 +381,30 @@ def retirement_form(
             t.p(f"提供元を移管したAPI商品：{report['moved_products']}件")
             t.p(f"移管した承認済み利用権：{report['moved_approved_grants']}件")
             t.p("外部の所属は未確認です。")
-    with t.details(classes="box", **({"open": True} if preview and preview.expanded else {})):
-        t.summary("移管・削除")
+    with (
+        t.section(
+            id="unit-transfer",
+            classes="box transfer-panel",
+            aria_labelledby="unit-transfer-tab",
+            hidden=not preview.expanded,
+        )
+        if preview
+        else t.details(classes="box transfer-panel")
+    ):
+        if not preview:
+            t.summary("移管・削除")
         if root.startswith("attributes/"):
             t.p("同じ項目の別の値に、所属者と下位の値を移管します。")
         else:
+            t.h3("所属と設定を移管", classes="panel-heading", data_icon="transfer")
+            with t.div(classes="transfer-origin"):
+                t.span("移管元")
+                t.strong(paths[key])
             t.p("移管すると、所属者・配下の組織・API商品・利用権・認証情報を移管先に引き継ぎます。")
-            t.p("移管先の所属者にも共有の利用権が適用されます。監査履歴には当時の識別子が残ります。")
+            t.p(
+                "移管先の所属者にも共有の利用権が適用されます。監査履歴には当時の識別子が残ります。",
+                classes="muted",
+            )
         field(
             "移管先",
             "unit-destination",

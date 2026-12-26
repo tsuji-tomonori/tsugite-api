@@ -496,9 +496,9 @@ def test_audit_return_reads_dimensions_without_stale_commits(
     monkeypatch.setattr(activity.activity_api, "dimensions", fetch)
     if case == "active-error":
         with pytest.raises(ValueError, match="network failure"):
-            asyncio.run(activity.read_audit_dimensions("finance", lambda: active))
+            asyncio.run(activity.read_log_dimensions("audit", "finance", lambda: active))
     else:
-        result = asyncio.run(activity.read_audit_dimensions("finance", lambda: active))
+        result = asyncio.run(activity.read_log_dimensions("audit", "finance", lambda: active))
         if case == "dimensions":
             assert result is None, "[audit-return-stale-dimensions] 古い候補は画面へ渡さない"
         else:
@@ -509,3 +509,76 @@ def test_audit_return_reads_dimensions_without_stale_commits(
         fetch.assert_awaited_once_with("/access-logs/dimensions", {"unit": "finance", "scope": "audit"})
     assert activity.ctx["workspace"] == {"new": True}
     assert activity.ctx["dims"] == [{"new": True}]
+
+
+def test_direct_personal_log_detail_uses_approved_labels(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """本人の直接リンクを開くと同じ所属の商品名を補い、再表示時は取得済みの候補を使う。"""
+    logs = portal_module("actions.logs")
+    logs.ctx["me"] = {"subject": "consumer", "projects": ["finance"]}
+    page = logs.detail_path(ROW["request_id"])
+    monkeypatch.setattr(logs, "route", lambda: page)
+    monkeypatch.setattr(logs.activity_api, "log_detail", AsyncMock(return_value=ROW))
+    names = logs.LoadedDimensions(
+        {
+            "my_units": ["finance"],
+            "units": [{"id": "finance", "kind": "project", "name": "財務"}],
+        },
+        [
+            {"asset_id": "inventory", "name": "倉庫在庫", "project": "finance"},
+            {"asset_id": "inventory", "name": "別部署の商品", "project": "other"},
+        ],
+    )
+    read = AsyncMock(return_value=names)
+    monkeypatch.setattr(logs, "read_log_dimensions", read)
+    for _ in range(2):
+        asyncio.run(logs.load_named_detail(page))
+        assert logs.inquiry_labels(ROW) == ("倉庫在庫", "財務")
+    read.assert_awaited_once()
+    assert read.await_args is not None and read.await_args.args[:2] == ("personal", "")
+    logs.ctx["me"] = {"subject": "unknown"}
+    assert logs.inquiry_labels(ROW) == ("未確認", "未確認")
+    asyncio.run(logs.load_named_detail(page))
+    read.assert_awaited_once()
+
+
+def test_direct_audit_log_only_reuses_same_reader_and_unit(
+    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """監査の所属と権限の両方が一致する場合にだけ、同じ記録へ表示名を添える。"""
+    logs = portal_module("actions.logs")
+    me = {"subject": "reader", "leads": ["finance"]}
+    logs.ctx["me"] = me
+    page = logs.detail_path(ROW["request_id"], "finance", audit=True)
+    monkeypatch.setattr(logs, "route", lambda: page)
+    monkeypatch.setattr(logs.activity_api, "log_detail", AsyncMock(return_value=ROW))
+    names = logs.LoadedDimensions(
+        {
+            "users": [{"subject": "consumer", "full_name": "合成 利用者"}],
+            "units": [{"id": "finance", "kind": "project", "name": "財務"}],
+        },
+        [{"asset_id": "inventory", "name": "倉庫在庫", "project": "finance"}],
+    )
+    read = AsyncMock(return_value=names)
+    monkeypatch.setattr(logs, "read_log_dimensions", read)
+    asyncio.run(logs.load_named_detail(page))
+    assert read.await_args is not None and read.await_args.args[:2] == ("audit", "finance")
+    assert logs.audit_names(ROW, "finance") == ("倉庫在庫", "財務", "合成 利用者")
+    assert logs.audit_names(ROW, "other") == ("", "", ""), (
+        "[audit-name-unit] 別の監査範囲で名称を再利用しない"
+    )
+    me["leads"] = ["other"]
+    assert logs.audit_names(ROW, "finance") == ("", "", "")
+    logs.ctx.pop("audit_log_labels")
+
+    async def late(scope: str, unit: str, current: Callable[[], bool]) -> Any:
+        assert current()
+        logs.ctx["me"] = {"subject": "other-reader", "leads": ["finance"]}
+        assert not current()
+        return names
+
+    me["leads"] = ["finance"]
+    read.side_effect = late
+    asyncio.run(logs.load_named_detail(page))
+    assert "audit_log_labels" not in logs.ctx

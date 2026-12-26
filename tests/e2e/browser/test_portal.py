@@ -12,7 +12,7 @@ from pytest_given import scenario
 
 from tests.support.browser_time import expect_tokyo_time
 from tests.support.catalog import invocation_headers
-from tests.support.catalog_journey import catalog_journey
+from tests.support.catalog_journey import catalog_journey, choose_view
 from tests.support.guide_pages import guide_page
 from tests.support.list_layout import visible_table_ratio
 from tests.support.portal_server import serve_portal
@@ -68,10 +68,17 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
             page.set_viewport_size({"width": width, "height": 844})
             page.wait_for_function(
                 """width => {
-                const heading = document.querySelector(".content h1");
-                const field = document.getElementById("chat-question");
-                return innerWidth === width && heading && field &&
-                    Math.abs(heading.getBoundingClientRect().x - field.getBoundingClientRect().x) <= 1;
+                const heading = document.querySelector(".content h1").getBoundingClientRect();
+                const index = document.querySelector(".chat-index").getBoundingClientRect();
+                const panel = document.querySelector(".chat-conversation").getBoundingClientRect();
+                const field = document.getElementById("chat-question").getBoundingClientRect();
+                const label = document.querySelector(".chat-composer .field > span");
+                return innerWidth === width && field.left > panel.left && field.right < panel.right &&
+                    Math.abs(label.getBoundingClientRect().left - field.left) <= 1 &&
+                    (width === 1280
+                        ? index.width > 0 && Math.abs(heading.left - index.left) <= 1 &&
+                          index.right < panel.left && Math.abs(index.top - panel.top) <= 1
+                        : !index.width && Math.abs(heading.left - panel.left) <= 1);
             }""",
                 arg=width,
             )
@@ -260,7 +267,7 @@ def test_submit_from_inquiries(demo_url: str, request: pytest.FixtureRequest) ->
         admin.goto(demo_url)
         admin.get_by_role("button", name="管理者", exact=True).click()
         navigate(admin, "問い合わせ")
-        admin.get_by_label("問い合わせの表示対象").select_option("incoming")
+        choose_view(admin, "inquiry-scope", "incoming")
         incoming = admin.get_by_role("row").filter(has_text=key)
         incoming.get_by_text("回答する", exact=True).click()
         answer = "プロジェクトの詳細画面から利用を申請してください。"
@@ -331,7 +338,7 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             pinned = name.evaluate("el => el.getBoundingClientRect().left")
             assert region.evaluate("el => el.scrollWidth > el.clientWidth")
             capture(mobile, "phone", "390px幅で同じ公開カタログを表示")
-            for title in ("用途", "更新日", "提供情報"):
+            for title in ("タグ", "提供元", "環境", "更新日"):
                 cell = first.locator(f'[data-label="{title}"]')
                 cell.evaluate("el => el.scrollIntoView({block: 'nearest', inline: 'start'})")
                 expect(cell).to_be_in_viewport()
@@ -513,8 +520,13 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             for theme, ink, primary, surface, background, mark_colors in palettes:
                 mode.select_option(theme)
                 expect(link).to_have_css("color", ink)
+                # 検索条件を開いたポインターが、後から重なるログアウトの色を変えないようにする。
+                page.mouse.move(0, 0)
+                page.get_by_label("個人メニュー").press("Enter")
                 expect(logout).to_have_css("background-color", primary)
-                expect(search).to_have_css("background-color", surface)
+                logout_ratio = contrast(logout)
+                expect(page.locator(".mast")).to_have_css("background-color", surface)
+                expect(search).to_have_css("background-color", primary)
                 expect(page.locator("body")).to_have_css("background-color", background)
                 expect(search).to_have_css("border-radius", "8px")
                 expect(page.locator(".result-table").first).to_have_css("border-radius", "12px")
@@ -539,6 +551,7 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                     "background": "rgba(0, 0, 0, 0)",
                     "rings": [['""', "2px", "solid", "6px", color] for color in mark_colors],
                 }, "[brand-ring-angle] 現行マークの二輪の形と傾きを保つ"
+                logout.press("Escape")
                 selected_child = page.locator('.rail-links a[aria-current="page"]')
                 expect(selected_child).to_be_visible()
                 selected_child.hover()
@@ -550,12 +563,12 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                     for label, item in (
                         ("本文", page.locator(".description").first),
                         ("リンク", link),
-                        ("確定操作", logout),
                         ("検索", search),
                         ("入力", page.locator("#filter-env")),
                         ("現在地", page.locator(".nav-item.active")),
                     )
                 ]
+                readings.append(("ログアウト", logout_ratio))
                 assert all(ratio >= 4.5 for _, ratio in readings)
                 readings.append(("現在地のリンク（ホバー）", hovered_child_ratio))
                 request.node.user_properties.append(
@@ -579,10 +592,12 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             registration = page.get_by_role("button", name="APIを登録")
             expect(registration).to_have_css("background-color", "rgb(27, 36, 53)")
             registration.click()
+            page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
             for name in ("下書きを保存", "保存して公開申請"):
                 expect(page.get_by_role("button", name=name, exact=True)).to_have_css(
                     "background-color", "rgb(131, 155, 255)"
                 )
+            page.get_by_role("button", name="基本情報", exact=True).press("Enter")
             page.get_by_label("API名", exact=True).fill("入力中のAPI")
             mode.select_option("light")
             expect(page.get_by_label("API名", exact=True)).to_have_value("入力中のAPI")
@@ -879,6 +894,7 @@ def test_portal_login_on_mobile(demo_url: str, request: pytest.FixtureRequest) -
         assert operations == ["InitiateAuth", "RespondToAuthChallenge"]
         second.get_by_role("button", name="ナビゲーション", exact=True).click()
         expect(second.get_by_label("画面・API・マニュアルを検索")).to_be_visible()
+        second.get_by_label("個人メニュー").click()
         second.get_by_role("button", name="ログアウト").click()
         expect(second.get_by_role("heading", name="継手APIにログイン")).to_be_visible()
         expect(page.get_by_role("heading", name="継手APIにログイン")).to_be_visible()

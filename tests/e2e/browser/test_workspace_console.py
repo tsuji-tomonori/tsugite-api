@@ -23,6 +23,15 @@ def menu(page: Page, label: str | re.Pattern[str]) -> None:
 
 
 def open_form(page: Page, summary: str) -> None:
+    if summary == "移管・削除":
+        page.locator("#unit-transfer-tab, .transfer-panel > summary").first.wait_for()
+    if summary == "移管・削除" and page.locator("#unit-transfer-tab").count():
+        action = page.get_by_role("button", name=summary, exact=True)
+        if action.get_attribute("aria-expanded") == "false":
+            action.click()
+        expect(action).to_have_attribute("aria-expanded", "true")
+        expect(page.locator("#unit-transfer")).to_be_visible()
+        return
     label = page.locator("summary").filter(has_text=re.compile("^" + re.escape(summary) + "$"))
     # A retained PuePy details element can remain open after a successful submit.
     host = label.locator("..")

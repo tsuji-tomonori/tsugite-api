@@ -1,7 +1,9 @@
 """APIキーの発行条件を入力する画面を定義する。"""
 
+from apis import access as access_api
 from apis import organization as organization_api
-from components.controls import btn, field, link
+from apis.client import ResponseError
+from components.controls import btn, field
 from components.credential_views import creation_form
 from components.keys import key_projects
 from routing.portal_navigation import go
@@ -11,7 +13,19 @@ from runtime.portal_ui import ctx
 
 async def load_projects(_page: str) -> None:
     """発行先の表示名を取得する。"""
+    me = ctx["me"]
+    subject = me["subject"]
     ctx["workspace"] = await organization_api.workspace()
+    if ctx.get("me") is not me or not (projects := key_projects()):
+        return
+    project = projects[0][0]
+    try:
+        data = await access_api.options(project)
+    except ResponseError:
+        # 最初の所属先を取得できなくても、別の発行先を選び直せる。
+        return
+    if ctx.get("me") is me:
+        ctx["credential_options"] = {"owner": subject, "project": project, "data": data}
 
 
 async def show_keys() -> None:
@@ -21,7 +35,6 @@ async def show_keys() -> None:
 
 def create_key() -> None:
     """発行を中止するリンクと入力欄を表示する。"""
-    link("キャンセル", "keys", button=True)
     creation_form(ctx, field, btn, show_keys, key_projects())
 
 

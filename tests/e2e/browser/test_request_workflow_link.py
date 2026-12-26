@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 from tests.e2e.browser.test_personal_review_board import open_review_board
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers, invocation_headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import choose_view, navigate
 from tests.support.screenshots import capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -113,7 +113,7 @@ def test_manual_request_links_submission_review_and_invocation(
     summary = page.get_by_role("complementary", name="申請内容の確認")
     page.locator("#project").select_option("finance")
     page.locator("#environment").select_option("sandbox")
-    target.select_option("personal")
+    choose_view(page, "grant-kind", "personal")
     for field, expected in (
         ("product", title),
         ("project", "finance"),
@@ -122,8 +122,15 @@ def test_manual_request_links_submission_review_and_invocation(
     ):
         expect(summary.locator(f"#application-summary-{field}")).to_have_text(expected)
     expect(reason).to_have_value("")
-    capture_scene(request.node, page, 438, 10, "consumer", target)
-    target.select_option("project")
+    capture_scene(
+        request.node,
+        page,
+        438,
+        10,
+        "consumer",
+        target if target.is_visible() else page.locator("#grant-kind-tab-personal"),
+    )
+    choose_view(page, "grant-kind", "project")
     expect(summary.locator("#application-summary-target")).to_have_text("プロジェクト全員")
     reason.focus()
     expect(reason).to_be_focused()

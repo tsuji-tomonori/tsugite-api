@@ -41,6 +41,7 @@ async def poll_badge() -> None:
         for name, text in (
             ("home-unread", str(count)),
             ("home-actionable", str(pending)),
+            ("task-count", str(pending) if pending else ""),
             ("actionable-count", f"要対応{pending}" if pending else ""),
         ):
             if node := document.getElementById(name):

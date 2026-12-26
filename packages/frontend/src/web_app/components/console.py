@@ -202,7 +202,7 @@ def console_view() -> None:
             )
             document.getElementById("console-panel-" + key).hidden = key != selected
 
-    with t.div(role="group", aria_label="リクエストの入力方式", classes="btn-grouping"):
+    with t.div(role="group", aria_label="リクエストの入力方式", classes="work-tabs"):
         for key, label in modes:
             t.button(
                 label,
@@ -214,9 +214,18 @@ def console_view() -> None:
                 classes=button_classes("view"),
                 on_click=choose,
             )
-    with t.div(id="console-panel-approved", hidden=mode != "approved"):
+        if "console-history" in (ctx.get("me") or {}).get("allowed_screens", ()):
+            t.a("実行履歴", href="#/console-history")
+    with t.div(
+        id="console-panel-approved", hidden=mode != "approved", classes="work-pair client-panels"
+    ):
         with t.section(classes="box"):
             approved_view()
-    with t.div(id="console-panel-direct", hidden=mode != "direct"):
+        with t.section(classes="work-panel response-panel"):
+            t.h2("レスポンス", data_icon="code")
+            t.pre(
+                "まだ送信していません。", id="console-call-response", classes="code", aria_live="polite"
+            )
+    with t.div(id="console-panel-direct", hidden=mode != "direct", classes="work-pair client-panels"):
         manual_request.view()
     request_history.shortcuts()

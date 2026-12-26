@@ -7,7 +7,8 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
-from test_required_people_support import Module
+from test_components import render
+from test_required_people_support import Module, content
 
 
 def test_admin_role_changes_respect_confirmation_and_actor(
@@ -220,8 +221,6 @@ def test_history_rechecks_current_project_and_environment(
 ) -> None:
     """同じ商品の別環境や失効済みの権限を履歴から除き、承認中の商品と手入力の履歴を復元できる。"""
     view = portal_module("components.request_history")
-    tags = MagicMock()
-    monkeypatch.setattr(view, "t", tags)
     monkeypatch.setattr(view, "local_time", str)
     entry = {
         "id": "valid",
@@ -239,9 +238,15 @@ def test_history_rechecks_current_project_and_environment(
     ]
     monkeypatch.setattr(view, "records", lambda name: rows)
     view.ctx["console_rights"] = []
-    view.history_view()
-    tags.p.assert_called_once_with("実行履歴はありません。")
-    tags.a.assert_not_called()
+    view.ctx["me"] = {"allowed_screens": ["console", "console-history"]}
+    empty = render(view.history_view)[1]
+    assert [(content(link), link.getAttribute("href")) for link in empty.getElementsByTagName("a")] == [
+        ("承認済みAPI", "#/console"),
+        ("URL直接入力", "#/console?mode=direct"),
+        ("実行履歴", "#/console-history"),
+    ]
+    assert "実行履歴はありません。" in content(empty)
+    assert not empty.getElementsByTagName("table")
     rows.append(
         {
             "id": "manual",
@@ -254,13 +259,26 @@ def test_history_rechecks_current_project_and_environment(
     view.ctx["console_rights"] = [
         {"asset_id": "stock", "environment": "sandbox", "project": "finance", "asset_name": "在庫"}
     ]
-    view.history_view()
-    assert [link.kwargs["href"] for link in tags.a.call_args_list] == [
+    table = render(view.history_view)[1].getElementsByTagName("table")[0]
+    assert [link.getAttribute("href") for link in table.getElementsByTagName("a")] == [
         "#/console?history=valid",
         "#/console?history=manual",
     ]
-    assert "在庫" in tags.strong.call_args_list[0].args[0]
-    tags.strong.assert_called_with("GET https://example.test/orders")
+    first, second = table.getElementsByTagName("tbody")[0].getElementsByTagName("tr")
+    assert "在庫" in content(first) and "GET /items" in content(first) and "検証" in content(first)
+    assert "GET https://example.test/orders" in content(second)
+    assert "HTTP 200" in content(first)
+    badge = first.getElementsByTagName("span")[-1]
+    assert set(badge.getAttribute("class").split()) == {"status-chip", "approved"}
+    assert 'class="product-symbol"' in first.toxml()
+    rows[0]["status"] = 403
+    rows[-1]["status"] = None
+    changed = render(view.history_view)[1].getElementsByTagName("tbody")[0]
+    first, second = changed.getElementsByTagName("tr")
+    badge = first.getElementsByTagName("span")[-1]
+    assert "HTTP 403" in content(first)
+    assert set(badge.getAttribute("class").split()) == {"status-chip", "rejected"}, "[history-result]"
+    assert "未確認" in content(second) and "approved" not in second.toxml()
 
 
 def test_manual_key_and_request_history_consent(

@@ -318,9 +318,11 @@ def test_screen_assets_preserve_nested_imports_and_style_order(tmp_path):
     put(dist, "ui.css", b".common { color: black; }\n")
     files = build_frontend.copy_app_modules(source, dist)
     build_frontend.bundle_styles(source, dist)
-    for path in ("portal_pages/reports.py", "portal_pages/_format.py"):
-        assert (dist / path).read_bytes() == (source / path).read_bytes()
-        assert f"/{path}" in files
+    assert files == {"/portal.zip": "./*"}
+    with ZipFile(dist / "portal.zip") as bundle:
+        for path in ("portal_pages/reports.py", "portal_pages/_format.py"):
+            assert bundle.read(path) == (source / path).read_bytes()
+            assert not (dist / path).exists()
     assert (dist / "ui.css").read_text().index(".common") < (dist / "ui.css").read_text().index(
         ".reports"
     )
@@ -370,7 +372,12 @@ def test_frontend_build_serves_runtime_locally_and_reuses_verified_assets(tmp_pa
     assert fetch.call_count == len(entries)
     config = json.loads((dist / "pyscript.json").read_bytes())
     assert (dist / config["interpreter"].lstrip("/")).is_file()
-    assert "/portal_pages/stock.py" in config["files"]
+    assert config["files"]["/portal.zip"] == "./*"
+    assert "/portal_pages/stock.py" not in config["files"]
+    assert (dist / "app.py").read_bytes() == b"# app"
+    with ZipFile(dist / "portal.zip") as bundle:
+        assert "app.py" not in bundle.namelist()
+        assert bundle.read("portal_pages/stock.py") == b"# stock"
     assert json.loads((dist / "entry.json").read_bytes()) == {"api_prefix": "/internal-api"}
     assert (dist / "vendor/pyscript/core.js").read_bytes() == b"fixture for dist/core.js"
     assert (dist / "vendor/pyodide/pyodide.asm.wasm").is_file()
