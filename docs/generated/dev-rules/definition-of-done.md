@@ -960,7 +960,7 @@
 | 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L177) |
 | 範囲別ルールは同じ商品・環境・本人の重複だけを拒否し、事前確認と失敗で記録を変えない。 | — | [test_workspace_lifecycle_preview_scoped_rule_collision](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L198) |
 
-### フロントエンド（494項目）
+### フロントエンド（498項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1133,6 +1133,10 @@
 | 氏名を空にしても編集中の表示名を残し、保存せずに氏名欄へエラーを返す。 | — | [test_profile_preview_and_invalid_name](../../../packages/frontend/tests/test_profile_screen.py#L56) |
 | プロフィール更新で読み込み時の版を送り、空に戻した表示名を解除する。 | — | [test_profile_save_preserves_revision_and_clears_blank_names](../../../packages/frontend/tests/test_profile_screen.py#L92) |
 | 個人メニューに表示する名前は本人の保存値を使い、別アカウントの応答を無視する。 | — | [test_header_shows_only_saved_name_for_current_account](../../../packages/frontend/tests/test_profile_screen.py#L110) |
+| 初期表示では先頭の所属を選び、管理下の別の発行先を選ぶとその条件で表示し直す。 | — | [test_key_project_switch](../../../packages/frontend/tests/test_project_destinations.py#L26) |
+| 先頭の所属の発行条件を取得できなくても別の所属を選び直して入力を始められる。 | — | [test_unavailable_first_project](../../../packages/frontend/tests/test_project_destinations.py#L60) |
+| 所属の取得中に利用者が切り替わったら、新しい利用者の表示名を前の応答で上書きしない。 | — | [test_key_workspace_for_current_session](../../../packages/frontend/tests/test_project_destinations.py#L82) |
+| 招待可能な所属だけを名称で示し、組織の再取得に失敗したときは古い表示名を使わない。 | — | [test_invite_project_names](../../../packages/frontend/tests/test_project_destinations.py#L102) |
 | 同意前は送信せず、同一入力の再送が同じ受付番号を使用する。 | — | [test_share_requires_explicit_consent_and_retries_same_receipt](../../../packages/frontend/tests/test_provider_inquiries_ui.py#L17) |
 | 権限外の一覧・存在しない受付・他人の後続応答を表示しない。 | — | [test_load_rejects_stale_or_unlisted_receipts](../../../packages/frontend/tests/test_provider_inquiries_ui.py#L58) |
 | 現在の画面と版の組み合わせだけで明示的な担当変更・回答・本人確認を送る。 | — | [test_actions_require_live_scope_revision_and_explicit_assignment](../../../packages/frontend/tests/test_provider_inquiries_ui.py#L95) |

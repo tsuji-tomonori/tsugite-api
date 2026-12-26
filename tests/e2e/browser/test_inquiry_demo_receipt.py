@@ -143,9 +143,7 @@ def test_inquiry_demo_receipt_and_answer(
             expect(tab).to_have_attribute("aria-pressed", "true")
             left, right = incoming.bounding_box(), chosen.bounding_box()
             assert left and right and left["x"] + left["width"] < right["x"], (
-                "[inquiry-incoming-layout]",
-                left,
-                right,
+                f"[inquiry-incoming-layout] 受付一覧 {left} を詳細 {right} の左に並べる"
             )
         assert admin.evaluate("document.documentElement.scrollWidth === innerWidth")
         capture_scene(request.node, admin, 454, 0, "admin", chosen)

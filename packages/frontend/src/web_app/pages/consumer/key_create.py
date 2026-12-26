@@ -15,8 +15,11 @@ async def load_projects(_page: str) -> None:
     """発行先の表示名を取得する。"""
     me = ctx["me"]
     subject = me["subject"]
-    ctx["workspace"] = await organization_api.workspace()
-    if ctx.get("me") is not me or not (projects := key_projects()):
+    workspace = await organization_api.workspace()
+    if ctx.get("me") is not me:
+        return
+    ctx["workspace"] = workspace
+    if not (projects := key_projects()):
         return
     project = projects[0][0]
     try:
