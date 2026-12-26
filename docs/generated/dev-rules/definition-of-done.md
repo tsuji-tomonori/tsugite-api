@@ -960,7 +960,7 @@
 | 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L177) |
 | 範囲別ルールは同じ商品・環境・本人の重複だけを拒否し、事前確認と失敗で記録を変えない。 | — | [test_workspace_lifecycle_preview_scoped_rule_collision](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L198) |
 
-### フロントエンド（498項目）
+### フロントエンド（499項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1392,6 +1392,7 @@
 | 公開された操作のパスとクエリに明記された例だけを読み取り表示する。 | — | [test_parameter_examples_do_not_widen_public_spec](../../../packages/frontend/tests/test_required_product_views.py#L1069) |
 | 検索で該当商品がなくても関連する手順へ進め、提供一覧では初回登録と再検索を区別する。 | — | [test_catalog_recommends_guides_and_distinguishes_empty_inventory](../../../packages/frontend/tests/test_required_product_views.py#L1121) |
 | 保存済み下書きの実仕様・経路と記録のタイミングを区別する。 | — | [test_draft_publication_preview_distinguishes_policy_and_data](../../../packages/frontend/tests/test_required_product_views.py#L1147) |
+| 横長の履歴表で両端を選べ、修飾キー・リンク・画面に収まる表では既定の操作を維持する。 | — | [test_release_history_keyboard](../../../packages/frontend/tests/test_required_product_views.py#L1176) |
 | 図を選択して条件と依存を変更し、再認証後の復元と中間段階の削除で誤った合流を作らない。 | — | [test_edit_restore_and_remove_review_node](../../../packages/frontend/tests/test_review_flow_editor.py#L14) |
 | 先に終わった並列段階・条件対象外・却下理由を、申請時の担当に対応させて表示する。 | — | [test_parallel_progress_labels](../../../packages/frontend/tests/test_review_flow_editor.py#L88) |
 | 却下と取り下げの後に次回の分岐を図とテキストで示し、現在の進捗と分ける。 | — | [test_next_publication_flow_renders_graph](../../../packages/frontend/tests/test_review_flow_editor.py#L116) |

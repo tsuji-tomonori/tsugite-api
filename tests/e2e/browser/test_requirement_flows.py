@@ -1303,7 +1303,7 @@ def test_mobile_department_directory(portal_session: PortalSession) -> None:
             if count
             else page.get_by_text("部署は登録されていません。")
         )
-        above = page.get_by_text("親部署は一覧に表示されます。", exact=False)
+        above = page.get_by_text("名称から詳細を開けます。", exact=True)
         description, create, content = (item.bounding_box() for item in (above, control, below))
         assert description and create and content
         assert create["y"] - description["y"] - description["height"] >= 16

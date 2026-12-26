@@ -71,9 +71,12 @@ def test_catalog_release_history_keeps_current_conditions(portal_session: Portal
             expect(version_one.get_by_text("GET /health", exact=True)).to_have_count(0)
             if width == 390:
                 region.focus()
+                region.press("Home")
+                assert region.evaluate("el => el.scrollLeft") == 0
                 region.press("End")
-                region.evaluate("el => el.scrollLeft = el.scrollWidth")
-                assert region.evaluate("el => el.scrollLeft") > 0
+                assert region.evaluate("el => el.scrollLeft") > 0, (
+                    "[release-history-end] キーボードで横に長い変更履歴の末尾まで移動できる"
+                )
                 assert delta.evaluate("""el => {
                     const item = el.getBoundingClientRect();
                     const region = el.closest('[role="region"]').getBoundingClientRect();

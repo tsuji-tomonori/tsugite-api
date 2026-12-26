@@ -132,6 +132,8 @@ def test_inquiry_demo_receipt_and_answer(
             "Enter"
         )
         chosen = admin.get_by_role("region", name="運営あての問い合わせの詳細", exact=True)
+        reply_field = chosen.get_by_label("回答", exact=True)
+        expect(reply_field).to_be_visible()
         expect(chosen.get_by_text("受付番号 " + key, exact=True)).to_be_visible()
         expect(chosen.get_by_text(sender, exact=True)).to_be_visible()
         expect(chosen.get_by_text(new_title, exact=True)).to_be_visible()
@@ -147,7 +149,7 @@ def test_inquiry_demo_receipt_and_answer(
             )
         assert admin.evaluate("document.documentElement.scrollWidth === innerWidth")
         capture_scene(request.node, admin, 454, 0, "admin", chosen)
-        chosen.get_by_label("回答", exact=True).fill(answer)
+        reply_field.fill(answer)
         reply_path = f"{path}/{key}/reply"
         with admin.expect_response(
             lambda response: (

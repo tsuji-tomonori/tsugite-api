@@ -415,8 +415,12 @@ def detail_sections(asset: dict[str, Any]) -> None:
         if target.tagName == "DETAILS":
             target.open = True
             target = target.querySelector("summary")
-        target.focus({"preventScroll": True})
-        target.scrollIntoView({"block": "start"})
+        options = window.Object.new()
+        options.preventScroll = True
+        target.focus(options)
+        options.block = "start"
+        options.behavior = "instant"
+        target.scrollIntoView(options)
 
     with t.div(classes="work-tabs detail-sections", role="group", aria_label="商品の情報"):
         for key, label in sections:

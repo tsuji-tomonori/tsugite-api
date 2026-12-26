@@ -1171,3 +1171,40 @@ def test_draft_publication_preview_distinguishes_policy_and_data(portal_module: 
         "保存した下書きの公開内容"
         not in render(views.draft_publication_preview, {**asset, "published": True})[1].toxml()
     )
+
+
+def test_release_history_keyboard(portal_module: Module) -> None:
+    """横長の履歴表で両端を選べ、修飾キー・リンク・画面に収まる表では既定の操作を維持する。"""
+    scroll = portal_module("components.product_views").scroll_release_history
+    region = Namespace(scrollLeft=20, scrollWidth=720, clientWidth=320)
+    handled: list[str] = []
+    event = Namespace(
+        currentTarget=region,
+        target=region,
+        key="End",
+        ctrlKey=False,
+        altKey=False,
+        metaKey=False,
+        shiftKey=False,
+    )
+    event.preventDefault = lambda: handled.append(event.key)
+    scroll(event)
+    assert region.scrollLeft == region.scrollWidth, "[release-horizontal-end] 末尾へ移動する"
+    event.key = "Home"
+    scroll(event)
+    assert region.scrollLeft == 0
+
+    event.key = "ArrowRight"
+    scroll(event)
+    event.key = "End"
+    for modifier in ("ctrlKey", "altKey", "metaKey", "shiftKey"):
+        setattr(event, modifier, True)
+        scroll(event)
+        setattr(event, modifier, False)
+    event.target = Namespace(tagName="A")
+    scroll(event)
+    event.target = region
+    region.clientWidth = region.scrollWidth
+    scroll(event)
+    assert region.scrollLeft == 0
+    assert handled == ["End", "Home"]

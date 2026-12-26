@@ -202,6 +202,15 @@ MUTATIONS = (
         "invitation-permitted-names",
     ),
     Mutation(
+        "frontend",
+        "横長の変更履歴でEndを押しても先頭に戻る",
+        "packages/frontend/src/web_app/components/product_views.py",
+        'region.scrollLeft = region.scrollWidth if event.key == "End" else 0',
+        "region.scrollLeft = 0",
+        "packages/frontend/tests/test_required_product_views.py::test_release_history_keyboard",
+        "release-horizontal-end",
+    ),
+    Mutation(
         "environment-token-summary",
         "提供者が保存した環境別上限を要約に表示しない",
         "packages/frontend/src/web_app/components/product_views.py",
