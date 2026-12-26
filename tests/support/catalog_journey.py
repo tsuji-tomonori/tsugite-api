@@ -369,16 +369,22 @@ def catalog_journey(
             expect(continued).to_contain_text("TS-01")
         with when("提供者が権限を取り消す"):
             navigate(provider, "利用権限の管理")
-            capture(provider, "07b-managed-grants", "提供商品に対する利用権限の一覧")
-            grant_row = provider.get_by_role("row").filter(has_text="棚卸API")
-            grant_row.get_by_label("取消理由").fill("棚卸し完了")
+            grants = provider.get_by_role("table", name="利用権限の管理")
+            grant_row = grants.get_by_role("row").filter(has_text="棚卸API")
+            choice = grant_row.get_by_role("button", name="棚卸API", exact=True)
+            choice.click()
+            expect(choice).to_have_attribute("aria-pressed", "true")
+            grant = provider.get_by_role("region", name="棚卸API", exact=True)
+            expect(grant.get_by_text("検証", exact=True)).to_be_visible()
+            capture(provider, "07b-managed-grants", "提供商品に対する利用権限の一覧と取消対象")
+            grant.get_by_label("取消理由").fill("棚卸し完了")
             provider.once(
                 "dialog",
                 lambda dialog: (
                     dialog.accept(dialog.default_value) if dialog.type == "prompt" else dialog.accept()
                 ),
             )
-            grant_row.get_by_role("button", name="権限を取り消す").click()
+            grant.get_by_role("button", name="権限を取り消す", exact=True).click()
             expect(grant_row).to_have_count(0)
         with then("同じ利用画面からの再実行を拒否し、業務操作履歴に記録する"):
             rejected, rejected_trace = invoke_existing_stock(consumer, item, stock_url, 403)
