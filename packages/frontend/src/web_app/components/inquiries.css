@@ -62,9 +62,16 @@
   .own-inquiry-detail > .panel-heading { margin-bottom: 12px; }
   .own-inquiry-detail h3 + p:not(.inquiry-state), .own-inquiry-detail .inquiry-state + p { font-weight: 600; }
   .own-inquiry-detail .inquiry-number { font-size: .8125rem; }
-  .inquiry-rows tbody tr { padding: 18px 14px 14px 68px; gap: 6px; }
-  .inquiry-rows td > .product-symbol { display: inline-grid; position: absolute; top: 18px; left: 14px; }
-  .inquiry-rows td > strong { font-size: 1rem; }
+  .inquiry-rows tbody tr { padding: 12px 14px 12px 68px; gap: 6px; }
+  .inquiry-rows td > .product-symbol { display: inline-grid; position: absolute; top: 14px; left: 14px; }
+  .inquiry-rows tbody tr > td { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+  .inquiry-rows tbody tr > td > :is(span, strong, button, .chat-text) { margin: 0; }
+  .inquiry-rows td.chat-text > :is(.inquiry-question, strong) { flex: 1 1 100%; }
+  .inquiry-rows td.chat-text > strong { font-size: 1rem; }
+  .inquiry-rows tbody tr > td:last-child .list-disclosure { margin-top: 0; }
+  .inquiry-rows tbody tr > td:last-child .list-disclosure[open] { flex-basis: 100%; }
+  .inquiry-rows td:last-child > .chat-text { flex: 1 1 8rem; min-width: 0; }
+  .inquiry-rows .chat-text > strong + .inquiry-question, .inquiry-rows td > .chat-text { -webkit-line-clamp: 1; }
   .inquiry-rows td > .inquiry-question:not(strong + span) { font-weight: 600; font-size: 1rem; }
   .inquiry-rows tbody tr > th { order: 1; font-size: .75rem; }
   .inquiry-rows tbody tr > td:last-child { color: var(--secondary); }

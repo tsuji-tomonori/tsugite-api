@@ -501,6 +501,15 @@ MUTATIONS = (
         "demo-inquiry-answer-status",
     ),
     Mutation(
+        "own-inquiry-view",
+        "広い画面でも運営あての受付一覧を詳細の上に積む",
+        "packages/frontend/src/web_app/components/inquiries.css",
+        "grid-template-columns: minmax(0, 1.15fr) minmax(0, 2fr);",
+        "grid-template-columns: minmax(0, 1fr);",
+        "tests/e2e/browser/test_inquiry_demo_receipt.py::test_inquiry_demo_receipt_and_answer[wide-dark]",
+        "inquiry-incoming-layout",
+    ),
+    Mutation(
         "stop-demo-state",
         "停止済みのAPI版を稼働中と表示する",
         "packages/frontend/src/web_app/components/listing_detail.py",

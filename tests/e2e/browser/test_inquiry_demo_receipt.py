@@ -136,6 +136,18 @@ def test_inquiry_demo_receipt_and_answer(
         expect(chosen.get_by_text(sender, exact=True)).to_be_visible()
         expect(chosen.get_by_text(new_title, exact=True)).to_be_visible()
         expect(chosen.get_by_text("未回答", exact=True)).to_be_visible()
+        if width == 390:
+            expect(incoming).to_be_hidden()
+        else:
+            tab = admin.get_by_role("button", name="運営あて", exact=True)
+            expect(tab).to_have_attribute("aria-pressed", "true")
+            left, right = incoming.bounding_box(), chosen.bounding_box()
+            assert left and right and left["x"] + left["width"] < right["x"], (
+                "[inquiry-incoming-layout]",
+                left,
+                right,
+            )
+        assert admin.evaluate("document.documentElement.scrollWidth === innerWidth")
         capture_scene(request.node, admin, 454, 0, "admin", chosen)
         chosen.get_by_label("回答", exact=True).fill(answer)
         reply_path = f"{path}/{key}/reply"
