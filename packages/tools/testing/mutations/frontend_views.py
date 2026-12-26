@@ -76,6 +76,15 @@ MUTATIONS = (
         "registration-live-name",
     ),
     Mutation(
+        "manual-e2e",
+        "定義の検証結果が空のときに表示枠を畳み、入力直後に保存位置をずらす",
+        "packages/frontend/src/web_app/components/listing_editor.css",
+        "min-block-size: 2lh;",
+        "min-block-size: 0;",
+        "tests/e2e/browser/test_chapter10_definition.py::test_chapter10_validated_definition[mobile-light]",
+        "registration-save-position",
+    ),
+    Mutation(
         "frontend",
         "監査範囲が異なる詳細で以前の名簿を使う",
         "packages/frontend/src/web_app/actions/logs.py",

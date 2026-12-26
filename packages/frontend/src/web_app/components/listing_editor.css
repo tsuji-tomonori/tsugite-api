@@ -17,7 +17,7 @@
 #spec-result { padding: var(--space-8px); }
 #spec-result-text { margin-block: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (min-width: 1100px) {
-  .definition-layout:has(#spec-result:not([hidden])) {
+  .definition-layout:not(.work-pair):has(#spec-result:not([hidden])) {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: var(--action-gap);
@@ -82,7 +82,12 @@
 }
 .listing-registration #listing-targets > .field { margin: 0 0 var(--space-8px); }
 .listing-registration #listing-targets > .field:last-of-type { margin-bottom: 0; }
-.listing-registration #spec-status:empty { margin: 0; min-block-size: 0; }
+/* 貼り付け後の最初のクリックで検証が始まっても、押したボタンが指の下から動かないようにする。 */
+.listing-registration #spec-status {
+  margin-block: var(--space-8px) var(--space-12px);
+  min-block-size: 2lh;
+  font-size: var(--portal-caption);
+}
 @media (min-width: 700px) {
   .listing-registration :is(#listing-targets, #connection-settings, #definition-editor) > .field:not(:has(textarea)) {
     display: grid; grid-template-columns: 29% minmax(0, 1fr); align-items: center; gap: var(--space-8px);
