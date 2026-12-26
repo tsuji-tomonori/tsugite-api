@@ -1,0 +1,66 @@
+/* 集計対象と直近24時間の指標をグラフの上に配置する。 */
+.dashboard-picker, .dashboard-period {
+  display: flex; align-items: center; gap: var(--action-gap); flex-wrap: wrap;
+  margin: 0 0 var(--action-gap);
+}
+.dashboard-picker > .field { flex: 1 1 16rem; min-width: 0; margin: 0; display: flex; align-items: center; gap: 12px; }
+.dashboard-picker .field span { margin: 0; flex: none; font-size: var(--portal-caption); }
+.dashboard-picker .form-select { min-width: 0; max-width: 22rem; text-overflow: ellipsis; }
+.dashboard-period { justify-content: space-between; color: var(--secondary); }
+.dashboard-period h2 { margin: 0; font-size: 1rem; color: var(--ink); }
+.dashboard-panels {
+  display: grid; grid-template-columns: minmax(0, 2.5fr) minmax(16rem, 1fr);
+  gap: var(--action-gap); margin-block: var(--section-space);
+}
+.content .dashboard-key-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.content .dashboard-key-figures .stat {
+  border-radius: var(--surface-radius); background: var(--page); padding: 18px 20px;
+  color: var(--secondary); font-size: var(--panel-text);
+}
+.dashboard-key-figures .stat > strong { color: var(--ink); font-weight: 600; }
+.dashboard-key-figures .stat > strong::after { content: " 件"; font-size: 1rem; font-weight: 500; }
+.dashboard-key-figures .stat:nth-child(2) strong { color: var(--danger-ink); }
+.dashboard-peak, .dashboard-plot { display: flex; flex-direction: column; }
+.dashboard-peak .peak-count { font-size: var(--portal-heading); margin-block: 4px 12px; }
+.dashboard-peak p { margin: 0 0 12px; font-size: var(--portal-caption); }
+.dashboard-peak .btn { margin-top: auto; background: var(--primary); color: var(--primary-ink); }
+.dashboard-peak .btn:hover { background: var(--primary-hover); }
+.dashboard-plot > .muted { font-size: var(--portal-caption); margin: 4px 0 0; }
+.dashboard-summary > .stat, .content[data-screen="dashboard"] .box > .stat, .dashboard-secondary .stat {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: var(--portal-caption); border-radius: var(--control-radius);
+}
+:is(.dashboard-summary > .stat, .content[data-screen="dashboard"] .box > .stat, .dashboard-secondary .stat) strong { font-size: var(--panel-heading); }
+.content .dashboard-sections { margin-top: var(--action-gap); }
+.content .time-chart {
+  height: 190px; border-left: none;
+  background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--line) calc(25% - 1px), var(--line) 25%);
+}
+.content .time-bar:empty::after { background: light-dark(#aebff4, #6b82bd); border-radius: 3px 3px 0 0; margin: 0 2px; }
+.content .time-bar:empty:is([data-peak="true"], :hover, :focus-visible)::after { background: var(--primary); }
+@media (forced-colors: active) {
+  .content .time-bar:empty::after, .content .time-bar:empty:is([data-peak="true"], :hover, :focus-visible)::after { background: ButtonText; }
+}
+@media (max-width: 1100px) {
+  .dashboard-panels { grid-template-columns: minmax(0, 1fr); }
+  .content .dashboard-key-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .dashboard-picker > .field { display: grid; }
+  .dashboard-picker > .btn { font-size: .875rem; padding-inline: 10px; }
+  .dashboard-period { gap: 4px; }
+  .content .dashboard-key-figures .stat { padding: 12px; font-size: var(--portal-caption); }
+  .content .dashboard-sections { column-gap: var(--action-gap); }
+}
+
+.dashboard-plot .time-chart { margin-top: 44px; }
+.dashboard-plot .time-bar { position: relative; }
+.dashboard-plot .time-bar::before {
+  display: none; position: absolute; bottom: calc(var(--height) + 10px); left: 50%; transform: translateX(-50%);
+  content: attr(data-tooltip); pointer-events: none; white-space: nowrap; font-size: .8125rem;
+  background: var(--ink); color: var(--surface); border-radius: 7px; padding: 6px 10px; z-index: var(--layer-suggestions);
+}
+.dashboard-plot .time-bar:nth-child(-n+3)::before { left: 0; transform: none; }
+.dashboard-plot .time-bar:nth-last-child(-n+3)::before { right: 0; left: auto; transform: none; }
+.dashboard-plot .time-bar:is(:hover, :focus-visible)::before,
+.dashboard-plot .time-chart:not(:has(:hover, :focus-visible)) [data-peak="true"]::before { display: block; }

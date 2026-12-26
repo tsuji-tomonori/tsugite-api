@@ -1,7 +1,7 @@
 """APIカタログ画面の部品とルートを定義する。"""
 
 from actions.catalog import load_catalog
-from components.catalog import cards, catalog_results
+from components.catalog import cards, catalog_guide, catalog_results
 from content import guide_examples as example
 from routing.screen_registry import Screen
 
@@ -13,6 +13,7 @@ SCREENS = (
         load_catalog,
         group="APIを探す",
         order=10,
+        heading_action=catalog_guide,
         examples={
             "catalog": lambda: catalog_results(
                 {

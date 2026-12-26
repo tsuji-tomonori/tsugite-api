@@ -1,35 +1,61 @@
-/* アラートの項目とUTCの時刻は、狭い画面で横に移動せず同じ行で読む。 */
-.alert-rule-label { display: none; }
-
-@media (max-width: 680px) {
-  .resource-table.result-table.alert-rule-cards { position: relative; }
-  .resource-table.result-table.alert-rule-cards table { display: block; min-width: 0; }
-  .alert-rule-cards thead {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    block-size: 1px;
-    inline-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .alert-rule-cards tbody { display: block; }
+/* 期間上限とその区間で実際に観測した応答を、対応する行の中で並べる。 */
+.resource-table.result-table.alert-rule-cards { position: relative; border: 0; background: transparent; }
+.resource-table.result-table.alert-rule-cards table { display: block; min-width: 0; }
+.alert-rule-cards thead {
+  position: absolute; inset-block-start: 0; inset-inline-start: 0;
+  block-size: 1px; inline-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.alert-rule-cards tbody { display: grid; gap: var(--section-space); }
+.alert-rule-cards tbody tr {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.35fr);
+  grid-template-areas: "title title action" "project env action" "count limit action" "period period action";
+  overflow-wrap: anywhere; border-radius: var(--surface-radius); border: 1px solid var(--line);
+  background: var(--surface); padding: var(--section-space); gap: var(--section-space);
+}
+.content .alert-rule-cards tbody :is(th, td) { border: 0; padding: 0; }
+.content .alert-rule-cards tbody th {
+  grid-area: title; display: flex; gap: 12px; align-items: center;
+  padding-bottom: 16px; border-bottom: 1px solid var(--line); font-size: var(--panel-heading);
+}
+.alert-rule-cards td:nth-child(2) { grid-area: project; }
+.alert-rule-cards td:nth-child(3) { grid-area: env; }
+.alert-rule-cards .alert-rule-period { grid-area: period; }
+.alert-rule-cards .alert-rule-label {
+  display: block; margin-bottom: 6px; color: var(--secondary); font-size: var(--portal-caption); font-weight: 600;
+}
+.alert-rule-cards .alert-threshold { grid-area: limit; }
+.alert-rule-cards .alert-calls { grid-area: count; }
+.alert-calls > span:last-of-type, .alert-threshold > span:last-of-type {
+  font-size: clamp(1.25rem, 2.2vw, 2rem); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.alert-calls progress {
+  accent-color: var(--primary); display: block; width: calc(200% + var(--section-space)); height: 16px; margin-top: 12px;
+}
+.alert-calls progress[data-reached="true"] { accent-color: var(--warning); }
+.content .alert-rule-cards .alert-rule-action {
+  grid-area: action; border-left: 1px solid var(--line); padding-left: var(--section-space);
+}
+.alert-rule-action > span:last-of-type {
+  display: inline-block; padding: 4px 10px; background: var(--selected); color: var(--primary);
+  font-size: var(--portal-caption); font-weight: 700; border-radius: 6px;
+}
+.alert-rule-observation { margin: 24px 0 0 9px; border-left: 2px solid var(--line); font-size: var(--panel-text); }
+.alert-rule-observation p { margin: 0; position: relative; padding: 0 0 22px 22px; }
+.alert-rule-observation p:last-child { padding-bottom: 0; }
+.alert-rule-observation p::before {
+  position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%;
+  content: ""; background: var(--primary);
+}
+.alert-rule-period > div:last-child:not(:nth-child(2)) { color: var(--secondary); font-size: var(--portal-caption); }
+.alert-rule-period > div:nth-of-type(3) { background: var(--warning-soft); padding: 10px; border-radius: 6px; margin-top: 12px; }
+@media (max-width: 1000px) {
   .alert-rule-cards tbody tr {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-block-end: 1px solid var(--line);
-    overflow-wrap: anywhere;
+    grid-template-areas: "title title" "project env" "count limit" "period period" "action action";
+    padding: var(--action-gap); gap: var(--action-gap);
   }
-  .alert-rule-cards tbody th,
-  .alert-rule-cards .alert-rule-period,
-  .alert-rule-cards .alert-rule-action { grid-column: 1 / -1; }
-  .alert-rule-cards tbody th, .alert-rule-cards td { padding: var(--action-gap); }
-  .alert-rule-cards td:last-child, .alert-rule-cards tbody tr:last-child { border-block-end: 0; }
-  .alert-rule-cards .alert-rule-label {
-    display: block;
-    color: var(--secondary);
-    font-size: .875rem;
-    font-weight: 600;
+  .content .alert-rule-cards .alert-rule-action {
+    border: 0; border-top: 1px solid var(--line); padding: var(--action-gap) 0 0;
   }
+  .alert-calls progress { width: calc(200% + var(--action-gap)); }
 }

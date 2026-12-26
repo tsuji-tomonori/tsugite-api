@@ -20,64 +20,73 @@
   margin-block: var(--space-1rem);
 }
 .task-lane {
-  --lane-accent: var(--secondary);
-  min-width: 0;
-  padding: var(--space-p85rem);
-  background: var(--page);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--lane-accent);
-  border-radius: .55rem;
+  min-width: 0; padding: var(--action-gap); background: var(--rail-surface);
+  border: 1px solid var(--line); border-radius: var(--surface-radius);
 }
-.task-lane[data-lane="要対応"] { --lane-accent: var(--cs-color-text-status-warning); }
-.task-lane[data-lane="担当中"] { --lane-accent: var(--focus); }
-.task-lane[data-lane="完了"] { --lane-accent: var(--cs-color-text-status-success); }
-.task-lane h2 { margin: 0 0 var(--space-p75rem); font-size: var(--text-1p05rem); }
-.task-lane p, .task-context, .task-owner { color: var(--secondary); }
-.task-empty { margin: 0; padding: var(--space-p75rem) 0; font-size: var(--text-p875rem); }
+.task-lane h2 { margin: 0 0 var(--action-gap); font-size: var(--panel-heading); }
+.task-lane p, .task-context, .task-owner, .task-assignment small, .task-reference small { color: var(--secondary); }
+.task-empty { margin: 0; padding: var(--space-p75rem) 0; font-size: var(--portal-caption); }
 .task-ticket {
-  display: grid;
-  gap: var(--space-p2rem);
-  width: 100%;
-  min-height: 44px;
-  padding: var(--space-p5rem) var(--space-p75rem);
-  text-align: start;
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--field-edge);
-  border-radius: .5rem;
-  cursor: pointer;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-p25rem) var(--space-12px);
+  width: 100%; min-height: 44px; padding: var(--action-gap);
+  text-align: start; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--surface-radius); cursor: pointer;
 }
 .task-ticket:hover, .task-ticket:focus-visible { border-color: var(--focus); background: var(--rollover); }
-.task-kind {
-  justify-self: start;
-  padding: var(--space-p1rem) var(--space-p5rem);
-  border-radius: .3rem;
-  background: var(--rollover);
-  color: var(--ink);
-  font-size: var(--text-p8rem);
-  font-weight: var(--weight-bold);
-}
-.task-context, .task-owner { overflow-wrap: anywhere; }
+.task-ticket > .product-symbol { grid-row: 1 / span 3; align-self: center; }
+.task-ticket > :not(.product-symbol) { grid-column: 2; }
+.task-kind { color: var(--primary); font-size: var(--text-p8rem); font-weight: var(--weight-bold); }
+.task-ticket:has([data-icon="chat"]) .task-kind { color: var(--warning); }
+.task-context, .task-owner { font-size: var(--text-p8rem); overflow-wrap: anywhere; }
 .task-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-weight: var(--weight-bold); }
-.task-owner { margin-top: var(--space-p25rem); padding-top: var(--space-p4rem); border-top: 1px solid var(--line); }
 .task-detail { max-width: 64rem; min-width: 0; overflow-wrap: anywhere; }
-.task-detail > *, .task-operation > * { margin-block: 0; }
-.task-detail, .task-operation { display: grid; gap: var(--space-1rem); }
-/* 利用審査の承認経路は表の中だけで横スクロールし、詳細全体を広げない。 */
-.task-detail .task-access-review { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); }
+.task-detail > *, .task-operation > *, .task-subject :is(h2, p), .task-assignment p, .task-request p { margin-block: 0; }
+.task-detail, .task-operation { display: grid; gap: var(--action-gap); grid-template-columns: minmax(0, 1fr); }
 .task-detail .btn { justify-self: start; }
-.task-operation { padding: var(--task-panel-padding); background: var(--surface); border: 1px solid var(--line); border-radius: .55rem; }
+.task-operation {
+  min-inline-size: 0; padding: var(--task-panel-padding);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--surface-radius);
+}
+.task-subject, .task-reference, .task-assignment {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--action-gap);
+}
+.task-subject { border-bottom: 1px solid var(--line); padding-bottom: var(--action-gap); }
+.task-subject > div { flex: 1 1 12rem; min-width: 0; }
+.task-subject > .task-progress { font-size: var(--portal-caption); flex: 0 1 auto; color: var(--secondary); }
+.task-progress .pending { background: var(--warning-soft); border-radius: 6px; padding: var(--space-p25rem) var(--space-12px); display: inline-block; }
+.task-progress p { margin-top: var(--space-p25rem); }
+.task-assignment, .task-request { font-size: var(--panel-text); }
+.task-assignment .field { margin: 0; min-width: 0; }
+.task-assignment small { margin-inline-start: auto; }
+.task-request {
+  display: grid; gap: var(--space-12px) var(--action-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.task-request .chat-text, .task-request p:has(+ .chat-text) { grid-column: 1 / -1; }
+.task-request .chat-text { background: var(--rail-surface); padding: var(--action-gap); border-radius: var(--control-radius); }
+.task-reference { font-size: var(--portal-caption); justify-content: space-between; }
+.task-reference > details { min-width: 0; max-width: 100%; }
+.task-reference > details[open] { width: 100%; }
+.task-operation > .btn-grouping { justify-content: flex-end; }
+.task-operation .operation-area { margin: 0; }
+.task-operation :is(.field, .form-control) { margin-bottom: 0; }
 .task-sharing { align-items: center; padding-top: var(--space-1rem); border-top: 1px solid var(--line); }
 .task-drop { padding: var(--space-p8rem); text-align: center; border: 1px dashed var(--field-edge); border-radius: .5rem; }
 .task-board ~ nav, .task-lane nav { margin-block: var(--action-gap); }
-.task-card + .task-card { margin-top: var(--space-p35rem); }
-
-/* 詳細の横では現在の列を一列で読み、選んだカードを示す。 */
+.task-card + .task-card { margin-top: var(--action-gap); }
 .task-detail-layout .task-board { grid-template-columns: minmax(0, 1fr); margin-block: 0; }
 .task-detail-layout .task-ticket[aria-current="page"] {
-  background: var(--rollover);
-  box-shadow: inset 3px 0 var(--ink);
+  background: var(--selected); border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary);
+}
+@media (min-width: 1100px) {
+  .paired-layout.task-detail-layout:has(> .paired-list) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 13fr); gap: var(--section-space);
+  }
+}
+@media (max-width: 600px) {
+  .task-operation { padding: var(--action-gap); }
+  .task-ticket { gap: var(--space-p25rem) var(--space-12px); padding: var(--space-12px); }
+  .task-assignment small { margin-left: 0; }
 }
 
 .task-completion-label {

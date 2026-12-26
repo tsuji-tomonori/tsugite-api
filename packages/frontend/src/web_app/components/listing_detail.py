@@ -48,7 +48,7 @@ def policy_form(
     fields: tuple[()] | list[dict[str, Any]] = (),
 ) -> None:
     """公開範囲の編集欄を描画する。"""
-    with t.details(classes="box", open=expanded):
+    with t.details(classes="box", id="api-visibility", open=expanded):
         t.summary("公開範囲と承認ルール")
         field(
             "カタログの公開範囲",
@@ -393,27 +393,68 @@ def api_stop_dialog(asset: dict[str, Any]) -> None:
                 t.button("停止する", type="submit", classes=button_classes("danger"))
 
 
+def detail_sections(asset: dict[str, Any]) -> None:
+    """権限と現在の商品の情報に合わせて、開ける項目に直接移動する。"""
+    sections = [("api-operations", "API操作")]
+    if product_views.has_usage_conditions(asset):
+        sections.append(("api-conditions", "利用条件"))
+    if asset.get("releases"):
+        sections.append(("api-releases", "変更履歴"))
+    if asset["owner"] in ctx["me"]["owners"]:
+        sections += [("api-visibility", "公開範囲"), ("api-permissions", "操作権限")]
+    if ctx["me"]["admin"]:
+        sections.append(("api-control", "アクセス制御"))
+    if len(sections) == 1:
+        return
+
+    def jump(event: Any) -> None:
+        selected = str(event.currentTarget.value)
+        target = document.getElementById(selected)
+        for key, _ in sections:
+            document.getElementById("jump-" + key).ariaPressed = str(key == selected).lower()
+        if target.tagName == "DETAILS":
+            target.open = True
+            target = target.querySelector("summary")
+        target.focus({"preventScroll": True})
+        target.scrollIntoView({"block": "start"})
+
+    with t.div(classes="work-tabs detail-sections", role="group", aria_label="商品の情報"):
+        for key, label in sections:
+            t.button(
+                label,
+                classes=button_classes("view"),
+                type="button",
+                id="jump-" + key,
+                value=key,
+                aria_controls=key,
+                aria_pressed=str(key == sections[0][0]).lower(),
+                on_click=jump,
+            )
+
+
 def detail_body(a: dict[str, Any]) -> None:
     """選択中の商品に対する既存の操作と詳細を表示する。"""
+    detail_sections(a)
     asset_description(a["summary"])
-    if a.get("tags"):
-        t.p("タグ　" + "、".join(a["tags"]))
+    with t.div(classes="product-meta"):
+        if a.get("tags"):
+            t.p("タグ　" + "、".join(a["tags"]))
+        t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
+        t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
     if ctx["me"]["admin"]:
-        with operation_area("呼び出しの停止・再開"):
-            t.p("状態：" + ("一時停止中" if a["suspended"] else "稼働中"))
-            t.p("対象：このAPIの版を呼び出す、全環境のすべての利用者")
-            t.p("停止中は、有効な利用権があっても呼び出せません。")
-            t.p("掲載状態や個別の利用権は変更せず、通知も送信しません。")
-            stop_reason_reference("asset", a["id"])
-            if a["suspended"]:
-                btn("APIへのアクセスを再開", change_suspension, a, intent="execute")
-                t.p("周知は停止とは別の操作です。送信する場合は通知画面で宛先を確認してください。")
-                link("通知画面を開く", "notifications", button=True)
-            else:
-                api_stop_dialog(a)
-    t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
-    t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
-
+        with t.div(id="api-control", tabindex="-1", classes="api-control"):
+            with operation_area("呼び出しの停止・再開"):
+                t.p("状態：" + ("一時停止中" if a["suspended"] else "稼働中"))
+                t.p("対象：このAPIの版を呼び出す、全環境のすべての利用者")
+                t.p("停止中は、有効な利用権があっても呼び出せません。")
+                t.p("掲載状態や個別の利用権は変更せず、通知も送信しません。")
+                stop_reason_reference("asset", a["id"])
+                if a["suspended"]:
+                    btn("APIへのアクセスを再開", change_suspension, a, intent="execute")
+                    t.p("周知は停止とは別の操作です。送信する場合は通知画面で宛先を確認してください。")
+                    link("通知画面を開く", "notifications", button=True)
+                else:
+                    api_stop_dialog(a)
     if a.get("publication_stage"):
         t.p(product_views.publication_status(a))
     if a.get("can_review_publication") and not str(ctx.get("api_list_origin", "")).startswith("tasks/"):

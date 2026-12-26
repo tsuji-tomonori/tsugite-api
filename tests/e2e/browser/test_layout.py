@@ -42,9 +42,10 @@ def assert_button_markers(page: Page) -> None:
     assert not violations, (page.url, violations)
 
 
-def assert_action_spacing(page: Page) -> None:
+def assert_action_spacing(page: Page, *, account: bool = False) -> None:
     """各操作のクリック領域の間隔を、折り返しや入れ子の配置も含めて実測する。"""
-    actions = page.locator(
+    root = page.locator(".personal-menu") if account else page
+    actions = root.locator(
         """button, a[href], input, select, textarea, summary, [role="button"], [role="link"], label,
         .content .resource-table, .content .table-scroll, .content table"""
     )
@@ -136,6 +137,15 @@ def test_project_header_scroll(tmp_path: Path, request: pytest.FixtureRequest) -
             "project-header-desktop",
             "1440px幅で現在地・横断検索・表示モード・通知・本人の操作を同じヘッダーに表示",
         )
+        expect(
+            nav.locator(".rail-quick").get_by_role("link", name="プロジェクト", exact=True)
+        ).to_have_attribute("aria-current", "location")
+        mast.get_by_label("個人メニュー", exact=True).press("Enter")
+        expect(mast.get_by_role("button", name="ログアウト")).to_be_visible()
+        page.keyboard.press("Control+k")
+        expect(mast.locator("#global-query"), "[header-search-shortcut]").to_be_focused()
+        expect(mast.get_by_role("button", name="ログアウト")).to_be_hidden()
+        nav.get_by_text("すべてのメニュー", exact=True).click()
         group = nav.get_by_role("link", name="組織・管理")
         last = nav.locator(".rail-links a").last
         expect(group).to_have_attribute("aria-expanded", "true")
@@ -209,6 +219,7 @@ def test_project_header_scroll(tmp_path: Path, request: pytest.FixtureRequest) -
         profile = mast.get_by_role("link", name="自分のプロフィール")
         expect(profile).to_be_visible()
         expect(mast.get_by_role("button", name="ログアウト")).to_be_visible()
+        assert_action_spacing(page, account=True)
         profile.press("Escape")
         expect(profile).to_be_hidden()
         expect(personal).to_be_focused()
@@ -258,9 +269,17 @@ def assert_layout(page: Page) -> None:
     assert_header_row(page)
     assert_button_markers(page)
     assert_action_spacing(page)
-    page.locator("details").evaluate_all("nodes => nodes.forEach(node => node.open = true)")
+    # 本文に重なる個人メニューの中は開いた状態で別に測る。
+    page.locator("details:not(.personal-menu)").evaluate_all(
+        "nodes => nodes.forEach(node => node.open = true)"
+    )
     assert_button_markers(page)
     assert_action_spacing(page)
+    account = page.locator(".personal-menu")
+    if account.count():
+        account.evaluate("menu => menu.open = true")
+        assert_action_spacing(page, account=True)
+        account.evaluate("menu => menu.open = false")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for bar in page.locator(".time-bar").evaluate_all(
         "els => els.map(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height])"
@@ -437,6 +456,7 @@ def test_role_screen_layout(tmp_path: Path, request: pytest.FixtureRequest) -> N
                 nav = page.get_by_role("navigation", name="ポータル")
                 expect(nav).to_be_visible(timeout=30000)
                 measure_home(request.node, page, role)
+                nav.get_by_text("すべてのメニュー", exact=True).click()
                 purposes = nav.locator(".nav-item").all_text_contents()
                 assert len(purposes) == 5
                 expect(page.locator(".mast nav")).to_have_count(0)

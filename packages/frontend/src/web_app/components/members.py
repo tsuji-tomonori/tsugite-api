@@ -19,28 +19,94 @@ from components.list_layout import result_table
 from components.member_identity import full_name_cell
 from components.operation_area import operation_area
 from components.pagination import pagination
+from components.work_tabs import route_tabs
 
 
-def invite_form(projects: Sequence[str]) -> None:
-    """利用者の招待フォームを描画する。"""
-    with t.form(on_submit=action(member_add)):
-        field(
-            "ユーザー名（メールアドレス）",
-            "member-email",
-            required=input_rule("member-email"),
-        )
-        field("氏名", "member-full-name", required=input_rule("member-full-name"))
-        field(
-            "表示名",
-            "member-display-name",
-            required=input_rule("member-display-name"),
-        )
-        field(
-            "所属プロジェクト",
-            "member-project",
-            options=[(p, p) for p in projects],
-        )
-        t.button("追加する", type="submit", classes=button_classes("execute"))
+def member_tabs(admins: bool) -> None:
+    """ユーザーと管理者の一覧、属性の管理へ案内する。"""
+    route_tabs(
+        "利用者・組織の表示",
+        "members?scope=admin" if admins else "members?scope=all",
+        (
+            ("members?scope=all", "ユーザー"),
+            ("members?scope=admin", "管理者"),
+            ("metadata", "属性一覧"),
+        ),
+    )
+
+
+def invite_form(projects: Sequence[str], names: dict[str, str] | None = None) -> None:
+    """登録先の指定と招待内容を別の欄に並べ、同じ所属を表示する。"""
+    labels = names or {}
+    initial = projects[0] if len(projects) == 1 else ""
+
+    def select_project(event: Any) -> None:
+        key = str(event.currentTarget.value)
+        document.getElementById("member-project").value = key
+        for index, project in enumerate(projects):
+            document.getElementById(f"invite-target-{index}").ariaPressed = str(key == project).lower()
+
+    with t.form(on_submit=action(member_add), classes="work-pair invite-form"):
+        with t.section(classes="work-panel invite-destinations"):
+            with t.h2():
+                t.span("登録先")
+                t.small(f"{len(projects)} 件")
+            with t.div(classes="invite-list"):
+                for index, project in enumerate(projects):
+                    with t.button(
+                        type="button",
+                        value=project,
+                        id=f"invite-target-{index}",
+                        classes=button_classes("view"),
+                        data_icon="team",
+                        aria_pressed=str(initial == project).lower(),
+                        on_click=select_project,
+                    ):
+                        with t.span():
+                            t.strong(labels.get(project) or project)
+                            if project in labels and labels[project] != project:
+                                t.small(project)
+        with t.section(classes="work-panel invite-person"):
+            t.h2("招待する利用者", data_icon="team")
+            field(
+                "ユーザー名（メールアドレス）",
+                "member-email",
+                required=input_rule("member-email"),
+            )
+            field("氏名", "member-full-name", required=input_rule("member-full-name"))
+            field(
+                "表示名",
+                "member-display-name",
+                required=input_rule("member-display-name"),
+            )
+            field(
+                "所属プロジェクト",
+                "member-project",
+                options=[("", "登録先を選択してください"), *((p, labels.get(p) or p) for p in projects)],
+                text=initial,
+                on_change=select_project,
+            )
+            with t.dl(classes="work-fields"):
+                t.dt("役割")
+                t.dd("メンバー")
+            t.p(
+                "メールアドレスと氏名を入力し、登録先を確認してください。"
+                if projects
+                else "登録できるプロジェクトがありません。",
+                classes="info-line",
+            )
+            with t.div(classes="btn-grouping invite-actions"):
+                link("キャンセル", "members", button=True)
+                t.button(
+                    "追加する", type="submit", classes=button_classes("execute"), disabled=not projects
+                )
+
+
+def invite_link() -> None:
+    """一覧を閲覧できる管理者にユーザーの招待画面を案内する。"""
+    user = ctx.get("me") or {}
+    if ctx.get("member_failure") != 403 and "members/create" in user.get("allowed_screens", ()):
+        link("ユーザーを追加", "members/create", button=True)
 
 
 def members_view() -> None:
@@ -49,9 +115,10 @@ def members_view() -> None:
         t.p("ユーザー一覧を閲覧する権限がありません。", role="alert")
         return
     data = ctx.get("members")
-    with t.div(classes="list-tools"):
-        link("ユーザーを追加", "members/create", button=True)
-    with t.form(on_submit=action(filter_members), data_list_forget_return="true"):
+    member_tabs(bool(ctx.get("member_admins")))
+    with t.form(
+        classes="member-search", on_submit=action(filter_members), data_list_forget_return="true"
+    ):
         field("ユーザー名の前方一致", "member-prefix", text=ctx.get("member_prefix", ""))
         field(
             "権限で絞り込み",
@@ -101,7 +168,11 @@ def member_rows(rows: list[dict[str, Any]], subject: str) -> None:
                 full_name_cell(row)
                 t.td(row.get("email") if row.get("email") and row["email"] != row["username"] else "—")
                 t.td(row.get("project") or "—")
-                t.td("あり" if row.get("admin") else "なし")
+                with t.td():
+                    if row.get("admin"):
+                        t.span("あり", classes="status-chip approved")
+                    else:
+                        t.span("なし", classes="muted")
                 with t.td(), t.div(classes="btn-grouping"):
                     if not row.get("deleted"):
                         path = "member-profile/" + quote(row["subject"], safe="")

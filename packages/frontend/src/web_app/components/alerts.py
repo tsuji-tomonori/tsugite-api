@@ -12,6 +12,7 @@ from content.portal_labels import LABEL
 from puepy import t
 from runtime.portal_ui import ctx
 
+from components.catalog import asset_icon
 from components.controls import btn, field, link
 from components.list_layout import result_table
 
@@ -93,14 +94,24 @@ def alerts_view() -> None:
     ):
         for r in ctx["rules"]:
             with t.tr(role="row"):
-                t.th(r["name"], scope="row", role="rowheader")
+                with t.th(scope="row", role="rowheader"):
+                    asset_icon(r["name"])
+                    t.span(r["name"])
                 rule_cell("プロジェクト", r["project"])
                 rule_cell("環境", LABEL[r["environment"]])
                 with t.td(role="cell", classes="alert-rule-period"):
                     rule_label("UTC集計期間")
                     rule_window(r)
-                rule_cell("しきい値", f"{r['threshold']}件")
-                rule_cell("取得時の件数", f"{r['calls']}件")
+                rule_cell("しきい値", f"{r['threshold']}件", classes="alert-threshold")
+                with t.td(role="cell", classes="alert-calls"):
+                    rule_label("取得時の件数")
+                    t.span(f"{r['calls']}件")
+                    t.progress(
+                        value=str(min(r["calls"], r["threshold"])),
+                        max=str(r["threshold"]),
+                        data_reached=str(r["calls"] >= r["threshold"] and r["enabled"]).lower(),
+                        aria_hidden="true",
+                    )
                 action = "無効" if not r["enabled"] else "通知と停止" if r["stop"] else "通知"
                 with t.td(role="cell", classes="alert-rule-action"):
                     rule_label("到達時の動作")
@@ -112,12 +123,12 @@ def alerts_view() -> None:
 
 
 def rule_label(label: str) -> None:
-    """狭幅の表示ラベルは表の列見出しと重複して読み上げない。"""
+    """カード内の表示ラベルは表の列見出しと重複して読み上げない。"""
     t.span(label, classes="alert-rule-label", aria_hidden="true")
 
 
 def rule_cell(label: str, text: str, *, classes: str = "") -> None:
-    """表の値の手前に、狭幅で表示する対応ラベルを置く。"""
+    """カード内の値の手前に対応するラベルを置く。"""
     with t.td(role="cell", classes=classes):
         rule_label(label)
         t.span(text)

@@ -46,7 +46,7 @@ def impact_details(result: dict[str, Any], *, transfer: bool, compact: bool = Fa
     if (impacts := result["impacts"]) is None:
         t.p("影響件数：未確認")
     else:
-        with t.dl(**({"classes": "managed-grants-fields"} if compact else {})):
+        with t.dl(classes="managed-grants-fields" if compact else "transfer-counts"):
             for key, label in IMPACTS:
                 if key == "memberships":
                     label = (
@@ -96,6 +96,27 @@ class LifecyclePreview:
         """現在選んでいる移管先を返す。"""
         selected = self.state.get("selection", "")
         return selected if selected in self.candidates else ""
+
+    def transfer_tab(self) -> None:
+        """所属の確認を開閉し、同じ移管元で選んだ候補を保つ。"""
+
+        def toggle(event: Any) -> None:
+            button = event.currentTarget
+            expanded = not self.expanded
+            self.state["expanded"] = expanded
+            ctx["workspace_lifecycle"] = self.state
+            document.getElementById("unit-transfer").hidden = not expanded
+            button.ariaExpanded = str(expanded).lower()
+
+        t.button(
+            "移管・削除",
+            type="button",
+            classes=button_classes("view"),
+            id="unit-transfer-tab",
+            aria_controls="unit-transfer",
+            aria_expanded=str(self.expanded).lower(),
+            on_click=toggle,
+        )
 
     def change(self, event: Any) -> None:
         """移管先を変えると古い事前確認を閉じ、再表示に使わない。"""
@@ -352,6 +373,8 @@ class LifecyclePreview:
 
         async def inspect(transfer: bool) -> None:
             await self.inspect(transfer)
+            if self.open and ctx.get("workspace_lifecycle") is self.state:
+                ctx["navigation_focus"] = "unit-lifecycle-result"
 
         with t.section(classes="workspace-lifecycle-preview", aria_label="移管・廃止の事前確認"):
             with t.div(classes="btn-grouping"):
@@ -359,19 +382,37 @@ class LifecyclePreview:
                 btn("削除できるか確認", inspect, False, intent="view")
             if not self.open:
                 return
-            with t.div(id="unit-lifecycle-result"):
+            with t.div(id="unit-lifecycle-result", tabindex="-1", role="group", aria_label="確認結果"):
                 operation = self.state["operation"]
                 source = self.paths[self.key]
                 destination = self.state["destination"]
-                t.p(f"{operation}対象：{source}", role="status")
-                if destination:
-                    t.p("移管先：" + self.candidates.get(destination, destination))
+                with t.div(classes="transfer-names"):
+                    t.p(f"{operation}対象：{source}", role="status")
+                    if destination:
+                        t.p("移管先：" + self.candidates.get(destination, destination))
                 if (result := self.state["result"]) is None:
                     t.p("影響を取得できませんでした。再度お試しください。", role="alert")
                 else:
-                    t.p("現在の直接所属：" + member_count(result.get("source_member_count")))
+                    with t.div(classes="transfer-people"):
+                        t.p("現在の直接所属：" + member_count(result.get("source_member_count")))
+                        if destination:
+                            t.p(
+                                "移管先の直接所属："
+                                + member_count(result.get("destination_member_count"))
+                            )
                     if destination:
-                        t.p("移管先の直接所属：" + member_count(result.get("destination_member_count")))
-                    t.p("確認時点の件数です。確定時は最新の状態で再判定します。")
+                        if result.get("projected_internal_member_count") is not None:
+                            t.p(
+                                "移管後の有効な直接所属の見込み（内部記録）："
+                                + member_count(result["projected_internal_member_count"]),
+                                classes="transfer-total",
+                            )
+                        t.p(
+                            "直接所属は外部グループを含め、同じ人を1人として数えます。"
+                            "移管対象の所属記録は無効分を含む内部記録の件数です。"
+                            "移管後の見込みは外部グループを含みません。",
+                            classes="info-line",
+                        )
                     impact_details(result, transfer=bool(destination))
+                    t.p("確認時点の件数です。確定時は最新の状態で再判定します。", classes="muted")
                 btn("確認を閉じる", self.close, intent="view")

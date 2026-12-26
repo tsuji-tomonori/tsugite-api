@@ -63,3 +63,36 @@
 
 .mock-responses[open] > details { margin-block-start: var(--action-gap); }
 .publication-actions > .btn-view:first-child { font-weight: var(--weight-bold); border-width: 2px; }
+
+/* 商品概要と操作定義の間を、表示中の入力を保ったまま移動する。 */
+.detail-sections { margin-bottom: var(--action-gap); }
+.product-meta {
+  display: flex; gap: var(--space-8px) var(--section-space); flex-wrap: wrap; align-items: center;
+  color: var(--secondary); font-size: var(--portal-caption); margin-block: var(--action-gap);
+}
+.product-meta p { margin: 0; }
+.api-docs, .api-control, .content[data-screen="api/"] .box > summary { scroll-margin-top: var(--space-1rem); }
+.api-docs > h2:first-child, .operation-console > h3:first-child {
+  display: flex; align-items: center; gap: var(--space-12px); border-bottom: 1px solid var(--line);
+  padding-bottom: var(--action-gap); font-size: var(--panel-heading);
+}
+.api-docs :is(h2, h3)[data-icon]::before { color: var(--primary); }
+.api-docs > h2 + p { font-size: var(--portal-caption); color: var(--secondary); }
+.api-docs .method-badge {
+  background: var(--success-soft); color: var(--success); border: none;
+  padding: var(--space-p25rem) var(--space-p5rem); font-size: var(--portal-caption);
+}
+.api-docs .doc-operation[open] > summary { background: var(--selected); padding-inline: var(--space-12px); }
+.api-docs .operation-console { background: var(--surface); border-radius: var(--surface-radius); }
+.api-docs .operation-definition { padding-inline: var(--space-12px); }
+.api-docs .operation-columns { gap: var(--section-space); }
+.api-control .operation-area {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12px);
+  padding: var(--section-space); background: var(--surface);
+}
+.api-control .operation-area p { margin: 0; }
+.api-control .operation-area p:nth-of-type(3) {
+  background: var(--warning-soft); color: var(--warning); font-size: var(--portal-caption);
+  padding: var(--space-12px); border-radius: var(--control-radius);
+}
+.api-control .operation-area > .btn { justify-self: end; }

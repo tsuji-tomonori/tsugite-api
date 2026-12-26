@@ -9,7 +9,7 @@
 
 /* 説明のプレビューとタグ、承認条件と変更内容の操作領域を離す。 */
 [data-editor] > .input-preview + .field:has(#catalog-tags),
-[data-editor] > #approval-settings + .field { margin-block-start: var(--space-8px); }
+[data-editor] #approval-settings + .field { margin-block-start: var(--space-8px); }
 
 
 /* 現在の定義と実際の検証結果を、幅がある時だけ横に並べる。 */
@@ -23,4 +23,74 @@
     gap: var(--action-gap);
     align-items: start;
   }
+}
+
+/* 新規登録では、入力を保ったまま現在の段階とプレビューだけを表示する。 */
+.listing-registration [hidden], .identity-fields:has(#api-slug-error) #slug-format { display: none; }
+.listing-registration :is(.field, fieldset, .form-control, .form-select) { min-width: 0; max-width: 100%; }
+.listing-registration .registration-fields { display: flex; flex-direction: column; }
+.listing-registration .listing-actions { margin-top: auto; padding-top: var(--section-space); justify-content: end; }
+.listing-registration .listing-next {
+  background: var(--primary); color: var(--primary-ink); border-color: var(--primary); min-width: 11.5rem;
+}
+.listing-next::before { content: "→" / ""; margin-right: 10px; }
+.listing-registration .listing-next:hover { background: var(--primary-hover); }
+.listing-registration .listing-next:disabled { color: var(--secondary); background: var(--disabled-surface); border-color: transparent; }
+.listing-registration .listing-tags { margin-block: var(--section-space) 0; }
+.listing-registration details[open] > summary { margin-bottom: var(--action-gap); }
+.listing-registration :is(#connection-settings, #responsibility-settings) { margin-bottom: var(--action-gap); }
+.listing-registration .identity-fields small { display: block; font-size: .8125rem; line-height: 1.65; }
+.listing-registration .identity-fields small:not(.field-error) { color: var(--secondary); }
+.listing-registration .identity-fields .field:has(#api-slug) { margin-bottom: var(--space-8px); }
+.identity-fields:has(#slug-format:not([hidden]), #api-slug-error) small:not(.field-error) { display: none; }
+#catalog-preview .product-cell { margin: 2.25rem 0; font-size: 1.125rem; }
+#catalog-preview #preview-slug { display: block; margin-top: .375rem; font-family: monospace; }
+#catalog-preview .status-chip { color: var(--primary); background: var(--selected); border-color: transparent; }
+#catalog-preview .status-chip::before { content: "● " / ""; font-size: .75em; }
+.listing-registration #summary { min-height: 15rem; }
+.listing-registration #spec { min-height: 10rem; font: .875rem/1.65 monospace; background: #141f35; color: #edf2ff; }
+.listing-registration #spec-result { padding: 0; }
+.listing-registration #spec-result h3 { font-size: 1rem; margin-bottom: 12px; }
+.listing-registration #spec-result-text { font: .9rem/1.9 monospace; color: var(--primary); }
+#spec-result:not([hidden]) + .muted { display: none; }
+.listing-registration #listing-targets { margin: 0; padding: var(--action-gap); }
+.listing-registration .definition-layout { align-items: start; }
+@media (min-width: 1001px) {
+  .listing-registration :is(.listing-basic, .input-preview) { min-height: 31rem; }
+  .listing-registration .definition-preview { position: sticky; top: 12px; }
+}
+@media (min-width: 700px) {
+  .listing-registration .identity-fields { padding-top: .5rem; }
+  .listing-registration .identity-fields .field {
+    display: grid; grid-template-columns: 25% minmax(0, 1fr); align-items: center;
+  }
+  .identity-fields .field > span { margin: 0; color: var(--secondary); font-size: var(--portal-caption); }
+  .identity-fields small { margin-left: 25%; }
+}
+@media (max-width: 600px) {
+  .listing-registration .listing-actions > .btn { flex: 1 1 auto; min-width: 0; padding-inline: 12px; }
+  .listing-registration #summary { min-height: 10rem; }
+  #catalog-preview .product-cell { margin-block: 1rem; }
+  #registration-tabs > .btn { padding-inline: 2px; }
+}
+
+.listing-registration #listing-targets {
+  border: none; padding: 0; margin: 0 0 var(--space-12px);
+}
+.listing-registration #listing-targets > legend {
+  font-size: var(--portal-caption); color: var(--secondary); margin-bottom: var(--space-8px);
+}
+.listing-registration #listing-targets > .field { margin: 0 0 var(--space-8px); }
+.listing-registration #listing-targets > .field:last-of-type { margin-bottom: 0; }
+.listing-registration #spec-status:empty { margin: 0; min-block-size: 0; }
+@media (min-width: 700px) {
+  .listing-registration :is(#listing-targets, #connection-settings, #definition-editor) > .field:not(:has(textarea)) {
+    display: grid; grid-template-columns: 29% minmax(0, 1fr); align-items: center; gap: var(--space-8px);
+    margin-bottom: 12px;
+  }
+  .listing-registration :is(#connection-settings, #definition-editor) .field > span {
+    font-size: var(--portal-caption); color: var(--secondary); margin: 0;
+  }
+  .listing-registration #definition-editor > .field { margin-bottom: 12px; }
+  .listing-registration #definition-editor .field > #spec { margin-top: var(--space-8px); }
 }

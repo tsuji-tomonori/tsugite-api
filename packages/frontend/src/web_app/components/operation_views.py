@@ -14,6 +14,7 @@ from puepy import t
 from runtime.portal_ui import route, viewer
 
 from components import credential_views
+from components.credential_scope import checkbox
 from components.member_identity import person_label
 
 
@@ -96,7 +97,7 @@ def provider_view(
         ctx["message"] = names[subject] + " の操作権限を保存しました"
 
     opened_scope = identity is not None and bool(saved_scope and saved_scope[0] == identity)
-    with t.details(classes="box", open=bool(subject) or opened_scope):
+    with t.details(classes="box", id="api-permissions", open=bool(subject) or opened_scope):
         t.summary("利用者ごとの操作権限")
         if choices:
             with t.section(id="operation-scope-choices", aria_label="承認済み共有利用先"):
@@ -161,9 +162,7 @@ def provider_view(
                             on_click=select_operations(False),
                         )
                     for n, op in enumerate(operations):
-                        credential_views.checkbox(
-                            f"op-allow-{n}", op, selected=allowed is None or op in allowed
-                        )
+                        checkbox(f"op-allow-{n}", op, selected=allowed is None or op in allowed)
                 t.p("選択をすべて外して保存すると、この利用者の呼び出しを停止します。", classes="muted")
             if can_edit and (operations or allowed is not None):
                 with t.div(classes="btn-grouping"):

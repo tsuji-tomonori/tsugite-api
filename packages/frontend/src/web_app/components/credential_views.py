@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Awaitable, Callable, Iterable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote
@@ -16,11 +16,17 @@ from js import document, window
 from puepy import t
 
 from components.controls import link
+from components.credential_scope import (
+    ENVIRONMENT_LABELS,
+    checkbox,
+    choose,
+    operation_fields,
+    scope_fields,
+)
 from components.list_layout import result_table
 from components.member_identity import person_label
-
-ENVIRONMENT_LABELS = {"sandbox": "検証", "staging": "準本番", "production": "本番"}
-
+from components.work_tabs import choice_tabs
+from components.workspace_views import ancestors
 
 MODES = {
     "bearer": "短期Bearer",
@@ -183,45 +189,6 @@ def checked(identifier: str) -> bool:
     return bool(document.getElementById(identifier).checked)
 
 
-def checkbox(
-    identifier: str,
-    label: str,
-    *,
-    on_change: Callable[[Any], None] | None = None,
-    selected: bool = False,
-) -> None:
-    """ラベル付きチェックボックスを描画する。"""
-    attrs = {"on_change": on_change} if on_change else {}
-    with t.label(classes="compact-row"):
-        t.input(
-            type="checkbox",
-            id=identifier,
-            checked=selected,
-            **attrs,
-            required=input_rule("credential-check"),
-        )
-        t.span(label)
-
-
-def choose(
-    label: str,
-    identifier: str,
-    choices: Iterable[tuple[str, str]],
-    on_change: Callable[[Any], None] | None = None,
-    *,
-    required: bool | None = None,
-) -> None:
-    """選択肢と変更時の処理を設定する。"""
-    with t.label(classes="field"):
-        t.span(label)
-        attrs = {"on_change": on_change} if on_change else {}
-        with t.select(
-            id=identifier, classes="form-select", aria_label=label, **attrs, required=required
-        ):
-            for name, title in choices:
-                t.option(title, value=name)
-
-
 def render_form(
     ctx: dict[str, Any],
     project: str,
@@ -229,6 +196,10 @@ def render_form(
     field: Callable[..., None],
     btn: Callable[..., object],
     reload: Callable[[], Awaitable[None]],
+    *,
+    project_picker: Callable[[], None] | None = None,
+    project_list: Callable[[], None] | None = None,
+    initial_mode: str = "bearer",
 ) -> None:
     """発行条件のフォームを表示する。"""
     assets = options["assets"]
@@ -239,21 +210,39 @@ def render_form(
     if personal or not options["may_manage"]:
         modes.pop("system")
 
+    if initial_mode not in modes:
+        initial_mode = "bearer"
+    scoped = ctx["me"].get("scoped_write_available") is True
+    initial_kind = "shared" if initial_mode == "system" else "personal"
+
+    def target_kind() -> str:
+        return "shared" if val("cred-mode") == "system" else val("cred-kind")
+
     def selected_indexes() -> list[int]:
+        if val("cred-scope") == "single":
+            selection = val("cred-single-" + target_kind())
+            return [int(selection.partition("/")[0])] if selection else []
         return [i for i in range(len(assets)) if checked(f"cred-api-{i}")]
+
+    def selected_environment(kind: str, index: int) -> str:
+        if val("cred-scope") == "single":
+            return val("cred-single-" + kind).partition("/")[2]
+        return val(f"cred-env-{kind}-{index}")
 
     def current_limit() -> int | None:
         scope = val("cred-scope")
         if scope == "all":
             return cap
         indexes = selected_indexes()
-        if scope != "environment":
+        if scope == "single" and not indexes:
+            return cap
+        if scope not in ("environment", "single"):
             return min((assets[i]["max_minutes"] for i in indexes), default=cap)
         kind = "shared" if val("cred-mode") == "system" else val("cred-kind")
         available = "shared_environments" if kind == "shared" else "approved_environments"
         limits = []
         for i in indexes:
-            env = val(f"cred-env-{kind}-{i}")
+            env = selected_environment(kind, i)
             limit = assets[i].get("environment_max_minutes", {}).get(env)
             if env not in assets[i].get(available, ()) or type(limit) is not int:
                 return None
@@ -264,16 +253,30 @@ def render_form(
         mode = val("cred-mode")
         scope = val("cred-scope")
         restricted = scope != "all"
+        document.getElementById("cred-heading").textContent = titles[mode]
         for code in modes:
             document.getElementById("cred-note-" + code).hidden = code != mode
         kind = document.getElementById("cred-kind")
         if mode == "system":
             kind.value = "shared"
+        elif kind.disabled and not personal:
+            kind.value = "personal"
         kind.disabled = mode == "system" or personal
-        document.getElementById("cred-api-list").hidden = not restricted
-        for i in range(len(assets)):
-            document.getElementById(f"cred-detail-{i}").hidden = not checked(f"cred-api-{i}")
+        indexes = set(selected_indexes())
+        document.getElementById("cred-api-list").hidden = not restricted or (
+            scope == "single" and not indexes
+        )
+        if scoped:
             for owner in ("personal", "shared"):
+                document.getElementById("cred-quick-" + owner).hidden = (
+                    scope != "single" or str(kind.value) != owner
+                )
+        for i in range(len(assets)):
+            document.getElementById(f"cred-card-{i}").hidden = scope == "single" and i not in indexes
+            document.getElementById(f"cred-pick-{i}").hidden = scope == "single"
+            document.getElementById(f"cred-detail-{i}").hidden = i not in indexes
+            for owner in ("personal", "shared"):
+                document.getElementById(f"cred-status-{owner}-{i}").hidden = str(kind.value) != owner
                 environment = document.getElementById(f"cred-env-{owner}-field-{i}")
                 if environment:
                     environment.hidden = scope != "environment" or str(kind.value) != owner
@@ -301,11 +304,11 @@ def render_form(
         if not selected and scope != "all":
             raise client.InputError("対象APIを1件以上選んでください")
         environments = {}
-        if scope == "environment":
+        if scope in ("environment", "single"):
             if ctx["me"].get("scoped_write_available") is not True:
                 raise client.InputError("環境を限定する新しい発行は互換版の確認後に利用できます")
             for i in selected:
-                env = val(f"cred-env-{kind}-{i}")
+                env = selected_environment(kind, i)
                 available = "shared_environments" if kind == "shared" else "approved_environments"
                 if env not in assets[i].get(available, ()):
                     raise client.InputError(assets[i]["name"] + "の承認済み環境を選んでください")
@@ -341,7 +344,7 @@ def render_form(
                 "api_ids": [assets[i]["id"] for i in selected],
                 "operations": operations,
                 "users": people,
-                **({"environments": environments} if scope == "environment" else {}),
+                **({"environments": environments} if environments else {}),
             }
         )
         ctx.pop("credential_options", None)
@@ -352,122 +355,104 @@ def render_form(
                 remember(ctx, result, mode)
         ctx["message"] = "APIキーを発行しました"
 
-    t.h3("認証方式と利用条件")
-    field("APIキーの名前", "cred-name", placeholder="例　棚卸アプリ")
-    choose("認証方式", "cred-mode", modes.items(), sync, required=input_rule("cred-mode"))
-    notes = {
-        "bearer": "発行したトークンをBearerとしてすぐに使えます。有効期間中は値を持つ人が呼び出せます。",
-        "app": "アプリのクライアント認証情報と利用者のログイン情報で、本人に許可した操作のトークンを取得します。",
-        "system": "クライアント認証情報は失効させるまで利用でき、無人ジョブが必要なときにアクセストークンを取得します。",
-    }
-    for code in modes:
-        t.p(notes[code], id="cred-note-" + code, classes="muted", hidden=code != "bearer")
-    choose(
-        "APIキーの所有者",
-        "cred-kind",
-        [("personal", "本人")] if personal else [("personal", "本人"), ("shared", "プロジェクト")],
-        sync,
-        required=input_rule("cred-kind"),
+    titles = {"bearer": "短期Bearer", "app": "アプリ認証", "system": "システム認証"}
+    switch = choice_tabs(
+        "cred-mode", "認証方式の切り替え", [(k, titles[k]) for k in modes], initial_mode, sync
     )
     choose(
-        "対象APIの選び方",
-        "cred-scope",
-        [
-            ("all", "利用を承認されたすべてのAPI"),
-            ("selected", "APIと操作を選ぶ"),
-            *(
-                [("environment", "API・承認済み環境・操作を選ぶ")]
-                if ctx["me"].get("scoped_write_available") is True
-                else []
-            ),
-        ],
-        sync,
-        required=input_rule("cred-scope"),
+        "認証方式",
+        "cred-mode",
+        modes.items(),
+        switch,
+        required=input_rule("cred-mode"),
+        selected=initial_mode,
     )
-    if ctx["me"].get("scoped_write_available") is not True:
-        t.p("環境を限定する新しい発行は互換版の確認後に利用できます。", classes="muted")
-    with t.div(id="cred-api-list", hidden=True):
-        for i, asset in enumerate(assets):
-            checkbox(f"cred-api-{i}", asset["name"], on_change=sync)
-            with t.div(id=f"cred-detail-{i}", hidden=True):
-                for owner, source, label in (
-                    ("personal", "approved_environments", "本人が使う環境"),
-                    ("shared", "shared_environments", "共有で使う環境"),
-                ):
-                    with t.div(id=f"cred-env-{owner}-field-{i}", hidden=True):
-                        choose(
-                            asset["name"] + "：" + label,
-                            f"cred-env-{owner}-{i}",
-                            [
-                                ("", "承認済みの環境を選ぶ"),
-                                *[
-                                    (env, ENVIRONMENT_LABELS[env])
-                                    for env in asset.get(source, ())
-                                    if env in ENVIRONMENT_LABELS
-                                ],
-                            ],
-                            sync,
-                            required=input_rule("environment"),
-                        )
+    with t.div(classes="work-pair credential-pair"):
+        if project_list and "system" in modes:
+            project_list()
+        with t.section(classes="work-panel credential-settings"):
+            t.h2(titles[initial_mode], id="cred-heading", data_icon="key")
+            field("APIキーの名前", "cred-name", placeholder="例　棚卸アプリ")
+            if project_picker:
+                project_picker()
+            choose(
+                "APIキーの所有者",
+                "cred-kind",
+                [("personal", "本人")]
+                if personal
+                else [("personal", "本人"), ("shared", "プロジェクト")],
+                sync,
+                required=input_rule("cred-kind"),
+                selected=initial_kind,
+                disabled=initial_mode == "system" or personal,
+            )
+            scope_fields(assets, initial_kind, scoped, sync)
+            with t.div(id="cred-people", hidden=True):
                 choose(
-                    asset["name"] + "で許可する操作",
-                    f"cred-actions-{i}",
-                    [("all", "すべての操作"), ("selected", "操作を指定")],
+                    "アプリを利用できる人",
+                    "cred-user-scope",
+                    [("all", "対象プロジェクトの利用者"), ("selected", "利用者を指定")],
                     sync,
-                    required=input_rule("cred-actions"),
+                    required=input_rule("cred-user-scope"),
                 )
-                with t.div(id=f"cred-ops-{i}", hidden=True):
-                    for j, op in enumerate(asset["operations"]):
-                        checkbox(f"cred-op-{i}-{j}", op)
-        if not assets:
-            t.p("選択できるAPIがありません。")
-    with t.div(id="cred-people", hidden=True):
-        choose(
-            "アプリを利用できる人",
-            "cred-user-scope",
-            [("all", "対象プロジェクトの利用者"), ("selected", "利用者を指定")],
-            sync,
-            required=input_rule("cred-user-scope"),
-        )
-        with t.div(id="cred-user-list", hidden=True):
-            for i, r in enumerate(members):
-                checkbox(f"cred-user-{i}", person_label(r))
-    maximum = cap
-    t.p(f"この範囲で選べる有効期限　最長{maximum}分", id="cred-policy-cap")
-    if options.get("limits"):
-        with t.details():
-            t.summary("有効期限を制限している設定")
-            for limit in options["limits"]:
-                t.p(f"{limit['name']}　{limit['minutes']}分")
-    default_ttl = min(60, maximum)
+                with t.div(id="cred-user-list", hidden=True):
+                    for i, r in enumerate(members):
+                        checkbox(f"cred-user-{i}", person_label(r))
+            notes = {
+                "bearer": "発行したトークンをBearerとしてすぐに使えます。有効期間中は値を持つ人が呼び出せます。",
+                "app": "アプリのクライアント認証情報と利用者のログイン情報で、本人に許可した操作のトークンを取得します。",
+                "system": "クライアント認証情報は失効させるまで利用でき、無人ジョブが必要なときにアクセストークンを取得します。",
+            }
+            for code in modes:
+                t.p(
+                    notes[code], id="cred-note-" + code, classes="info-line", hidden=code != initial_mode
+                )
+            with t.div(classes="credential-actions"):
+                if project_picker:
+                    link("キャンセル", "keys", button=True)
+                btn("APIキーを発行", issue, intent="execute")
+        with t.div(classes="credential-right"):
+            operation_fields(assets, initial_kind, scoped, sync)
+            with t.section(classes="work-panel credential-lifetime"):
+                t.h2("アクセストークン", data_icon="shield")
+                maximum = cap
+                t.p(f"この範囲で選べる有効期限　最長{maximum}分", id="cred-policy-cap")
+                if options.get("limits"):
+                    with t.details():
+                        t.summary("有効期限を制限している設定")
+                        for limit in options["limits"]:
+                            t.p(f"{limit['name']}　{limit['minutes']}分")
+                default_ttl = min(60, maximum)
 
-    def ttl_changed(event: Any) -> None:
-        raw = str(event.target.value)
-        refresh = document.getElementById("cred-refresh")
-        if raw.isdecimal() and int(raw) > 0:
-            refresh.max = raw
+                def ttl_changed(event: Any) -> None:
+                    raw = str(event.target.value)
+                    refresh = document.getElementById("cred-refresh")
+                    if raw.isdecimal() and int(raw) > 0:
+                        refresh.max = raw
 
-    default_refresh = max(1, default_ttl * 3 // 4)
-    with t.div(on_input=lambda _event: update_timeline(current_limit())):
-        number(
-            "トークンの有効期限（分）",
-            "cred-ttl",
-            default_ttl,
-            1,
-            maximum,
-            on_change=ttl_changed,
-            required=input_rule("cred-ttl"),
-        )
-        number(
-            "更新を開始できる経過時間（分）",
-            "cred-refresh",
-            default_refresh,
-            1,
-            default_ttl,
-            required=input_rule("cred-refresh"),
-        )
-    draw_timeline(default_ttl, default_refresh)
-    btn("APIキーを発行", issue, intent="execute")
+                default_refresh = max(1, default_ttl * 3 // 4)
+                with t.div(
+                    classes="credential-durations",
+                    on_input=lambda _event: update_timeline(current_limit()),
+                ):
+                    number(
+                        "トークンの有効期限（分）",
+                        "cred-ttl",
+                        default_ttl,
+                        1,
+                        maximum,
+                        on_change=ttl_changed,
+                        required=input_rule("cred-ttl"),
+                    )
+                    number(
+                        "更新を開始できる経過時間（分）",
+                        "cred-refresh",
+                        default_refresh,
+                        1,
+                        default_ttl,
+                        required=input_rule("cred-refresh"),
+                    )
+                draw_timeline(default_ttl, default_refresh)
 
 
 def remember(ctx: dict[str, Any], result: dict[str, Any], mode: str) -> None:
@@ -503,24 +488,82 @@ def creation_form(
     opts = ctx.get("credential_options", {})
     loaded = opts.get("owner") == owner and opts.get("project") in named
 
-    async def prepare() -> None:
-        selected = val("credential-project")
-        response = await access_api.options(selected)
-        ctx["credential_options"] = {"owner": owner, "project": selected, "data": response}
+    async def prepare(target: str = "") -> None:
+        selected = target or val("credential-project")
+        mode = val("cred-mode") if loaded else "bearer"
+        form = document.getElementById("credential-creation") if loaded else None
+        if form:
+            form.inert = True
+        try:
+            response = await access_api.options(selected)
+        finally:
+            if form:
+                form.inert = False
+        if (ctx.get("me") or {}).get("subject") == owner:
+            if loaded and selected == opts["project"] and response == opts["data"]:
+                ctx["keep_form"] = True
+            else:
+                ctx["credential_options"] = {
+                    "owner": owner,
+                    "project": selected,
+                    "data": response,
+                    "mode": mode,
+                }
+
+    def project_picker() -> None:
+        with t.div(classes="credential-project"):
+            field(
+                "発行先プロジェクト",
+                "credential-project",
+                options=projects,
+                text=opts["project"] if loaded else "",
+            )
+            btn("発行条件を確認", prepare, intent="view")
+
+    def project_list() -> None:
+        directory = ctx.get("workspace", {})
+        units = {u["id"]: u for u in directory.get("units", ())}
+        leads = set(directory.get("leads", ()))
+        managed = [
+            (key, title)
+            for key, title in projects
+            if key != ctx["me"].get("personal_project")
+            and (
+                key == opts["project"]
+                or directory.get("admin")
+                or any(u["id"] in leads for u in ancestors(units.get(key), units))
+            )
+        ]
+        with t.section(classes="credential-projects work-panel"):
+            with t.h2():
+                t.span("管理プロジェクト")
+                t.small(f"{len(managed)} 件")
+            for key, title in managed:
+                if key == opts["project"]:
+                    t.strong(title, aria_current="true", data_icon="team")
+                else:
+                    btn(title, prepare, key, intent="view")
+            t.small("プロジェクトを切り替えると、発行条件を再取得します。", classes="muted")
 
     if not projects:
         t.p("発行先のプロジェクトがありません。")
+    if not loaded:
+        if projects:
+            project_picker()
+        link("キャンセル", "keys", button=True)
         return
-    field(
-        "発行先プロジェクト",
-        "credential-project",
-        options=projects,
-        text=opts["project"] if loaded else "",
-    )
-    btn("発行条件を確認", prepare, intent="view")
-    if loaded:
-        t.p("発行先　" + named[opts["project"]], classes="muted")
-        render_form(ctx, opts["project"], opts["data"], field, btn, reload)
+    with t.div(id="credential-creation"):
+        render_form(
+            ctx,
+            opts["project"],
+            opts["data"],
+            field,
+            btn,
+            reload,
+            project_picker=project_picker,
+            project_list=project_list,
+            initial_mode=opts.get("mode", "bearer"),
+        )
 
 
 def credentials_view(

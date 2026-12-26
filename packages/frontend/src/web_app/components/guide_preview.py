@@ -26,6 +26,8 @@ def excerpt(node: Any, targets: tuple[str, ...]) -> bool:
         return False
     if node.tag_name == "details":
         node.attrs["open"] = True
+    if node.attrs.get("data_listing_panel"):
+        node.attrs.pop("hidden", None)
     if node.tag_name != "label" and "btn-grouping" not in node.attrs.get("classes", ""):
         node.children = [
             part

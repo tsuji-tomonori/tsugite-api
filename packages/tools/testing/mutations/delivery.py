@@ -633,6 +633,7 @@ MUTATIONS = (
         'source.rglob("*.py")',
         'source.glob("*.py")',
         "packages/frontend/tests/test_screen_registry.py::test_new_screen_is_packaged_loaded_and_rendered",
+        "portal-module-hierarchy",
     ),
     Mutation(
         "model-layer",

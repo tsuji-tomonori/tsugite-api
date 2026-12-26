@@ -1,36 +1,45 @@
-/* 狭い画面では最後の操作列に幅を取られないよう、申請の識別に使う3列を確保する。 */
-@media (max-width: 480px) {
-  .my-request-tables .result-table > table:has(> thead th:nth-child(5)) {
-    --request-title-width: 7rem;
-    --request-project-width: 7rem;
-    --request-status-width: 7.25rem;
-    min-inline-size: 46rem;
-    table-layout: fixed;
+/* 幅の狭い画面では申請先・状態・利用目的と操作を同じ商品の下に配置する。 */
+@media (max-width: 1100px) {
+  .my-request-tables .request-list > table:has(> thead th:nth-child(5)),
+  .request-list > table > tbody {
+    display: block;
+    min-inline-size: 0;
   }
-  .my-request-tables .result-table > table:has(> thead th:nth-child(5)) > thead th:first-child {
-    inline-size: var(--request-title-width);
+  .request-list > table > thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
-  .my-request-tables .result-table > table > thead th:nth-child(2):has(~ th:nth-child(5)) {
-    inline-size: var(--request-project-width);
+  .request-list > table > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--action-gap);
+    padding: var(--action-gap);
+    border: 1px solid var(--line);
+    border-radius: 0 0 var(--surface-radius) var(--surface-radius);
   }
-  .my-request-tables .result-table > table > thead th:nth-child(3):has(~ th:nth-child(5)) {
-    inline-size: var(--request-status-width);
+  .request-list > table > tbody > tr:has(> th) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas: "name status" "context status" "purpose purpose" "actions actions";
+    border-bottom: none;
+    border-radius: var(--surface-radius) var(--surface-radius) 0 0;
+    row-gap: var(--space-8px);
   }
-  .my-request-tables .result-table > table > thead th:nth-child(4):has(~ th:nth-child(5)) {
-    inline-size: 11rem;
+  .request-list > table > tbody > tr:has(> td[colspan]):not(:last-child) { margin-bottom: var(--action-gap); }
+  .my-request-tables .request-list > table > tbody > tr > :is(th, td):nth-child(n) {
+    min-width: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
   }
-  .my-request-tables .result-table > table:has(> thead th:nth-child(5))
-    > :is(thead, tbody) > tr > :is(td, th):nth-child(-n+3):not([colspan]) {
-    padding-inline: var(--space-8px);
-  }
-  .my-request-tables .result-table > table:has(> thead th:nth-child(5))
-    > tbody > tr > :is(td, th):nth-child(-n+3):not([colspan]) {
-    white-space: normal;
-  }
-}
-@media (max-width: 360px) {
-  .my-request-tables .result-table > table:has(> thead th:nth-child(5)) {
-    --request-title-width: 5.75rem;
-    --request-status-width: 5rem;
-  }
+  .request-list > table > tbody > tr > th { grid-area: name; }
+  .request-list > table > tbody > tr > td:nth-child(2) { grid-area: context; color: var(--secondary); }
+  .request-list > table > tbody > tr > td:nth-child(3) { grid-area: status; }
+  .request-list > table > tbody > tr > td:nth-child(4) { grid-area: purpose; }
+  .request-list > table > tbody > tr > td:nth-child(5) { grid-area: actions; }
+  .request-list td > .btn-grouping { align-items: stretch; }
+  .request-list td > .btn-grouping .btn { max-width: 100%; white-space: normal; }
+  .request-list td > details > .result-table { width: 100%; }
 }

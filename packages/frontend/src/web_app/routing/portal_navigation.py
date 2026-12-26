@@ -220,6 +220,12 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
             )
             else screen.parent
         )
+    if page == "members" and target_hash != ctx.get("loaded_hash"):
+        scope = parse_qs(target_hash.partition("?")[2]).get("scope")
+        if scope in (["all"], ["admin"]):
+            ctx.update(
+                member_admins=scope == ["admin"], member_prefix="", member_cursor="", member_cursors=[""]
+            )
     if page == "tasks" and target_hash != ctx.get("loaded_hash"):
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
     root, parts = split_location(page)
@@ -236,8 +242,14 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
     if screen:
         for key in screen.clear_on_load:
             ctx.pop(key, None)
-        if page == "tasks" and parse_qs(target_hash.partition("?")[2]).get("scope") == ["actionable"]:
-            ctx["board"] = {"scope": "actionable", "lane": "すべて"}
+        if page == "tasks":
+            filters = parse_qs(target_hash.partition("?")[2])
+            if filters.get("scope") == ["actionable"]:
+                ctx["board"] = {"scope": "actionable", "lane": "すべて"}
+            elif filters.get("lane") == ["completed"]:
+                ctx["board"] = {"scope": "all", "lane": "完了"}
+            elif filters.get("lane") == ["reviews"]:
+                ctx["board"] = {"scope": "all", "lane": "判断履歴"}
         if screen.visible(user) and screen.load_data:
             await screen.load_data(page)
             if (

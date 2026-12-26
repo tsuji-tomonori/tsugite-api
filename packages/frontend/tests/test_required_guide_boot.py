@@ -82,7 +82,8 @@ def test_notification_poll_updates_signed_in_readers_badge(
     browser_app.document.hidden = False
     browser_app.document.visibilityState = "visible"
     nodes = {
-        name: Mock() for name in ("unread-count", "actionable-count", "home-unread", "home-actionable")
+        name: Mock()
+        for name in ("unread-count", "actionable-count", "home-unread", "home-actionable", "task-count")
     }
     browser_app.document.getElementById.side_effect = nodes.get
     monkeypatch.setattr(
@@ -94,6 +95,7 @@ def test_notification_poll_updates_signed_in_readers_badge(
     assert (browser_app.ctx["badge"], browser_app.ctx["actionable"]) == (3, 7)
     assert nodes["unread-count"].textContent == "3"
     assert nodes["actionable-count"].textContent == "要対応7"
+    assert nodes["task-count"].textContent == "7", "[task-menu-count]"
     assert nodes["home-unread"].textContent == "3"
     assert nodes["home-actionable"].textContent == "7", "[home-actionable-count]"
 

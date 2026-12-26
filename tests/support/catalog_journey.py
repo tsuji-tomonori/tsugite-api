@@ -38,6 +38,17 @@ def open_guide_action(page: Page, article: str, screen: str) -> None:
     page.locator(".guide-article").get_by_role("button", name=f"「{screen}」を開く", exact=True).click()
 
 
+def choose_view(page: Page, identifier: str, key: str) -> None:
+    """広い画面ではタブを、狭い画面では同じ値の選択欄を操作する。"""
+    choice = page.locator("#" + identifier)
+    choice.wait_for(state="attached")
+    if choice.is_visible():
+        choice.select_option(key)
+    else:
+        page.locator(f"#{identifier}-tab-{key}").press("Enter")
+    expect(choice).to_have_value(key)
+
+
 def navigate(page: Page, label: str) -> None:
     if label == "自分のプロフィール":
         page.get_by_label("個人メニュー", exact=True).click()
@@ -49,7 +60,10 @@ def navigate(page: Page, label: str) -> None:
     if toggle.get_attribute("aria-expanded") == "false":
         toggle.click()
     rail = page.get_by_role("navigation", name="ポータル", exact=True)
-    target = rail.get_by_role("link", name=label, exact=True)
+    directory = rail.locator(".rail-directory")
+    if not directory.evaluate("el => el.open"):
+        directory.locator("summary").first.click()
+    target = directory.get_by_role("link", name=label, exact=True)
     if not target.is_visible():
         groups = {
             "APIを探す": ("ホーム", "APIカタログ", "チャット", "使い方ガイド"),
@@ -195,8 +209,9 @@ def catalog_journey(
             provider.get_by_role("button", name="APIを登録", exact=True).click()
             provider.locator("#name").fill("棚卸API")
             provider.get_by_label("API識別名（必須）", exact=True).fill("stock-lookup")
+            provider.get_by_role("button", name="商品説明へ", exact=True).press("Enter")
             provider.get_by_label("用途・説明").fill("倉庫の在庫を照会する")
-            provider.locator("#connection-summary").click()
+            provider.get_by_role("button", name="接続先と仕様へ", exact=True).press("Enter")
             provider.get_by_label("検証の接続先").select_option("sample-sandbox")
             provider.get_by_label("本番の接続先", exact=True).select_option("sample-production")
             provider.get_by_label("OpenAPIファイル").set_input_files(

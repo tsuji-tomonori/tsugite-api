@@ -9,7 +9,7 @@ from packages.frontend.src.web_app.content.guide_features import FEATURES
 from tests.architecture.core.project import ROOT
 
 # 各記事で利用する業務画面・操作。画面名と共通部品の文言も実装から読み取る。
-CREDENTIALS = ("pages/consumer/keys", "components/credential_views")
+CREDENTIALS = ("pages/consumer/keys", "components/credential_views", "components/credential_scope")
 WORKSPACE = (
     "pages/organization/workspace",
     "pages/organization/projects",
@@ -40,7 +40,7 @@ SCREENS = {
     "operations": ("components/operation_views",),
     "member": ("pages/organization/members", "components/members", "actions/members"),
     "organization": (*WORKSPACE, "components/workspace_members"),
-    "limits": (*WORKSPACE, "components/credential_views"),
+    "limits": (*WORKSPACE, "components/credential_views", "components/credential_scope"),
     "logs": (
         "pages/consumer/access_logs",
         "pages/organization/audit_logs",
@@ -74,7 +74,12 @@ EDIT_PREVIEW = (
 # 見えているだけでは足りない。各追加機能を、対象画面と手順の要になる操作名で照合する。
 FEATURE_SCREENS = {
     "REQ-018/AC-04": (
-        ("pages/consumer/keys", "pages/consumer/key_create", "components/credential_views"),
+        (
+            "pages/consumer/keys",
+            "pages/consumer/key_create",
+            "components/credential_views",
+            "components/credential_scope",
+        ),
         (
             "APIキーを作成",
             "発行条件を確認",
@@ -170,7 +175,12 @@ FEATURE_SCREENS = {
         ("移管先", "移管の影響を確認", "プロジェクトを移管"),
     ),
     "REQ-001/AC-01": (
-        ("pages/consumer/key_create", "pages/consumer/keys", "components/credential_views"),
+        (
+            "pages/consumer/key_create",
+            "pages/consumer/keys",
+            "components/credential_views",
+            "components/credential_scope",
+        ),
         (
             "APIキーを作成",
             "発行先プロジェクト",
@@ -181,11 +191,11 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-001/AC-02": (
-        ("pages/consumer/keys", "components/credential_views"),
+        ("pages/consumer/keys", "components/credential_views", "components/credential_scope"),
         ("APIキー一覧", "シークレットを更新", "秘密の表示を閉じる"),
     ),
     "REQ-001/AC-03": (
-        ("pages/consumer/keys", "components/credential_views"),
+        ("pages/consumer/keys", "components/credential_views", "components/credential_scope"),
         ("APIキー一覧", "シークレットを更新", "APIキーを失効"),
     ),
     "REQ-007/AC-01": (
@@ -579,7 +589,7 @@ FEATURE_SCREENS = {
     ),
     "REQ-038/AC-02": (
         ("pages/discover/catalog", "components/catalog"),
-        ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元・環境"),
+        ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元", "環境"),
     ),
     "REQ-033/AC-01": (
         ("pages/discover/chat", "components/chat_views"),

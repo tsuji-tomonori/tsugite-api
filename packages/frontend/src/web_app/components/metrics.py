@@ -66,7 +66,7 @@ def metrics_result(data: dict[str, Any], key: str) -> None:
                 with t.article(classes="stat"):
                     t.span(label)
                     t.strong(value)
-        investigation_link(recorded, errors, minutes, period)
+        investigation_link(investigation_peak(recorded, errors), errors, minutes, period)
     with t.section(classes="box"):
         t.h2(MEASURES[key])
         graph(pts, key, minutes, period)
@@ -87,19 +87,23 @@ def metrics_result(data: dict[str, Any], key: str) -> None:
                                 )
 
 
+def investigation_peak(recorded: list[dict[str, Any]], errors: int) -> dict[str, Any]:
+    """調査先とグラフ上の強調に同じ時間帯を選ぶ。"""
+    focus = "errors" if errors else "max_ms"
+    return max(recorded, key=lambda p: (p[focus], p["at"]))
+
+
 def investigation_link(
-    recorded: list[dict[str, Any]],
+    peak: dict[str, Any],
     errors: int,
     minutes: int,
     period: tuple[str, str],
     *,
     project: str = "",
 ) -> None:
-    """記録済みの時間帯から、エラー最多または応答最長の枠を選ぶ。"""
-    focus = "errors" if errors else "max_ms"
-    peak = max(recorded, key=lambda p: (p[focus], p["at"]))
+    """選ばれた時間帯の件数・判定理由と同じ範囲のログへの入口を示す。"""
     start, end = bucket_interval(peak["at"], minutes, period)
-    t.h3("エラーが最も多い時間帯" if errors else "応答に最も時間がかかった時間帯")
+    t.h3("エラーが最も多い時間帯" if errors else "応答に最も時間がかかった時間帯", data_icon="history")
     detail = f"エラー {peak['errors']:,} 件" if errors else f"最大応答時間 {peak['max_ms']:,} ms"
     if project:
         start_utc, end_utc = (
@@ -107,6 +111,7 @@ def investigation_link(
             for stamp in (start, end)
         )
         t.p(f"{start_utc} ～ {end_utc} · {detail}")
+        t.strong(f"{peak['calls']:,} 件", classes="peak-count")
         t.p("プロジェクト集計から選んだ時間帯です。表示先は本人のログです。", classes="muted")
         btn(
             "この時間帯の本人ログを開く",

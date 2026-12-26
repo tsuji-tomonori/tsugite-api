@@ -123,13 +123,20 @@ def test_catalog_demo_search_tags_comparison(
         region.evaluate("el => el.scrollLeft = el.scrollWidth")
         for name, env, in_use in ((FIRST, "検証", True), (SECOND, "本番", False)):
             row = rows.filter(has=page.get_by_role("link", name=name, exact=True))
-            detail = row.locator("summary").filter(has_text="提供元・環境")
-            expect(detail).to_be_in_viewport()
-            detail.press("Enter")
-            expect(row.get_by_text(f"supply · {env}", exact=True)).to_be_visible()
+            expect(row.get_by_role("cell", name="supply", exact=True)).to_be_visible()
+            env_cell = row.get_by_role("cell", name=env, exact=True)
+            env_cell.evaluate("el => el.scrollIntoView({block: 'nearest', inline: 'start'})")
+            expect(env_cell).to_be_in_viewport()
             status = "利用中" if in_use else "申請なし"
-            expect(row.get_by_text(status, exact=True)).to_be_in_viewport()
-        capture_scene(request.node, page, 436, 13, "consumer", rows.get_by_text("利用中", exact=True))
+            expect(row.get_by_text(status, exact=True).filter(visible=True)).to_be_in_viewport()
+        capture_scene(
+            request.node,
+            page,
+            436,
+            13,
+            "consumer",
+            rows.get_by_text("利用中", exact=True).filter(visible=True),
+        )
         capture_image(
             request.node,
             request.node.name,

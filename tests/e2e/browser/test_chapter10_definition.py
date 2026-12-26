@@ -89,7 +89,7 @@ def test_chapter10_validated_definition(
     page.get_by_role("button", name="APIを登録", exact=True).press("Enter")
     page.locator("#name").fill("入出庫予定")
     page.locator("#api-slug").fill("warehouse-plan")
-    page.locator("#connection-summary").press("Enter")
+    page.get_by_role("button", name="接続先と仕様", exact=True).press("Enter")
     target = page.locator("#sandbox")
     target.select_option("sample-sandbox")
     writes: list[str] = []

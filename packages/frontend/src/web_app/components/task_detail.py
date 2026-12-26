@@ -23,6 +23,7 @@ from js import document
 from puepy import t
 from runtime.portal_ui import action, ctx, value
 
+from components.catalog import asset_icon
 from components.controls import btn, field
 from components.operation_area import operation_area
 from components.product_views import (
@@ -221,11 +222,19 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
     drag = {"draggable": "true", "on_dragstart": drag_start, "on_dragend": drag_end}
     classes = "task-operation" if publication else "task-operation task-access-review"
     with t.article(classes=classes, id=card_id, **(drag if actionable else {})):
-        t.span(review_kind(publication), classes="task-kind")
-        t.h2(row["name"] if publication else row["asset_name"])
+        with t.div(classes="task-subject"):
+            title = row["name"] if publication else row["asset_name"]
+            asset_icon(title)
+            with t.div():
+                t.span(review_kind(publication), classes="task-kind")
+                t.h2(title)
+            if not publication:
+                with t.div(classes="task-progress"):
+                    request_status(row)
         if stage:
-            assignment_field(row, stage, kind, "assignee-" + card_id)
-            t.small(f"第{stage['node'] + 1}段階　" + step_label(stage["reviewer"]))
+            with t.div(classes="task-assignment"):
+                assignment_field(row, stage, kind, "assignee-" + card_id)
+                t.small(f"第{stage['node'] + 1}段階　" + step_label(stage["reviewer"]))
         else:
             review_node_field(row, publication)
         if publication:
@@ -239,21 +248,21 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
                 t.p(row["summary"])
             publication_material(row)
         else:
-            t.p("申請元　" + row["project"] + " · " + LABEL[row["environment"]])
-            request_status(row)
-            request_progress(row)
-            with t.section(classes="box", aria_label="利用目的と承認範囲"):
+            with t.section(classes="task-request", aria_label="利用目的と承認範囲"):
                 if row.get("applicant"):
                     t.p("申請者　" + row["applicant"])
-                t.p("利用目的　" + row["reason"], classes="chat-text")
+                t.p("申請元　" + row["project"] + " · " + LABEL[row["environment"]])
                 target = "申請者本人のみ" if row.get("subject") else "申請元プロジェクト全員"
                 t.p("承認した場合の対象　" + target)
-            t.small("受付番号 " + key)
+                t.p("利用目的　" + row["reason"], classes="chat-text")
+            with t.div(classes="task-reference"):
+                request_progress(row)
+                t.small("受付番号 " + key)
         if actionable:
             reason = "reason-" + card_id
             node = stage.get("node") if row.get("reviewable") else None
             if publication:
-                field("判断理由", reason, required=input_rule("publication-reason"))
+                field("判断理由", reason, textarea=True, required=input_rule("publication-reason"))
                 with t.div(classes="btn-grouping"):
                     submit("この段階を承認", approve_stage, row, True, reason, node)
                     with operation_area("申請の却下"):
@@ -270,7 +279,7 @@ def review_detail(row: dict[str, Any], publication: bool, stage: dict[str, Any])
                         )
 
             else:
-                field("判断理由", reason, required=input_rule("decision-reason"))
+                field("判断理由", reason, textarea=True, required=input_rule("decision-reason"))
                 _next_saved_access_stage(row, stage)
                 with t.div(classes="btn-grouping"):
                     submit(
@@ -337,7 +346,7 @@ def history_detail(row: dict[str, Any]) -> None:
         t.span(review_kind(row["action"].startswith("publication.")), classes="task-kind")
         t.h2(row["name"])
         t.p(row["project"] + " · " + LABEL.get(row["environment"], "公開"))
-        t.p("自分の判断　" + ACTIONS[row["action"]])
+        t.p("自分の判断　" + ACTIONS.get(row["action"], "判断済み"))
         if row["action"] == "step.approve":
             scope = {"personal": "本人のみ", "project": "プロジェクト全員"}
             t.p("申請者：" + (row.get("review_applicant") or "未記録"))

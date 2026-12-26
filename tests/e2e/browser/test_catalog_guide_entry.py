@@ -56,3 +56,8 @@ def test_catalog_guide_entry_shows_tag(
     launch.press("Enter")
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/catalog")
     expect(page.get_by_label("キーワードで検索")).to_be_visible()
+    if width >= 1280:
+        help_link = page.get_by_role("link", name="カタログの使い方", exact=True)
+        expect(help_link).to_have_attribute("href", "#/guide/apply")
+        help_link.press("Enter")
+        expect(tag).to_be_visible()

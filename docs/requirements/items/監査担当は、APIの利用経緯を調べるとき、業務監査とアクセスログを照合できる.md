@@ -56,6 +56,7 @@
 
 ### 受入テスト
 
+- 受入テスト `packages/frontend/tests/test_access_log_detail.py::test_direct_audit_log_only_reuses_same_reader_and_unit`
 - 受入テスト `packages/frontend/tests/test_log_navigation_boundaries.py::test_audit_log_list_discriminates_denied_missing_empty_and_result`
 - 受入テスト `packages/frontend/tests/test_log_navigation_boundaries.py::test_audit_row_and_modified_link_are_independent`
 - 受入テスト `tests/e2e/browser/test_audit_export_notice.py::test_audit_export_notice` / `audit-access-download-notice.png` / `audit-recorded-fields-only.png` / `audit-execution-download-notice.png` / `audit-approval-download-notice.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
@@ -102,6 +103,8 @@
 別々の記録に照合できない識別子を付ける方法は採用しない。
 
 ### 変更履歴
+
+- 2026-12-26 AC-02 規則変更なし：監査履歴では閲覧できる名称と記録された識別子・実行時の版を区別し、同じ呼び出しを業務操作履歴で照合する。
 
 - 2026-12-23 規則変更なし：test_project_and_shared_limits_reserve_together で実際に上流へ転送した429に限り、登録時のOpenAPI info.version「1.0」と既存の公開版・承認根拠を照合する。転送前の429には追加せず、本人詳細・NDJSONの従来の一致条件も保持する。
 
