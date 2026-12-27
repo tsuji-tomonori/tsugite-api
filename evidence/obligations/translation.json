@@ -1,0 +1,31 @@
+{
+  "identity": {
+    "claim": "REQ-066/AC-01/administrators.handoverTest",
+    "source": "packages/backend/src/app/apis/organization/admin_roles.py",
+    "source_sha256": "02dc5def54a1fe0a1257746ad3c2072bc06ec3878540c06181a8c2ddf2471fcf",
+    "function": "update_admin_role",
+    "caller": "PUT /api/members/{subject}/admin-role",
+    "guard": "def is_last(admins, subject):\n    return admins == {subject}\n",
+    "guard_sha256": "9aff2a1f90922a38cebe81dbfdfba7c1ec33e56d7639dc08471ddc64b4a91315",
+    "converter": "a9855841611852b50c570ee90a2f27e60556946c",
+    "files": {
+      "Core/Frontend/lean_module.py": "19c3a8a3a2a93e912b2ddb59f43e4af7c731295b77fb1f98f9e9bfa9567e874f",
+      "Languages/Python/Frontend/FEATURES.md": "0e5ede17e792d4296b56be7a458edfcab015b18f06765f9dfc8b5164d5d37637",
+      "Languages/Python/Frontend/py2lhl.py": "ee3ed7e94ae37a1c0a48cbb19f81fd380b06f3c94d4c40777a387c277a14b290",
+      "Languages/Python/oracle.toml": "2871502d426cbeeec394eb28a2e60536b24cb944ba57f42d3cbe012d87f95497"
+    },
+    "cpython": "3.12.16",
+    "lean": "d024af099ca4bf2c86f649261ebf59565dc8c622"
+  },
+  "exit": 3,
+  "reason": "REJECT line 2: set displays (Set)",
+  "first": "Set",
+  "seconds": 0.32619,
+  "theorems": 0,
+  "differential": 0,
+  "decision": "見送り",
+  "domain": "確定済みの有効管理者を表す空でない文字列集合と、そこに属する解除対象。本人が唯一なら409、他の管理者がいれば解除できる。",
+  "coverage": "Compare は単一比較に対応。Set は未対応。実装から抽出した式に引数とreturnを補い、集合や比較を置換しない。認証、DB、HTTP例外は抽出範囲外。",
+  "limit": "変換が拒否されたためLeanモジュールは未生成。値・例外の差分試験なし。変換器の正しさと変換後の定理は未証明。",
+  "cost": "セット型・等価比較の意味論と差分試験を追加するか、所属確認済みの要素数に判定を分離し同値性を検査する必要がある。専用CPythonと4ファイルの版管理を伴うため、本番変更と全PRでの実行は見送る。"
+}

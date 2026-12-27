@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`3cb2ede53c725ceb014ff0102cd65720ab01abdb`
+検証コミット　`7d5cbde03d94e98ac52bec7ae72b36ca6fdfba5c`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -333,6 +333,8 @@
 - `python -m pytest tests/architecture/database/test_operation_contract.py::test_operation_rejects_forbidden_access` → 合格 1 件
 - `python -m pytest tests/architecture/database/test_operation_contract.py::test_administrator_storage_guards` → 合格 1 件
 - `python -m pytest tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges` → 合格 1 件
 
 ## DEV-076　層間検証の欠陥を対象テスト付きの必須変異として登録する
 
@@ -356,6 +358,9 @@
 - `python -m pytest tests/architecture/core/test_decision_witness.py::test_coverage_requires_real_inputs` → 合格 1 件
 - `python -m pytest tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval` → 合格 1 件
 - `python -m pytest tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_proof_contracts.py::test_protected_statements` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_proof_contracts.py::test_proof_replay` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_proof_contracts.py::test_translation_refusal` → 合格 1 件
 
 ## DEV-079　各物理表に同名のQuint仕様を一つずつ置く
 
@@ -595,6 +600,8 @@
 - `python -m pytest tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted` → 合格 1 件
 - `python -m pytest tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted` → 合格 1 件
 - `python -m pytest tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_recovery_contracts.py::test_previous_deployment` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_recovery_contracts.py::test_release_evidence` → 合格 1 件
 
 ## DEV-130　障害操作列の証跡では成功したケースを重複なくそろえる
 
