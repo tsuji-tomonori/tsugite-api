@@ -264,60 +264,60 @@
 | [要件別の受入テスト定義を検査](../../../.github/workflows/check.yml#L78) | 各要件に実在する受入テストと証跡の取得方法が定義されている。 | すべてのPR |
 | [要件の方針とQuintモデルのPR差分を照合](../../../.github/workflows/check.yml#L140) | 変更した方針について、対応するQuint宣言の差分または実装検証の理由を確認する。 | すべてのPR |
 | [要件とQuintの操作列を照合](../../../.github/workflows/check.yml#L145) | 全形式モデルの不変条件を検査し、日本語の一覧と操作列を再生成して差分を調べ、操作列を単体・結合テストで再生する。 | すべてのPR |
-| [テーブル差分と形式仕様の差分を照合](../../../.github/workflows/check.yml#L198) | 変更したテーブルとその形式仕様が同じ変更提案で更新されている。 | すべてのPR |
-| [テーブルごとの不変条件をTLCで検証](../../../.github/workflows/check.yml#L203) | 各テーブルの有限モデルの全到達状態で不変条件が成立する。 | すべてのPR |
-| [SQLiteとPostgreSQLで移行と戻しを再生](../../../.github/workflows/check.yml#L206) | 全移行版について実データを入れ、進める・戻す・再び進める操作とカラム契約を検証する。 | すべてのPR |
-| [受入操作の索引利用を検査](../../../.github/workflows/check.yml#L211) | API操作の実行計画から未審査の走査・使われない索引・キーの重複を検出する。 | すべてのPR |
-| [大量の監査履歴と呼び出し履歴で検索性能を検証](../../../.github/workflows/check.yml#L225) | 実際の検索を2,000万件のPostgreSQLで実行し、索引利用・件数・P95応答時間を検証する。 | `steps.scale.outputs.required == 'true'` |
-| [アプリのCRUDとテーブル要件を照合](../../../.github/workflows/check.yml#L231) | 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。 | すべてのPR |
-| [DB・移行・APIの詳細化義務を照合](../../../.github/workflows/check.yml#L234) | 全物理表・更新経路・API操作を抽象定理と実装適合性に分け、検査した主張だけを証跡にする。 | すべてのPR |
-| [障害時の不変条件と実装の回復結果を照合](../../../.github/workflows/check.yml#L241) | 競合・期限・部分保存・応答消失・旧版との互換性を実際の故障順序で検証する。 | すべてのPR |
-| [uv run --locked --all-packages pytest --collect-only -q tests/e2e/deployed](../../../.github/workflows/check.yml#L271) | 本番用E2Eを認証情報なしで収集できる。 | すべてのPR |
-| [設計書のファイル名と内容を照合](../../../.github/workflows/check.yml#L273) | API・DB設計書、商品仕様、暗号技術台帳を空のディレクトリに再生成し、掲載版と照合する。 | すべてのPR |
-| [公開操作と受入テストの対応を検査](../../../.github/workflows/check.yml#L276) | 変更した公開操作ごとに、同じ要件に登録した受入テストを照合する。 | すべてのPR |
-| [バックエンドと商品APIのHTTP契約を検証](../../../.github/workflows/check.yml#L281) | 操作ごとに公開仕様の全ステータスを観測し、実応答の本文を検査する。 | すべてのPR |
-| [IBM ValidatorとRedoclyで全公開仕様を検査](../../../.github/workflows/check.yml#L284) | IBMのREST設計規則と共通エラーのOpenAPI規約を満たす。 | すべてのPR |
-| [パッケージの単体テストを実行](../../../.github/workflows/check.yml#L314) | 対象パッケージのテストを独立したジョブで実行し、JUnitとカバレッジを記録する。 | `needs.plan.outputs.packages != '[]'` |
-| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L325) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.packages != '[]'` かつ `${{ !cancelled() }}` |
-| [task types](../../../.github/workflows/check.yml#L355) | 各配布単位と開発ツールのPyright・mypy型検査が成功する。 | `needs.plan.outputs.types == 'true'` |
-| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --index "$SHARD"](../../../.github/workflows/check.yml#L377) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
-| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L381) | 生のテスト証跡にも認証値を残さない。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` かつ `${{ !cancelled() }}` |
-| [task test:aws](../../../.github/workflows/check.yml#L427) | AWS上の連携をエミュレーターで検証する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only != 'true'` |
-| [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L430) | 画面だけの変更ではCognitoとの連携を確認する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only == 'true'` |
-| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L433) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.aws == 'true'` かつ `${{ !cancelled() }}` |
-| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --merge "$RUNNER_TEMP/verify-browser" --verify-collection](../../../.github/workflows/check.yml#L498) | 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
-| [python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L501) | 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
-| [python3 -m tests.architecture.frontend.test_scene_coverage](../../../.github/workflows/check.yml#L504) | 業務デモの全場面と同じ版の試験結果を照合し、観点別の未確認箇所を残す。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
-| [python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L507) | 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
-| [Markdown文書の表題を検証](../../../.github/workflows/check.yml#L525) | 文書の最初のレベル1見出しに日本語がある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.documents == 'true'` |
-| [変更ファイルの文字コードと改行を検査](../../../.github/workflows/check.yml#L529) | 変更したテキストはUTF-8（BOMなし）・LFで、末尾の改行が1つある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full != 'true'` |
-| [task lint](../../../.github/workflows/check.yml#L545) | 全体のRuff書式検査・静的解析と、Git管理対象のテキスト検査が通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full == 'true'` |
-| [変更したPythonファイルの書式と静的検査](../../../.github/workflows/check.yml#L548) | 追加・変更したPythonファイルにRuffの書式違反やルール違反がない。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.lint == 'true' && steps.scope.outputs.full != 'true'` |
-| [task test:hooks](../../../.github/workflows/check.yml#L557) | Gitフックが機密情報を含むコミットや保護対象ブランチへの不正なプッシュを拒否する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.hooks == 'true'` |
-| [task synth](../../../.github/workflows/check.yml#L568) | 配布物をビルドし、CDKからCloudFormationテンプレートを合成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [同じロックから再ビルドしたLambda LayerのSHA-256を照合](../../../.github/workflows/check.yml#L574) | 依存ロックまたはビルダーの変更時は、再生成したLambda依存パッケージのSHA-256が一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [uv run --locked --all-packages python packages/tools/packaging/build_frontend.py](../../../.github/workflows/check.yml#L585) | フロントエンドの配布物を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true'` |
-| [フロント配布物をオフラインで再生成](../../../.github/workflows/check.yml#L588) | 分離した二つの作業先で通信を禁止し、フロント配布物の全ファイルを照合する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true' \|\| steps.scope.outputs.synth == 'true'` |
-| [インフラ設計書を生成](../../../.github/workflows/check.yml#L607) | 合成済みテンプレートのNameタグとAWS仕様から、各リソースの用途、設定項目・定義・設定値の表、タグ表を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [運用ログ一覧の掲載版を検査](../../../.github/workflows/check.yml#L614) | 再生成した運用ログ一覧がPRのコミットに含まれ、内容も一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [インフラ設計書の混入と手編集を検査](../../../.github/workflows/check.yml#L620) | インフラ設計書を変更したときは、全ファイルが今回の生成結果か公開済みの同一スナップショットに一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [生成した設計書を証跡に含める](../../../.github/workflows/check.yml#L633) | マージ後に公開するインフラ設計書を証跡と一緒に保存できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
-| [task contracts docs:api docs:crypto test -z "$(git status --porcelain -- docs/generated/logging.md)" ](../../../.github/workflows/check.yml#L639) | OpenAPI・テーブル定義・API設計書・運用ログ定義書・暗号技術台帳を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
-| [画面仕様書の生成と差分検査](../../../.github/workflows/check.yml#L644) | 画面定義・閲覧権限・操作例から再生成した画面仕様書が掲載版と一致する。 | `${{ !cancelled() }}` |
-| [商品別OpenAPIの生成と差分検査](../../../.github/workflows/check.yml#L650) | 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
-| [task audit](../../../.github/workflows/check.yml#L656) | CDKの監査結果を出力し、Lambda実行時依存に対するpip-auditが通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.audit == 'true'` |
-| [対象テストを実行し、全体カバレッジを集計](../../../.github/workflows/check.yml#L659) | 差分に応じて選ばれたテストが成功し、比較元の計測結果と合わせて全体を集計できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
-| [パッケージごとの単体テストカバレッジを検査](../../../.github/workflows/check.yml#L666) | パッケージ別に単体テストのみで行・分岐の両方が設定した下限を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
-| [行カバレッジをブランチルールと照合](../../../.github/workflows/check.yml#L670) | 全体の行カバレッジが、対象ブランチの下限と許容低下幅を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.coverage == 'true'` |
-| [カバレッジと成果物へのリンクをCIの概要に表示](../../../.github/workflows/check.yml#L688) | 行カバレッジとXML成果物へのリンクをCIの概要で確認できる。 | `${{ !cancelled() }}` かつ `steps.coverage_artifact.outcome == 'success'` |
-| [開発要件ごとの完了条件を検査](../../../.github/workflows/check.yml#L697) | 開発要件に登録した判定ツールを実行し、未収集・スキップ・違反を検出する。 | `${{ !cancelled() }}` |
-| [今回のJUnit・画面証跡から要件別の合否を判定](../../../.github/workflows/check.yml#L704) | 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
-| [NumPy更新前後の日本語検索を比較](../../../.github/workflows/check.yml#L718) | 同じ日本語入力と固定した実モデルでNumPy更新前後の埋め込み、検索順位、キャッシュを照合する。 | `${{ !cancelled() }}` |
-| [アップロード前に証跡の認証情報をマスク](../../../.github/workflows/check.yml#L744) | 要件別証跡に認証値を残さず、処理できた成果物だけをアップロードする。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && hashFiles('evidence/report.md') != '' }}` |
-| [集約したテスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L765) | 集約JUnit・観測ログをマスクしてから、HTML/PDFを生成する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
-| [Build screenshot report](../../../.github/workflows/check.yml#L773) | JUnit結果とスクリーンショットからレポートを生成できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}` |
-| [検証計画と並列ジョブの結果を確認](../../../.github/workflows/check.yml#L788) | 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
-| [JavaScriptの命名規則を検査](../../../.github/workflows/check.yml#L820) | JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。 | `${{ !cancelled() }}` |
+| [テーブル差分と形式仕様の差分を照合](../../../.github/workflows/check.yml#L200) | 変更したテーブルとその形式仕様が同じ変更提案で更新されている。 | すべてのPR |
+| [テーブルごとの不変条件をTLCで検証](../../../.github/workflows/check.yml#L205) | 各テーブルの有限モデルの全到達状態で不変条件が成立する。 | すべてのPR |
+| [SQLiteとPostgreSQLで移行と戻しを再生](../../../.github/workflows/check.yml#L208) | 全移行版について実データを入れ、進める・戻す・再び進める操作とカラム契約を検証する。 | すべてのPR |
+| [受入操作の索引利用を検査](../../../.github/workflows/check.yml#L213) | API操作の実行計画から未審査の走査・使われない索引・キーの重複を検出する。 | すべてのPR |
+| [大量の監査履歴と呼び出し履歴で検索性能を検証](../../../.github/workflows/check.yml#L227) | 実際の検索を2,000万件のPostgreSQLで実行し、索引利用・件数・P95応答時間を検証する。 | `steps.scale.outputs.required == 'true'` |
+| [アプリのCRUDとテーブル要件を照合](../../../.github/workflows/check.yml#L233) | 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。 | すべてのPR |
+| [DB・移行・APIの詳細化義務を照合](../../../.github/workflows/check.yml#L236) | 全物理表・更新経路・API操作を抽象定理と実装適合性に分け、検査した主張だけを証跡にする。 | すべてのPR |
+| [障害時の不変条件と実装の回復結果を照合](../../../.github/workflows/check.yml#L243) | 競合・期限・部分保存・応答消失・旧版との互換性を実際の故障順序で検証する。 | すべてのPR |
+| [uv run --locked --all-packages pytest --collect-only -q tests/e2e/deployed](../../../.github/workflows/check.yml#L273) | 本番用E2Eを認証情報なしで収集できる。 | すべてのPR |
+| [設計書のファイル名と内容を照合](../../../.github/workflows/check.yml#L275) | API・DB設計書、商品仕様、暗号技術台帳を空のディレクトリに再生成し、掲載版と照合する。 | すべてのPR |
+| [公開操作と受入テストの対応を検査](../../../.github/workflows/check.yml#L278) | 変更した公開操作ごとに、同じ要件に登録した受入テストを照合する。 | すべてのPR |
+| [バックエンドと商品APIのHTTP契約を検証](../../../.github/workflows/check.yml#L283) | 操作ごとに公開仕様の全ステータスを観測し、実応答の本文を検査する。 | すべてのPR |
+| [IBM ValidatorとRedoclyで全公開仕様を検査](../../../.github/workflows/check.yml#L286) | IBMのREST設計規則と共通エラーのOpenAPI規約を満たす。 | すべてのPR |
+| [パッケージの単体テストを実行](../../../.github/workflows/check.yml#L316) | 対象パッケージのテストを独立したジョブで実行し、JUnitとカバレッジを記録する。 | `needs.plan.outputs.packages != '[]'` |
+| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L327) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.packages != '[]'` かつ `${{ !cancelled() }}` |
+| [task types](../../../.github/workflows/check.yml#L357) | 各配布単位と開発ツールのPyright・mypy型検査が成功する。 | `needs.plan.outputs.types == 'true'` |
+| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --index "$SHARD"](../../../.github/workflows/check.yml#L379) | ブラウザーの操作結果と画面証跡を記録する。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` |
+| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L383) | 生のテスト証跡にも認証値を残さない。 | `contains(fromJSON(needs.plan.outputs.suites), 'tests/e2e/browser')` かつ `${{ !cancelled() }}` |
+| [task test:aws](../../../.github/workflows/check.yml#L429) | AWS上の連携をエミュレーターで検証する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only != 'true'` |
+| [task test:aws -- -k test_cognito_browser](../../../.github/workflows/check.yml#L432) | 画面だけの変更ではCognitoとの連携を確認する。 | `needs.plan.outputs.aws == 'true'` かつ `needs.plan.outputs.aws_portal_only == 'true'` |
+| [テスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L435) | 生のテスト証跡にも認証値を残さない。 | `needs.plan.outputs.aws == 'true'` かつ `${{ !cancelled() }}` |
+| [uv run --locked --all-packages python -m packages.tools.ci.ci_browser_shards --count 6 --merge "$RUNNER_TEMP/verify-browser" --verify-collection](../../../.github/workflows/check.yml#L501) | 同じコミットの全ブラウザー分割を照合し、JUnit・分岐計測と画面証跡を欠落なく合算する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
+| [python3 tests/formal/input_labels.py --browser-report artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L504) | 編集画面の必須記号と保存時のブラウザー検査が省略されていないことを確認する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
+| [python3 -m tests.architecture.frontend.test_scene_coverage](../../../.github/workflows/check.yml#L507) | 業務デモの全場面と同じ版の試験結果を照合し、観点別の未確認箇所を残す。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
+| [python3 -m tests.architecture.frontend.test_guide_coverage artifacts/tests-e2e-browser.xml](../../../.github/workflows/check.yml#L510) | 全記事の各手順に対応する実操作と記事閲覧の成功を照合する。 | `${{ !cancelled() }}` かつ `needs.browser.result == 'success'` |
+| [Markdown文書の表題を検証](../../../.github/workflows/check.yml#L528) | 文書の最初のレベル1見出しに日本語がある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.documents == 'true'` |
+| [変更ファイルの文字コードと改行を検査](../../../.github/workflows/check.yml#L532) | 変更したテキストはUTF-8（BOMなし）・LFで、末尾の改行が1つある。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full != 'true'` |
+| [task lint](../../../.github/workflows/check.yml#L548) | 全体のRuff書式検査・静的解析と、Git管理対象のテキスト検査が通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.full == 'true'` |
+| [変更したPythonファイルの書式と静的検査](../../../.github/workflows/check.yml#L551) | 追加・変更したPythonファイルにRuffの書式違反やルール違反がない。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.lint == 'true' && steps.scope.outputs.full != 'true'` |
+| [task test:hooks](../../../.github/workflows/check.yml#L560) | Gitフックが機密情報を含むコミットや保護対象ブランチへの不正なプッシュを拒否する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.hooks == 'true'` |
+| [task synth](../../../.github/workflows/check.yml#L571) | 配布物をビルドし、CDKからCloudFormationテンプレートを合成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [同じロックから再ビルドしたLambda LayerのSHA-256を照合](../../../.github/workflows/check.yml#L577) | 依存ロックまたはビルダーの変更時は、再生成したLambda依存パッケージのSHA-256が一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [uv run --locked --all-packages python packages/tools/packaging/build_frontend.py](../../../.github/workflows/check.yml#L588) | フロントエンドの配布物を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true'` |
+| [フロント配布物をオフラインで再生成](../../../.github/workflows/check.yml#L591) | 分離した二つの作業先で通信を禁止し、フロント配布物の全ファイルを照合する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.frontend_build == 'true' \|\| steps.scope.outputs.synth == 'true'` |
+| [インフラ設計書を生成](../../../.github/workflows/check.yml#L610) | 合成済みテンプレートのNameタグとAWS仕様から、各リソースの用途、設定項目・定義・設定値の表、タグ表を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [運用ログ一覧の掲載版を検査](../../../.github/workflows/check.yml#L617) | 再生成した運用ログ一覧がPRのコミットに含まれ、内容も一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [インフラ設計書の混入と手編集を検査](../../../.github/workflows/check.yml#L623) | インフラ設計書を変更したときは、全ファイルが今回の生成結果か公開済みの同一スナップショットに一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [生成した設計書を証跡に含める](../../../.github/workflows/check.yml#L636) | マージ後に公開するインフラ設計書を証跡と一緒に保存できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.synth == 'true'` |
+| [task contracts docs:api docs:crypto test -z "$(git status --porcelain -- docs/generated/logging.md)" ](../../../.github/workflows/check.yml#L642) | OpenAPI・テーブル定義・API設計書・運用ログ定義書・暗号技術台帳を生成できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
+| [画面仕様書の生成と差分検査](../../../.github/workflows/check.yml#L647) | 画面定義・閲覧権限・操作例から再生成した画面仕様書が掲載版と一致する。 | `${{ !cancelled() }}` |
+| [商品別OpenAPIの生成と差分検査](../../../.github/workflows/check.yml#L653) | 商品別のOpenAPI YAMLをFastAPIから再生成し、コミット済みの仕様と一致する。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.design == 'true'` |
+| [task audit](../../../.github/workflows/check.yml#L659) | CDKの監査結果を出力し、Lambda実行時依存に対するpip-auditが通る。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.audit == 'true'` |
+| [対象テストを実行し、全体カバレッジを集計](../../../.github/workflows/check.yml#L662) | 差分に応じて選ばれたテストが成功し、比較元の計測結果と合わせて全体を集計できる。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
+| [パッケージごとの単体テストカバレッジを検査](../../../.github/workflows/check.yml#L669) | パッケージ別に単体テストのみで行・分岐の両方が設定した下限を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.suites != '[]'` |
+| [行カバレッジをブランチルールと照合](../../../.github/workflows/check.yml#L673) | 全体の行カバレッジが、対象ブランチの下限と許容低下幅を満たす。 | `${{ !cancelled() }}` かつ `steps.scope.outputs.coverage == 'true'` |
+| [カバレッジと成果物へのリンクをCIの概要に表示](../../../.github/workflows/check.yml#L691) | 行カバレッジとXML成果物へのリンクをCIの概要で確認できる。 | `${{ !cancelled() }}` かつ `steps.coverage_artifact.outcome == 'success'` |
+| [開発要件ごとの完了条件を検査](../../../.github/workflows/check.yml#L700) | 開発要件に登録した判定ツールを実行し、未収集・スキップ・違反を検出する。 | `${{ !cancelled() }}` |
+| [今回のJUnit・画面証跡から要件別の合否を判定](../../../.github/workflows/check.yml#L707) | 今回の実行対象となった要件について、JUnit結果と指定された証跡から合否を判定できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [NumPy更新前後の日本語検索を比較](../../../.github/workflows/check.yml#L722) | 同じ日本語入力と固定した実モデルでNumPy更新前後の埋め込み、検索順位、キャッシュを照合する。 | `${{ !cancelled() }}` |
+| [アップロード前に証跡の認証情報をマスク](../../../.github/workflows/check.yml#L748) | 要件別証跡に認証値を残さず、処理できた成果物だけをアップロードする。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && hashFiles('evidence/report.md') != '' }}` |
+| [集約したテスト成果物の認証情報をマスク](../../../.github/workflows/check.yml#L770) | 集約JUnit・観測ログをマスクしてから、HTML/PDFを生成する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [Build screenshot report](../../../.github/workflows/check.yml#L778) | JUnit結果とスクリーンショットからレポートを生成できる。 | `${{ !cancelled() }}` かつ `${{ !cancelled() && steps.mask_test_artifacts.outcome == 'success' && steps.scope.outputs.report == 'true' && hashFiles('artifacts/junit.xml') != '' }}` |
+| [検証計画と並列ジョブの結果を確認](../../../.github/workflows/check.yml#L793) | 差分判定、選択したパッケージの単体テスト、テーブルとHTTPの契約検査がすべて成功する。 | `${{ !cancelled() }}` かつ `${{ !cancelled() }}` |
+| [JavaScriptの命名規則を検査](../../../.github/workflows/check.yml#L825) | JavaScriptの関数名とクラス名を構文木で検査し、ドメイン用語を照合する。 | `${{ !cancelled() }}` |
 
 ## テストが確認する条件と期待結果
 
@@ -1806,7 +1806,7 @@
 | 320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。 | 320pxで部署の事前確認と確定を分離する。<br>320pxでプロジェクトの事前確認と確定を分離する。 | [test_workspace_preview_actions_stay_separated](../../../tests/e2e/browser/test_workspace_preflight.py#L265) |
 | 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L125) |
 
-### 開発ツール（339項目）
+### 開発ツール（342項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -2000,8 +2000,11 @@
 | 関数と2層の展開後サイズを合算し、上限の1バイト手前まで配備を許可する。 | — | [test_model_package_limit_includes_all_uncompressed_layers](../../../packages/tools/tests/test_lambda_layer.py#L86) |
 | 共通ログのwheelを2回配布して同じZIPになり、版とモジュールをLayerだけから読み込める。 | — | [test_logging_wheel_layer_is_reproducible](../../../packages/tools/tests/test_lambda_layer.py#L103) |
 | 認可・アクセス・非同期処理・モデル・DB移行のイベントが正しい出力元に対応する。 | — | [test_route_and_lambda_log_inventory](../../../packages/tools/tests/test_log_inventory.py#L8) |
-| 未登録の条件を残し、未分類、孤立、重複をそれぞれ拒否する。 | — | [test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations](../../../packages/tools/tests/test_obligation_inventory.py#L8) |
-| 正本から生成した一覧に重点二条件の逆引きを載せ、未登録の条件も見せる。 | — | [test_current_inventory_keeps_both_existing_traces](../../../packages/tools/tests/test_obligation_inventory.py#L35) |
+| 未登録の条件を残し、未分類、孤立、重複をそれぞれ拒否する。 | — | [test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations](../../../packages/tools/tests/test_obligation_inventory.py#L15) |
+| 正本から生成した一覧に重点二条件の逆引きを載せ、ほかの全条件も観測先まで結ぶ。 | — | [test_current_inventory_keeps_both_existing_traces](../../../packages/tools/tests/test_obligation_inventory.py#L42) |
+| 条件、表、操作、移行、検証先の件数を保った置換と同じ関数内の検査式削除を検出する。 | — | [test_obligation_denominator_rejects_replacement](../../../packages/tools/tests/test_obligation_inventory.py#L68) |
+| 成功ケースに同じ実装の検査式を要求し、異なる版・空の結果・スキップ・重複を通さない。 | — | [test_obligation_graph_requires_executed_assertions](../../../packages/tools/tests/test_obligation_inventory.py#L113) |
+| 取消のSQLと検査式を逆引きし、別の式・別の仮定・他の試験による代用を拒否する。 | — | [test_graph_connects_actual_sql_and_detects_omissions](../../../packages/tools/tests/test_obligation_inventory.py#L160) |
 | 二つの安定IDから検査結果を引き、SQLと変更ファイルから該当条件だけを逆引きできる。 | — | [test_trace_both_directions](../../../packages/tools/tests/test_obligation_trace.py#L24) |
 | 同じ関数の別操作で検査しても削除した検査式や別のコミットの結果を補えない。 | — | [test_trace_rejects_missing_checks_and_foreign_results](../../../packages/tools/tests/test_obligation_trace.py#L35) |
 | 既存の別条件への付け替えと、表仕様を伴わない移行処理だけの変更を拒否する。 | — | [test_trace_rejects_wrong_policy_and_ddl](../../../packages/tools/tests/test_obligation_trace.py#L55) |

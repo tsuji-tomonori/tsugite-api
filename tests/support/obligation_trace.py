@@ -281,16 +281,31 @@ def main():
     if sorted(replay.passed) != sorted(plans):
         raise ValueError(f"重点条件の未実行・重複: {replay.passed}")
     evidence = []
+    claims = {}
     with TemporaryDirectory() as directory:
         workspace = Path(directory)
         copy_sources(workspace)
         for node, (steps, files, lines) in replay.results.items():
-            lines.append(counterexample(workspace, node, *plans[node], steps))
+            claim, mutation = plans[node]
+            detection = counterexample(workspace, node, claim, mutation, steps)
+            lines.append(detection)
+            claims[claim.identifier] = {
+                "test": node,
+                "mutation": mutation.name,
+                "detection": detection,
+                "assertions": steps,
+                "sql": [vars(line) for line in lines if isinstance(line, Statement)],
+                "observed": [line for line in lines if isinstance(line, str)],
+            }
             evidence.append(
                 Evidence(commit, node, tuple(map(tuple, steps)), frozenset(files), tuple(lines))
             )
     output = report(git("rev-parse", "HEAD").strip(), evidence, changed, ddl)
-    with Path(sys.argv[1]).open("a") as stream:
+    destination = Path(sys.argv[1])
+    destination.with_name("trace.json").write_text(
+        json.dumps({"commit": commit, "claims": claims}, ensure_ascii=False) + "\n"
+    )
+    with destination.open("a") as stream:
         stream.write(output)
 
 

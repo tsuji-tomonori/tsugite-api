@@ -2,6 +2,7 @@
 
 import inspect
 import os
+import subprocess
 from collections import Counter
 
 import pytest
@@ -13,6 +14,8 @@ pytest_plugins = ("tests.support.item_observations", "tests.support.screen_traff
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    checkout = subprocess.run(["git", "rev-parse", "--verify", "HEAD"], capture_output=True, text=True)
+    commit = checkout.stdout.strip() if checkout.returncode == 0 else "working-tree"
     variants = Counter(item.nodeid.split("[", 1)[0] for item in items)
     invalid = []
     for item in items:
@@ -30,6 +33,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             else:
                 description += f"（{args[0]}）"
         item.user_properties.append(("nodeid", item.nodeid))
+        item.user_properties.append(("source_commit", commit))
         item.user_properties.append(("variants", variants[item.nodeid.split("[", 1)[0]]))
         item.user_properties.append(("case_description", description))
     if invalid:
