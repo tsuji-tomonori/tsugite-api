@@ -392,7 +392,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [migrate.py:25](../../packages/backend/src/app/migrate.py#L25) | `source='migration', operation=event.get('RequestType')` |
+| [migrate.py:27](../../packages/backend/src/app/migrate.py#L27) | `source='migration', operation=event.get('RequestType')` |
 
 <a id="event-schema-migration_failed"></a>
 
@@ -400,4 +400,4 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [migrate.py:33](../../packages/backend/src/app/migrate.py#L33) | `source='migration', failed=True, operation=event.get('RequestType'), reason=type(exc).__name__` |
+| [migrate.py:35](../../packages/backend/src/app/migrate.py#L35) | `source='migration', failed=True, operation=event.get('RequestType'), reason=type(exc).__name__` |
