@@ -7,9 +7,9 @@ MUTATIONS = (
         "proof-replay",
         "Pythonの変換評価の読込元を登録しない",
         "tests/architecture/core/test_asset_reachability.py",
-        '        ("tests/formal/proofs/report.py", "translation"),',
+        '    ("tests/formal/proofs/report.py", "translation"),',
         "",
-        "tests/architecture/core/test_asset_reachability.py::test_local_actions_and_samples_have_consumers",
+        "tests/architecture/core/test_asset_reachability.py::test_sample_references_require_real_input_operations",
         "consumed-example",
     ),
     Mutation(

@@ -77,6 +77,15 @@ def sample_reads(source):
     return reads
 
 
+EXAMPLE_READERS = (
+    ("packages/tools/demo/seed_marketplace.py", "catalog"),
+    ("tests/support/catalog_journey.py", "openapi"),
+    ("tests/e2e/aws/test_portal.py", "openapi"),
+    ("packages/tools/tests/test_recovery_evidence.py", "recovery"),
+    ("tests/formal/proofs/report.py", "translation"),
+)
+
+
 def test_local_actions_and_samples_have_consumers():
     """登録された再利用ワークフロー・アクションとサンプルが、実行入口から参照されることを確かめる。"""
     names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
@@ -89,13 +98,7 @@ def test_local_actions_and_samples_have_consumers():
     errors = workflow_errors(definitions)
     declared = {p for p in names if p.startswith("docs/examples/")}
     consumed = set()
-    for source, kind in (
-        ("packages/tools/demo/seed_marketplace.py", "catalog"),
-        ("tests/support/catalog_journey.py", "openapi"),
-        ("tests/e2e/aws/test_portal.py", "openapi"),
-        ("packages/tools/tests/test_recovery_evidence.py", "recovery"),
-        ("tests/formal/proofs/report.py", "translation"),
-    ):
+    for source, kind in EXAMPLE_READERS:
         for path in sample_reads((ROOT / source).read_text(encoding="utf-8")):
             consumed.add(path)
             if path not in declared:
@@ -127,7 +130,7 @@ def test_local_actions_and_samples_have_consumers():
             if not valid:
                 errors.append(f"{source} の {kind} 入力として使用できません: {path}")
     errors.extend(f"実行・試験・検査記録が読まないサンプル: {p}" for p in declared - consumed)
-    assert not errors, "[consumed-example] " + "\n".join(sorted(errors))
+    assert not errors, "\n".join(sorted(errors))
 
 
 def test_reusable_workflows_require_reachable_callers():
@@ -156,6 +159,17 @@ content = (ROOT / "docs/examples/data.json").read_bytes()
 input.set_input_files(ROOT / "docs/examples/stock.json")
 """
     assert sample_reads(source) == {"docs/examples/data.json", "docs/examples/stock.json"}
+    consumed = {
+        item
+        for file, kind in EXAMPLE_READERS
+        if kind in {"translation", "recovery"}
+        for item in sample_reads((ROOT / file).read_text())
+    }
+    assert {
+        "docs/examples/recovery-record.json",
+        "docs/examples/recovery-action.json",
+        "docs/examples/last-admin-translation.json",
+    } <= consumed, "[consumed-example]"
 
 
 CONVENTIONAL_RESOURCES = """
