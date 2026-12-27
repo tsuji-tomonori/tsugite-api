@@ -38,9 +38,12 @@ def before_unload(event: Any) -> None:
 
 async def history_changed() -> None:
     """戻る・進む・リンク移動で入力を破棄するか確かめる。"""
-    if ctx.get("loaded_hash") != str(window.location.hash) and not can_leave():
-        window.history.pushState(None, "", ctx["loaded_hash"])
-        return
+    if ctx.get("loaded_hash") != str(window.location.hash):
+        if not can_leave():
+            window.history.pushState(None, "", ctx["loaded_hash"])
+            return
+        if browser := getattr(window, "portalUX", None):
+            browser.loading()
     if window.matchMedia("(max-width: 780px)").matches:
         ctx["nav_open"] = False
     if ctx.get("me"):
@@ -229,11 +232,9 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
             origin if review or origin.partition("?")[0] in ("catalog", "inventory") else screen.parent
         )
     if page == "members" and target_hash != ctx.get("loaded_hash"):
-        scope = parse_qs(target_hash.partition("?")[2]).get("scope")
-        if scope in (["all"], ["admin"]):
-            ctx.update(
-                member_admins=scope == ["admin"], member_prefix="", member_cursor="", member_cursors=[""]
-            )
+        admins = parse_qs(target_hash.partition("?")[2]).get("scope") == ["admin"]
+        if admins != bool(ctx.get("member_admins")):
+            ctx.update(member_admins=admins, member_prefix="", member_cursor="", member_cursors=[""])
     if page == "tasks" and target_hash != ctx.get("loaded_hash"):
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
     root, parts = split_location(page)

@@ -26,6 +26,7 @@
 .destination-actions .btn { min-width: 8rem; }
 .member-search { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: var(--action-gap); align-items: end; }
 .member-search .field { margin: 0; min-width: 0; }
+.content[data-screen="members"] .result-table th:nth-child(-n+2) { min-width: 8rem; }
 .member-search .btn-grouping { margin: 0; }
 .member-search .btn-grouping a { color: var(--primary-ink); background: var(--primary); border-color: var(--primary); }
 .member-search .btn-grouping a:hover { background: var(--primary-hover); }

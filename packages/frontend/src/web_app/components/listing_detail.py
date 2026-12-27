@@ -14,11 +14,11 @@ from actions.listing_detail import (
     stop_confirmed_api,
 )
 from content.application_status import active_applications, application_targets
+from content.asset_pages import asset_pages
 from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import resolve
 from content.portal_labels import LABEL
-from content.product_pages import product_pages
 from content.product_sdk import generate
 from js import document, window
 from puepy import t
@@ -308,7 +308,7 @@ def detail_page() -> None:
         if not ctx.get("error"):
             t.p("APIを読み込み中…", role="status")
         return
-    section, _ = product_pages(a, ctx["me"], route_params().get("view", ""))
+    section, _ = asset_pages(a, ctx["me"], route_params().get("view", ""))
     if (selected := current_selection()) is not None:
         with t.div(classes="paired-layout catalog-detail-layout"):
             with t.nav(classes="paired-list box", aria_label="提供するAPIの一覧"):

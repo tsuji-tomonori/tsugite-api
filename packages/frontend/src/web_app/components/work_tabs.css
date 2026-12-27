@@ -16,9 +16,6 @@
 .content > .page-heading:has(+ .work-tabs) {
   min-height: var(--control-height); margin-bottom: var(--space-12px);
 }
-@media (max-width: 780px) {
-  .content > .page-heading:has(+ .work-tabs) h1 { font-size: var(--space-1p25rem); }
-}
 .work-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--section-space); }
 .work-pair > * { min-width: 0; overflow-wrap: anywhere; }
 .work-pair > .box { margin: 0; }

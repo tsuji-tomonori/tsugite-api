@@ -177,7 +177,7 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | [`#/attributes/…`](../screens.md#screen-attributes/) | 選んだ属性の値を確認します。 |
 | [`#/audit`](../screens.md#screen-audit) | 申請や承認などの業務操作を検索し、履歴を確認します。 |
 | [`#/catalog`](../screens.md#screen-catalog) | 用途や条件からAPIを検索し、利用したい商品の詳細を開きます。 |
-| [`#/chat`](../screens.md#screen-chat) | チャットで質問し、目的に合ったAPIを探します。 |
+| [`#/chat`](../screens.md#screen-chat) | APIの用途や操作手順を同じ会話で質問します。 |
 | [`#/console`](../screens.md#screen-console) | HTTPメソッドと送信先を指定してリクエストを送り、応答を確認します。 |
 | [`#/console-history`](../screens.md#screen-console-history) | APIクライアントで実行したリクエストの履歴を確認します。 |
 | [`#/console/…`](../screens.md#screen-console/) | 選んだAPIをクライアントで開き、リクエストを実行します。 |
@@ -199,7 +199,7 @@ permit(principal is User, action == Action::"member", resource is Portal);
 | [`#/logs/…`](../screens.md#screen-logs/) | 1件のAPI呼び出しについて、結果とリクエストの詳細を確認します。 |
 | [`#/metadata`](../screens.md#screen-metadata) | 登録されているメタデータ項目を一覧で確認します。 |
 | [`#/metrics`](../screens.md#screen-metrics) | API呼び出しの件数や応答時間を条件別に集計して確認します。 |
-| [`#/mine`](../screens.md#screen-mine) | 利用申請のステータスと承認経路を確認できます。 |
+| [`#/mine`](../screens.md#screen-mine) | 利用申請の状態と承認経路を確認します。 |
 | [`#/notifications`](../screens.md#screen-notifications) | 届いた通知を確認し、関連する操作を開きます。 |
 | [`#/notifications/create`](../screens.md#screen-notifications/create) | 通知先と本文を指定して利用者に通知を送ります。 |
 | [`#/profile`](../screens.md#screen-profile) | 自分のプロフィールを確認・編集します。 |

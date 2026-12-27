@@ -8,6 +8,7 @@ from actions.workspace import kind_label, location
 from js import window
 from puepy import t
 from routing.portal_navigation import registration_return
+from routing.workspace_path import member_list_path
 from runtime.portal_ui import action, ctx
 
 
@@ -30,6 +31,8 @@ def list_return(screen_path: str, target: str, visible_title: Callable[[str], st
         origin = str(ctx.get("api_list_origin", target))
         if visible_title(origin.partition("?")[0]):
             target = origin
+    if target == "members":
+        target = member_list_path(bool(ctx.get("member_admins")))
     if screen_path == "register":
         target = registration_return()
     path = target.partition("?")[0]

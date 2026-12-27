@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
+from tests.e2e.browser.test_layout import assert_action_spacing
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import approved, headers, invocation_headers
 from tests.support.catalog_journey import navigate
@@ -96,6 +97,7 @@ def test_audit_list_area(
         use_width(page, width, height)
         ratio = visible_table_ratio(table)
         assert ratio >= 0.70, f"[audit-list-area] {route} {width}×{height}: {ratio:.6f} < 0.70"
+        assert_action_spacing(page)
         request.node.user_properties.append(
             ("finding", f"実測値：{route} {width}×{height}の結果表は画面高の{ratio:.2%}。")
         )

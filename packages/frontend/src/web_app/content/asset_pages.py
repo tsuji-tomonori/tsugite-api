@@ -10,9 +10,7 @@ def has_usage_conditions(asset: dict[str, Any]) -> bool:
     )
 
 
-def product_pages(
-    asset: dict[str, Any], me: dict[str, Any], requested: str
-) -> tuple[str, dict[str, str]]:
+def asset_pages(asset: dict[str, Any], me: dict[str, Any], requested: str) -> tuple[str, dict[str, str]]:
     """直接指定されたページも、利用できるタブと同じ条件で選択する。"""
     pages = {"operations": "API操作"}
     if has_usage_conditions(asset):

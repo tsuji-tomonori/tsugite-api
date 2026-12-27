@@ -9,7 +9,7 @@ from apis import access as access_api
 from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
-from content.product_pages import product_pages
+from content.asset_pages import asset_pages
 from js import window
 from routing.portal_navigation import go, load, set_catalog_location
 from runtime.portal_ui import ctx, expire_session, render, route, route_params, value, viewer
@@ -99,7 +99,7 @@ async def load_listing(page: str) -> None:
             organization_api.workspace(), products_api.publication_policy()
         )
     else:
-        section, _ = product_pages(asset, me, requested)
+        section, _ = asset_pages(asset, me, requested)
         if section == "operations":
             data["keys"], data["rights"] = await asyncio.gather(
                 access_api.keys(), access_api.asset_requests(asset["id"])

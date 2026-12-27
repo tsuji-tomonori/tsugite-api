@@ -7,9 +7,9 @@ from typing import Any
 
 from apis import access as access_api
 from apis import client
+from content.asset_pages import has_usage_conditions
 from content.button_style import button_classes
 from content.input_rules import input_rule
-from content.product_pages import has_usage_conditions
 from js import document
 from puepy import t
 from runtime.portal_ui import ctx, value

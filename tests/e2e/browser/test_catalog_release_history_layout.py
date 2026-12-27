@@ -56,6 +56,9 @@ def test_catalog_release_history_keeps_current_conditions(portal_session: Portal
     table = region.get_by_role("table")
     for width in (1440, 390):
         page.set_viewport_size({"width": width, "height": 844})
+        expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
+            "aria-expanded", "false" if width <= 780 else "true"
+        )
         for theme in ("light", "dark"):
             page.get_by_label("表示モード").select_option(theme)
             expect(page.locator("html")).to_have_attribute("data-mode", theme)

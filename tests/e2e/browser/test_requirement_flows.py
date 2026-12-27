@@ -826,6 +826,7 @@ def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None
     open_portal(api, page, "提供チーム")
     navigate(page, "提供するAPI")
     page.get_by_role("link", name="在庫", exact=True).click()
+    open_product_page(page, "操作権限")
     page.get_by_role("button", name="アクセストークンの上限を設定").click()
     page.get_by_label("この範囲の上限（分）").fill("5")
     page.get_by_role("button", name="有効期限の上限を保存").click()
@@ -884,6 +885,10 @@ def test_provider_shortens_token_lifetime(portal_session: PortalSession) -> None
         assert saved.value.ok
         expect(page.get_by_text("有効期限の上限を保存しました")).to_be_visible()
         page.reload()
+        page.get_by_role("heading", level=1).wait_for()
+        expect(page.get_by_role("link", name="操作権限", exact=True)).to_have_attribute(
+            "aria-current", "page"
+        )
         page.get_by_role("button", name="アクセストークンの上限を設定").click()
         expect(page.get_by_label("この範囲の上限（分）")).to_have_value("3")
         expect(
@@ -2426,7 +2431,11 @@ def test_notification_retry_keeps_audience_and_message(
 
     fill()
     page.get_by_role("link", name="キャンセル", exact=True).click()
+    expect(page.get_by_role("link", name="受信した通知", exact=True)).to_have_attribute(
+        "aria-current", "page"
+    )
     expect(compose).to_be_visible()
+    expect(body).to_have_count(0)
     assert attempts == [] and audit() == audit_baseline
 
     fill()

@@ -33,12 +33,12 @@ SCREENS = {
         "pages/provider/inventory",
         "components/listing_editor",
         "components/listing_detail",
-        "content/product_pages",
+        "content/asset_pages",
         "components/requests",
     ),
-    "visibility": ("components/listing_detail", "content/product_pages", "actions/listing_detail"),
+    "visibility": ("components/listing_detail", "content/asset_pages", "actions/listing_detail"),
     "review": ("components/requests",),
-    "operations": ("components/operation_views", "content/product_pages"),
+    "operations": ("components/operation_views", "content/asset_pages"),
     "member": ("pages/organization/members", "components/members", "actions/members"),
     "organization": (*WORKSPACE, "components/workspace_members"),
     "limits": (*WORKSPACE, "components/credential_views", "components/credential_scope"),
@@ -103,7 +103,7 @@ FEATURE_SCREENS = {
         ("アラート",),
     ),
     "REQ-048/AC-02": (
-        ("components/operation_views", "content/product_pages"),
+        ("components/operation_views", "content/asset_pages"),
         (
             "利用者ごとの操作権限",
             "適用範囲",
@@ -292,7 +292,7 @@ FEATURE_SCREENS = {
         (
             *SCREENS["publish"],
             "components/task_detail",
-            "content/product_pages",
+            "content/asset_pages",
             "components/product_views",
             "pages/provider/incoming_requests",
         ),
@@ -340,11 +340,11 @@ FEATURE_SCREENS = {
     ),
     "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
     "REQ-051/AC-01": (
-        ("components/listing_detail", "content/product_pages", "pages/discover/catalog"),
+        ("components/listing_detail", "content/asset_pages", "pages/discover/catalog"),
         ("公開範囲と承認ルール", "カタログの公開範囲", "公開先部署", "公開・承認条件を保存"),
     ),
     "REQ-051/AC-02": (
-        ("components/listing_detail", "content/product_pages"),
+        ("components/listing_detail", "content/asset_pages"),
         (
             "公開先部署",
             "公開先プロジェクト",
@@ -392,7 +392,7 @@ FEATURE_SCREENS = {
             "pages/tasks/task_board",
             "components/task_board",
             "components/task_detail",
-            "content/product_pages",
+            "content/asset_pages",
             "components/product_views",
         ),
         ("自分の対応待ち", "公開承認依頼", "判断理由", "この段階を承認", "公開版の変更履歴"),
@@ -520,7 +520,7 @@ FEATURE_SCREENS = {
             "components/workspace_views",
             "components/workspace_members",
             "components/listing_detail",
-            "content/product_pages",
+            "content/asset_pages",
         ),
         (
             "属性一覧",

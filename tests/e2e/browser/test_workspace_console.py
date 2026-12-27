@@ -292,7 +292,7 @@ def test_retire_workspace_units(tmp_path: Path, request: pytest.FixtureRequest) 
 
 
 def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequest) -> None:
-    """狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、説明と表から間隔が空く。"""
+    """狭幅・中幅・広幅で部署の件数と作成操作が表の左右に揃い、組織のタブと表から間隔が空く。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite:///" + str(tmp_path / "layout.db")}
     with serve_portal(env) as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
@@ -313,6 +313,9 @@ def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequ
             expect(admin.locator("#workspace")).to_have_attribute(
                 "data-nav", "closed" if width <= 780 else "open"
             )
+            tabs = admin.get_by_role("navigation", name="組織の表示", exact=True)
+            expect(tabs.get_by_role("link")).to_have_text(["部署", "プロジェクト"])
+            expect(tabs.locator('[aria-current="page"]')).to_have_text("部署")
             toolbar = admin.locator(".directory-toolbar")
             expect(toolbar.get_by_role("link", name="部署を作成", exact=True)).to_be_visible()
             expect(toolbar.get_by_text(re.compile(r"^全 \d+ 件$"))).to_be_visible()
@@ -325,14 +328,14 @@ def test_department_directory_layout(tmp_path: Path, request: pytest.FixtureRequ
                 return {
                     create: rect(bar.querySelector('a')),
                     count: rect(bar.querySelector('strong')),
-                    description: rect(content.querySelector('.directory-description')),
+                    tabs: rect(content.querySelector('.work-tabs')),
                     region: rect(content.querySelector('[role="region"][aria-label="部署一覧"]')),
                     overflow: document.documentElement.scrollWidth - innerWidth,
                 };
             }""")
             create, count = bounds["create"], bounds["count"]
             region = bounds["region"]
-            assert create["top"] - bounds["description"]["bottom"] >= 16, (width, bounds)
+            assert create["top"] - bounds["tabs"]["bottom"] >= 16, (width, bounds)
             assert create["left"] - count["right"] >= 16, (width, bounds)
             assert abs(count["left"] - region["left"]) <= 1, (width, bounds)
             assert abs(create["right"] - region["right"]) <= 1, (width, bounds)

@@ -5,10 +5,11 @@ from typing import Any
 
 from actions.dashboard_projects import current_project_dashboard
 from actions.logs import detail_path
+from content.asset_pages import asset_pages
 from content.button_style import button_classes
-from content.product_pages import product_pages
 from js import document
 from puepy import t
+from routing.workspace_path import member_list_path
 from runtime.portal_ui import ctx, route_params
 
 TASK_TABS = (
@@ -20,8 +21,8 @@ TASK_TABS = (
     ("provider-inquiries", "提供元への問い合わせ"),
 )
 MEMBER_TABS = (
-    ("members?scope=all", "ユーザー"),
-    ("members?scope=admin", "管理者"),
+    (member_list_path(False), "ユーザー"),
+    (member_list_path(True), "管理者"),
     ("metadata", "属性一覧"),
 )
 NOTICE_TABS = (("notifications", "受信した通知"), ("notifications/create", "利用者に通知を送る"))
@@ -117,9 +118,9 @@ def personal_log_tabs(key: str, unit: str, current: str) -> None:
     )
 
 
-def product_tabs(asset: dict[str, Any]) -> None:
+def asset_tabs(asset: dict[str, Any]) -> None:
     """同じ商品の各ページに直接移動できるリンクを表示する。"""
-    selected, pages = product_pages(asset, ctx["me"], route_params().get("view", ""))
+    selected, pages = asset_pages(asset, ctx["me"], route_params().get("view", ""))
     base = "api/" + asset["id"]
     paths = {key: base if key == "operations" else base + "?view=" + key for key in pages}
     if len(paths) > 1:
@@ -140,7 +141,7 @@ def section_tabs(path: str, parent: str) -> None:
                 current = "tasks?lane=" + lane
         route_tabs("タスクの表示", current, TASK_TABS)
     elif current in ("members", "metadata", "attributes/"):
-        selected = "members?scope=admin" if ctx.get("member_admins") else "members?scope=all"
+        selected = member_list_path(bool(ctx.get("member_admins")))
         route_tabs("利用者・組織の表示", selected if current == "members" else "metadata", MEMBER_TABS)
     elif current in ("audit-logs", "audit"):
         route_tabs(
@@ -159,7 +160,7 @@ def section_tabs(path: str, parent: str) -> None:
     elif current == "console":
         console_tabs()
     elif path == "api/" and (asset := ctx.get("detail")):
-        product_tabs(asset)
+        asset_tabs(asset)
     elif path == "logs/" and (detail := ctx.get("log_detail")):
         _, row, unit, view = detail
         personal_log_tabs(row["request_id"], unit, view)

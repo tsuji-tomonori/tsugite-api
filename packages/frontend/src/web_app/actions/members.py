@@ -8,6 +8,7 @@ from apis import client
 from apis import organization as organization_api
 from js import window
 from routing.portal_navigation import go, load
+from routing.workspace_path import member_list_path
 from runtime.portal_ui import ctx, route, value, viewer
 
 
@@ -55,7 +56,7 @@ async def filter_members() -> None:
         member_prefix=value("member-prefix"),
         member_admins=value("member-scope") == "admin",
     )
-    target = "#/members?scope=" + ("admin" if ctx["member_admins"] else "all")
+    target = "#/" + member_list_path(ctx["member_admins"])
     window.history.replaceState(None, "", target)
     ctx["loaded_hash"] = target
     await load()

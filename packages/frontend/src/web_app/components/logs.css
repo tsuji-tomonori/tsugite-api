@@ -37,6 +37,9 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
 }
+@media (max-width: 899px) {
+    .log-tools.audit-log-tools { row-gap: var(--action-gap); }
+}
 .log-tools > .list-disclosure > .disclosure-body { width: 100cqi; }
 .log-tools > .audit-id-search { grid-column: 1 / -1; }
 
@@ -90,7 +93,7 @@
     .content:has(> :is(.audit-log-tools, .operation-history-tools)) { padding-inline: var(--space-8px); }
     .log-tools.audit-log-tools {
         grid-template-columns: minmax(0, 1fr) auto auto;
-        gap: 0 4px; margin-bottom: 4px;
+        gap: 0 4px;
     }
     .log-tools.audit-log-tools > .audit-id-search { grid-area: 1 / 1; gap: 4px; }
     .audit-log-tools .audit-id-search .field > span { inset-inline: 4px; }
@@ -108,17 +111,19 @@
     .audit-log-tools > .list-disclosure > summary small { margin: 0; font-size: .75rem; }
     .audit-id-search .search-short { display: inline; }
     .audit-id-search .search-label { display: none; }
-    .content > :is(.audit-log-tools, .operation-history-tools) + .result-table { margin-block-start: 0; }
     .audit-log-tools ~ .log-table:focus-visible { outline-offset: -3px; }
 }
 /* スマートフォンの表示高も含め、監査表に高さが必要な場合だけ余白を詰める。 */
 @media (max-height: 850px) {
     .content:has(> .audit-log-tools) { padding-block-start: var(--space-8px); }
     .content:has(> .operation-history-tools) { padding-block-start: var(--space-8px); }
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .page-heading:has(+ .work-tabs),
+    .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .work-tabs > a {
+        min-height: 36px; padding-block: 0;
+    }
 }
 @media (max-width: 780px) and (min-height: 701px) and (max-height: 850px) {
     .content:has(> :is(.operation-history-tools, .audit-log-tools)) { padding-top: 0; }
-    .content > .audit-log-tools + .log-table { margin-block-start: 4px; }
     .content > .audit-log-tools > .list-disclosure > summary { padding-block: 6px; }
 }
 
@@ -173,10 +178,9 @@
         float: left; min-width: 10.5rem; margin: 0 var(--action-gap) 0 0;
     }
     .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .work-tabs {
-        margin-bottom: 0; border: none;
+        margin-bottom: 4px; border: none;
     }
     .content > :is(.audit-log-tools, .operation-history-tools) { clear: both; }
-    .content > .audit-log-tools:not(:has(details[open])) + .log-table { margin-block-start: 4px; }
 }
 @media (max-width: 480px) {
     .content:has(> :is(.operation-history-tools, .audit-log-tools)) > .page-heading {

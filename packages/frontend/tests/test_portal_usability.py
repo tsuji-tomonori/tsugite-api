@@ -120,6 +120,7 @@ def test_leave_confirmation_and_browser_back(
     win.confirm.return_value = False
     asyncio.run(nav.history_changed())
     win.history.pushState.assert_called_once_with(None, "", "#/keys")
+    win.portalUX.loading.assert_not_called()
     refresh.assert_not_awaited()
     event = Mock()
     nav.before_unload(event)
@@ -137,6 +138,7 @@ def test_leave_confirmation_and_browser_back(
     nav.ctx["loaded_hash"] = win.location.hash
     asyncio.run(nav.history_changed())
     assert refresh.await_count == 2
+    win.portalUX.loading.assert_called_once_with()
 
 
 def test_shared_catalog_url_and_page_limits(

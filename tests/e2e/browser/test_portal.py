@@ -587,6 +587,7 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
                     + "配色で12種類のAPIを表示",
                 )
             page.reload()
+            page.get_by_role("heading", level=1).wait_for()
             expect(mode).to_have_value("dark")
             navigate(page, "提供するAPI")
             registration = page.get_by_role("button", name="APIを登録")
@@ -618,6 +619,7 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             expect(link).to_have_css("color", "rgb(237, 241, 250)")
             page.set_viewport_size({"width": 390, "height": 844})
             page.reload()
+            page.get_by_role("heading", level=1).wait_for()
             navigate(page, "業務操作履歴")
             expect(page.locator(".result-table tbody tr").first).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -717,6 +719,10 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
                 expect(view.get_by_label("お知らせ本文")).to_have_count(0)
                 compose.click()
                 view.get_by_role("link", name="キャンセル").click()
+                expect(view.get_by_role("link", name="受信した通知", exact=True)).to_have_attribute(
+                    "aria-current", "page"
+                )
+                expect(view.get_by_label("お知らせ本文")).to_have_count(0)
                 compose.click()
                 assert view.get_by_label(field, exact=True).select_option(label=option) == [expected]
                 view.get_by_label("件名").fill(label)
