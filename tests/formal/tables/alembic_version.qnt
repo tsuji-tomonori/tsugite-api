@@ -9,10 +9,11 @@ module alembic_version {
   pure val additions: List[(int, str)] = []
   pure val backfilled: Set[str] = Set()
 
+  pure val latest = 29
   var currentRev: int
   var versions: Set[int]
   action init = all { currentRev' = 0, versions' = Set() }
-  action advance = all { currentRev < 19, currentRev' = currentRev + 1,
+  action advance = all { currentRev < latest, currentRev' = currentRev + 1,
                          versions' = versions.exclude(Set(currentRev)).union(Set(currentRev + 1)) }
   action revert = all { currentRev > 0, currentRev' = currentRev - 1,
     versions' = if (currentRev == 1) versions.exclude(Set(currentRev))
@@ -22,8 +23,8 @@ module alembic_version {
   /// 分岐のない移行履歴では先端の版だけを保存し、baseまで戻すと版の行が消える。
   val safe = if (currentRev == 0) versions == Set() else versions == Set(currentRev)
 
-  run latestTest = init.then(19.reps(i => advance)).expect(versions == Set(19))
-    .then(revert).expect(versions == Set(18))
+  run latestTest = init.then(latest.reps(i => advance)).expect(versions == Set(latest))
+    .then(revert).expect(versions == Set(latest - 1))
   run lifecycleTest = init.then(advance).then(advance).expect(versions == Set(2))
     .then(revert).expect(versions == Set(1)).then(revert).expect(versions == Set())
 }

@@ -2199,6 +2199,8 @@ DEVELOPMENT_RULES = (
             "tests/architecture/database/test_operation_contract.py::test_operation_rejects_forbidden_access",
             "tests/architecture/database/test_operation_contract.py::test_administrator_storage_guards",
             "tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment",
+            "tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion",
+            "tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges",
         ),
     ),
     (
@@ -2231,6 +2233,9 @@ DEVELOPMENT_RULES = (
             "tests/architecture/core/test_decision_witness.py::test_coverage_requires_real_inputs",
             "tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval",
             "tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed",
+            "tests/architecture/core/test_proof_contracts.py::test_protected_statements",
+            "tests/architecture/core/test_proof_contracts.py::test_proof_replay",
+            "tests/architecture/core/test_proof_contracts.py::test_translation_refusal",
         ),
     ),
     (
@@ -2587,6 +2592,8 @@ DEVELOPMENT_RULES = (
             "tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted",
             "tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted",
             "tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence",
+            "tests/architecture/core/test_recovery_contracts.py::test_previous_deployment",
+            "tests/architecture/core/test_recovery_contracts.py::test_release_evidence",
         ),
     ),
     (

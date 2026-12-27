@@ -26,8 +26,10 @@ from packages.tools.testing.requirement_evidence import (
     node_anchor,
     property_values,
 )
-from tests.recovery import interleaving_evidence
-from tests.support import obligation_scope
+from tests.formal.proofs import report as proof_report
+from tests.formal.proofs.verify import CLAIMS as THEOREMS
+from tests.recovery import interleaving_evidence, release_evidence
+from tests.support import migration_report, obligation_scope
 from tests.support.decision_report import publish_decisions
 from tests.support.defect_report import link_defects, publish_defects
 
@@ -396,9 +398,12 @@ def publish(directory, graph, scope, execution):
     path = directory / "obligations"
     path.mkdir(parents=True, exist_ok=True)
     references = publish_operations(path, execution, graph["reverse"])
+    proof_report.publish(path, graph["proofs"])
     publish_decisions(path, graph)
     publish_defects(path, graph)
     interleaving_evidence.publish(path, graph["interleavings"])
+    migration_report.publish(path, graph["interruptions"])
+    release_evidence.publish(path, graph["releasepair"])
     for name, data in (("graph", graph), ("scope", scope)):
         (path / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
     lines = [
@@ -408,9 +413,15 @@ def publish(directory, graph, scope, execution):
         "",
         "対象数はそれぞれ独立に収集。実際に到達した式は要件別の試験結果に掲載する。",
         "静的な呼出候補と発行SQLは区別する。運用実測は別途確認する。",
+        "[命題の比較元・独立再検査と未証明部分](proofs.md)",
+        "",
         "[操作別の発行SQLと確定行](operations.md)",
         "",
         "[欠陥を検出した検査式と変更前後のSQL](defects.md)",
+        "",
+        "[公開版の互換性・切り戻しと復元](releasepair.md)",
+        "",
+        "[移行の中断・再開・復元](interruptions.md)",
         "",
         "[競合と確定後の応答・再送結果](interleavings.md)",
         "",
@@ -465,6 +476,12 @@ def publish(directory, graph, scope, execution):
             for name, row in graph["interleavings"]["results"].items():
                 if key in row["claims"]:
                     page.append(f"- [競合と再送　{name}](interleavings.md)")
+            if key in graph["releasepair"]["claims"]:
+                page.append("- [公開元とDB版ごとの切り戻し・再送・復元](releasepair.md)")
+            if key in graph["interruptions"]["claims"]:
+                page.append("- [全版の停止位置と再実行・取消・復元](interruptions.md)")
+            if key in {claim for _, claim in THEOREMS.values()}:
+                page.append("- [対応するLean命題と保証範囲](proofs.md)")
             if key in graph["traces"]:
                 page.extend(["", "[独立例と実測の照合、最初の不一致と回帰試験](decisions.md)"])
                 page.extend(["", "[確定行・発行SQLと検出した欠陥](../cross-layer-refinement.md)"])
@@ -522,6 +539,20 @@ def build(source, output, trace_path, base, body):
         inventory["claims"],
     )
     graph = {
+        "proofs": proof_report.link(
+            json.loads(source.with_name("proofs.json").read_text()),
+            commit,
+            os.getenv("PROOF_BASE", base),
+            reverse,
+            inventory["claims"],
+        ),
+        "interruptions": migration_report.link(source.parent, commit, reverse, direct, scope),
+        "releasepair": release_evidence.link(
+            json.loads(source.with_name("releasepair.json").read_text()),
+            commit,
+            reverse,
+            inventory["claims"],
+        ),
         "interleavings": races,
         "defects": defects,
         "commit": commit,

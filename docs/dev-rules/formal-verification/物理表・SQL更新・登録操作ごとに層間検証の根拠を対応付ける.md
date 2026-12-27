@@ -21,3 +21,5 @@ OpenAPIの掲載項目だけを追うと、隠れた登録操作やDBの更新�
 - `tests/architecture/database/test_operation_contract.py::test_operation_rejects_forbidden_access`
 - `tests/architecture/database/test_operation_contract.py::test_administrator_storage_guards`
 - `tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment`
+- `tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion`
+- `tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges`

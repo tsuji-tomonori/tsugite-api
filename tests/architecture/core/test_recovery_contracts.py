@@ -161,3 +161,117 @@ def test_interleaving_evidence(tmp_path):
     tree.write(path)
     with pytest.raises(ValueError, match="未実行"):
         collect(path, "current")
+
+
+def test_previous_deployment():
+    """比較元の配備と公開タグ・E2Eが完了した実行だけを採り、直近の失敗を古い成功で補わない。"""
+    from tests.recovery.deployment import previous_release
+
+    row = {
+        "head_repository": {"full_name": "test/catalog"},
+        "event": "push",
+        "head_branch": "main",
+        "path": ".github/workflows/deploy.yml",
+        "head_sha": "a" * 40,
+        "id": 1,
+        "conclusion": "success",
+    }
+    current = dict(row, id=2, head_sha="b" * 40)
+    runs = [
+        row,
+        current,
+        dict(current, id=3, head_sha="c" * 40),
+        dict(current, id=4, event="pull_request"),
+    ]
+    results = {"deploy": "success", "release-tags": "success", "deployed-e2e": "success"}
+
+    def choose(changes):
+        def jobs(number):
+            values = results if number == 1 else results | changes
+            return [{"name": k, "conclusion": v} for k, v in values.items()]
+
+        return previous_release(runs, "test/catalog", jobs, lambda sha: sha != "c" * 40)
+
+    assert choose({}) == {"merge": "b" * 40, "run": 2}
+    assert choose({"release-tags": "skipped", "deployed-e2e": "skipped"}) == {
+        "merge": "a" * 40,
+        "run": 1,
+    }
+    for job in results:
+        try:
+            choose({job: "failure"})
+        except ValueError as exc:
+            assert "b" * 40 in str(exc)
+        else:
+            assert False, "[unverified-previous-release]"
+
+
+def test_release_evidence():
+    """新旧の全組み合わせ、承認一回、新列の保持と退避復元の記録の欠落・改変を拒否する。"""
+    from tests.recovery.release_evidence import check_pair
+    from tests.recovery.releases import allow_retirement, check_compatibility
+
+    cells = dict.fromkeys(("old/old", "old/new", "new/new"), "起動・書込み")
+    row = {
+        "old": "027",
+        "new": "029",
+        "matrix": cells | {"new/old": "配備拒否・書込みなし"},
+        "approval": [200, 409, 409],
+        "revision": [2, 3],
+        "approvedAudits": 1,
+        "preserved": ["申請", "利用権", "承認根拠", "監査", "観測世代"],
+        "newFields": ["observation_generation", "trigger_request_id", "trigger_window"],
+        "restored": "1" * 64,
+        "restarted": "2" * 64,
+    }
+    check_pair(row, "027", "029")
+    for change in (
+        {"old": "028"},
+        {"matrix": cells},
+        {"matrix": cells | {"new/old": "起動・書込み"}},
+        {"approval": [200, 200, 409]},
+        {"revision": [2, 4]},
+        {"approvedAudits": 2},
+        {"preserved": []},
+        {"newFields": []},
+        {"restored": "2" * 64},
+    ):
+        try:
+            check_pair(row | change, "027", "029")
+        except ValueError as exc:
+            assert "027→029" in str(exc)
+        else:
+            assert False, "[release-matrix]"
+
+    confirmed = {"reconciled": True, "switched": True, "rollback_open": False, "verified_backup": True}
+    allow_retirement(**confirmed)
+    for name, value in confirmed.items():
+        try:
+            allow_retirement(**(confirmed | {name: not value}))
+        except ValueError as exc:
+            assert "旧列廃止" in str(exc)
+        else:
+            assert False, "[early-column-retirement]"
+
+    column = ("VARCHAR(32)", False, None)
+    source = {
+        "columns": {"id": column},
+        "primary": ["id"],
+        "indexes": [],
+        "unique": [],
+        "checks": [],
+        "foreign": [],
+    }
+    check_compatibility({"assets": source}, {"assets": source})
+    for change in (
+        {"columns": {}},
+        {"columns": {"id": column, "new": column}},
+        {"primary": []},
+        {"unique": [("id",)]},
+    ):
+        try:
+            check_compatibility({"assets": source}, {"assets": source | change})
+        except ValueError as exc:
+            assert "assets" in str(exc)
+        else:
+            assert False, "[old-schema-required]"

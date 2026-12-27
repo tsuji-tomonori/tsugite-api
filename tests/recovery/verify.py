@@ -26,7 +26,8 @@ INVALID = {
     "jobdeadline": "running' = false, expired' = true, result' = \"success\", sawFailure' = true",
     "specwrite": "objects' = 2, products' = 1, audits' = 1, writing' = false",
     "boarddelivery": "history' = 2, cardDone' = true",
-    "releasepair": "migrated' = true, server' = 0, pending' = false, history' = 0",
+    "releasepair": """migrated' = true, server' = 0, pending' = false, history' = 1,
+                        phase' = 5, saved' = false, verified' = false, oldReadable' = false""",
 }
 
 

@@ -1,0 +1,327 @@
+{
+  "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "run": "123",
+  "source": "arn:aws:dsql:ap-northeast-1:111111111111:cluster/fixture",
+  "scenario": "logical-restore",
+  "example": true,
+  "synthetic": true,
+  "before": {
+    "committed": "2026-12-08T00:01Z",
+    "app": "7",
+    "schema": "028",
+    "tables": {
+      "assets": [
+        {
+          "id": "goods",
+          "owner": "sample",
+          "revision": 2,
+          "published": true
+        }
+      ],
+      "access_rights": [
+        {
+          "id": "goods/team/test",
+          "asset_id": "goods",
+          "project": "team",
+          "environment": "test",
+          "status": "approved",
+          "revision": 2
+        }
+      ],
+      "audit_events": [
+        {
+          "id": "0",
+          "at": "2026-12-08T00:00Z",
+          "action": "apply",
+          "asset_id": "goods",
+          "request_id": "req-0"
+        },
+        {
+          "id": "1",
+          "at": "2026-12-08T00:01Z",
+          "action": "approve",
+          "asset_id": "goods",
+          "request_id": "req-1"
+        }
+      ],
+      "alert_rules": [
+        {
+          "id": "rule",
+          "asset_id": "goods",
+          "enabled": true,
+          "calls": 2
+        }
+      ],
+      "spec_releases": [
+        {
+          "asset_id": "goods",
+          "number": 1,
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "queries": {
+      "approved": [
+        "goods/team/test"
+      ],
+      "published": [
+        "goods"
+      ],
+      "specs": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    },
+    "s3_version": "sample-version"
+  },
+  "point": {
+    "committed": "2026-12-08T00:10Z",
+    "app": "8",
+    "schema": "029",
+    "tables": {
+      "assets": [
+        {
+          "id": "goods",
+          "owner": "sample",
+          "revision": 2,
+          "published": true
+        }
+      ],
+      "access_rights": [
+        {
+          "id": "goods/team/test",
+          "asset_id": "goods",
+          "project": "team",
+          "environment": "test",
+          "status": "approved",
+          "revision": 2
+        }
+      ],
+      "audit_events": [
+        {
+          "id": "0",
+          "at": "2026-12-08T00:00Z",
+          "action": "apply",
+          "asset_id": "goods",
+          "request_id": "req-0"
+        },
+        {
+          "id": "1",
+          "at": "2026-12-08T00:01Z",
+          "action": "approve",
+          "asset_id": "goods",
+          "request_id": "req-1"
+        }
+      ],
+      "alert_rules": [
+        {
+          "id": "rule",
+          "asset_id": "goods",
+          "enabled": true,
+          "calls": 2,
+          "observation_generation": "fixture-v1"
+        }
+      ],
+      "spec_releases": [
+        {
+          "asset_id": "goods",
+          "number": 1,
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "queries": {
+      "approved": [
+        "goods/team/test"
+      ],
+      "published": [
+        "goods"
+      ],
+      "specs": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    },
+    "s3_version": "sample-version"
+  },
+  "last": {
+    "committed": "2026-12-08T00:20Z",
+    "app": "8",
+    "schema": "029",
+    "tables": {
+      "assets": [
+        {
+          "id": "goods",
+          "owner": "sample",
+          "revision": 2,
+          "published": true
+        }
+      ],
+      "access_rights": [
+        {
+          "id": "goods/team/test",
+          "asset_id": "goods",
+          "project": "team",
+          "environment": "test",
+          "status": "approved",
+          "revision": 2
+        }
+      ],
+      "audit_events": [
+        {
+          "id": "0",
+          "at": "2026-12-08T00:00Z",
+          "action": "apply",
+          "asset_id": "goods",
+          "request_id": "req-0"
+        },
+        {
+          "id": "1",
+          "at": "2026-12-08T00:01Z",
+          "action": "approve",
+          "asset_id": "goods",
+          "request_id": "req-1"
+        },
+        {
+          "id": "2",
+          "at": "2026-12-08T00:20Z",
+          "action": "invoke.end",
+          "asset_id": "goods",
+          "request_id": "req-2"
+        }
+      ],
+      "alert_rules": [
+        {
+          "id": "rule",
+          "asset_id": "goods",
+          "enabled": true,
+          "calls": 3,
+          "observation_generation": "fixture-v1"
+        }
+      ],
+      "spec_releases": [
+        {
+          "asset_id": "goods",
+          "number": 1,
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "queries": {
+      "approved": [
+        "goods/team/test"
+      ],
+      "published": [
+        "goods"
+      ],
+      "specs": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    },
+    "s3_version": "sample-version"
+  },
+  "lost": {
+    "audit_events": [
+      "2"
+    ],
+    "alert_rules": [
+      "rule"
+    ]
+  },
+  "explanation": "復旧点以後に転送した1回分と監査行",
+  "failure": "2026-12-08T00:20Z",
+  "target": "arn:aws:dsql:ap-northeast-1:111111111111:cluster/fixture/backup/known-point",
+  "connected": "arn:aws:dsql:ap-northeast-1:111111111111:cluster/fixture-restored",
+  "restored": {
+    "committed": "2026-12-08T00:10Z",
+    "app": "8",
+    "schema": "029",
+    "tables": {
+      "assets": [
+        {
+          "id": "goods",
+          "owner": "sample",
+          "revision": 2,
+          "published": true
+        }
+      ],
+      "access_rights": [
+        {
+          "id": "goods/team/test",
+          "asset_id": "goods",
+          "project": "team",
+          "environment": "test",
+          "status": "approved",
+          "revision": 2
+        }
+      ],
+      "audit_events": [
+        {
+          "id": "0",
+          "at": "2026-12-08T00:00Z",
+          "action": "apply",
+          "asset_id": "goods",
+          "request_id": "req-0"
+        },
+        {
+          "id": "1",
+          "at": "2026-12-08T00:01Z",
+          "action": "approve",
+          "asset_id": "goods",
+          "request_id": "req-1"
+        }
+      ],
+      "alert_rules": [
+        {
+          "id": "rule",
+          "asset_id": "goods",
+          "enabled": true,
+          "calls": 2,
+          "observation_generation": "fixture-v1"
+        }
+      ],
+      "spec_releases": [
+        {
+          "asset_id": "goods",
+          "number": 1,
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "queries": {
+      "approved": [
+        "goods/team/test"
+      ],
+      "published": [
+        "goods"
+      ],
+      "specs": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    },
+    "s3_version": "sample-version"
+  },
+  "probes": {
+    "login": 200,
+    "search": 200,
+    "other_project": 403,
+    "apply": 201,
+    "approve": 200,
+    "invoke": 200,
+    "revoke": 200,
+    "after_revoke": 403
+  },
+  "write": {
+    "key": "goods/new/test",
+    "status": "revoked",
+    "revision": 3,
+    "audit": [
+      "apply",
+      "approve",
+      "revoke"
+    ]
+  },
+  "resumed": "2026-12-08T00:40Z",
+  "cost_yen": 18,
+  "remaining_resources": [],
+  "access_restored": true,
+  "cleanup": "2026-12-08T01:00Z"
+}

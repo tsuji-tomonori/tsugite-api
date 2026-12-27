@@ -307,10 +307,22 @@ REQUIREMENTS = (
                         ),
                         r"""運用実測：固定の費用とAWS応答を使い、手動起動、隔離先、費用、切替後の版と復元先を照合する。業務再開と復旧目標は実際の演習で確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_drill_comparison",),
+                        r"""運用実測：合成した移行前後の行と演習後の監査・新規書込みを比較し、模擬結果と未測定の実績を区別する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_drill_observation_defects",),
+                        r"""運用実測：接続先、版、権限、失われた更新、費用、撤収の欠落を合成した演習記録で検出する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_operation_effects.py::test_authorizer_and_department_snapshot`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_recovery_evidence.py::test_drill_observation_defects`
+- 受入テスト `packages/tools/tests/test_recovery_evidence.py::test_drill_comparison`
+- 受入テスト `packages/backend/tests/test_operation_effects.py::test_authorizer_and_department_snapshot`
 - 受入テスト `packages/tools/tests/test_recovery_drill.py::test_recovery_drill_workflow_only_runs_manually`
 - 受入テスト `packages/tools/tests/test_recovery_drill.py::test_recovery_drill_rejects_invalid_input_without_aws`
 - 受入テスト `packages/tools/tests/test_recovery_drill.py::test_recovery_drill_preflight_and_wrong_account`
@@ -399,7 +411,9 @@ REQUIREMENTS = (
 - 2026-12-23 CDK共通試験に空の互換下限を入力しても、通知・呼出履歴の関連付け・費用の検査条件は維持する。
 - 2026-12-27 AC-07 規則変更なし：画面からの交換で失効済みと他人の認証情報を拒否することを確認する。
 - 2026-12-27 AC-07 規則変更なし：交換後も直前のトークンが本来の期限まで使えることを観測する。
-- 2026-12-27 AC-08 規則変更なし：認可を経た呼出が実行時点の部署に属し、別の環境の集計に混じらないことを検証する。""",
+- 2026-12-27 AC-08 規則変更なし：認可を経た呼出が実行時点の部署に属し、別の環境の集計に混じらないことを検証する。
+- 2026-12-27 AC-11 規則変更なし：運用実測：合成した移行前後の行と演習後の監査・新規書込みを比較し、模擬結果と未測定の実績を区別する。
+- 2026-12-27 AC-11 規則変更なし：運用実測：接続先、版、権限、失われた更新、費用、撤収の欠落を合成した演習記録で検出する。""",
     ),
     RequirementSource(
         path="REQ-107.md",
@@ -718,6 +732,36 @@ REQUIREMENTS = (
                         ),
                         r"""開発工程：SQLiteとPostgreSQLで移行前後のスキーマと実データを比較し、記録済みの停止理由、または公開版・承認根拠を失う取消では失敗後のスキーマ、データ、版も照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_interrupted_revision_matrix",),
+                        r"""開発工程：全版のDDL、補填、版記録を自動確定の前後で中断し、退避からの復元と二重起動でも保存列と初期値を照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_credentials_backfill_resumes_before_version_record",),
+                        r"""開発工程：移行005の補填後かつ版記録前で中断し、再実行による発行時刻と旧履歴の上書きを検出する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_partial_migration_is_not_published",),
+                        r"""開発工程：版番号だけ先行した場合や必要な列・索引がない場合に権限付与と初期登録を進めない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_dsql_catalog_blocks_unfinished_index",),
+                        r"""開発工程：DSQLの列と索引のカタログを模擬し、構築中の索引を配備完了の判定に使わない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_saved_rows_and_conversion",),
+                        r"""開発工程：復元すべき履歴の欠落、二重投入と初期値の誤りを検出する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_migration_evidence_requires_both_edges",),
+                        r"""開発工程：中断位置の欠落、確定前の公開と再実行の不一致を証跡で検出する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -797,7 +841,13 @@ REQUIREMENTS = (
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/database/test_defect_evidence.py::test_required_defect_evidence`
+        acceptance=r"""- 受入テスト `tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges`
+- 受入テスト `tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion`
+- 受入テスト `packages/backend/tests/test_migrate.py::test_dsql_catalog_blocks_unfinished_index`
+- 受入テスト `packages/backend/tests/test_migrate.py::test_partial_migration_is_not_published`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_credentials_backfill_resumes_before_version_record`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_interrupted_revision_matrix`
+- 受入テスト `tests/architecture/database/test_defect_evidence.py::test_required_defect_evidence`
 - 受入テスト `tests/architecture/database/test_defect_evidence.py::test_only_target_assertion_kills_mutation`
 - 受入テスト `tests/architecture/database/test_defect_evidence.py::test_conflicting_product_edit`
 - 受入テスト `packages/backend/tests/test_operation_effects.py::test_requests_match_visible_rows_and_columns`
@@ -886,7 +936,15 @@ REQUIREMENTS = (
 - 2026-12-27 AC-05 規則変更なし：開発工程：利用申請の判定から確定までに別接続が商品を更新した場合に、版の競合を見逃さず先行更新だけを保つ。
 - 2026-12-27 AC-05 規則変更なし：開発工程：異なる検査式・中断・準備や実行の異常を検出数から除く。
 - 2026-12-27 AC-05 規則変更なし：開発工程：SQL・取引の差と個々の検査式でPR・定期共通の必須変異を判定し、検査式の除去で生存する欠陥を確認する。
-- 2026-12-27 AC-02 規則変更なし：移行で一意制約を外した場合と発行時刻が欠けた場合の検査式に識別子を付け、他の失敗と区別する。""",
+- 2026-12-27 AC-02 規則変更なし：移行で一意制約を外した場合と発行時刻が欠けた場合の検査式に識別子を付け、他の失敗と区別する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：全版のDDL、補填、版記録を自動確定の前後で中断し、退避からの復元と二重起動でも保存列と初期値を照合する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：移行005の補填後かつ版記録前で中断し、再実行による発行時刻と旧履歴の上書きを検出する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：版番号だけ先行した場合や必要な列・索引がない場合に権限付与と初期登録を進めない。
+- 2026-12-27 AC-02 規則変更なし：開発工程：DSQLの列と索引のカタログを模擬し、構築中の索引を配備完了の判定に使わない。
+- 2026-12-27 AC-02 規則変更なし：開発工程：復元すべき履歴の欠落、二重投入と初期値の誤りを検出する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：中断位置の欠落、確定前の公開と再実行の不一致を証跡で検出する。
+- 2026-12-27 AC-01 規則変更なし：版管理表の有限モデルの上限を実際の先端と照合し、移行の物理検査を権限付与の前にも行う。
+- 2026-12-27 AC-02 規則変更なし：新旧の実装・DB版の組み合わせと移行後の保護列を、配備直前の検査と退避からの復元に結び付ける。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、ポータルを初めて配備したとき、最初の管理者を招待できる.md",
@@ -1283,10 +1341,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""開発工程：エイリアスと全PRの切り戻しに加え、稼働版・先行検証・互換下限を照合する。配備後の本人照会の保存可否は非固定のバックエンドで下限の有無と一致させる。互換下限以上の固定版の真偽値は確認するが、有効化の証明には使わない。下限が空の場合は旧固定版の項目なしと無効を区別する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_previous_deployment",),
+                        r"""開発工程：配備・公開タグと配備後E2Eを確認した実行から、固定したバックエンドまたは直近の公開版を選ぶ。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_release_evidence",),
+                        r"""開発工程：実際の新旧アプリと移行前後のDBで再送・更新・承認回数・新列を比較し、非互換なら配備前に停止する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_previous_deployment`
+- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version`
 - 受入テスト `packages/infra/tests/test_scope_compatibility.py::test_scoped_floor_and_live_alias_from_real_cdk_synthesis`
 - 受入テスト `packages/infra/tests/test_scope_compatibility.py::test_ci_guard_checks_bootstrap_and_same_source_deployed_e2e`
 - 受入テスト `packages/infra/tests/test_scope_compatibility.py::test_scope_compatibility_keeps_floor_and_unrelated_pins`
@@ -1345,7 +1415,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-06 AC-06 規則変更なし：復旧ケースの期待状態をPythonから直接取得し、切り戻しを含む全操作の観測値をQuintと照合するため。
 - 2026-12-23 AC-06 保存済みの範囲別設定を読めない版へ戻さないため、互換版の稼働後だけ新規保存を許し、有効化後は下限未満へ戻せないことを別条件として検証する。
 - 2026-12-27 AC-03 規則変更なし：再配備の検査を初回登録の取引外で行い、準備や確認のSQLと確定した変更を分離する。
-- 2026-12-27 AC-06 規則変更なし：障害再生の必須CIで競合する要求の操作順と結果の照合も検査する。""",
+- 2026-12-27 AC-06 規則変更なし：障害再生の必須CIで競合する要求の操作順と結果の照合も検査する。
+- 2026-12-27 AC-01 規則変更なし：版・列と索引の確認が済むまで初回登録に進まないことを検査する。
+- 2026-12-27 AC-06 規則変更なし：開発工程：配備・公開タグと配備後E2Eを確認した実行から、固定したバックエンドまたは直近の公開版を選ぶ。
+- 2026-12-27 AC-06 規則変更なし：開発工程：実際の新旧アプリと移行前後のDBで再送・更新・承認回数・新列を比較し、非互換なら配備前に停止する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を検証するとき、テストケースごとの結果を確認できる.md",
@@ -1716,10 +1789,16 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_shortened_case_keeps_approval",),
                         r"""開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_proof_replay",),
+                        r"""開発工程：独立再検査の対象SHA、公理と依存先を主張ごとに照合し、具体例と一般証明を区別する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_proof_replay`
+- 受入テスト `tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_demo_capture` / `demo-check.png`
@@ -1875,7 +1954,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 AC-02・AC-05 複数のPRを一括マージしても、統合元のPRと検証結果をGit履歴から一意に照合して保存する。
 - 2026-12-27 AC-10 規則変更なし：同じ受入試験に複数の画面を指定した場合は、画面の組と検査式の一致を確認して一つの検証結果として数える。
 - 2026-12-27 AC-10 規則変更なし：全操作の実行SQL、読取列、確定行、許可範囲と検証義務を既存の証跡から逆引きする。
-- 2026-12-27 AC-10 規則変更なし：開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。""",
+- 2026-12-27 AC-10 規則変更なし：開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。
+- 2026-12-27 AC-10 規則変更なし：開発工程：独立再検査の対象SHA、公理と依存先を主張ごとに照合し、具体例と一般証明を区別する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を準備するとき、コミットメッセージの形式を検証できる.md",
@@ -2462,6 +2542,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_interleaving_evidence",),
                         r"""開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_release_evidence",),
+                        r"""開発工程：切り戻し後の再配備、承認の再送と旧列廃止前の照合・退避および別領域への復元をQuintの操作列と照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -2525,10 +2610,23 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_authority_composition",),
                         r"""開発工程：有限の共通入力で複数の方針が許容する結果を交差し、矛盾、欠落、到達不能と他環境の干渉を区別する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_protected_statements",),
+                        r"""開発工程：比較元のLean命題と型・遷移の同時改変や公開定理の脱落を拒否する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_translation_refusal",),
+                        r"""開発工程：管理者の解除条件で未対応の集合構文を識別し、古い変換結果を除外する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_translation_refusal`
+- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_protected_statements`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence`
 - 受入テスト `tests/architecture/core/test_decision_witness.py::test_example_independence`
 - 受入テスト `tests/architecture/core/test_decision_witness.py::test_authority_composition`
 - 受入テスト `tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted`
@@ -2710,7 +2808,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-27 AC-08 規則変更なし：開発工程：有限の共通入力で複数の方針が許容する結果を交差し、矛盾、欠落、到達不能と他環境の干渉を区別する。
 - 2026-12-27 AC-07 規則変更なし：開発工程：モデルと実装の共通の誤りを検出するため、独立した業務例と実測が混ざった試験を拒否する。
 - 2026-12-27 AC-05 規則変更なし：二接続の操作段階を形式仕様と再生で照合し、SQLSTATE 40001の模擬を実際の競合と分ける。
-- 2026-12-27 AC-05 規則変更なし：開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。""",
+- 2026-12-27 AC-05 規則変更なし：開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。
+- 2026-12-27 AC-05 規則変更なし：開発工程：切り戻し後の再配備、承認の再送と旧列廃止前の照合・退避および別領域への復元をQuintの操作列と照合する。
+- 2026-12-27 AC-08 規則変更なし：開発工程：比較元のLean命題と型・遷移の同時改変や公開定理の脱落を拒否する。
+- 2026-12-27 AC-08 規則変更なし：開発工程：管理者の解除条件で未対応の集合構文を識別し、古い変換結果を除外する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",

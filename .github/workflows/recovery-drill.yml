@@ -71,3 +71,13 @@ jobs:
           role-session-name: gha-recovery-${{ github.run_id }}
       - name: 隔離先で手動選択した操作を実行
         run: python3 -m packages.tools.operations.recovery_drill run
+        env:
+          DRILL_RECEIPT: recovery-action.json
+      - name: 業務再開の確認に使う操作記録を保存
+        if: inputs.scenario != 'preflight'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: recovery-action
+          path: recovery-action.json
+          if-no-files-found: error
+          retention-days: 7

@@ -469,3 +469,130 @@ def test_quota_observation_refuses_downgrade_without_changes(database):
     with pytest.raises(RuntimeError, match="上限の観測記録がある"):
         command.downgrade(cfg, str(int(QUOTA_OBSERVATION_REVISION) - 1).zfill(3))
     assert (schema(db), rows(db)) == before
+
+
+def test_credentials_backfill_resumes_before_version_record(tmp_path, monkeypatch):
+    """補填を確定して版005の記録前に中断しても、再開で日時・旧値・履歴を上書きしない。"""
+    cfg = Config("packages/database/alembic.ini")
+    # SQLiteで各文を確定させる。DSQLのDDL制約・並行動作を検証するものではない。
+    db = sa.create_engine(f"sqlite:///{tmp_path / 'resume.db'}", isolation_level="AUTOCOMMIT")
+    monkeypatch.setattr("tsugite_db.session.engine", lambda: db)
+    started, resumed = 1_700_000_000, 1_700_000_010
+
+    def version():
+        with db.connect() as conn:
+            return conn.scalar(sa.text("SELECT version_num FROM alembic_version"))
+
+    def snapshot():
+        data = rows(db)
+        return data | {
+            name: sorted(data[name], key=lambda item: item["id"])
+            for name in ("api_keys", "audit_events")
+        }
+
+    class Interrupted(RuntimeError):
+        pass
+
+    def stop_before_lease_table(_conn, _cursor, statement, _parameters, _context, _many):
+        if statement.lstrip().upper().startswith("CREATE TABLE") and "credential_leases" in statement:
+            raise Interrupted("補填確定後・貸出表作成前")
+
+    try:
+        command.upgrade(cfg, "004")
+        old_tables = tables(db)
+        with db.connect() as conn:
+            conn.execute(
+                old_tables["api_keys"].insert(),
+                [
+                    dict(
+                        id=f"fixture-key-{i}",
+                        digest=str(i) * 64,
+                        project=project,
+                        creator=f"fixture-member-{i}",
+                        name="確認用の同名",
+                        kind="personal",
+                        scopes="[]",
+                        revoked=i == 1,
+                        revision=i,
+                    )
+                    for i, project in enumerate(("north", "south", "north"), start=1)
+                ],
+            )
+            conn.execute(
+                old_tables["audit_events"].insert(),
+                [
+                    dict(
+                        id=f"fixture-audit-{i}",
+                        at=datetime(2001, 2, 3, 4, 5, i),
+                        actor=f"fixture-member-{i}",
+                        project=project,
+                        owner=project,
+                        asset_id=f"fixture-api-{i}",
+                        environment="sandbox",
+                        action="publish",
+                        detail="合成履歴",
+                        request_id=f"fixture-request-{i}",
+                    )
+                    for i, project in enumerate(("north", "south"), start=1)
+                ],
+            )
+        old_data = snapshot()
+        with monkeypatch.context() as clock:
+            clock.setattr(time, "time", lambda: started)
+            sa.event.listen(db, "before_cursor_execute", stop_before_lease_table)
+            try:
+                with pytest.raises(Interrupted, match="補填確定後・貸出表作成前"):
+                    command.upgrade(cfg, "005")
+            finally:
+                sa.event.remove(db, "before_cursor_execute", stop_before_lease_table)
+
+        interrupted = snapshot()
+        assert version() == "004", "[migration-version-after-interruption]"
+        assert set(interrupted) == set(old_data)
+        expected_keys = [
+            {**key, "mode": None, "config": None, "created": started} for key in old_data["api_keys"]
+        ]
+        assert interrupted == old_data | {"api_keys": expected_keys}
+
+        with monkeypatch.context() as clock:
+            clock.setattr(time, "time", lambda: resumed)
+            command.upgrade(cfg, "005")
+            assert version() == "005"
+            expected = interrupted | {"credential_leases": [], "credential_rules": []}
+            assert snapshot() == expected, "[migration-backfill-preserves-completed-values]"
+            command.upgrade(cfg, "005")
+            assert version() == "005" and snapshot() == expected
+    finally:
+        db.dispose()
+
+
+def test_interrupted_revision_matrix(database):
+    """全版のDDL・補填・版記録ごとに確定の前後を切断し、別接続での再開・退避復元・二重起動を照合する。"""
+    import subprocess
+
+    from tests.support.migration_resumption import exercise
+
+    cfg, db, _ = database
+    specs = contracts()
+
+    def check(database, number):
+        assert_schema_contract(schema(database), specs, number)
+
+    setup, reports = exercise(db.execution_options(isolation_level="AUTOCOMMIT"), check)
+    scripts = ScriptDirectory.from_config(cfg)
+    assert set(reports) == {step.revision for step in scripts.walk_revisions()}, (
+        "[migration-resumption-coverage]"
+    )
+    from tests.support.migration_report import validate
+
+    data = {
+        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "dialect": db.dialect.name,
+        "bootstrap": setup,
+        "revisions": reports,
+    }
+    validate(data, data["commit"], data["dialect"], specs)
+    if output := os.environ.get("MIGRATION_TRACES"):
+        path = Path(output) / f"interruptions-{db.dialect.name}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")

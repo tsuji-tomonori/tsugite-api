@@ -1,0 +1,17 @@
+{
+  "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "run": "123",
+  "source": "arn:aws:dsql:ap-northeast-1:111111111111:cluster/fixture",
+  "scenario": "logical-restore",
+  "example": true,
+  "account": "111111111111",
+  "remaining_yen": 25,
+  "finished": "2026-12-08T00:30Z",
+  "result": {
+    "cluster": "arn:aws:dsql:ap-northeast-1:111111111111:cluster/fixture-restored",
+    "point": "arn:aws:dsql:ap-northeast-1:111111111111:cluster/fixture/backup/known-point",
+    "point_at": "2026-12-08T00:11Z",
+    "job": "drill-job"
+  },
+  "status": "業務再開は未測定"
+}

@@ -41,6 +41,10 @@ def check(env: Mapping[str, str]) -> None:
     if env.get("DRILL_CONFIRMED") != "true":
         raise ValueError("演習の実行を承認してください")
     target = env.get("DRILL_TARGET", "")
+    cluster = rf"arn:aws:dsql:{REGION}:{account}:cluster/[A-Za-z0-9-]+"
+    source = env.get("DRILL_SOURCE_CLUSTER", "")
+    if not re.fullmatch(cluster, source):
+        raise ValueError("演習専用のDSQLクラスターを登録してください")
     if scenario == "release-rollback":
         if not re.fullmatch(r"[1-9][0-9]*", target):
             raise ValueError("切り戻し先には公開済みの版番号を指定してください")
@@ -50,10 +54,6 @@ def check(env: Mapping[str, str]) -> None:
         ):
             raise ValueError("演習先の recovery-drill エイリアスを登録してください")
     elif scenario == "logical-restore":
-        cluster = rf"arn:aws:dsql:{REGION}:{account}:cluster/[A-Za-z0-9-]+"
-        source = env.get("DRILL_SOURCE_CLUSTER", "")
-        if not re.fullmatch(cluster, source):
-            raise ValueError("演習専用のDSQLクラスターを登録してください")
         if not re.fullmatch(
             rf"(?:{re.escape(source)}/backup/|arn:aws:backup:{REGION}:{account}:recovery-point:)[A-Za-z0-9-]+",
             target,
@@ -88,7 +88,7 @@ def note(*lines: str) -> None:
         summary.write("\n".join(lines) + "\n")
 
 
-def rollback(alias: str, target: str) -> None:
+def rollback(alias: str, target: str) -> dict[str, str]:
     """比較した演習専用エイリアスを正常版に戻す。"""
     function, name = alias.rsplit(":", 1)
     alias_args = ("--function-name", function, "--name", name)
@@ -122,9 +122,10 @@ def rollback(alias: str, target: str) -> None:
         f"- 演習用Lambda切り戻し: v{before} → v{target}",
         f"- エイリアス切替確認（UTC）: {datetime.now(UTC).isoformat()}",
     )
+    return {"alias": alias, "previous": before, "version": target}
 
 
-def restore(env: Mapping[str, str]) -> None:
+def restore(env: Mapping[str, str]) -> dict[str, str]:
     """演習用の復旧点を別のDSQLクラスターに復元する。"""
     target = env["DRILL_TARGET"]
     point = aws(
@@ -164,7 +165,7 @@ def restore(env: Mapping[str, str]) -> None:
             if not created.startswith(source.split("cluster/", 1)[0] + "cluster/") or created == source:
                 raise ValueError("復元先が演習アカウントの新規クラスターではありません")
             note(f"- 復元先: `{created}`", f"- 復元完了時刻（UTC）: {result['CompletionDate']}")
-            return
+            return {"cluster": created, "point": target, "point_at": point["CreationDate"], "job": job}
         if status not in {"PENDING", "RUNNING"}:
             raise ValueError(f"復元ジョブが終了しました: {status}")
         sleep(30)
@@ -185,9 +186,24 @@ def run(env: Mapping[str, str]) -> None:
         f"{env['DRILL_REMAINING_YEN']} / {env['DRILL_ESTIMATE_YEN']} / {env['DRILL_RESERVE_YEN']}",
     )
     if scenario == "release-rollback":
-        rollback(env["DRILL_ALIAS"], env["DRILL_TARGET"])
+        result = rollback(env["DRILL_ALIAS"], env["DRILL_TARGET"])
     elif scenario == "logical-restore":
-        restore(env)
+        result = restore(env)
+    else:
+        return
+    if path := env.get("DRILL_RECEIPT"):
+        receipt = {
+            "scenario": scenario,
+            "sha": env["GITHUB_SHA"],
+            "run": env["GITHUB_RUN_ID"],
+            "source": env["DRILL_SOURCE_CLUSTER"],
+            "account": env["DRILL_ACCOUNT"],
+            "remaining_yen": int(env["DRILL_REMAINING_YEN"]),
+            "finished": datetime.now(UTC).isoformat(),
+            "result": result,
+            "status": "業務再開は未測定",
+        }
+        Path(path).write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
     note(
         "- 業務再開、確定更新・権限・監査履歴・S3仕様版、実測RPO/RTO、実費は演習記録に追記してください。"
     )
