@@ -17,3 +17,4 @@
 - `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 - `tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted`
 - `tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted`
+- `tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence`

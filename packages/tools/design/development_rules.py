@@ -2194,6 +2194,11 @@ DEVELOPMENT_RULES = (
         (
             "tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations",
             "tests/architecture/database/test_refinement_evidence.py::test_refinement_evidence_rejects_removed_observations",
+            "tests/architecture/database/test_operation_contract.py::test_queries_keep_sample_result_sets",
+            "tests/architecture/database/test_operation_contract.py::test_operation_requires_own_commit",
+            "tests/architecture/database/test_operation_contract.py::test_operation_rejects_forbidden_access",
+            "tests/architecture/database/test_operation_contract.py::test_administrator_storage_guards",
+            "tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment",
         ),
     ),
     (
@@ -2201,6 +2206,9 @@ DEVELOPMENT_RULES = (
         "制約・遷移・移行・拒否・部分確定の欠陥を、対象テストを実行する変異として保持する。",
         (
             "tests/architecture/database/test_refinement_evidence.py::test_required_refinement_mutations_are_executed_by_the_required_gate",
+            "tests/architecture/database/test_defect_evidence.py::test_conflicting_product_edit",
+            "tests/architecture/database/test_defect_evidence.py::test_only_target_assertion_kills_mutation",
+            "tests/architecture/database/test_defect_evidence.py::test_required_defect_evidence",
         ),
     ),
     (
@@ -2218,6 +2226,11 @@ DEVELOPMENT_RULES = (
             "packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_guarantees_connect_models_and_implementation",
             "packages/tools/tests/test_obligation_inventory.py::test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations",
             "packages/tools/tests/test_obligation_inventory.py::test_current_inventory_keeps_both_existing_traces",
+            "tests/architecture/core/test_decision_witness.py::test_authority_composition",
+            "tests/architecture/core/test_decision_witness.py::test_example_independence",
+            "tests/architecture/core/test_decision_witness.py::test_coverage_requires_real_inputs",
+            "tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval",
+            "tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed",
         ),
     ),
     (
@@ -2573,6 +2586,7 @@ DEVELOPMENT_RULES = (
             "tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts",
             "tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted",
             "tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted",
+            "tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence",
         ),
     ),
     (
