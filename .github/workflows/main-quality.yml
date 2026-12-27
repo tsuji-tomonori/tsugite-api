@@ -214,6 +214,9 @@ jobs:
       - run: |
           uv run --locked --all-packages python -m tests.support.operation_sql artifacts/formal/tables/operations.json
           uv run --locked --all-packages python -m tests.support.operation_contract artifacts/formal/tables/operations.json --scope artifacts/formal/scope.json
+      #: 必須のSQL・DDL・移行変異を個別に注入し、発行SQLと検出した検査式を照合する。
+      - name: 必須欠陥の検出理由と検査式の除去による生存を確認
+        run: uv run --locked --all-packages python -m tests.support.defect_evidence artifacts/formal/tables/defects.json
       - run: uv run --locked --all-packages python -m packages.tools.testing.http_contracts
       - run: |
           lint=packages/tools/testing/openapi-lint

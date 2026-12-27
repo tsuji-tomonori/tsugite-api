@@ -237,6 +237,9 @@ jobs:
         run: |
           uv run --locked --all-packages python -m tests.support.operation_sql artifacts/formal/tables/operations.json
           uv run --locked --all-packages python -m tests.support.operation_contract artifacts/formal/tables/operations.json
+      #: 必須のSQL・DDL・移行変異を個別に注入し、発行SQLと検出した検査式を照合する。
+      - name: 必須欠陥の検出理由と検査式の除去による生存を確認
+        run: uv run --locked --all-packages python -m tests.support.defect_evidence artifacts/formal/tables/defects.json
       #: 全物理表・更新経路・API操作を抽象定理と実装適合性に分け、検査した主張だけを証跡にする。
       - name: DB・移行・APIの詳細化義務を照合
         env:
@@ -495,7 +498,7 @@ jobs:
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/business-traceability.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/cross-layer-refinement.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/"{scope,trace}.json artifacts/formal/
-          cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/operations.json" artifacts/formal/
+          cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/"{operations,defects}.json artifacts/formal/
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.plan.outputs.packages != '[]'
         with:

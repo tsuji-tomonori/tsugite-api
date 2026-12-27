@@ -91,7 +91,7 @@ def test_concurrent_replies(portal, monkeypatch, case):
     saved = replies[winner].json()
     assert saved["inquiry_id"] == key and saved["answer"] == answers[winner]
     retry = reply(1 - winner)
-    assert retry.status_code == trace[-1]["status"]
+    assert retry.status_code == trace[-1]["status"], "[inquiry-retry]"
     if retry.is_success:
         assert retry.json() == saved
     assert reply(winner).raise_for_status().json() == saved

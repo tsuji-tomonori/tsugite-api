@@ -28,6 +28,7 @@ from packages.tools.testing.requirement_evidence import (
 )
 from tests.support import obligation_scope
 from tests.support.decision_report import publish_decisions
+from tests.support.defect_report import link_defects, publish_defects
 
 
 def denominator(scope):
@@ -395,6 +396,7 @@ def publish(directory, graph, scope, execution):
     path.mkdir(parents=True, exist_ok=True)
     references = publish_operations(path, execution, graph["reverse"])
     publish_decisions(path, graph)
+    publish_defects(path, graph)
     for name, data in (("graph", graph), ("scope", scope)):
         (path / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
     lines = [
@@ -405,6 +407,8 @@ def publish(directory, graph, scope, execution):
         "対象数はそれぞれ独立に収集。実際に到達した式は要件別の試験結果に掲載する。",
         "静的な呼出候補と発行SQLは区別する。運用実測は別途確認する。",
         "[操作別の発行SQLと確定行](operations.md)",
+        "",
+        "[欠陥を検出した検査式と変更前後のSQL](defects.md)",
         "",
         "[領域間の決定表、実行した入力、反例と回帰試験](decisions.md)",
         "",
@@ -451,6 +455,9 @@ def publish(directory, graph, scope, execution):
             )
             for node in claim["tests"]:
                 page.append(f"- [`{node}`](../items/{req}.md#{node_anchor(node)})")
+            for name, row in graph["defects"]["results"].items():
+                if key in row["claims"]:
+                    page.append(f"- [必須欠陥　{name}](defects.md)　検出 `[{row['observation']}]`")
             if key in graph["traces"]:
                 page.extend(["", "[独立例と実測の照合、最初の不一致と回帰試験](decisions.md)"])
                 page.extend(["", "[確定行・発行SQLと検出した欠陥](../cross-layer-refinement.md)"])
@@ -498,7 +505,11 @@ def build(source, output, trace_path, base, body):
     execution = json.loads(source.with_name("operations.json").read_text())
     execution["contracts"] = review(scope["operations"], scope["tests"], execution, commit)
     reverse = index_graph(scope, inventory, direct, evidence, traces, execution)
+    defects = link_defects(
+        json.loads(source.with_name("defects.json").read_text()), commit, reverse, direct, scope
+    )
     graph = {
+        "defects": defects,
         "commit": commit,
         "merge": os.getenv("GITHUB_SHA", "ローカル"),
         "base": base,

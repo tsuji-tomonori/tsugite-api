@@ -4,6 +4,33 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "defect-evidence",
+        "別の検査式の失敗を欠陥検出として扱う",
+        "tests/support/defect_evidence.py",
+        'return "other-assertion"',
+        'return "detected"',
+        "tests/architecture/database/test_defect_evidence.py::test_only_target_assertion_kills_mutation",
+        "unrelated-assertion",
+    ),
+    Mutation(
+        "defect-evidence",
+        "検査式を除いても検出力を保証済みにする",
+        "tests/support/defect_evidence.py",
+        'row.get("without_assertion") != "survived"',
+        "False",
+        "tests/architecture/database/test_defect_evidence.py::test_required_defect_evidence",
+        "mandatory-defect",
+    ),
+    Mutation(
+        "defect-evidence",
+        "利用申請と競合した商品更新の版条件を除去",
+        "packages/backend/src/app/apis/discover/apply.py",
+        ".where(Asset.id == key, Asset.revision == asset.revision)",
+        ".where(Asset.id == key)",
+        "tests/architecture/database/test_defect_evidence.py::test_conflicting_product_edit",
+        "offer-revision",
+    ),
+    Mutation(
         "operation-crud",
         "在庫一覧で上限に一致する商品を除外",
         "packages/sample_api/src/sample_api/apis/warehouse_stock.py",
@@ -220,7 +247,8 @@ MUTATIONS = (
         "packages/database/migrations/versions/v005_credentials.py",
         "UPDATE api_keys SET created = :stamp WHERE created IS NULL",
         "UPDATE api_keys SET created = :stamp WHERE created IS NOT NULL",
-        "packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema",
+        "packages/database/tests/test_table_migrations.py::test_each_revision_preserves_data_and_restores_schema[sqlite]",
+        "migration-created",
     ),
     Mutation(
         "refinement",
@@ -228,7 +256,8 @@ MUTATIONS = (
         "packages/database/migrations/versions/v010_asset_routes.py",
         'sa.Column("slug", sa.String(63), nullable=False, unique=True)',
         'sa.Column("slug", sa.String(63), nullable=False)',
-        "packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint",
+        "packages/database/tests/test_table_migrations.py::test_migrated_tables_match_quint[sqlite]",
+        "migration-unique",
     ),
     Mutation(
         "database",

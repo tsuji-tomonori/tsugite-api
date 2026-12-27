@@ -136,7 +136,7 @@ def assert_schema_contract(actual, specs, revision):
         assert columns == expected_columns, (revision, name)
         assert table["primary"] == spec["primaryKey"], (revision, name)
         unique = sorted(tuple(key) for key in spec["uniqueKeys"] if not future.intersection(key))
-        assert table["unique"] == unique, (revision, name)
+        assert table["unique"] == unique, f"[migration-unique] {revision} {name}"
 
 
 def test_migrated_tables_match_quint(database):
@@ -222,7 +222,7 @@ def check_upgrade_data(db, before, specs, revision, started):
             assert {key: new[key] for key in old} == old, (revision, name)
             for key in new.keys() - old.keys():
                 if key in specs[name]["backfilled"]:
-                    assert new[key] is not None, (revision, name, key)
+                    assert new[key] is not None, f"[migration-created] {revision} {name} {key}"
                     if (name, key) == ("api_keys", "created"):
                         assert started <= new[key] <= int(time.time())
                 else:

@@ -107,6 +107,7 @@ MUTATIONS = (
         "return data.owner, data.publication",
         "return data.owner, False",
         "packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration[portalaccess.reviewTrialTest]",
+        "review-trial",
     ),
     Mutation(
         "upstream-limit",
@@ -219,6 +220,7 @@ MUTATIONS = (
         "if row.answer is not None:",
         "if False:",
         "tests/recovery/test_inquiries.py::test_concurrent_replies[different]",
+        "inquiry-retry",
     ),
     Mutation(
         "recovery",
