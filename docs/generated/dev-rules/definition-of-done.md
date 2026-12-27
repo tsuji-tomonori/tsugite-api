@@ -400,7 +400,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（221項目）
+### アーキテクチャ（222項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -435,6 +435,7 @@
 | 独立例と実装の共通判定、実測のコピー、転送検査の削除、固定化、早期終了と境界の差し替えを拒否する。 | — | [test_example_independence](../../../tests/architecture/core/test_decision_witness.py#L62) |
 | 境界一致を削り、拒否入力を成功例で置換し、最後の遷移を省いた事実を件数に依存せず検出する。 | — | [test_coverage_requires_real_inputs](../../../tests/architecture/core/test_decision_witness.py#L91) |
 | 最初の違反を再現しない接頭列を除外し、必要な承認を含む同じ入力から同じpytestを生成する。 | — | [test_shortened_case_keeps_approval](../../../tests/architecture/core/test_decision_witness.py#L133) |
+| 取消の再生で確定した別取引だけを取り分け、成功応答や他の操作への混入を拒否する。 | — | [test_revoke_cannot_be_misattributed](../../../tests/architecture/core/test_decision_witness.py#L155) |
 | 全実装のインポートを調べ、配布単位を越える未許可の依存を検出する。 | — | [test_runtime_dependencies_respect_layer_boundaries](../../../tests/architecture/core/test_dependencies.py#L7) |
 | エージェント・推論・画面・入力スキーマから責務外の通信や永続化に依存すると検出する。 | — | [test_io_adapters_stay_in_their_layer](../../../tests/architecture/core/test_dependencies.py#L20) |
 | ポータルのルートが業務状態を直接書き換えず、状態遷移をドメイン層に委譲する。 | — | [test_route_policy_declarations](../../../tests/architecture/core/test_development_policy.py#L17) |

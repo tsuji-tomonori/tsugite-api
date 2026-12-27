@@ -26,6 +26,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 > 実装検証 test_business_examples — 転送前の取消で権限が失効し転送がないことと、承認時に一回だけ送ることを独立した業務例と比較する。
 > 実装検証 test_adjacent_transitions — 承認の再送、上流の障害、取消との競合を含む連続二操作を生成し、最後の一操作まで応答と確定行を照合する。
 > 実装検証 test_permission_influences — 呼出条件を一つだけ変えた組で許可と拒否を分け、実際の認可判定を確認する。
+> 実装検証 test_revoke_cannot_be_misattributed — 開発工程：受信中の別取引による取消の確定行は、該当する再生の転送拒否にだけ対応させる。
 
 <!-- AC-11 -->
 利用権の商品、環境、プロジェクトのいずれかが異なる呼び出しを拒否する。
@@ -53,6 +54,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 受入テスト
 
+- 受入テスト `tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed`
 - 受入テスト `packages/backend/tests/test_decision_replay.py::test_permission_influences`
 - 受入テスト `packages/backend/tests/test_decision_replay.py::test_adjacent_transitions`
 - 受入テスト `packages/backend/tests/test_decision_replay.py::test_business_examples`
@@ -127,3 +129,4 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-27 AC-01 規則変更なし：転送前の取消で権限が失効し転送がないことと、承認時に一回だけ送ることを独立した業務例と比較する。
 - 2026-12-27 AC-01 規則変更なし：承認の再送、上流の障害、取消との競合を含む連続二操作を生成し、最後の一操作まで応答と確定行を照合する。
 - 2026-12-27 AC-01 規則変更なし：呼出条件を一つだけ変えた組で許可と拒否を分け、実際の認可判定を確認する。
+- 2026-12-27 AC-01 規則変更なし：開発工程：受信中の別取引による取消の確定行は、該当する再生の転送拒否にだけ対応させる。

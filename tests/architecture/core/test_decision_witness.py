@@ -150,3 +150,37 @@ def test_shortened_case_keeps_approval():
     compile(source, name, "exec")
     with pytest.raises(ValueError, match="再現しない"):
         shrink(("invoke",), violation)
+
+
+def test_revoke_cannot_be_misattributed():
+    """取消の再生で確定した別取引だけを取り分け、成功応答や他の操作への混入を拒否する。"""
+    from tests.support.operation_contract import observe
+
+    node = "packages/backend/tests/test_decision_replay.py::test_business_examples"
+    statement = {
+        "id": "s",
+        "outcome": "commit",
+        "origin": "tests/support/decision_replay.py:12:revoke_during_read",
+    }
+    record = {
+        "test": node + "[interrupt]",
+        "status": 403,
+        "route": "GET /api/invoke/{key}",
+        "sql": [statement],
+        "competing": [{"table": "access_rights"}],
+        "changes": [],
+        "read": {},
+    }
+    args = ({"s": "UPDATE access_rights SET status=? WHERE id=?"}, {"s": "U access_rights"}, set())
+    assert observe(record, *args) == (set(), [], 0)
+    for bad in (
+        {"test": node + "[control]"},
+        {"status": 200},
+        {"sql": [dict(statement, origin="app.py:1:revoke_during_read")]},
+    ):
+        try:
+            observe({**record, **bad}, *args)
+        except ValueError as exc:
+            assert "外部取消" in str(exc)
+        else:
+            assert False, "[external-revocation]"

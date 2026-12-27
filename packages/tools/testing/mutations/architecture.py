@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "decision-replay",
+        "転送成功時の更新を受信中の取消とみなす",
+        "tests/support/operation_contract.py",
+        "or status != 403",
+        "or False",
+        "tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed",
+        "external-revocation",
+    ),
+    Mutation(
+        "decision-replay",
         "利用停止を見落とす合成判定",
         "tests/support/decision_space.py",
         "if row.suspended or not invocation_allowed(",

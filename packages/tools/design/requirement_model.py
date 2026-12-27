@@ -5749,6 +5749,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_permission_influences",),
                         r"""呼出条件を一つだけ変えた組で許可と拒否を分け、実際の認可判定を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_revoke_cannot_be_misattributed",),
+                        r"""開発工程：受信中の別取引による取消の確定行は、該当する再生の転送拒否にだけ対応させる。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5816,7 +5821,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_decision_replay.py::test_permission_influences`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed`
+- 受入テスト `packages/backend/tests/test_decision_replay.py::test_permission_influences`
 - 受入テスト `packages/backend/tests/test_decision_replay.py::test_adjacent_transitions`
 - 受入テスト `packages/backend/tests/test_decision_replay.py::test_business_examples`
 - 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png` / `approved-scope-response.png` / `approved-scope-other.png` / `approved-scope-revoked.png`
@@ -5886,7 +5892,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-07 規則変更なし：REQ-027の独立参照規則をPython正本へ移し、sandbox・productionと他環境の承認有無を含む128決定で環境間非干渉を検査する。
 - 2026-12-27 AC-01 規則変更なし：転送前の取消で権限が失効し転送がないことと、承認時に一回だけ送ることを独立した業務例と比較する。
 - 2026-12-27 AC-01 規則変更なし：承認の再送、上流の障害、取消との競合を含む連続二操作を生成し、最後の一操作まで応答と確定行を照合する。
-- 2026-12-27 AC-01 規則変更なし：呼出条件を一つだけ変えた組で許可と拒否を分け、実際の認可判定を確認する。""",
+- 2026-12-27 AC-01 規則変更なし：呼出条件を一つだけ変えた組で許可と拒否を分け、実際の認可判定を確認する。
+- 2026-12-27 AC-01 規則変更なし：開発工程：受信中の別取引による取消の確定行は、該当する再生の転送拒否にだけ対応させる。""",
     ),
     RequirementSource(
         path="利用者は、利用状況を把握するとき、プロジェクト別の実績を確認できる.md",

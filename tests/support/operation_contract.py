@@ -94,9 +94,22 @@ def observe(record, queries, commands, allowed):
         if effect is None:
             continue
         if effect == "U access_rights" and stmt["origin"].endswith(":revoke_during_read"):
+            node = record["test"]
+            module = "packages/backend/tests/test_decision_replay.py::"
+            replay = node == module + "test_business_examples[interrupt]" or (
+                node.startswith(module + "test_adjacent_transitions[")
+                and "revokeBeforeForward" in node.partition("[")[2].rstrip("]").split("-")
+            )
+            original = "packages/backend/tests/test_quint_grants.py"
             if (
                 INVOCATION not in route
-                or not record["test"].endswith("[grants.handoffTest]")
+                or status != 403
+                or not (
+                    replay
+                    and stmt["origin"].startswith("tests/support/decision_replay.py:")
+                    or node == original + "::test_grant_history[grants.handoffTest]"
+                    and stmt["origin"].startswith(original + ":")
+                )
                 or stmt["outcome"] != "commit"
             ):
                 raise ValueError(f"{context}: 外部取消の取り違え")
