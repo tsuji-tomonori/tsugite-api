@@ -18,6 +18,7 @@ from tests.support.catalog_journey import (
     inspect_operation,
     navigate,
     open_guide_action,
+    open_product_page,
 )
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
@@ -354,8 +355,9 @@ def test_draft_keeps_settings_by_environment(
     assert policy.raise_for_status().json()["delegates"] == ["stock-review"]
     expect(page.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()
     page.reload()
+    page.get_by_role("heading", level=1).wait_for()
     expect(page.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()
-    page.get_by_text("公開範囲と承認ルール", exact=True).click()
+    open_product_page(page, "公開範囲")
     delegates = page.get_by_role("group", name="判断を委任する部署のリーダー", exact=True)
     expect(
         delegates.get_by_role("checkbox", name="在庫審査部", exact=True),
@@ -363,6 +365,7 @@ def test_draft_keeps_settings_by_environment(
     ).to_be_checked()
     expect(delegates.get_by_role("checkbox", name="在庫支援部", exact=True)).not_to_be_checked()
     capture(delegates, "environment-product-delegation", "商品の委任先は環境別の承認方式と区別する")
+    open_product_page(page, "API操作")
     page.get_by_role("button", name="内容を編集", exact=True).click()
     inspect_editor(reopened=True)
     expect(page.locator('[name="policy-delegates"]')).to_have_count(0)

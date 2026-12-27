@@ -5,7 +5,9 @@ from __future__ import annotations
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
+from tests.e2e.browser.test_layout import assert_action_spacing
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
+from tests.e2e.browser.test_section_navigation import follow_tabs
 from tests.support.catalog import approved, headers, invocation_headers
 from tests.support.catalog_journey import navigate
 from tests.support.list_layout import visible_table_ratio
@@ -96,6 +98,7 @@ def test_audit_list_area(
         use_width(page, width, height)
         ratio = visible_table_ratio(table)
         assert ratio >= 0.70, f"[audit-list-area] {route} {width}×{height}: {ratio:.6f} < 0.70"
+        assert_action_spacing(page)
         request.node.user_properties.append(
             ("finding", f"実測値：{route} {width}×{height}の結果表は画面高の{ratio:.2%}。")
         )
@@ -128,7 +131,8 @@ def test_audit_list_area(
                 expect(region).to_be_focused()
                 expect(region, "[audit-list-focus-clearance]").to_have_css("outline-offset", "-3px")
 
-    navigate(page, "監査履歴")
+    use_width(page, width, height)
+    follow_tabs(page, "監査履歴の表示", ["アクセスログ", "業務操作履歴"], ["アクセスログ"])
     key = page.get_by_label("照合するリクエストID", exact=True)
     label = page.locator("#access-id-label")
     expect(label).to_be_visible()

@@ -3,6 +3,11 @@
 from urllib.parse import unquote
 
 
+def member_list_path(admins: bool) -> str:
+    """タブと検索後の現在地と詳細からの戻り先で同じ絞り込みURLを使う。"""
+    return "members?scope=admin" if admins else "members"
+
+
 def split_location(path: str) -> tuple[str, list[str]]:
     """属性名と旧URLの別名を解決し、操作パスを復号する。"""
     root, *parts = path.split("/")

@@ -159,6 +159,17 @@
   const controls = form => Array.from(form.querySelectorAll("input, select, textarea"))
     .filter(el => !["hidden", "password"].includes(el.type));
 
+  // 行内のリンクや入力欄、文字の選択を妨げず、余白のクリックも同じ操作に渡す。
+  document.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey) return;
+    const row = event.target.closest?.(".result-table:not(.log-table) tbody tr");
+    if (!row || event.target.closest("a, button, input, label, select, textarea, details, [contenteditable]") ||
+        !window.getSelection().isCollapsed) return;
+    const action = row.querySelector("[data-row-action], a[data-list-row]") || row.querySelector("button[data-list-row]");
+    action?.click();
+  });
+
   // 一覧への復帰に必要な位置と遷移先だけを、このタブの描画中に保持する。
   const destination = el => el.hash || el.dataset.listRow;
   let listReturn;
@@ -241,6 +252,7 @@
     const groups = editor ? Array.from(editor.querySelectorAll('[id$="-steps"], [id$="-fields"], #selected-tags'),
       group => [group.id, Array.from(group.children, el => el.cloneNode(true))]) : [];
     return {hash: location.hash, id: focused.id, text: focused.matches("button,a") ? focused.textContent : "",
+      tabs: focused.closest(".work-tabs")?.getAttribute("aria-label"),
       step: editor?.querySelector("[data-listing-panel]:not([hidden])")?.dataset.listingPanel,
       tag: focused.tagName, groups, sections: editor ? Array.from(editor.querySelectorAll("details[id][open]"), el => el.id) : [], flows: editor ? Array.from(editor.querySelectorAll(".flow-editor"), el =>
         ({id:el.id, flow:el.dataset.flow, selected:el.dataset.selected || "0"})) : [], values: editor ? controls(editor).map(el =>
@@ -255,7 +267,9 @@
         });
     }
     if (!draft) restoreListRow();
-    if (!snapshot || location.hash !== snapshot.hash) return;
+    if (!snapshot) return;
+    const tabLink = !draft && snapshot.tabs && snapshot.tag === "A";
+    if (location.hash !== snapshot.hash && !tabLink) return;
     if (draft) {
       const editor = document.querySelector("[data-editor]");
       if (!editor) return;
@@ -279,8 +293,14 @@
       }
     }
     if (document.activeElement !== document.body) return;
-    const replacement = byId(snapshot.id) || Array.from(document.querySelectorAll("button, a"))
-      .find(el => el.tagName === snapshot.tag && el.textContent === snapshot.text);
+    const area = snapshot.tabs
+      ? Array.from(document.querySelectorAll(".work-tabs")).find(el => el.getAttribute("aria-label") === snapshot.tabs)
+      : document;
+    // 読み込み中に別のタブへ進んだ場合も、表示されたページのタブに戻す。
+    const replacement = tabLink
+      ? area?.querySelector('[aria-current="page"], [aria-pressed="true"]')
+      : byId(snapshot.id) || Array.from(area?.querySelectorAll("button, a") || [])
+        .find(el => (snapshot.tabs || el.tagName === snapshot.tag) && el.textContent === snapshot.text);
     replacement?.focus({preventScroll:true});
   }
   function loading() {
@@ -289,7 +309,10 @@
     const status = document.createElement("p");
     status.setAttribute("role", "status");
     status.textContent = "読み込み中…";
-    content.replaceChildren(status);
+    for (const child of Array.from(content.childNodes)) {
+      if (!child.matches?.(".list-return, .page-heading, .work-tabs")) child.remove();
+    }
+    content.append(status);
   }
   function focusNavigation(destination) {
     const selectors = {group: '#portal-nav .nav-item[aria-expanded="true"]',

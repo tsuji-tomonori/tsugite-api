@@ -294,9 +294,9 @@ def test_publication_history_shows_release_changes(portal_module: Callable[[str]
             ]
         },
     )
-    details = dom.getElementsByTagName("details")[0]
-    assert not details.hasAttribute("open")
-    row = details.getElementsByTagName("tbody")[0].getElementsByTagName("tr")[0]
+    assert not dom.getElementsByTagName("details")
+    assert dom.getElementsByTagName("h2")[0].firstChild.data == "公開版の変更履歴"
+    row = dom.getElementsByTagName("tbody")[0].getElementsByTagName("tr")[0]
     assert row.getElementsByTagName("th")[0].firstChild.data == "第2版"
     date, version, openapi, changes, note = row.getElementsByTagName("td")
     assert date.getElementsByTagName("time")[0].getAttribute("datetime") == "2026-11-22"

@@ -96,11 +96,15 @@ def test_catalog_detail_does_not_wait_for_results(
         expect(panel).to_have_count(0)
         outcome_caption = "遅い応答を表示せず元の一覧に復帰"
     elif outcome == "show":
+        operations = page.locator("#api-operations")
+        before = operations.bounding_box()
+        assert before
         back.focus()
         held.continue_()
         expect(panel.get_by_role("link", name=alternative, exact=True)).to_be_visible()
         expect(back).to_be_focused()
-        outcome_caption = "後から届いた検索結果が詳細の横に表示された"
+        assert operations.bounding_box() == before, "[catalog-results-space-reserved]"
+        outcome_caption = "詳細を動かさずに後から届いた検索結果を横に表示"
     else:
         held.fulfill(status=401, json={"detail": "セッションの有効期限が切れました。"})
         expect(page.get_by_role("button", name="利用チーム", exact=True)).to_be_visible()

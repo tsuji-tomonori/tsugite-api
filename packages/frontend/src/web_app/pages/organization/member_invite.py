@@ -3,7 +3,6 @@
 from apis import organization as organization_api
 from apis.client import ResponseError
 from components.members import invite_form
-from components.work_tabs import member_tabs
 from routing.screen_registry import Screen
 from runtime.portal_ui import ctx
 
@@ -25,7 +24,6 @@ async def load_projects(_page: str) -> None:
 
 def member_invite() -> None:
     """一覧へ戻るリンクと入力欄を表示する。"""
-    member_tabs("members?scope=all")
     invite_form(ctx["invite_projects"], ctx.get("invite_project_names"))
 
 

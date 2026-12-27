@@ -23,7 +23,7 @@ class Screen:
     parent: str = ""
     description: str = ""
     heading_action: Callable[[], object] | None = None
-    own_heading: bool = False
+    heading: Callable[[], str] | None = None
     clear_on_load: tuple[str, ...] = ()
 
     personal_menu: bool = False

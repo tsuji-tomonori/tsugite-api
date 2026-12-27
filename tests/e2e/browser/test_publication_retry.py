@@ -8,7 +8,7 @@ from playwright.sync_api import Page, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_scene
 
 __all__ = ["portal_session"]
@@ -140,7 +140,7 @@ def test_retry_publication_check_from_task(
     inventory, catalog = (browser.new_page(viewport=viewport) for _ in range(2))
 
     def show_release(details: Page) -> tuple[str, str]:
-        details.get_by_text("公開版の変更履歴", exact=True).click()
+        open_product_page(details, "変更履歴")
         history = details.get_by_role("table", name="公開版の変更履歴")
         version = history.get_by_role("rowheader", name="第1版", exact=True)
         expect(version, "[publication-retry-one-edition]").to_have_count(1)
@@ -163,7 +163,7 @@ def test_retry_publication_check_from_task(
         capture(inventory, "publication-retry-inventory-pending", "提供一覧には同じ申請が承認待ちで表示")
         owner_link.click()
         expect(inventory.get_by_text("supply · 未掲載", exact=True)).to_be_visible()
-        expect(inventory.get_by_text("公開版の変更履歴", exact=True)).to_have_count(0)
+        expect(inventory.get_by_role("link", name="変更履歴", exact=True)).to_have_count(0)
         capture(inventory, "publication-retry-detail-unlisted", "失敗中の商品詳細は未掲載で公開版がない")
         navigate(catalog, "APIカタログ")
         expect(catalog.get_by_text("該当するAPIはありません。", exact=True)).to_be_visible()

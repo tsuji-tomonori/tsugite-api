@@ -96,9 +96,8 @@ def provider_view(
             await load()
         ctx["message"] = names[subject] + " の操作権限を保存しました"
 
-    opened_scope = identity is not None and bool(saved_scope and saved_scope[0] == identity)
-    with t.details(classes="box", id="api-permissions", open=bool(subject) or opened_scope):
-        t.summary("利用者ごとの操作権限")
+    with t.section(classes="box", id="api-permissions"):
+        t.h2("利用者ごとの操作権限")
         if choices:
             with t.section(id="operation-scope-choices", aria_label="承認済み共有利用先"):
                 field(

@@ -7,7 +7,6 @@ from typing import Any
 
 from actions.console import select_asset, select_operation
 from apis import client
-from content.button_style import button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import parameters, resolve
 from js import document
@@ -190,32 +189,7 @@ def approved_view() -> None:
 
 def console_view() -> None:
     """承認済みAPIと手動実行の欄を組み立てる。"""
-    modes = (("approved", "承認済みAPI"), ("direct", "URL直接入力"))
     mode = ctx.get("console_mode", "approved")
-
-    def choose(event: Any) -> None:
-        selected = str(event.currentTarget.value)
-        ctx["console_mode"] = selected
-        for key, _ in modes:
-            document.getElementById("console-mode-" + key).setAttribute(
-                "aria-pressed", str(key == selected).lower()
-            )
-            document.getElementById("console-panel-" + key).hidden = key != selected
-
-    with t.div(role="group", aria_label="リクエストの入力方式", classes="work-tabs"):
-        for key, label in modes:
-            t.button(
-                label,
-                id="console-mode-" + key,
-                type="button",
-                value=key,
-                aria_pressed=str(key == mode).lower(),
-                aria_controls="console-panel-" + key,
-                classes=button_classes("view"),
-                on_click=choose,
-            )
-        if "console-history" in (ctx.get("me") or {}).get("allowed_screens", ()):
-            t.a("実行履歴", href="#/console-history")
     with t.div(
         id="console-panel-approved", hidden=mode != "approved", classes="work-pair client-panels"
     ):

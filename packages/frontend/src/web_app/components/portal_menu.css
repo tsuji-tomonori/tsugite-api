@@ -33,7 +33,7 @@
 .rail-directory[open] > summary::after, .personal-menu[open] summary::after { transform: rotate(225deg); }
 .rail-directory[open] > summary { margin-bottom: 8px; }
 .rail:has(.rail-directory[open]) .rail-quick { display: none; }
-.rail-links a { color: var(--ink); }
+.rail-links a { color: var(--ink); padding-inline: 8px; text-wrap: balance; }
 .personal-menu { position: relative; }
 .personal-menu summary {
   display: flex; gap: 10px; align-items: center; list-style: none; padding: 4px 8px; min-height: 44px;
@@ -92,7 +92,7 @@
 @media (min-width: 781px) {
   .mast-portal {
     padding-inline: 0 24px; gap: 12px;
-    background-image: linear-gradient(to right, var(--rail-surface) 212px, transparent 212px);
+    box-shadow: inset 212px 0 var(--rail-surface);
   }
   .mast-portal .identity {
     width: 154px; padding-left: 24px; background: var(--rail-surface);
@@ -116,7 +116,6 @@
   .mast-portal .crumb a { text-decoration: none; }
   .mast-portal .crumb strong { color: var(--ink); }
   .rail { position: sticky; top: 0; align-self: start; height: 100dvh; max-height: calc(100dvh - 68px); overflow-y: auto; }
-  .workspace { background: var(--surface); }
 }
 @media (min-width: 781px) and (max-width: 1100px) {
   .mast-portal { flex-wrap: nowrap; padding-right: 10px; gap: 6px; }

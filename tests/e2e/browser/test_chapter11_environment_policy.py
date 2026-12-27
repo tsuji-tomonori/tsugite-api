@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -115,6 +115,7 @@ def test_provider_saves_independent_environment_policy(
         page.get_by_role("button", name="変更を保存", exact=True).press("Enter")
     assert reply.value.ok and saves == ["PUT"]
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/api/" + draft["id"])
+    open_product_page(page, "公開範囲")
     page.get_by_text("保存済みの環境別利用設定", exact=True).press("Enter")
     saved = page.get_by_role("region", name="基本版（検証）の保存済み利用設定")
     expect(saved).to_contain_text("保存済み")

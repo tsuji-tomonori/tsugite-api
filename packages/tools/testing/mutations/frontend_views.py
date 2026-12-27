@@ -768,9 +768,9 @@ MUTATIONS = (
         "audit-list-compact",
         "高さが限られる業務操作履歴の本文上の余白を24pxに戻す",
         "packages/frontend/src/web_app/components/logs.css",
-        ".content:has(> :is(.operation-history-tools, .audit-log-tools)) { padding-block-start: 0; }",
-        ".content:has(> .audit-log-tools) { padding-block-start: 0; }\n"
-        "    .content:has(> .operation-history-tools) { padding-block-start: 24px; }",
+        '.content:is([data-screen="audit"], [data-screen="audit-logs"]) { padding-block-start: 0; }',
+        '.content[data-screen="audit-logs"] { padding-block-start: 0; }\n'
+        '    .content[data-screen="audit"] { padding-block-start: 24px; }',
         "tests/e2e/browser/test_audit_list_area.py::test_audit_list_area[short-desktop]",
         "audit-list-area",
     ),
@@ -778,9 +778,9 @@ MUTATIONS = (
         "audit-list-compact",
         "高さが十分な画面でも監査履歴の見出しを狭い余白に戻す",
         "packages/frontend/src/web_app/components/logs.css",
-        "@media (max-height: 850px) {\n    .content:has(> .audit-log-tools)",
-        ".content:has(> .audit-log-tools) { padding-block-start: var(--space-8px); }\n"
-        "@media (max-height: 850px) {\n    .content:has(> .audit-log-tools)",
+        '@media (max-height: 850px) {\n    .content:is([data-screen="audit"], [data-screen="audit-logs"])',
+        '.content[data-screen="audit-logs"] { padding-block-start: var(--space-8px); }\n'
+        '@media (max-height: 850px) {\n    .content:is([data-screen="audit"], [data-screen="audit-logs"])',
         "tests/e2e/browser/test_audit_list_area.py::test_audit_list_area[desktop-dark]",
         "audit-list-roomy-heading-inset",
     ),

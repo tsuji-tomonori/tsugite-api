@@ -535,19 +535,28 @@ def test_trial_issues_personal_product_key(
         pytest.param(
             True,
             id="provider",
-            marks=pytest.mark.case_detail("提供者は加えて公開範囲、操作の設定と部署の選択肢を取得する"),
+            marks=pytest.mark.case_detail(
+                "提供者は公開範囲と操作権限をそれぞれの設定画面でのみ取得する"
+            ),
         ),
     ],
 )
 def test_listing_loads_appropriate_details(
     portal_module: Module, monkeypatch: pytest.MonkeyPatch, owner: bool
 ) -> None:
-    """商品を開くと商品別の申請と仕様を読み、提供者にはその商品用の管理設定を読み込む。"""
+    """利用者と提供者が詳細を切り替えたとき、表示するページの情報だけを読み込む。"""
     action = portal_module("actions.listing_data")
     state = portal_module("runtime.portal_ui").ctx
     state.update(me={"owners": ["supply"] if owner else [], "admin": False})
     forms = {
-        "/apis/stock": {"id": "stock", "owner": "supply", "published": True},
+        "/apis/stock": {
+            "id": "stock",
+            "owner": "supply",
+            "published": True,
+            "environments": ["sandbox"],
+            "offers": {"sandbox": {}},
+            "releases": [{"number": 1}],
+        },
         "/apis/stock/policy": {"visibility": "restricted"},
         "/apis/stock/operation-policy": {"permissions": {}},
         "/workspace": {"units": []},
@@ -564,8 +573,31 @@ def test_listing_loads_appropriate_details(
     assert state["detail"] == forms["/apis/stock"]
     assert state["rights"] == collections["/requests?asset_id=stock"]
     assert state["keys"] == collections["/keys"]
-    queried = {call.args[0] for call in records.await_args_list}
-    assert queried == (set(forms) if owner else {"/apis/stock"})
+    assert [call.args[0] for call in records.await_args_list] == ["/apis/stock"], (
+        "[product-page-reads] 管理設定は各設定ページで読み込む"
+    )
+    for section, extra, expected_rows in [
+        (
+            "visibility",
+            {"/apis/stock/policy", "/workspace"} if owner else set(),
+            set() if owner else set(collections),
+        ),
+        (
+            "permissions",
+            {"/apis/stock/operation-policy"} if owner else set(),
+            set() if owner else set(collections),
+        ),
+        ("conditions", set(), {"/requests?asset_id=stock"}),
+        ("releases", set(), set()),
+        ("control", set(), set(collections)),
+    ]:
+        records.reset_mock()
+        rows.reset_mock()
+        monkeypatch.setattr(action, "route_params", lambda current=section: {"view": current})
+        asyncio.run(action.load_listing("api/stock"))
+        queried = {call.args[0] for call in records.await_args_list}
+        assert queried == {"/apis/stock"} | extra, section
+        assert {call.args[0] for call in rows.await_args_list} == expected_rows, section
 
 
 def test_upload_updates_existing_listing_with_openapi_metadata(

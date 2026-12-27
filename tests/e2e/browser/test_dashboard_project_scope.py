@@ -125,6 +125,10 @@ def test_dashboard_project_scope(
     page.get_by_label("表示モード").select_option(mode)
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "利用状況")
+    tabs = page.get_by_role("navigation", name="利用状況の表示")
+    expect(tabs.get_by_role("button")).to_have_text(["直近24時間", "メトリクス", "最近の呼び出し"])
+    position = tabs.bounding_box()
+    assert position
     queries: list[tuple[str, dict[str, list[str]]]] = []
 
     def observe(request: Request) -> None:
@@ -147,6 +151,7 @@ def test_dashboard_project_scope(
     assert not selector.evaluate("(input) => input.required")
     expect(selector.locator("option")).to_have_text(["A 会計", "B 出荷"])
     expect(selector).to_have_value("finance")
+    assert tabs.bounding_box() == position, "[dashboard-filter-tabs]"
     expect(
         page.get_by_text("現在の絞り込み：A 会計", exact=True), "[dashboard-project-label]"
     ).to_be_visible()
@@ -174,6 +179,7 @@ def test_dashboard_project_scope(
     page.get_by_role("button", name="選んだプロジェクトを表示", exact=True).press("Enter")
     expect(page.get_by_text("現在の絞り込み：B 出荷", exact=True)).to_be_visible()
     expect(page.get_by_text("メトリクスを取得できませんでした。", exact=True)).to_be_visible()
+    assert tabs.bounding_box() == position, "[dashboard-error-tabs]"
     expect(count_card(page, "直近24時間の呼び出し")).to_have_count(0)
     expect(count_card(page, "承認待ち"), "[dashboard-project-requests-after-error]").to_have_text("0")
     expect(

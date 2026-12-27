@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 
 __all__ = ["portal_session"]
 
@@ -142,8 +142,7 @@ def test_metadata_value_becomes_catalog_audience(
         expect(provider.locator("html")).to_have_attribute("data-mode", mode)
         navigate(provider, "提供するAPI")
         provider.get_by_role("link", name=name, exact=True).click()
-        summary = provider.get_by_text("公開範囲と承認ルール", exact=True)
-        summary.click()
+        open_product_page(provider, "公開範囲")
         provider.get_by_label("カタログの公開範囲", exact=True).select_option("restricted")
         audience = provider.get_by_role(
             "group", name="公開先のメタデータ（いずれかの値に所属）", exact=True
@@ -163,8 +162,6 @@ def test_metadata_value_becomes_catalog_audience(
             provider.get_by_role("button", name="公開・承認条件を保存", exact=True).click()
         assert response.value.ok
         expect(provider.get_by_text("公開範囲と承認ルールを保存しました", exact=True)).to_be_visible()
-        if not check.is_visible():
-            summary.click()
         expect(check).to_be_checked()
         capture(provider, "metadata-selected-for-product", "提供者が公開条件に保存した任意の属性値")
         policy = api.get(path + "/policy", headers=owner).raise_for_status().json()

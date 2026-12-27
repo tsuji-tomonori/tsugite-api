@@ -64,7 +64,11 @@ def test_own_inquiry_paired_view(portal_session: PortalSession, width: int, mode
     choose = table.get_by_role("button", name="一覧内で表示・受付番号 " + key, exact=True)
     original = page.url
     assert "offset=20" in original
-    choose.press("Enter")
+    if width == 390:
+        choose.press("Enter")
+    else:
+        choose.locator("..").locator(".inquiry-question").click()
+        expect(page, "[inquiry-row-action]").to_have_url(re.compile("selected=" + key))
     expect(
         detail.get_by_text("受付番号 " + key, exact=True), "[own-inquiry-selected-detail]"
     ).to_be_visible()

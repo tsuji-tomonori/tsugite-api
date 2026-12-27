@@ -11,6 +11,7 @@ from components.header_search import header_search
 from components.list_return import list_return
 from components.page_heading import page_heading
 from components.portal_menu import open_section_link, shortcuts
+from components.work_tabs import section_tabs
 from content.input_rules import input_rule
 from js import document, window
 from pages.organization.login import login_page
@@ -289,9 +290,8 @@ class Portal(Page):
                                             on_click=action(open_section_link, entry.path),
                                         )
             with t.section(classes="content", data_screen=screen.path if screen else ""):
-                if screen:
-                    list_return(screen.path, screen.parent, destination)
-                result_banner()
+                if not screen:
+                    result_banner()
                 if denied:
                     with t.div(role="alert"):
                         page_heading(title)
@@ -299,6 +299,10 @@ class Portal(Page):
                 if not screen:
                     page_heading(title)
                     return
-                if not screen.own_heading:
-                    page_heading(title, screen.description, screen.heading_action)
+                if screen.path not in ("notifications/create", "console-history"):
+                    list_return(screen.path, screen.parent, destination)
+                heading = screen.heading() if screen.heading else title
+                page_heading(heading, screen.description, screen.heading_action)
+                section_tabs(screen.path, screen.parent)
+                result_banner()
                 screen.view()

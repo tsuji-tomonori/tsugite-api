@@ -57,9 +57,7 @@
 }
 .http-failure, .field-error { color: light-dark(#842222, #ffc0b6); }
 .http-success { color: light-dark(#19562b, #a7e7b4); }
-.code:is(.http-success, .http-failure) { color: var(--ink); border-inline-start: 4px solid; }
-.code.http-success { border-inline-start-color: light-dark(#19562b, #a7e7b4); }
-.code.http-failure { border-inline-start-color: light-dark(#842222, #ffc0b6); }
+.code.http-success { color: var(--ink); }
 [aria-invalid="true"] { outline: 2px solid var(--cs-color-text-status-error); }
 [id$="-copied"] { margin-inline-start: .8rem; }
 .nav-item { text-decoration: none; }
@@ -124,10 +122,9 @@
   .paired-layout > .paired-list { display: grid; gap: var(--space-8px); }
 }
 .paired-list > a { padding: var(--space-8px); border-radius: var(--surface-radius); }
-.paired-list > [aria-current="page"], .result-table tr:has([data-list-row]:focus) {
-  background: var(--rollover);
-  box-shadow: inset 3px 0 var(--ink);
-}
+.paired-list > [aria-current="page"] { background: var(--selected); font-weight: 600; }
+.result-table tr:has([data-list-row]:focus) { background: var(--rollover); }
+.result-table tbody tr:has([data-row-action], [data-list-row]) { cursor: pointer; }
 .result-table { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; }
 
 @media (max-width: 780px) {

@@ -11,6 +11,6 @@ SCREENS = (
         lambda: chat_views.home(ctx, render, path="chat"),
         group="APIを探す",
         order=20,
-        purpose="チャットで質問し、目的に合ったAPIを探します。",
+        purpose="APIの用途や操作手順を同じ会話で質問します。",
     ),
 )

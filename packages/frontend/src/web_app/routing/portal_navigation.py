@@ -6,6 +6,7 @@ import asyncio
 from typing import Any
 from urllib.parse import parse_qs, urlencode
 
+from apis import client
 from apis import messages as messages_api
 from apis import session as session_api
 from js import window
@@ -38,17 +39,24 @@ def before_unload(event: Any) -> None:
 
 async def history_changed() -> None:
     """戻る・進む・リンク移動で入力を破棄するか確かめる。"""
-    if ctx.get("loaded_hash") != str(window.location.hash) and not can_leave():
-        window.history.pushState(None, "", ctx["loaded_hash"])
-        return
+    if ctx.get("loaded_hash") != str(window.location.hash):
+        if not can_leave():
+            window.history.pushState(None, "", ctx["loaded_hash"])
+            return
+        if browser := getattr(window, "portalUX", None):
+            browser.loading()
     if window.matchMedia("(max-width: 780px)").matches:
         ctx["nav_open"] = False
-    if ctx.get("me"):
-        screen = resolve(route())
-        if screen and screen.restore_history:
+    # 取得中の同じ操作はまとめられるので、読み終えた時点のURLまで追う。
+    while True:
+        requested = str(window.location.hash)
+        try:
             await load(restore_history=True)
+        except client.ResponseError as error:
+            if error.status == 401 or requested == str(window.location.hash):
+                raise
+        if requested == str(window.location.hash):
             return
-    await load()
 
 
 def catalog_url(page: str) -> str:
@@ -179,7 +187,7 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
     inventory_origin = enter_inventory_detail(
         page,
         visible=bool(screen and screen.visible(user)),
-        same_location=target_hash == ctx.get("loaded_hash"),
+        same_location=origin.partition("?")[0] == page,
     )
     keep_catalog = (
         screen
@@ -203,29 +211,35 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
             elif (
                 catalog_origin
                 and previous_path.startswith(("api/", "apply/"))
-                and any(row["id"] == asset for row in ctx.get("catalog_detail_rows", ()))
+                and (
+                    previous_path == page
+                    or any(row["id"] == asset for row in ctx.get("catalog_detail_rows", ()))
+                )
             ):
                 ctx["catalog_detail_origin"] = origin = catalog_origin
         if previous_path in ("api/" + asset, "apply/" + asset, "edit/" + asset):
             origin_list = str(ctx.get("api_list_origin", ""))
-            if origin_list.partition("?")[0] in ("catalog", "inventory"):
+            if origin_list.partition("?")[0] in ("catalog", "inventory") or previous_path == page:
                 origin = origin_list
+        review = (
+            screen.path == "api/"
+            and origin.startswith("tasks/REV-")
+            and origin.endswith("/publication/" + asset)
+        )
+        if review:
+            # 戻る・進むでは各履歴に残した審査タスクからの距離を使う。
+            depth = window.history.state
+            if not isinstance(depth, int):
+                depth = ctx.get("review_page_depth", 0) + 1 if previous_path == page else 1
+                window.history.replaceState(depth, "", target_hash)
+            ctx["review_page_depth"] = depth
         ctx["api_list_origin"] = inventory_origin or (
-            origin
-            if origin.partition("?")[0] in ("catalog", "inventory")
-            or (
-                screen.path == "api/"
-                and origin.startswith("tasks/REV-")
-                and origin.endswith("/publication/" + asset)
-            )
-            else screen.parent
+            origin if review or origin.partition("?")[0] in ("catalog", "inventory") else screen.parent
         )
     if page == "members" and target_hash != ctx.get("loaded_hash"):
-        scope = parse_qs(target_hash.partition("?")[2]).get("scope")
-        if scope in (["all"], ["admin"]):
-            ctx.update(
-                member_admins=scope == ["admin"], member_prefix="", member_cursor="", member_cursors=[""]
-            )
+        admins = parse_qs(target_hash.partition("?")[2]).get("scope") == ["admin"]
+        if admins != bool(ctx.get("member_admins")):
+            ctx.update(member_admins=admins, member_prefix="", member_cursor="", member_cursors=[""])
     if page == "tasks" and target_hash != ctx.get("loaded_hash"):
         ctx["task_from_notifications"] = ctx.get("loaded_hash") == "#/notifications"
     root, parts = split_location(page)

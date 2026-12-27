@@ -59,6 +59,14 @@ def choose_view(page: Page, identifier: str, key: str) -> None:
     expect(choice).to_have_value(key)
 
 
+def open_product_page(page: Page, label: str) -> None:
+    """商品名の下のページをキーボードで選び、遷移後の現在地を確認する。"""
+    tabs = page.get_by_role("navigation", name="商品の情報", exact=True)
+    link = tabs.get_by_role("link", name=label, exact=True)
+    link.press("Enter")
+    expect(link, "[catalog-page-selected]").to_have_attribute("aria-current", "page")
+
+
 def navigate(page: Page, label: str) -> None:
     if label == "自分のプロフィール":
         page.get_by_label("個人メニュー", exact=True).click()

@@ -7,6 +7,7 @@ from components.listing_detail import detail_page, docs_actions, policy_form, pu
 from content import guide_examples as example
 from routing.portal_navigation import load
 from routing.screen_registry import Screen
+from runtime.portal_ui import ctx
 
 
 def invocation_example(*, issued: bool) -> None:
@@ -27,13 +28,11 @@ SCREENS = (
         detail_page,
         load_listing,
         parent="catalog",
-        own_heading=True,
+        heading=lambda: (ctx.get("detail") or {}).get("name", "APIの詳細"),
         examples={
             "draft": lambda: publication_actions({**example.ASSET, "published": False}),
             "edit": lambda: publication_actions(example.ASSET),
-            "visibility": lambda: policy_form(
-                example.ASSET, example.POLICY, [example.PROJECT], expanded=True
-            ),
+            "visibility": lambda: policy_form(example.ASSET, example.POLICY, [example.PROJECT]),
             "operations": lambda: operation_views.provider_view(
                 example.ASSET, example.OPERATIONS, field, btn, load
             ),

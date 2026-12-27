@@ -37,7 +37,7 @@
 | 部署の編集（`departments/edit/`） | [GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する<br>[PUT `/api/workspace/units/{key}`](put-api-workspace-units-key.md) 部署・プロジェクトを登録または更新する（管理者） |
 | 部署の所属設定（`departments/member/`） | [GET `/api/members`](get-api-members.md) ポータルの利用者を一覧する（管理者）<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する<br>[PUT `/api/workspace/memberships`](put-api-workspace-memberships.md) 利用者の所属・役職・管理権限を設定する（管理者） |
 | 部署のモニタリング（`departments/monitor/`） | [GET `/api/metrics`](get-api-metrics.md) 時間帯別の呼び出し件数と応答時間を集計する（対象組織のリーダー）<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace/units/{key}/usage`](get-api-workspace-units-key-usage.md) 部署・プロジェクトの所属者とAPI利用実績を取得する（管理者・対象組織のリーダー） |
-| 掲載内容を編集（`edit/`） | [POST `/api/apis`](post-api-apis.md) APIをカタログに登録する<br>[GET `/api/apis/{key}`](get-api-apis-key.md) APIの詳細と公開仕様を取得する<br>[PUT `/api/apis/{key}`](put-api-apis-key.md) APIの登録内容を更新する<br>[POST `/api/apis/{key}/change-preview`](post-api-apis-key-change-preview.md) 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する<br>[GET `/api/apis/{key}/operation-policy`](get-api-apis-key-operation-policy.md) APIの利用者別操作権限を確認する<br>[GET `/api/apis/{key}/policy`](get-api-apis-key-policy.md) APIの公開範囲と申請の承認条件を確認する<br>[PUT `/api/apis/{key}/publication`](put-api-apis-key-publication.md) APIの公開・掲載取り下げを切り替える<br>[GET `/api/credentials/options`](get-api-credentials-options.md) 認証情報の発行時に選べる対象と上限を取得する<br>[POST `/api/definition-preview`](post-api-definition-preview.md) 商品に掲載するOpenAPI定義を検証する<br>[GET `/api/keys`](get-api-keys.md) 発行済みの認証情報を一覧する<br>[GET `/api/publication-policy`](get-api-publication-policy.md) 提供ガイドラインと公開に必要な承認順を取得する<br>[GET `/api/requests`](get-api-requests.md) APIの利用申請を一覧する<br>[POST `/api/review-flow-trial`](post-api-review-flow-trial.md) 未保存の承認フローを実際の段階・担当判定で試行する<br>[POST `/api/tag-preview`](post-api-tag-preview.md) 入力中の商品情報から登録前にタグ候補を取得する<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する |
+| 掲載内容を編集（`edit/`） | [POST `/api/apis`](post-api-apis.md) APIをカタログに登録する<br>[GET `/api/apis/{key}`](get-api-apis-key.md) APIの詳細と公開仕様を取得する<br>[PUT `/api/apis/{key}`](put-api-apis-key.md) APIの登録内容を更新する<br>[POST `/api/apis/{key}/change-preview`](post-api-apis-key-change-preview.md) 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する<br>[PUT `/api/apis/{key}/publication`](put-api-apis-key-publication.md) APIの公開・掲載取り下げを切り替える<br>[GET `/api/credentials/options`](get-api-credentials-options.md) 認証情報の発行時に選べる対象と上限を取得する<br>[POST `/api/definition-preview`](post-api-definition-preview.md) 商品に掲載するOpenAPI定義を検証する<br>[GET `/api/publication-policy`](get-api-publication-policy.md) 提供ガイドラインと公開に必要な承認順を取得する<br>[POST `/api/review-flow-trial`](post-api-review-flow-trial.md) 未保存の承認フローを実際の段階・担当判定で試行する<br>[POST `/api/tag-preview`](post-api-tag-preview.md) 入力中の商品情報から登録前にタグ候補を取得する<br>[GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する |
 | 使い方ガイド（`guide`） | 検出なし |
 | ガイド記事（`guide/`） | 検出なし |
 | ホーム（`home`） | 検出なし |
@@ -94,9 +94,9 @@
 | [GET `/api/apis/{key}`](get-api-apis-key.md) APIの詳細と公開仕様を取得する | APIの詳細（`api/`）<br>利用申請（`apply/`）<br>APIクライアント（`console`）<br>実行履歴（`console-history`）<br>APIクライアント（`console/`）<br>掲載内容を編集（`edit/`）<br>提供元への問い合わせを作成（`provider-inquiries/create/`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`）<br>旧版の提供終了を予約（`version-retirement/`） |
 | [PUT `/api/apis/{key}`](put-api-apis-key.md) APIの登録内容を更新する | 掲載内容を編集（`edit/`）<br>APIを登録（`register`） |
 | [POST `/api/apis/{key}/change-preview`](post-api-apis-key-change-preview.md) 編集案で終了する環境別の利用権と申請、OpenAPIの差分を確認する | 掲載内容を編集（`edit/`）<br>APIを登録（`register`） |
-| [GET `/api/apis/{key}/operation-policy`](get-api-apis-key-operation-policy.md) APIの利用者別操作権限を確認する | APIの詳細（`api/`）<br>掲載内容を編集（`edit/`） |
+| [GET `/api/apis/{key}/operation-policy`](get-api-apis-key-operation-policy.md) APIの利用者別操作権限を確認する | APIの詳細（`api/`） |
 | [PUT `/api/apis/{key}/operation-policy`](put-api-apis-key-operation-policy.md) APIの利用者別操作権限を設定する | APIの詳細（`api/`） |
-| [GET `/api/apis/{key}/policy`](get-api-apis-key-policy.md) APIの公開範囲と申請の承認条件を確認する | APIの詳細（`api/`）<br>掲載内容を編集（`edit/`） |
+| [GET `/api/apis/{key}/policy`](get-api-apis-key-policy.md) APIの公開範囲と申請の承認条件を確認する | APIの詳細（`api/`） |
 | [PUT `/api/apis/{key}/policy`](put-api-apis-key-policy.md) APIの公開範囲と申請の承認条件を設定する | APIの詳細（`api/`） |
 | [PUT `/api/apis/{key}/publication`](put-api-apis-key-publication.md) APIの公開・掲載取り下げを切り替える | APIの詳細（`api/`）<br>掲載内容を編集（`edit/`）<br>APIを登録（`register`） |
 | [POST `/api/apis/{key}/publication-decisions`](post-api-apis-key-publication-decisions.md) 公開申請の現在の段階を承認または却下する | APIの詳細（`api/`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`） |
@@ -138,7 +138,7 @@
 | [POST `/api/invoke/{key}/{environment}/{project}/{tail}`](post-api-invoke-key-environment-project-tail.md) 接続先APIにPOSTリクエストを転送する | APIの詳細（`api/`）<br>APIクライアント（`console`）<br>APIクライアント（`console/`） |
 | [PUT `/api/invoke/{key}/{environment}/{project}/{tail}`](put-api-invoke-key-environment-project-tail.md) 接続先APIにPUTリクエストを転送する | APIの詳細（`api/`）<br>APIクライアント（`console`）<br>APIクライアント（`console/`） |
 | [GET `/api/key-assets`](get-api-key-assets.md) 認証情報の対象に選べるAPIを一覧する | APIキー（`keys`） |
-| [GET `/api/keys`](get-api-keys.md) 発行済みの認証情報を一覧する | APIの詳細（`api/`）<br>APIクライアント（`console`）<br>実行履歴（`console-history`）<br>APIクライアント（`console/`）<br>掲載内容を編集（`edit/`）<br>APIキー（`keys`） |
+| [GET `/api/keys`](get-api-keys.md) 発行済みの認証情報を一覧する | APIの詳細（`api/`）<br>APIクライアント（`console`）<br>実行履歴（`console-history`）<br>APIクライアント（`console/`）<br>APIキー（`keys`） |
 | [POST `/api/keys`](post-api-keys.md) 従来方式のAPIキーを発行する | 検出なし |
 | [DELETE `/api/keys/{key}`](delete-api-keys-key.md) 認証情報を失効させる | APIキー（`keys`） |
 | [GET `/api/managed-grants`](get-api-managed-grants.md) 管理する商品の利用権と担当組織で利用中の権限を一覧する | 利用権限の管理（`managed-grants`） |
@@ -169,7 +169,7 @@
 | [GET `/api/publication-policy`](get-api-publication-policy.md) 提供ガイドラインと公開に必要な承認順を取得する | APIの詳細（`api/`）<br>掲載内容を編集（`edit/`）<br>届いた申請（`inbox`）<br>APIを登録（`register`） |
 | [PUT `/api/publication-policy`](put-api-publication-policy.md) 管理者が提供ガイドラインと今後の公開申請の承認順を設定する | 届いた申請（`inbox`） |
 | [GET `/api/publication-requests`](get-api-publication-requests.md) 自分が現在審査できる公開申請を一覧する | 届いた申請（`inbox`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`） |
-| [GET `/api/requests`](get-api-requests.md) APIの利用申請を一覧する | APIの詳細（`api/`）<br>利用申請（`apply/`）<br>APIカタログ（`catalog`）<br>APIクライアント（`console`）<br>実行履歴（`console-history`）<br>APIクライアント（`console/`）<br>利用状況（`dashboard`）<br>掲載内容を編集（`edit/`）<br>届いた申請（`inbox`）<br>自分の申請（`mine`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`） |
+| [GET `/api/requests`](get-api-requests.md) APIの利用申請を一覧する | APIの詳細（`api/`）<br>利用申請（`apply/`）<br>APIカタログ（`catalog`）<br>APIクライアント（`console`）<br>実行履歴（`console-history`）<br>APIクライアント（`console/`）<br>利用状況（`dashboard`）<br>届いた申請（`inbox`）<br>自分の申請（`mine`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`） |
 | [POST `/api/requests/{key}/{project}/{environment}`](post-api-requests-key-project-environment.md) プロジェクトの利用申請を承認・却下・取り下げ・取消する | 届いた申請（`inbox`）<br>利用権限の管理（`managed-grants`）<br>自分の申請（`mine`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`） |
 | [POST `/api/requests/{key}/{project}/{environment}/{principal}`](post-api-requests-key-project-environment-principal.md) 個人の利用申請を承認・却下・取り下げ・取消する | 届いた申請（`inbox`）<br>利用権限の管理（`managed-grants`）<br>自分の申請（`mine`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`） |
 | [POST `/api/review-flow-trial`](post-api-review-flow-trial.md) 未保存の承認フローを実際の段階・担当判定で試行する | 掲載内容を編集（`edit/`）<br>届いた申請（`inbox`）<br>APIを登録（`register`） |

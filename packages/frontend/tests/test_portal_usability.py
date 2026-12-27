@@ -120,6 +120,7 @@ def test_leave_confirmation_and_browser_back(
     win.confirm.return_value = False
     asyncio.run(nav.history_changed())
     win.history.pushState.assert_called_once_with(None, "", "#/keys")
+    win.portalUX.loading.assert_not_called()
     refresh.assert_not_awaited()
     event = Mock()
     nav.before_unload(event)
@@ -137,6 +138,60 @@ def test_leave_confirmation_and_browser_back(
     nav.ctx["loaded_hash"] = win.location.hash
     asyncio.run(nav.history_changed())
     assert refresh.await_count == 2
+    win.portalUX.loading.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    ("status", "destination", "retry"),
+    [
+        pytest.param(
+            503,
+            "#/inquiries",
+            True,
+            id="moved",
+            marks=pytest.mark.case_detail("移動前のタブの取得失敗を受けて問い合わせを読み込む"),
+        ),
+        pytest.param(
+            503,
+            "#/mine",
+            False,
+            id="current",
+            marks=pytest.mark.case_detail("現在のタブの取得失敗は画面へ伝える"),
+        ),
+        pytest.param(
+            401,
+            "#/inquiries",
+            False,
+            id="expired",
+            marks=pytest.mark.case_detail("タブを切り替えた後も認証切れを通知する"),
+        ),
+    ],
+)
+def test_navigation_error_after_switch(
+    portal_module: Module, monkeypatch: pytest.MonkeyPatch, status: int, destination: str, retry: bool
+) -> None:
+    """古いタブの取得失敗後は最新URLを読み、現在の失敗と認証切れは呼び出し側へ返す。"""
+    nav = portal_module("routing.portal_navigation")
+    window = Mock()
+    window.location.hash = "#/mine"
+    monkeypatch.setattr(nav, "window", window)
+    visited: list[str] = []
+
+    async def read(*, restore_history: bool) -> None:
+        assert restore_history
+        visited.append(window.location.hash)
+        if len(visited) == 1:
+            window.location.hash = destination
+            raise nav.client.ResponseError("取得失敗", status=status)
+
+    monkeypatch.setattr(nav, "load", read)
+    if retry:
+        asyncio.run(nav.history_changed())
+        assert visited == ["#/mine", "#/inquiries"]
+    else:
+        with pytest.raises(nav.client.ResponseError, match="取得失敗"):
+            asyncio.run(nav.history_changed())
+        assert visited == ["#/mine"]
 
 
 def test_shared_catalog_url_and_page_limits(

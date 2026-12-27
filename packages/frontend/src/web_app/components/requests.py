@@ -30,12 +30,10 @@ from components.list_layout import result_table
 from components.operation_area import operation_area
 from components.request_progress import approval_timeline, request_progress, request_status
 from components.review_flow import flow_editor
-from components.work_tabs import task_tabs
 
 
 def personal_requests() -> None:
     """本人の申請を先に示し、所属先の利用権も確認できるようにする。"""
-    task_tabs("mine")
     subject = ctx["me"]["subject"]
     own: list[dict[str, Any]] = []
     shared: list[dict[str, Any]] = []

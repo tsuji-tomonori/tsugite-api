@@ -13,8 +13,6 @@ from actions.dashboard_projects import (
 )
 from actions.logs import detail_path
 from content.access_log_display import local_time
-from content.button_style import button_classes
-from js import document
 from puepy import t
 from routing.portal_navigation import go, load
 from runtime.portal_ui import ctx, role_title
@@ -45,35 +43,6 @@ def recent_calls(logs: list[dict[str, Any]] | None) -> None:
         t.p("直近24時間の呼び出しはありません。", classes="muted")
 
 
-def dashboard_sections() -> None:
-    """選択中の所属や期間を変えずに、同じ画面の各集計へ移る。"""
-    sections = (
-        ("usage-day", "直近24時間"),
-        ("usage-chart", "メトリクス"),
-        ("usage-recent", "最近の呼び出し"),
-    )
-
-    def jump(event: Any) -> None:
-        destination = str(event.target.value)
-        for key, _label in sections:
-            document.getElementById(key + "-button").ariaPressed = str(key == destination).lower()
-        target = document.getElementById(destination)
-        target.focus()
-        target.scrollIntoView()
-
-    with t.nav(classes="work-tabs dashboard-sections", aria_label="利用状況の表示"):
-        for key, label in sections:
-            t.button(
-                label,
-                id=key + "-button",
-                value=key,
-                type="button",
-                classes=button_classes("view"),
-                aria_pressed=str(key == "usage-day").lower(),
-                on_click=jump,
-            )
-
-
 def stat(label: str, count: int | str) -> None:
     """数値に集計対象を添える。"""
     with t.article(classes="stat"):
@@ -97,7 +66,6 @@ def project_dashboard(state: ProjectDashboard) -> None:
         return
     name = dict(state.options or ())[state.project]
     start, end = (stamp[:19].replace("T", " ") for stamp in state.period)
-    dashboard_sections()
     with t.section(
         classes="dashboard-summary", aria_label="プロジェクトの利用集計", id="usage-day", tabindex="-1"
     ):
@@ -190,7 +158,6 @@ def dashboard_view() -> None:
         t.p(role_title() + "としての利用状況", classes="subtitle")
         if can_filter:
             btn("所属プロジェクトで絞る", select_dashboard_project, intent="view")
-    dashboard_sections()
     if summary is None:
         t.p("利用状況の件数を取得できませんでした。", id="usage-day", tabindex="-1")
     else:

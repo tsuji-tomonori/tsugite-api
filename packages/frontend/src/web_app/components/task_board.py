@@ -21,10 +21,8 @@ from runtime.portal_ui import action, ctx
 
 from components.catalog import asset_icon
 from components.controls import btn, field, link
-from components.page_heading import page_heading
 from components.pagination import page_limit, pagination
 from components.task_detail import history_detail, inquiry_detail, review_detail, review_kind
-from components.work_tabs import task_tabs
 
 
 def ticket(
@@ -119,17 +117,10 @@ def pager(label: str, source: str, rows: list[dict[str, Any]]) -> None:
         )
 
 
-def board_tabs(board: dict[str, Any]) -> None:
-    """一覧でも選択中の詳細でも、同じ絞り込みを現在位置として示す。"""
-    path = {"完了": "tasks?lane=completed", "判断履歴": "tasks?lane=reviews"}
-    task_tabs(path.get(board.get("lane", ""), "tasks"))
-
-
 def task_detail_page() -> None:
     """共有リンクまたは一覧から開いた一件のタスクを描画する。"""
     board = ctx.get("board") or {}
     if board.get("selected") and board.get("anchor") and board.get("share_path") != "#/tasks":
-        board_tabs(board)
         with t.div(classes="paired-layout task-detail-layout"):
             with t.section(classes="paired-list", aria_label="タスクボードの一覧"):
                 board_list(board, paired=True)
@@ -173,9 +164,6 @@ def task_detail_body(board: dict[str, Any]) -> None:
 def task_board() -> None:
     """受信タスクと自分の判断履歴を業務上の状態に沿って並べる。"""
     board = ctx.get("board")
-    page_heading("タスク詳細" if board and board.get("selected") else "タスクボード")
-    if not (board and board.get("selected")):
-        board_tabs(board or {})
     if (ctx.get("me") or {}).get("admin"):
         with t.div(classes="publication-route-entry"):
             link("公開条件・承認経路を編集", "inbox?settings=publication", button=True)

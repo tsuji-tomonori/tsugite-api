@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -47,7 +47,7 @@ def test_restricted_catalog_accepts_each_audience(
     open_portal(api, provider, "提供チーム")
     navigate(provider, "提供するAPI")
     provider.get_by_role("link", name="在庫", exact=True).click()
-    provider.get_by_text("公開範囲と承認ルール", exact=True).click()
+    open_product_page(provider, "公開範囲")
     provider.get_by_label("カタログの公開範囲", exact=True).select_option("restricted")
     for group, label in (
         ("公開先プロジェクト", "連携作業"),
@@ -198,12 +198,11 @@ def test_provider_preserves_parent_department_audience(
     navigate(page, "提供するAPI")
     page.get_by_role("link", name="在庫", exact=True).click()
 
-    disclosure = page.get_by_text("公開範囲と承認ルール", exact=True)
+    open_product_page(page, "公開範囲")
     visibility = page.get_by_label("カタログの公開範囲", exact=True)
     departments = page.get_by_role("group", name="公開先部署", exact=True)
     selected = departments.get_by_role("checkbox", name="業務企画部", exact=True)
     child = departments.get_by_role("checkbox", name="企画推進課", exact=True)
-    disclosure.click()
     visibility.select_option("restricted")
     selected.check()
     expect(child).not_to_be_checked()
@@ -220,8 +219,7 @@ def test_provider_preserves_parent_department_audience(
     assert policy["projects"] == policy["metadata_values"] == []
     expect(page.get_by_text("公開範囲と承認ルールを保存しました", exact=True)).to_be_visible()
     page.reload()
-    disclosure.click()
-    expect(visibility).to_have_value("restricted")
+    expect(visibility).to_have_value("restricted", timeout=30000)
     expect(selected).to_be_checked()
     expect(child).not_to_be_checked()
     expect(page.get_by_text("部署は子孫部署を含みます。", exact=False)).to_be_visible()

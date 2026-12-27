@@ -14,7 +14,7 @@ def test_chat_conversation_index(portal_session: PortalSession) -> None:
     api, page, capture = portal_session
     page.set_viewport_size({"width": 1440, "height": 844})
     open_portal(api, page, "利用チーム")
-    page.get_by_role("link", name="チャットでAPIを探す", exact=True).press("Enter")
+    page.get_by_role("link", name="チャットで質問する", exact=True).press("Enter")
     log = page.get_by_role("log", name="会話", exact=True)
     field = page.get_by_label("質問", exact=True)
     index = page.get_by_role("navigation", name="相談履歴", exact=True)
@@ -34,13 +34,12 @@ def test_chat_conversation_index(portal_session: PortalSession) -> None:
         "在庫を確認できるAPIを探して",
     )
     field.fill(questions[0])
-    page.locator("#chat-help-button").press("Enter")
-    expect(page.locator("#chat-help")).to_be_visible()
-    expect(page.locator("#chat-find")).to_be_hidden()
-    expect(field).to_have_value(questions[0])
-    page.locator("#chat-find-button").press("Enter")
-    expect(page.locator("#chat-find")).to_be_visible()
-    expect(page.locator("#chat-help")).to_be_hidden()
+    expect(page.get_by_role("group", name="相談の目的")).to_have_count(0)
+    expect(field).to_have_count(1)
+    for question in (questions[0], questions[2]):
+        example = page.get_by_role("button", name=question, exact=True)
+        expect(example, "[chat-shared-examples]").to_be_visible()
+        example.focus()
     expect(field, "[chat-topic-draft]").to_have_value(questions[0])
     assert not sent
     for number, question in enumerate(questions[:2], 1):

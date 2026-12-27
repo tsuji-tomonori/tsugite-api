@@ -1,19 +1,21 @@
 /* 画面を移動するリンクと選択中のタブ、左右の作業欄を揃える。 */
-.work-tabs, .personal-log-tabs {
+.work-tabs {
   display: flex; gap: var(--action-gap); flex-wrap: wrap; align-items: center;
   border-bottom: 1px solid var(--line); margin: 0 0 var(--section-space);
 }
-.content .work-tabs > :is(a, .btn), .content .personal-log-tabs > a {
+.content .work-tabs > :is(a, .btn) {
   display: inline-flex; align-items: center; justify-content: center;
   padding: .5rem .75rem; font-weight: 600; font-size: var(--panel-text);
   color: var(--secondary); background: transparent; min-height: var(--control-height);
   text-decoration: none; border: none; border-bottom: 3px solid transparent; border-radius: 0;
 }
-.content .work-tabs > :is(a, .btn):hover, .content .personal-log-tabs > a:hover { background: var(--rollover); }
-.content :is(.work-tabs, .personal-log-tabs) > :is([aria-pressed="true"], [aria-current="page"]) {
-  color: var(--primary); border-color: currentColor; font-weight: 700;
+.content .work-tabs > :is(a, .btn):hover { background: var(--rollover); }
+.content .work-tabs > :is([aria-pressed="true"], [aria-current="page"]) {
+  color: var(--primary); border-color: currentColor;
 }
-.content > .page-heading:has(+ .work-tabs) { margin-bottom: var(--space-12px); }
+.content > .page-heading:has(+ .work-tabs) {
+  min-height: var(--control-height); margin-bottom: var(--space-12px);
+}
 .work-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--section-space); }
 .work-pair > * { min-width: 0; overflow-wrap: anywhere; }
 .work-pair > .box { margin: 0; }
@@ -34,7 +36,8 @@
   .work-pair { grid-template-columns: minmax(0, 1fr); gap: var(--action-gap); }
 }
 @media (max-width: 600px) {
-  .work-tabs { row-gap: var(--action-gap); margin-bottom: var(--action-gap); }
+  .work-tabs { margin-bottom: var(--action-gap); }
+  .work-tabs:not(:has(> .btn)) { row-gap: 4px; }
   .content .work-tabs > :is(a, .btn) { padding-inline: 4px; font-size: var(--portal-caption); }
   .work-panel { padding: var(--action-gap); }
 }
@@ -58,8 +61,7 @@
 .history-table :is(.status-chip, a) { white-space: nowrap; }
 .history-table .mono { color: var(--primary); max-width: 32rem; }
 .history-product { display: flex; align-items: center; gap: 10px; }
-.history-table a::after { content: " ›" / ""; }
-.status-chip.rejected { background: var(--danger-surface); color: var(--danger-ink); border-color: transparent; }
+.status-chip.rejected { background: var(--danger-surface); color: var(--danger-ink); }
 @media (min-width: 901px) {
   .history-table table { table-layout: auto; }
   .history-table td:nth-child(2) { min-width: 10rem; }
@@ -84,7 +86,14 @@
   .history-table td a { display: inline-flex; align-items: center; min-height: var(--control-height); }
   .history-table .product-symbol { display: none; }
 }
-.inquiry-tools .work-tabs { flex: 1; margin: 0; }
+.inquiry-tools .work-tabs { flex: 1; margin: 0; border: none; }
+.content .inquiry-tools .work-tabs > :is(a, .btn) {
+  border: 1px solid var(--line); border-radius: var(--control-radius);
+  padding-inline: var(--space-12px); font-size: var(--portal-caption);
+}
+.content .inquiry-tools .work-tabs > :is([aria-pressed="true"], [aria-current="page"]) {
+  background: var(--selected); border-color: var(--primary);
+}
 .inquiry-tools { margin-bottom: var(--section-space); }
 
 .retirement-versions { background: var(--rail-surface); }

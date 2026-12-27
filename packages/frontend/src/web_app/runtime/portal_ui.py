@@ -81,6 +81,8 @@ def route() -> str:
         if clean.split("/", 1)[0]
         in (
             "catalog",
+            "api",
+            "members",
             "inventory",
             "console",
             "apply",

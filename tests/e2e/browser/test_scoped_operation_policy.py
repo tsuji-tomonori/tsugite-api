@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers, invocation_headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_scene
 
 __all__ = ["portal_session"]
@@ -142,15 +142,12 @@ def test_provider_restricts_one_shared_project_operation(
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "提供するAPI")
     page.get_by_role("link", name=name, exact=True).click()
-    summary = page.get_by_text("利用者ごとの操作権限", exact=True)
-    summary.press("Enter")
+    open_product_page(page, "操作権限")
     scope = page.get_by_label("適用範囲", exact=True)
     expect(scope.locator("option[value='finance/production']")).to_have_count(1)
     expect(scope.locator(f"option[value='{other}/production']")).to_have_count(1)
     scope.select_option("finance/production")
     page.get_by_role("button", name="範囲の権限を開く").press("Enter")
-    if not scope.is_visible():
-        summary.press("Enter")
     expect(page.get_by_text("選択中：finance · 本番", exact=True)).to_be_visible()
     paired = page.get_by_role("region", name="承認済み共有利用先")
     expect(paired.get_by_role("listitem")).to_have_text(["finance", other])
