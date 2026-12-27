@@ -11,6 +11,7 @@ from tests.formal.proofs.verify import (
     EXAMPLE,
     HERE,
     LEAN,
+    ROOT,
     digest,
     sources,
 )
@@ -107,7 +108,7 @@ def publish(path, data):
         ]
     )
     lines.extend(["", "## Python変換の試行", ""])
-    trial = json.loads(flight.SAVED.read_text())
+    trial = json.loads((ROOT / "docs/examples/last-admin-translation.json").read_text())
     try:
         flight.validate(trial, (flight.ROOT / flight.SOURCE).read_text())
     except ValueError:

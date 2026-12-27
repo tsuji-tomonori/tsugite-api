@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "proof-replay",
+        "Pythonの変換評価の読込元を登録しない",
+        "tests/architecture/core/test_asset_reachability.py",
+        '        ("tests/formal/proofs/report.py", "translation"),',
+        "",
+        "tests/architecture/core/test_asset_reachability.py::test_local_actions_and_samples_have_consumers",
+        "consumed-example",
+    ),
+    Mutation(
+        "proof-replay",
         "同じPRで命題と証明を弱める",
         "tests/formal/proofs/verify.py",
         "if prior != proof:",

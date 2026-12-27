@@ -1,7 +1,6 @@
 """合成データで切り戻しと時点復元の判定を検査する。"""
 
 import json
-from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -10,12 +9,15 @@ from packages.tools.operations import recovery_drill as drill
 from packages.tools.operations import recovery_evidence as evidence
 from packages.tools.tests.test_recovery_drill import VARS
 
-EXAMPLES = drill.BUDGET.parents[2] / "docs/examples"
-PATHS = [str(EXAMPLES / f"recovery-{name}.json") for name in ("action", "record")]
+ROOT = drill.BUDGET.parents[2]
+PATHS = [str(ROOT / f"docs/examples/recovery-{name}.json") for name in ("action", "record")]
 
 
 def example():
-    return [json.loads(Path(path).read_text()) for path in PATHS]
+    return (
+        json.loads((ROOT / "docs/examples/recovery-action.json").read_text()),
+        json.loads((ROOT / "docs/examples/recovery-record.json").read_text()),
+    )
 
 
 def rollback():

@@ -93,6 +93,8 @@ def test_local_actions_and_samples_have_consumers():
         ("packages/tools/demo/seed_marketplace.py", "catalog"),
         ("tests/support/catalog_journey.py", "openapi"),
         ("tests/e2e/aws/test_portal.py", "openapi"),
+        ("packages/tools/tests/test_recovery_evidence.py", "recovery"),
+        ("tests/formal/proofs/report.py", "translation"),
     ):
         for path in sample_reads((ROOT / source).read_text(encoding="utf-8")):
             consumed.add(path)
@@ -109,12 +111,23 @@ def test_local_actions_and_samples_have_consumers():
                         for row in sample
                     )
                 )
+            elif kind == "recovery":
+                valid = (
+                    isinstance(sample, dict)
+                    and sample.get("example") is True
+                    and {"scenario", "source", "run", "sha"} <= sample.keys()
+                )
+            elif kind == "translation":
+                valid = (
+                    isinstance(sample, dict)
+                    and {"identity", "exit", "reason", "decision"} <= sample.keys()
+                )
             else:
                 valid = isinstance(sample, dict) and sample.get("openapi") and sample.get("paths")
             if not valid:
                 errors.append(f"{source} の {kind} 入力として使用できません: {path}")
-    errors.extend(f"デモ登録・画面操作・AWS試験が読まないサンプル: {p}" for p in declared - consumed)
-    assert not errors, "\n".join(sorted(errors))
+    errors.extend(f"実行・試験・検査記録が読まないサンプル: {p}" for p in declared - consumed)
+    assert not errors, "[consumed-example] " + "\n".join(sorted(errors))
 
 
 def test_reusable_workflows_require_reachable_callers():
