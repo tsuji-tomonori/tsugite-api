@@ -19,7 +19,13 @@ from packages.tools.design.obligation_inventory import current_inventory
 from packages.tools.design.obligation_trace import CLAIMS
 from packages.tools.design.requirement_model import REQUIREMENTS
 from packages.tools.testing.mutations import MUTATIONS
-from packages.tools.testing.requirement_evidence import assertion_rows, node_anchor, property_values
+from packages.tools.testing.requirement_evidence import (
+    AWS,
+    assertion_rows,
+    catalog,
+    node_anchor,
+    property_values,
+)
 from tests.support import obligation_scope
 
 
@@ -93,18 +99,48 @@ def baseline(base):
         return json.loads(manifest.read_text())
 
 
-def observed_cases(source, commit):
+def screenshot_targets():
+    """同じ受入テストを別々の画面の根拠にする指定を要件の正本から求める。"""
+    config = tomllib.loads(Path("pyproject.toml").read_text())
+    checks, errors = catalog(Path.cwd(), [*config["tool"]["pytest"]["ini_options"]["testpaths"], AWS])
+    if errors:
+        raise ValueError(errors)
+    result = {}
+    for req in REQUIREMENTS:
+        images = defaultdict(set)
+        for check in checks[Path(req.path).stem]:
+            if check.shot:
+                images[check.node].add(tuple([check.shot, *check.extra_shots]))
+        result[req.identifier] = images
+    return result
+
+
+def observed_cases(source, commit, images=None):
     """公開される要件別XMLから、成功して実行された式だけを取得する。"""
     results = {}
+    pages = defaultdict(set)
     for case in ElementTree.parse(source).iter("testcase"):
         (node,) = property_values(case, "nodeid")
         if not commit or property_values(case, "source_commit") != [commit]:
             raise ValueError(f"{source.stem} {node}: 実装SHAが異なります")
-        if node in results or any(case.find(tag) is not None for tag in ("failure", "error", "skipped")):
+        required = tuple(item.attrib["name"] for item in case.findall("required-image"))
+        if required in pages[node] or any(
+            case.find(tag) is not None for tag in ("failure", "error", "skipped")
+        ):
             raise ValueError(f"{source.stem} {node}: 結果が重複または未完了です")
         if not assertion_rows(case):
             raise ValueError(f"{source.stem} {node}: 実行した検査式がありません")
-        results[node] = property_values(case, "assertion")
+        pages[node].add(required)
+        recorded = property_values(case, "assertion")
+        if node in results and results[node] != recorded:
+            raise ValueError(f"{source.stem} {node}: 画面ごとの検査式が不一致です")
+        results[node] = recorded
+    for node, groups in pages.items():
+        expected = (images or {}).get(node.partition("[")[0], {()})
+        if groups != expected:
+            raise ValueError(
+                f"{source.stem} {node}: 要件に指定した画面と観測の過不足 {groups ^ expected}"
+            )
     return results
 
 
@@ -343,8 +379,10 @@ def build(source, output, trace_path, base, body):
     source_traces = json.loads(trace_path.read_text())
     if source_traces["commit"] != commit:
         raise ValueError("実装再生のSHAが異なります")
+    images = screenshot_targets()
     results = {
-        req: observed_cases(output / "items" / f"{req}.xml", commit) for req in scope["requirements"]
+        req: observed_cases(output / "items" / f"{req}.xml", commit, images[req])
+        for req in scope["requirements"]
     }
     direct, evidence, roles = connect(scope, inventory, results)
     traces = source_traces["claims"]

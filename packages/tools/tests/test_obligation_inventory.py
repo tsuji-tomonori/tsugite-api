@@ -138,6 +138,24 @@ def test_obligation_graph_requires_executed_assertions(tmp_path):
     with pytest.raises(ValueError, match="重複"):
         graph.observed_cases(source, "current")
 
+    node = "test.py::test_invoke"
+    images = {node: {("before.png",), ("after.png",)}}
+    for entry, shot in zip(root, ("before.png", "after.png"), strict=True):
+        ElementTree.SubElement(entry, "required-image", name=shot)
+    ElementTree.ElementTree(root).write(source)
+    assert graph.observed_cases(source, "current", images) == {node: [expression]}
+    for names in ({node: {("before.png",)}}, {node: images[node] | {("more.png",)}}):
+        try:
+            graph.observed_cases(source, "current", names)
+        except ValueError as error:
+            assert "過不足" in str(error)
+        else:
+            assert False, "[required-screen-set]"
+    root[1].find("./properties/property[@name='assertion']").set("value", "count == 1\tcount=1\t1")
+    ElementTree.ElementTree(root).write(source)
+    with pytest.raises(ValueError, match="検査式が不一致"):
+        graph.observed_cases(source, "current", images)
+
 
 def test_graph_connects_actual_sql_and_detects_omissions():
     """取消のSQLと検査式を逆引きし、別の式・別の仮定・他の試験による代用を拒否する。"""
