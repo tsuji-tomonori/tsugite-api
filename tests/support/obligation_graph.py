@@ -26,7 +26,7 @@ from packages.tools.testing.requirement_evidence import (
     node_anchor,
     property_values,
 )
-from tests.recovery import interleaving_evidence
+from tests.recovery import interleaving_evidence, release_evidence
 from tests.support import migration_report, obligation_scope
 from tests.support.decision_report import publish_decisions
 from tests.support.defect_report import link_defects, publish_defects
@@ -400,6 +400,7 @@ def publish(directory, graph, scope, execution):
     publish_defects(path, graph)
     interleaving_evidence.publish(path, graph["interleavings"])
     migration_report.publish(path, graph["interruptions"])
+    release_evidence.publish(path, graph["releasepair"])
     for name, data in (("graph", graph), ("scope", scope)):
         (path / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
     lines = [
@@ -412,6 +413,8 @@ def publish(directory, graph, scope, execution):
         "[操作別の発行SQLと確定行](operations.md)",
         "",
         "[欠陥を検出した検査式と変更前後のSQL](defects.md)",
+        "",
+        "[公開版の互換性・切り戻しと復元](releasepair.md)",
         "",
         "[移行の中断・再開・復元](interruptions.md)",
         "",
@@ -468,6 +471,8 @@ def publish(directory, graph, scope, execution):
             for name, row in graph["interleavings"]["results"].items():
                 if key in row["claims"]:
                     page.append(f"- [競合と再送　{name}](interleavings.md)")
+            if key in graph["releasepair"]["claims"]:
+                page.append("- [公開元とDB版ごとの切り戻し・再送・復元](releasepair.md)")
             if key in graph["interruptions"]["claims"]:
                 page.append("- [全版の停止位置と再実行・取消・復元](interruptions.md)")
             if key in graph["traces"]:
@@ -528,6 +533,12 @@ def build(source, output, trace_path, base, body):
     )
     graph = {
         "interruptions": migration_report.link(source.parent, commit, reverse, direct, scope),
+        "releasepair": release_evidence.link(
+            json.loads(source.with_name("releasepair.json").read_text()),
+            commit,
+            reverse,
+            inventory["claims"],
+        ),
         "interleavings": races,
         "defects": defects,
         "commit": commit,

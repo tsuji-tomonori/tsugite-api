@@ -169,6 +169,9 @@ jobs:
           if-no-files-found: error
 
   table-contracts:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     services:
@@ -248,10 +251,18 @@ jobs:
         run: uv run --locked --all-packages pytest -q tests/architecture/database/test_refinement_evidence.py --junitxml=artifacts/formal/tables/refinement.xml
       # 実行準備
       - run: bash packages/tools/ci/retry_microsoft_apt.sh uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+      #: 比較元の履歴で配備と公開タグ、配備後E2Eがそろった実行を識別する。
+      - name: 直前の配備版と実行番号を取得
+        id: deployed
+        env:
+          RECOVERY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tests.recovery.deployment >> "$GITHUB_OUTPUT"
       #: 競合・期限・部分保存・応答消失・旧版との互換性を実際の故障順序で検証する。
       - name: 障害時の不変条件と実装の回復結果を照合
         env:
           RECOVERY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          RECOVERY_DEPLOYMENT: ${{ steps.deployed.outputs.release }}
         run: bash tests/recovery/check.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
@@ -499,7 +510,7 @@ jobs:
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/business-traceability.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/cross-layer-refinement.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/"{scope,trace}.json artifacts/formal/
-          cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/"{operations,defects,interleavings,interruptions-sqlite,interruptions-postgresql}.json artifacts/formal/
+          cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/"{operations,defects,interleavings,releasepair,interruptions-sqlite,interruptions-postgresql}.json artifacts/formal/
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.plan.outputs.packages != '[]'
         with:

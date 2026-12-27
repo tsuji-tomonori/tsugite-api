@@ -929,7 +929,8 @@ REQUIREMENTS = (
 - 2026-12-27 AC-02 規則変更なし：開発工程：DSQLの列と索引のカタログを模擬し、構築中の索引を配備完了の判定に使わない。
 - 2026-12-27 AC-02 規則変更なし：開発工程：復元すべき履歴の欠落、二重投入と初期値の誤りを検出する。
 - 2026-12-27 AC-02 規則変更なし：開発工程：中断位置の欠落、確定前の公開と再実行の不一致を証跡で検出する。
-- 2026-12-27 AC-01 規則変更なし：版管理表の有限モデルの上限を実際の先端と照合し、移行の物理検査を権限付与の前にも行う。""",
+- 2026-12-27 AC-01 規則変更なし：版管理表の有限モデルの上限を実際の先端と照合し、移行の物理検査を権限付与の前にも行う。
+- 2026-12-27 AC-02 規則変更なし：新旧の実装・DB版の組み合わせと移行後の保護列を、配備直前の検査と退避からの復元に結び付ける。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、ポータルを初めて配備したとき、最初の管理者を招待できる.md",
@@ -1326,10 +1327,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""開発工程：エイリアスと全PRの切り戻しに加え、稼働版・先行検証・互換下限を照合する。配備後の本人照会の保存可否は非固定のバックエンドで下限の有無と一致させる。互換下限以上の固定版の真偽値は確認するが、有効化の証明には使わない。下限が空の場合は旧固定版の項目なしと無効を区別する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_previous_deployment",),
+                        r"""開発工程：配備・公開タグと配備後E2Eを確認した実行から、固定したバックエンドまたは直近の公開版を選ぶ。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_release_evidence",),
+                        r"""開発工程：実際の新旧アプリと移行前後のDBで再送・更新・承認回数・新列を比較し、非互換なら配備前に停止する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_previous_deployment`
+- 受入テスト `packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version`
 - 受入テスト `packages/infra/tests/test_scope_compatibility.py::test_scoped_floor_and_live_alias_from_real_cdk_synthesis`
 - 受入テスト `packages/infra/tests/test_scope_compatibility.py::test_ci_guard_checks_bootstrap_and_same_source_deployed_e2e`
 - 受入テスト `packages/infra/tests/test_scope_compatibility.py::test_scope_compatibility_keeps_floor_and_unrelated_pins`
@@ -1389,7 +1402,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-23 AC-06 保存済みの範囲別設定を読めない版へ戻さないため、互換版の稼働後だけ新規保存を許し、有効化後は下限未満へ戻せないことを別条件として検証する。
 - 2026-12-27 AC-03 規則変更なし：再配備の検査を初回登録の取引外で行い、準備や確認のSQLと確定した変更を分離する。
 - 2026-12-27 AC-06 規則変更なし：障害再生の必須CIで競合する要求の操作順と結果の照合も検査する。
-- 2026-12-27 AC-01 規則変更なし：版・列と索引の確認が済むまで初回登録に進まないことを検査する。""",
+- 2026-12-27 AC-01 規則変更なし：版・列と索引の確認が済むまで初回登録に進まないことを検査する。
+- 2026-12-27 AC-06 規則変更なし：開発工程：配備・公開タグと配備後E2Eを確認した実行から、固定したバックエンドまたは直近の公開版を選ぶ。
+- 2026-12-27 AC-06 規則変更なし：開発工程：実際の新旧アプリと移行前後のDBで再送・更新・承認回数・新列を比較し、非互換なら配備前に停止する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を検証するとき、テストケースごとの結果を確認できる.md",
@@ -2506,6 +2521,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_interleaving_evidence",),
                         r"""開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_release_evidence",),
+                        r"""開発工程：切り戻し後の再配備、承認の再送と旧列廃止前の照合・退避および別領域への復元をQuintの操作列と照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -2572,7 +2592,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence`
 - 受入テスト `tests/architecture/core/test_decision_witness.py::test_example_independence`
 - 受入テスト `tests/architecture/core/test_decision_witness.py::test_authority_composition`
 - 受入テスト `tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted`
@@ -2754,7 +2775,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-27 AC-08 規則変更なし：開発工程：有限の共通入力で複数の方針が許容する結果を交差し、矛盾、欠落、到達不能と他環境の干渉を区別する。
 - 2026-12-27 AC-07 規則変更なし：開発工程：モデルと実装の共通の誤りを検出するため、独立した業務例と実測が混ざった試験を拒否する。
 - 2026-12-27 AC-05 規則変更なし：二接続の操作段階を形式仕様と再生で照合し、SQLSTATE 40001の模擬を実際の競合と分ける。
-- 2026-12-27 AC-05 規則変更なし：開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。""",
+- 2026-12-27 AC-05 規則変更なし：開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。
+- 2026-12-27 AC-05 規則変更なし：開発工程：切り戻し後の再配備、承認の再送と旧列廃止前の照合・退避および別領域への復元をQuintの操作列と照合する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",

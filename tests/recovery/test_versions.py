@@ -18,9 +18,12 @@ def previous():
     return {"root": root, "python": str(root / ".venv/bin/python")}
 
 
-def test_old_screen(tmp_path):
+def test_old_screen(tmp_path, record_property):
     """新旧の画面とAPIを両方向に組み合わせ、承認と監査が一度だけ確定する。"""
+    import json
+
     trace = states("releasepair.oldScreenTest")
+    responses = []
     for index, (screen, server) in enumerate(((previous(), {}), ({}, {**previous(), "migrate": False}))):
         env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{tmp_path}/{index}.db"}
         with (
@@ -55,6 +58,10 @@ def test_old_screen(tmp_path):
                     response = route.fetch(url=target + path)
                     if path.endswith("/publication-decisions"):
                         forwarded.append(response.status)
+                        # 同じ画面で確定応答を受信する前に、同じ版と本文を再送する。
+                        duplicate = route.fetch(url=target + path)
+                        forwarded.append(duplicate.status)
+                        duplicate.dispose()
                     route.fulfill(response=response)
 
                 page.route("**/api/**", forward)
@@ -70,9 +77,11 @@ def test_old_screen(tmp_path):
                     done.get_by_role("button").click()
                     done = page.get_by_role("region", name="タスク詳細")
                 expect(done).to_contain_text("画面から承認")
-                assert forwarded == [200]
+                assert forwarded == [200, 409], "[old-screen-duplicate]"
+                responses.append(forwarded)
                 assert len(history(current, asset, admin)) == trace[-1]["history"]
             browser.close()
+    record_property("screen_retries", json.dumps(responses))
 
 
 def test_old_server(tmp_path):

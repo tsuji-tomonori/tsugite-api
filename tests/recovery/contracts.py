@@ -36,6 +36,8 @@ CASES = {
     "jobdeadline.unobservedTest": ("tests/recovery/test_writes.py::test_deadline[unobserved]",),
     "specwrite.retryTest": ("tests/recovery/test_writes.py::test_registration_retry",),
     "boarddelivery.lostTest": ("tests/recovery/test_delivery.py::test_lost_response",),
+    "releasepair.retirementTest": ("tests/recovery/test_release_matrix.py::test_retirement_window",),
+    "releasepair.redeployTest": ("tests/recovery/test_release_matrix.py::test_release_matrix",),
     "releasepair.oldScreenTest": ("tests/recovery/test_versions.py::test_old_screen",),
     "releasepair.oldServerTest": ("tests/recovery/test_versions.py::test_old_server",),
 }

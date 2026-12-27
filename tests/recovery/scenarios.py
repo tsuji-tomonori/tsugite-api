@@ -44,7 +44,16 @@ def inquiry_cases():
 def recovery_cases():
     deadline = {"expired": False, "result": "pending", "running": False, "sawFailure": False}
     started = deadline, {"running": True}, {"expired": True}
-    release = {"history": 0, "migrated": False, "pending": True, "server": 0}
+    release = {
+        "history": 0,
+        "migrated": False,
+        "pending": True,
+        "server": 0,
+        "phase": 0,
+        "oldReadable": True,
+        "saved": False,
+        "verified": False,
+    }
     deploy = {"migrated": True, "server": 1}
     decide = {"history": 1, "pending": False}
     return {
@@ -59,6 +68,17 @@ def recovery_cases():
         "jobdeadline.unobservedTest": history(
             *started, {"result": "error", "running": False}, {"sawFailure": True}
         ),
+        "releasepair.retirementTest": history(
+            release,
+            deploy,
+            {"phase": 1},
+            {"phase": 2},
+            {"phase": 3, "verified": True},
+            {"phase": 4, "saved": True},
+            {"phase": 5, "oldReadable": False},
+            {"phase": 4, "oldReadable": True, "server": 0},
+        ),
+        "releasepair.redeployTest": history(release, deploy, {"server": 0}, decide, {}, deploy, {}),
         "releasepair.oldScreenTest": history(release, deploy, decide),
         "releasepair.oldServerTest": history(release, deploy, {"server": 0}, decide),
         "reviewrace.retryTest": history(
