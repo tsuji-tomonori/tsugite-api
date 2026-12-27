@@ -27,6 +27,7 @@ from packages.tools.testing.requirement_evidence import (
     property_values,
 )
 from tests.support import obligation_scope
+from tests.support.decision_report import publish_decisions
 
 
 def denominator(scope):
@@ -285,6 +286,20 @@ def index_graph(scope, inventory, direct, evidence, traces, execution=None):
         trace = traces.get(key)
         if not trace or not trace.get("sql") or not trace.get("detection"):
             raise ValueError(f"{key}: 発行SQLまたは欠陥の検出結果がありません")
+        for ref in (
+            "business_examples",
+            "decision_coverage",
+            "decision_regression",
+            "decision_replay",
+            "decision_space",
+            "decision_witness",
+            "decision_report",
+        ):
+            reverse[f"tests/support/{ref}.py"].add(key)
+        reverse["tests/formal/compositions/authority.qnt"].add(key)
+        for diff in trace.get("差分検出", {}).values():
+            if "検査式" in diff:
+                reverse["mutation " + diff["検査式"]].add(key)
         reverse["table " + claim.table].add(key)
         reverse["mutation " + trace["mutation"]].add(key)
         for statement in trace["sql"]:
@@ -379,6 +394,7 @@ def publish(directory, graph, scope, execution):
     path = directory / "obligations"
     path.mkdir(parents=True, exist_ok=True)
     references = publish_operations(path, execution, graph["reverse"])
+    publish_decisions(path, graph)
     for name, data in (("graph", graph), ("scope", scope)):
         (path / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
     lines = [
@@ -389,6 +405,8 @@ def publish(directory, graph, scope, execution):
         "対象数はそれぞれ独立に収集。実際に到達した式は要件別の試験結果に掲載する。",
         "静的な呼出候補と発行SQLは区別する。運用実測は別途確認する。",
         "[操作別の発行SQLと確定行](operations.md)",
+        "",
+        "[領域間の決定表、実行した入力、反例と回帰試験](decisions.md)",
         "",
         *[f"- {name}　{len(items)}件" for name, items in denominator(scope).items()],
         "",
@@ -434,6 +452,7 @@ def publish(directory, graph, scope, execution):
             for node in claim["tests"]:
                 page.append(f"- [`{node}`](../items/{req}.md#{node_anchor(node)})")
             if key in graph["traces"]:
+                page.extend(["", "[独立例と実測の照合、最初の不一致と回帰試験](decisions.md)"])
                 page.extend(["", "[確定行・発行SQLと検出した欠陥](../cross-layer-refinement.md)"])
             page.append("")
         if references[req]:
@@ -488,6 +507,7 @@ def build(source, output, trace_path, base, body):
         "retired": retired,
         "results": evidence,
         "traces": traces,
+        "decisions": source_traces["decisions"],
         "reverse": reverse,
         "impact": {path: reverse[path] for path in sorted(changed) if path in reverse},
     }

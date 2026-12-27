@@ -6,6 +6,8 @@
 
 <!-- 形式モデル recovery/releasepair.qnt -->
 
+<!-- 形式モデル compositions/authority.qnt -->
+
 
 
 **要件**を記述し、**形式仕様**を実装と独立に管理する。

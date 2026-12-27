@@ -29,7 +29,7 @@ def origin():
     frame = sys._getframe(1)
     while frame:
         path = frame.f_code.co_filename
-        if path.startswith(ROOT + "packages/"):
+        if path.startswith(ROOT + "packages/") or path == ROOT + "tests/support/decision_replay.py":
             return f"{path.removeprefix(ROOT)}:{frame.f_lineno}:{frame.f_code.co_name}"
         frame = frame.f_back
     raise ValueError("SQLの呼出位置が不明です")

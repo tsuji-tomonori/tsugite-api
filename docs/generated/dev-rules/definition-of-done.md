@@ -400,7 +400,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（217項目）
+### アーキテクチャ（221項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -431,6 +431,10 @@
 | 本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。 | — | [test_release_policy_workflows](../../../tests/architecture/core/test_ci_scope.py#L206) |
 | ブラウザー分割を同じ先端で実行し、全組の合算後に必須項目と要件別証跡を判定する。 | — | [test_browser_shards_are_required_before_acceptance](../../../tests/architecture/core/test_ci_scope.py#L259) |
 | コンパイルキャッシュの有無によらず合成・AWS検証を実行し、バックエンド単体を独立ジョブで一度だけ実行する。 | — | [test_native_cache_and_backend_parallelism_keep_required_checks](../../../tests/architecture/core/test_ci_scope.py#L291) |
+| 全条件を分類し、合流・取消・別環境・利用停止と提供期限を同じ前提で判定できる。 | — | [test_authority_composition](../../../tests/architecture/core/test_decision_witness.py#L35) |
+| 独立例と実装の共通判定、実測のコピー、転送検査の削除、固定化、早期終了と境界の差し替えを拒否する。 | — | [test_example_independence](../../../tests/architecture/core/test_decision_witness.py#L62) |
+| 境界一致を削り、拒否入力を成功例で置換し、最後の遷移を省いた事実を件数に依存せず検出する。 | — | [test_coverage_requires_real_inputs](../../../tests/architecture/core/test_decision_witness.py#L91) |
+| 最初の違反を再現しない接頭列を除外し、必要な承認を含む同じ入力から同じpytestを生成する。 | — | [test_shortened_case_keeps_approval](../../../tests/architecture/core/test_decision_witness.py#L133) |
 | 全実装のインポートを調べ、配布単位を越える未許可の依存を検出する。 | — | [test_runtime_dependencies_respect_layer_boundaries](../../../tests/architecture/core/test_dependencies.py#L7) |
 | エージェント・推論・画面・入力スキーマから責務外の通信や永続化に依存すると検出する。 | — | [test_io_adapters_stay_in_their_layer](../../../tests/architecture/core/test_dependencies.py#L20) |
 | ポータルのルートが業務状態を直接書き換えず、状態遷移をドメイン層に委譲する。 | — | [test_route_policy_declarations](../../../tests/architecture/core/test_development_policy.py#L17) |
@@ -622,7 +626,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（348項目）
+### バックエンド（352項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -684,6 +688,10 @@
 | 同じAPI・同じ操作に両方の承認があっても、指定外環境を両入口で拒否する。 | 本人の短期キー。<br>本人のアプリ認証。<br>管理者が発行する共有用のシステム認証。 | [test_issued_credential_only_calls_chosen_environment](../../../packages/backend/tests/test_credential_lifecycle.py#L197) |
 | 二つの商品で選んだ環境だけの最短上限を発行・更新に使い、境界時刻で拒否する。 | — | [test_environment_scoped_credentials_mint_with_shortest_selected_limit](../../../packages/backend/tests/test_credential_lifecycle.py#L294) |
 | 互換版の確認前は環境限定発行だけを拒否し、旧形式の発行と一覧は維持する。 | — | [test_scoped_credential_release_does_not_block_legacy_issue](../../../packages/backend/tests/test_credential_lifecycle.py#L422) |
+| 同じ操作列で応答、業務行の状態・変更件数と転送回数がモデルおよび独立した業務例に一致する。 | 最後の一人を守って二人目に引き継ぐ<br>受信中に取り消して転送を拒否する<br>掲載終了後も有効な利用権では転送する | [test_business_examples](../../../packages/backend/tests/test_decision_replay.py#L30) |
+| 各呼出条件と合流・自己承認の各条件が実際に単独で判断を変える組を得られる。 | — | [test_permission_influences](../../../packages/backend/tests/test_decision_replay.py#L50) |
+| 終了日時の直前・一致・直後で、利用権があれば200から410になり、なければ常に403となる。 | — | [test_deadline_and_grant](../../../packages/backend/tests/test_decision_replay.py#L101) |
+| 申請から取消までの連続操作で拒否・競合・応答異常を含む各段階の状態と上流の回数を確認する。 | — | [test_adjacent_transitions](../../../packages/backend/tests/test_decision_replay.py#L161) |
 | 対応する各版のJSONをYAMLに変換し、構文・必須属性・型・参照のエラー箇所を返す。 | — | [test_definition_preview](../../../packages/backend/tests/test_definition_preview.py#L11) |
 | 名前付きの参照例を全件検証し、参照スキーマの必須値・型・制約を満たす本文だけを受理する。 | — | [test_request_body_examples](../../../packages/backend/tests/test_definition_preview.py#L52) |
 | 既存のJSON保存行はYAMLで取得でき、再保存時には定義や履歴を変えずにYAMLに移る。 | — | [test_legacy_json_definition](../../../packages/backend/tests/test_definition_preview.py#L94) |

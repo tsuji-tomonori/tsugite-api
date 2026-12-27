@@ -548,6 +548,11 @@ REQUIREMENTS = (
                         ),
                         r"""カバレッジと変異の検出は実際のpytest結果とCI設定を検査する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_coverage_requires_real_inputs",),
+                        r"""開発工程：各条件が個別に結果を変える入力の組、期限の境界、連続する遷移を網羅し、未観測の入力を検出する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -622,7 +627,8 @@ REQUIREMENTS = (
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_layout.py::test_repository_file_layout`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_decision_witness.py::test_coverage_requires_real_inputs`
+- 受入テスト `tests/architecture/core/test_layout.py::test_repository_file_layout`
 - 受入テスト `tests/architecture/tools/test_generated_files.py::test_published_design_matches_clean_generation`
 - 受入テスト `tests/architecture/database/test_relational_design.py::test_tables_preserve_relational_keys`
 - 受入テスト `tests/architecture/core/test_dependencies.py::test_io_adapters_stay_in_their_layer`
@@ -664,7 +670,8 @@ REQUIREMENTS = (
 - 2026-12-01 作業用ファイルや手編集が掲載版に残ることと、業務キーや入出力の境界が崩れることを変更時に検出するため。
 - 2026-12-03 応答型の依存境界と、分割した変異定義から変更層を選ぶ条件を受入テストで照合する。
 - 2026-12-04 開発工程の設計書検査で、暗号技術台帳の欠落、混入、手編集を再生成結果との比較で検出する。
-- 2026-12-23 CDK共通試験に空の互換下限を入力し、既存のリソース型・論理IDと出力を維持したまま、候補と稼働版を別の追加出力として照合する。""",
+- 2026-12-23 CDK共通試験に空の互換下限を入力し、既存のリソース型・論理IDと出力を維持したまま、候補と稼働版を別の追加出力として照合する。
+- 2026-12-27 AC-01 規則変更なし：開発工程：各条件が個別に結果を変える入力の組、期限の境界、連続する遷移を網羅し、未観測の入力を検出する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、テーブルを変更するとき、形式仕様と移行の整合性を検証できる.md",
@@ -1680,10 +1687,16 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""開発工程：全受入条件を観測先ごとに識別し、仮定・適用範囲・実行した式・変更影響を逆引きする。実登録・移行版・収集ケースの減少や別コミットの結果を検出する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_shortened_case_keeps_approval",),
+                        r"""開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval`
+- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_demo_capture` / `demo-check.png`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_apply_demo` / `apply-demo-check.png`
@@ -1837,7 +1850,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-04 #199 の証跡保存で成功状態の検索が0件になったため、実行結果を直接照合し、失敗実行を除外する条件を受入テストで検証する。
 - 2026-12-05 AC-02・AC-05 複数のPRを一括マージしても、統合元のPRと検証結果をGit履歴から一意に照合して保存する。
 - 2026-12-27 AC-10 規則変更なし：同じ受入試験に複数の画面を指定した場合は、画面の組と検査式の一致を確認して一つの検証結果として数える。
-- 2026-12-27 AC-10 規則変更なし：全操作の実行SQL、読取列、確定行、許可範囲と検証義務を既存の証跡から逆引きする。""",
+- 2026-12-27 AC-10 規則変更なし：全操作の実行SQL、読取列、確定行、許可範囲と検証義務を既存の証跡から逆引きする。
+- 2026-12-27 AC-10 規則変更なし：開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を準備するとき、コミットメッセージの形式を検証できる.md",
@@ -2334,6 +2348,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         title="**開発者**は、**要件**の方針を変更するとき、**形式仕様**と**テストケース**の対応を検証できる",
         background=r"""<!-- 形式モデル recovery/releasepair.qnt -->
 
+<!-- 形式モデル compositions/authority.qnt -->
+
 <!-- ADR Quintで業務規則を検査する範囲 -->
 
 **要件**を記述し、**形式仕様**を実装と独立に管理する。""",
@@ -2453,6 +2469,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""開発工程：Python正本と再生JUnit・TLC証明ログ・変異カタログを同一コミットで照合し、欠損ごとの負例と7種の業務変異を必須CIで観測する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_example_independence",),
+                        r"""開発工程：モデルと実装の共通の誤りを検出するため、独立した業務例と実測が混ざった試験を拒否する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -2469,10 +2490,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""開発工程：独立Python正本の保証・仮定・反例を形式ケース、実装試験、変異へ接続し、保証水準を生成証跡で確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_authority_composition",),
+                        r"""開発工程：有限の共通入力で複数の方針が許容する結果を交差し、矛盾、欠落、到達不能と他環境の干渉を区別する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_decision_witness.py::test_example_independence`
+- 受入テスト `tests/architecture/core/test_decision_witness.py::test_authority_composition`
+- 受入テスト `tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted`
 - 受入テスト `tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_recovery_report_rejects_incomplete_results`
@@ -2646,7 +2674,10 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-07 AC-01・AC-02・AC-04 規則変更なし：形式ケース正本をテスト層外へ移し、生成・履歴差分・再生から直接参照するため。
 - 2026-12-07 AC-01 規則変更なし：全245受入条件を有限モデルまたは実装適合性へ分類し、商品呼出の矛盾・未分類境界・空虚性・環境間干渉を独立Python参照規則で拒否する。
 - 2026-12-07 AC-01 操作列の途中打切りや、変化と無関係な状態だけを読む再生テストを必須CIで拒否する。
-- 2026-12-07 AC-01 規則変更なし：利用権・承認・ポータル認可の違反を具体的な入力と適用範囲に分け、確定違反と要件判断待ちを生成証跡で区別する。""",
+- 2026-12-07 AC-01 規則変更なし：利用権・承認・ポータル認可の違反を具体的な入力と適用範囲に分け、確定違反と要件判断待ちを生成証跡で区別する。
+- 2026-12-27 AC-08 規則変更なし：領域間の矛盾、承認、掲載と利用停止、別環境、期限到達を同じ状態で検査し、実行した検査式から不足を調べる。
+- 2026-12-27 AC-08 規則変更なし：開発工程：有限の共通入力で複数の方針が許容する結果を交差し、矛盾、欠落、到達不能と他環境の干渉を区別する。
+- 2026-12-27 AC-07 規則変更なし：開発工程：モデルと実装の共通の誤りを検出するため、独立した業務例と実測が混ざった試験を拒否する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",
@@ -5703,6 +5734,21 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("grants.handoffTest",),
                         r"""最初の認可後、転送前に取消を確定し、HTTP 403と上流呼び出しがないことを照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_business_examples",),
+                        r"""転送前の取消で権限が失効し転送がないことと、承認時に一回だけ送ることを独立した業務例と比較する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_adjacent_transitions",),
+                        r"""承認の再送、上流の障害、取消との競合を含む連続二操作を生成し、最後の一操作まで応答と確定行を照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_permission_influences",),
+                        r"""呼出条件を一つだけ変えた組で許可と拒否を分け、実際の認可判定を確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5770,7 +5816,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png` / `approved-scope-response.png` / `approved-scope-other.png` / `approved-scope-revoked.png`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_decision_replay.py::test_permission_influences`
+- 受入テスト `packages/backend/tests/test_decision_replay.py::test_adjacent_transitions`
+- 受入テスト `packages/backend/tests/test_decision_replay.py::test_business_examples`
+- 受入テスト `tests/e2e/browser/test_approved_scope_choices.py::test_approved_scope_choices_follow_person_and_operation` / `approved-scope-menu.png` / `approved-scope-response.png` / `approved-scope-other.png` / `approved-scope-revoked.png`
 - 受入テスト `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 - 公開操作 `portal/issue_api_keys_post` → `packages/backend/tests/test_auth.py::test_browser_selected_legacy_key`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_invocation_permissions_unit`
@@ -5834,7 +5883,10 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 運用操作の対象・影響・理由を確定前に確認し、取消時は更新しないことを検証する。
 - 2026-12-06 商品呼び出しの認可で、配布規則が主体・商品IDを区別しないことと、全32条件の双方向一致を照合する。規則変更なし：検証範囲と反例の明示。
 - 2026-12-07 規則変更なし：test_audience_policy、test_entitlement_policy、test_grant_history、test_invocation_permissions_integration、test_invocation_permissions_unit、test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
-- 2026-12-07 規則変更なし：REQ-027の独立参照規則をPython正本へ移し、sandbox・productionと他環境の承認有無を含む128決定で環境間非干渉を検査する。""",
+- 2026-12-07 規則変更なし：REQ-027の独立参照規則をPython正本へ移し、sandbox・productionと他環境の承認有無を含む128決定で環境間非干渉を検査する。
+- 2026-12-27 AC-01 規則変更なし：転送前の取消で権限が失効し転送がないことと、承認時に一回だけ送ることを独立した業務例と比較する。
+- 2026-12-27 AC-01 規則変更なし：承認の再送、上流の障害、取消との競合を含む連続二操作を生成し、最後の一操作まで応答と確定行を照合する。
+- 2026-12-27 AC-01 規則変更なし：呼出条件を一つだけ変えた組で許可と拒否を分け、実際の認可判定を確認する。""",
     ),
     RequirementSource(
         path="利用者は、利用状況を把握するとき、プロジェクト別の実績を確認できる.md",
@@ -6447,6 +6499,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_chapter13_compares_published_successor_before_retirement",),
                         r"""比較画面では、同一提供元・同一商品・同一環境の新旧公開版を、公開日、OpenAPI仕様版、操作とモデルの差分、提供者の変更理由で照合する。比較から既存の旧版終了予約を開くまで書き込まず、既存の利用権が新版に引き継がれないことを確かめる。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_deadline_and_grant",),
+                        r"""終了日時の前後一マイクロ秒と一致時に、対象環境の利用権によって応答と転送有無を区別する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -6465,7 +6522,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_operation_effects.py::test_edit_retains_unrecorded_legacy_release`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_decision_replay.py::test_deadline_and_grant`
+- 受入テスト `packages/backend/tests/test_operation_effects.py::test_edit_retains_unrecorded_legacy_release`
 - 受入テスト `packages/frontend/tests/test_workspace_lifecycle_handlers.py::test_deleted_version_rechecks_successor_with_same_offer`
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_provider_version_status_distinguishes_unknown_from_zero`
 - 受入テスト `packages/backend/tests/test_quint_versions.py::test_provider_version_status_read_model`
@@ -6557,7 +6615,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 AC-02 環境別の旧版終了、版別の利用承認と移行通知を追加した。
 - 2026-12-06 AC-02 期限判定の共通実装は公開操作の関数本体の差分だけでは検知できないため、実装原本として追跡する。
 - 2026-12-07 AC-02 規則変更なし：版移行の操作列をHTTP経由で再生し、各段階の通知・版別の承認と呼び出し記録を照合する。
-- 2026-12-27 AC-01 規則変更なし：履歴が未登録の公開商品を編集するとき直前の版を保存する。""",
+- 2026-12-27 AC-01 規則変更なし：履歴が未登録の公開商品を編集するとき直前の版を保存する。
+- 2026-12-27 AC-02 規則変更なし：終了日時の前後一マイクロ秒と一致時に、対象環境の利用権によって応答と転送有無を区別する。""",
     ),
     RequirementSource(
         path="利用者は、商品を日本語で探すとき、チャットで候補を確認できる.md",
@@ -10276,6 +10335,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_publication_waits_for_required_reviewers",),
                         r"""公開審査を実画面で進め、先行の片方だけでは後続に到達しないこと、両方が完了すると対象外の段階を待たずに後続を開始できること、提出済みの経路を保つことを照合する。 管理者詳細に残る判断段階が表示され、前提が揃うまでは最終段階を操作できず、提出者には承認ボタンがないことも確かめる。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_permission_influences",),
+                        r"""先行承認、条件による段階の除外、担当所属と自己承認が個別に合流の判定を変える組を確認する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -10310,7 +10374,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_decision_replay.py::test_permission_influences`
+- 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
 - 受入テスト `packages/backend/tests/test_preflight.py::test_trial_review_flow`
@@ -10398,7 +10463,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-07 規則変更なし：test_parallel_review_integration、test_portal_permissions_integration、test_portal_permissions_unit、test_review_nodes_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
 - 2026-12-07 AC-01 規則変更なし：並列承認の本人・重複・早期合流・別環境干渉を独立Python参照規則の192決定で検査し、Quint操作列と実装へ再生する。
 
-- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。
+- 2026-12-27 AC-01 規則変更なし：先行承認、条件による段階の除外、担当所属と自己承認が個別に合流の判定を変える組を確認する。""",
     ),
     RequirementSource(
         path="管理者は、利用者に周知するとき、通知を配信できる.md",
@@ -11020,6 +11086,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_admin_removal_preserves_other_memberships",),
                         r"""管理者を削除した後の名簿・所属・再試行と監査件数を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_business_examples",),
+                        r"""最後の一人の剥奪から引継ぎまで、各段階の応答、確定行、監査件数を独立した業務例と比較する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -11042,7 +11113,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_operation_effects.py::test_admin_removal_preserves_other_memberships`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_decision_replay.py::test_business_examples`
+- 受入テスト `packages/backend/tests/test_operation_effects.py::test_admin_removal_preserves_other_memberships`
 - 受入テスト `packages/frontend/tests/test_portal_access_boundaries.py::test_admin_role_changes_respect_confirmation_and_actor`
 
 - 受入テスト `packages/backend/tests/test_quint_administrators.py::test_admin_role_handover`
@@ -11084,7 +11156,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 操作開始・判断前・完了の全画面を、役割・画面幅・コミットとともに受入テストで保存する。
 - 2026-12-07 規則変更なし：test_admin_role_handover が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
 - 2026-12-27 AC-01 規則変更なし：管理者を削除した後の名簿・所属・再試行と監査件数を確認する。
-- 2026-12-27 AC-02 規則変更なし：外部名簿に複数ページの初期管理者を設定し、保存された名簿の版と照合する。""",
+- 2026-12-27 AC-02 規則変更なし：外部名簿に複数ページの初期管理者を設定し、保存された名簿の版と照合する。
+- 2026-12-27 AC-01 規則変更なし：最後の一人の剥奪から引継ぎまで、各段階の応答、確定行、監査件数を独立した業務例と比較する。""",
     ),
     RequirementSource(
         path="管理者は、運営あての問い合わせを受けたとき、利用者に回答できる.md",
