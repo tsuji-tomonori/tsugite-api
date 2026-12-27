@@ -718,6 +718,36 @@ REQUIREMENTS = (
                         ),
                         r"""開発工程：SQLiteとPostgreSQLで移行前後のスキーマと実データを比較し、記録済みの停止理由、または公開版・承認根拠を失う取消では失敗後のスキーマ、データ、版も照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_interrupted_revision_matrix",),
+                        r"""開発工程：全版のDDL、補填、版記録を自動確定の前後で中断し、退避からの復元と二重起動でも保存列と初期値を照合する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_credentials_backfill_resumes_before_version_record",),
+                        r"""開発工程：移行005の補填後かつ版記録前で中断し、再実行による発行時刻と旧履歴の上書きを検出する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_partial_migration_is_not_published",),
+                        r"""開発工程：版番号だけ先行した場合や必要な列・索引がない場合に権限付与と初期登録を進めない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_dsql_catalog_blocks_unfinished_index",),
+                        r"""開発工程：DSQLの列と索引のカタログを模擬し、構築中の索引を配備完了の判定に使わない。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_saved_rows_and_conversion",),
+                        r"""開発工程：復元すべき履歴の欠落、二重投入と初期値の誤りを検出する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_migration_evidence_requires_both_edges",),
+                        r"""開発工程：中断位置の欠落、確定前の公開と再実行の不一致を証跡で検出する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -797,7 +827,13 @@ REQUIREMENTS = (
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/database/test_defect_evidence.py::test_required_defect_evidence`
+        acceptance=r"""- 受入テスト `tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges`
+- 受入テスト `tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion`
+- 受入テスト `packages/backend/tests/test_migrate.py::test_dsql_catalog_blocks_unfinished_index`
+- 受入テスト `packages/backend/tests/test_migrate.py::test_partial_migration_is_not_published`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_credentials_backfill_resumes_before_version_record`
+- 受入テスト `packages/database/tests/test_table_migrations.py::test_interrupted_revision_matrix`
+- 受入テスト `tests/architecture/database/test_defect_evidence.py::test_required_defect_evidence`
 - 受入テスト `tests/architecture/database/test_defect_evidence.py::test_only_target_assertion_kills_mutation`
 - 受入テスト `tests/architecture/database/test_defect_evidence.py::test_conflicting_product_edit`
 - 受入テスト `packages/backend/tests/test_operation_effects.py::test_requests_match_visible_rows_and_columns`
@@ -886,7 +922,14 @@ REQUIREMENTS = (
 - 2026-12-27 AC-05 規則変更なし：開発工程：利用申請の判定から確定までに別接続が商品を更新した場合に、版の競合を見逃さず先行更新だけを保つ。
 - 2026-12-27 AC-05 規則変更なし：開発工程：異なる検査式・中断・準備や実行の異常を検出数から除く。
 - 2026-12-27 AC-05 規則変更なし：開発工程：SQL・取引の差と個々の検査式でPR・定期共通の必須変異を判定し、検査式の除去で生存する欠陥を確認する。
-- 2026-12-27 AC-02 規則変更なし：移行で一意制約を外した場合と発行時刻が欠けた場合の検査式に識別子を付け、他の失敗と区別する。""",
+- 2026-12-27 AC-02 規則変更なし：移行で一意制約を外した場合と発行時刻が欠けた場合の検査式に識別子を付け、他の失敗と区別する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：全版のDDL、補填、版記録を自動確定の前後で中断し、退避からの復元と二重起動でも保存列と初期値を照合する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：移行005の補填後かつ版記録前で中断し、再実行による発行時刻と旧履歴の上書きを検出する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：版番号だけ先行した場合や必要な列・索引がない場合に権限付与と初期登録を進めない。
+- 2026-12-27 AC-02 規則変更なし：開発工程：DSQLの列と索引のカタログを模擬し、構築中の索引を配備完了の判定に使わない。
+- 2026-12-27 AC-02 規則変更なし：開発工程：復元すべき履歴の欠落、二重投入と初期値の誤りを検出する。
+- 2026-12-27 AC-02 規則変更なし：開発工程：中断位置の欠落、確定前の公開と再実行の不一致を証跡で検出する。
+- 2026-12-27 AC-01 規則変更なし：版管理表の有限モデルの上限を実際の先端と照合し、移行の物理検査を権限付与の前にも行う。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、ポータルを初めて配備したとき、最初の管理者を招待できる.md",
@@ -1345,7 +1388,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-06 AC-06 規則変更なし：復旧ケースの期待状態をPythonから直接取得し、切り戻しを含む全操作の観測値をQuintと照合するため。
 - 2026-12-23 AC-06 保存済みの範囲別設定を読めない版へ戻さないため、互換版の稼働後だけ新規保存を許し、有効化後は下限未満へ戻せないことを別条件として検証する。
 - 2026-12-27 AC-03 規則変更なし：再配備の検査を初回登録の取引外で行い、準備や確認のSQLと確定した変更を分離する。
-- 2026-12-27 AC-06 規則変更なし：障害再生の必須CIで競合する要求の操作順と結果の照合も検査する。""",
+- 2026-12-27 AC-06 規則変更なし：障害再生の必須CIで競合する要求の操作順と結果の照合も検査する。
+- 2026-12-27 AC-01 規則変更なし：版・列と索引の確認が済むまで初回登録に進まないことを検査する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を検証するとき、テストケースごとの結果を確認できる.md",

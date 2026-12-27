@@ -207,6 +207,7 @@ jobs:
       #: 全移行版について実データを入れ、進める・戻す・再び進める操作とカラム契約を検証する。
       - name: SQLiteとPostgreSQLで移行と戻しを再生
         env:
+          MIGRATION_TRACES: artifacts/formal/tables
           TABLE_TEST_POSTGRES_URL: postgresql+psycopg://postgres@127.0.0.1:5432/table_contracts
         run: uv run --locked --all-packages pytest -q tests/formal/tables/test_changes.py packages/database/tests/test_table_migrations.py --junitxml=artifacts/formal/tables/migrations.xml
       #: API操作の実行計画から未審査の走査・使われない索引・キーの重複を検出する。
@@ -498,7 +499,7 @@ jobs:
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/business-traceability.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/cross-layer-refinement.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/"{scope,trace}.json artifacts/formal/
-          cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/"{operations,defects,interleavings}.json artifacts/formal/
+          cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/"{operations,defects,interleavings,interruptions-sqlite,interruptions-postgresql}.json artifacts/formal/
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.plan.outputs.packages != '[]'
         with:
