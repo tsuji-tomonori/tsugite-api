@@ -79,7 +79,18 @@ def persistence():
         route.operation: {"scope": route.kind, "reason": route.assertion, "tests": route.evidence}
         for route in route_obligations()
     }
-    index = SourceIndex()
+    index = SourceIndex(
+        [
+            ROOT / "packages" / area
+            for area in (
+                "backend/src",
+                "database/src",
+                "logging/src",
+                "api-auth/src",
+                "tools/operations",
+            )
+        ]
+    )
     reached = set()
 
     def register(name, roots, path):
@@ -92,6 +103,11 @@ def persistence():
         )
         origin = {fn: str(index.paths[fn].relative_to(ROOT)) for fn in sorted(facts.calls)}
         data = operations[name]
+        data["asset_lookup"] = sorted(
+            fn
+            for fn in facts.calls
+            if any(edge[0] == "app.core.catalog.record" for edge in index.inspect(fn).edges)
+        )
         for key, value in (("route", path), ("symbols", origin), ("sql", effects)):
             if key in data and data[key] != value:
                 raise ValueError(f"{name}: 環境別の静的解析が異なります {key}")
@@ -111,6 +127,24 @@ def persistence():
         "tests": ["packages/backend/tests/test_migrate.py::test_catalog_sample_is_installed_once"],
     }
     register(install, [install], install)
+    for function, reason, test in (
+        (
+            "api_auth.authorizer.authorize_event",
+            "API Gatewayの拒否で、既知の商品の監査と呼出履歴だけを残す",
+            "test_quint_cedar.py::test_invocation_permissions_integration",
+        ),
+        (
+            "sync_member_emails.sync",
+            "管理コマンドは本人確認したプロフィールのメールと同期時刻だけを保存する",
+            "test_operation_effects.py::test_directory_sync_commits_only_verified_changes",
+        ),
+    ):
+        operations[function] = {
+            "scope": "HTTP外の永続化",
+            "reason": reason,
+            "tests": ["packages/backend/tests/" + test],
+        }
+        register(function, [function], function)
     ddl = {
         "app.migrate.migrate": "DSQLでのロール作成・権限付与は移行Lambda試験で検査",
         "tsugite_db.migration_indexes.ensure_dsql_index": "DSQLの非同期索引DDLは移行試験で検査",

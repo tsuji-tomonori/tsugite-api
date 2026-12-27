@@ -25,8 +25,16 @@ def test_unit_retirement(portal):
 
 def test_project_transfer(portal):
     """提供・利用を既存プロジェクトへ移管し、公開状態・旧URLと新URLでの認証済み呼び出しを確認する。"""
+    from sqlalchemy.orm import Session
+    from tsugite_db.models import Access
+    from tsugite_db.session import engine
+
     admin, owner, user = (headers(portal, role) for role in ("admin", "provider", "consumer"))
     key, url, old_path = approved(portal, owner, user)
+    with Session(engine()) as db:
+        source = db.get_one(Access, f"{key}/finance/sandbox")
+        proof = (source.revision, source.approval_revision, source.approval_request_id)
+        assert proof[0] == proof[1] and proof[2]
     path = "/api/workspace/units/"
     for dst in ("stores", "delivery"):
         portal.put(path + dst, headers=admin, json={"kind": "project", "name": dst}).raise_for_status()
@@ -53,6 +61,13 @@ def test_project_transfer(portal):
         assert portal.post(endpoint, headers=admin, json=args).raise_for_status().json() == {
             "removed": True
         }
+    with Session(engine()) as db:
+        destination = db.get_one(Access, f"{key}/delivery/sandbox")
+        assert (
+            destination.revision,
+            destination.approval_revision,
+            destination.approval_request_id,
+        ) == proof, "[transfer-approval-revision]"
     listing = portal.get(url, headers=owner).raise_for_status().json()
     assert listing["owner"] == "stores" and listing["published"]
     assert portal.get("/api/me", headers=user).json()["projects"] == ["delivery"]

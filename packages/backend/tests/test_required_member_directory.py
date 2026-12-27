@@ -615,8 +615,11 @@ def test_incomplete_external_invitation_reports_required_recovery(portal, monkey
     assert any(item.get("operator_action") for item in recovery)
 
 
-def test_external_admin_handover(portal, monkeypatch):
+def test_external_admin_handover(portal, monkeypatch, request):
     """既存の管理者を全ページから引き継ぎ、同じメールでも識別子が異なる利用者には付与しない。"""
+    from tests.support.operation_rows import INITIAL_ADMINISTRATORS
+
+    request.node.stash[INITIAL_ADMINISTRATORS] = {"admin", "other"}
     token = headers(portal, "admin")
     client = _directory(monkeypatch)
     old = _external_member("initial-admin", "admin")

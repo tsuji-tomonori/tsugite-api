@@ -232,6 +232,11 @@ jobs:
       #: 要件の受入操作で読み書きされたテーブルを、コミット後の観測結果と形式仕様で照合する。
       - name: アプリのCRUDとテーブル要件を照合
         run: uv run --locked --package tsugite-backend --group dev python -m tests.support.table_crud --output artifacts/formal/tables/crud.json
+      #: 実登録と初期登録・認可・名簿同期ごとに、発行SQL・確定行・読取専用の行集合を照合する。
+      - name: 操作別の実行結果を独立に収集して必要なCRUDを検査
+        run: |
+          uv run --locked --all-packages python -m tests.support.operation_sql artifacts/formal/tables/operations.json
+          uv run --locked --all-packages python -m tests.support.operation_contract artifacts/formal/tables/operations.json
       #: 全物理表・更新経路・API操作を抽象定理と実装適合性に分け、検査した主張だけを証跡にする。
       - name: DB・移行・APIの詳細化義務を照合
         env:
@@ -478,6 +483,10 @@ jobs:
         with:
           name: formal-verification
           path: ${{ runner.temp }}/formal-verification
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: table-verification
+          path: ${{ runner.temp }}/table-verification
       # 実行準備
       - run: |
           mkdir -p artifacts/formal
@@ -486,6 +495,7 @@ jobs:
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/business-traceability.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/cross-layer-refinement.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/"{scope,trace}.json artifacts/formal/
+          cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/operations.json" artifacts/formal/
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.plan.outputs.packages != '[]'
         with:

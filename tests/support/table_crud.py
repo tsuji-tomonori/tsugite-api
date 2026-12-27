@@ -155,9 +155,9 @@ def model_operations():
     return operations
 
 
-def snapshot():
+def snapshot(database=None):
     rows = {}
-    with engine().connect() as connection:
+    with (database or engine()).connect() as connection:
         for table in Base.metadata.sorted_tables:
             records = connection.execute(select(table)).mappings()
             rows[table.name] = {
