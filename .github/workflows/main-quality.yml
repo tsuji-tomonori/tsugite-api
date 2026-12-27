@@ -217,6 +217,11 @@ jobs:
       #: 必須のSQL・DDL・移行変異を個別に注入し、発行SQLと検出した検査式を照合する。
       - name: 必須欠陥の検出理由と検査式の除去による生存を確認
         run: uv run --locked --all-packages python -m tests.support.defect_evidence artifacts/formal/tables/defects.json
+      - name: 独立した接続で競合と再送を再生
+        run: |
+          uv run --locked --all-packages python -m tests.recovery.verify
+          uv run --locked --all-packages pytest -q tests/recovery/test_interleavings.py --junitxml=artifacts/formal/tables/interleavings.xml
+          uv run --locked --all-packages python -m tests.recovery.interleaving_evidence artifacts/formal/tables/interleavings.xml artifacts/formal/tables/interleavings.json
       - run: uv run --locked --all-packages python -m packages.tools.testing.http_contracts
       - run: |
           lint=packages/tools/testing/openapi-lint

@@ -4,6 +4,7 @@
 
 ## Quintで業務規則を検査する範囲
 
+<!-- 形式モデル recovery/interleavings.qnt -->
 <!-- 形式モデル recovery/releasepair.qnt -->
 
 <!-- 形式モデル compositions/authority.qnt -->
@@ -19,6 +20,8 @@
 比較した案　用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ## DataZoneの公開・購読に対応するAPI商品と利用権
+
+<!-- 形式モデル recovery/interleavings.qnt -->
 
 DataZoneの提供プロジェクト、公開カタログ、購読に対応させ、API商品を公開する組織と利用を承認された組織を別々に管理する。
 

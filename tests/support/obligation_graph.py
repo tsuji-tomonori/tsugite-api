@@ -26,6 +26,7 @@ from packages.tools.testing.requirement_evidence import (
     node_anchor,
     property_values,
 )
+from tests.recovery import interleaving_evidence
 from tests.support import obligation_scope
 from tests.support.decision_report import publish_decisions
 from tests.support.defect_report import link_defects, publish_defects
@@ -397,6 +398,7 @@ def publish(directory, graph, scope, execution):
     references = publish_operations(path, execution, graph["reverse"])
     publish_decisions(path, graph)
     publish_defects(path, graph)
+    interleaving_evidence.publish(path, graph["interleavings"])
     for name, data in (("graph", graph), ("scope", scope)):
         (path / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
     lines = [
@@ -409,6 +411,8 @@ def publish(directory, graph, scope, execution):
         "[操作別の発行SQLと確定行](operations.md)",
         "",
         "[欠陥を検出した検査式と変更前後のSQL](defects.md)",
+        "",
+        "[競合と確定後の応答・再送結果](interleavings.md)",
         "",
         "[領域間の決定表、実行した入力、反例と回帰試験](decisions.md)",
         "",
@@ -458,6 +462,9 @@ def publish(directory, graph, scope, execution):
             for name, row in graph["defects"]["results"].items():
                 if key in row["claims"]:
                     page.append(f"- [必須欠陥　{name}](defects.md)　検出 `[{row['observation']}]`")
+            for name, row in graph["interleavings"]["results"].items():
+                if key in row["claims"]:
+                    page.append(f"- [競合と再送　{name}](interleavings.md)")
             if key in graph["traces"]:
                 page.extend(["", "[独立例と実測の照合、最初の不一致と回帰試験](decisions.md)"])
                 page.extend(["", "[確定行・発行SQLと検出した欠陥](../cross-layer-refinement.md)"])
@@ -508,7 +515,14 @@ def build(source, output, trace_path, base, body):
     defects = link_defects(
         json.loads(source.with_name("defects.json").read_text()), commit, reverse, direct, scope
     )
+    races = interleaving_evidence.link(
+        json.loads(source.with_name("interleavings.json").read_text()),
+        commit,
+        reverse,
+        inventory["claims"],
+    )
     graph = {
+        "interleavings": races,
         "defects": defects,
         "commit": commit,
         "merge": os.getenv("GITHUB_SHA", "ローカル"),

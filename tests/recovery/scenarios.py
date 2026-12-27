@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 
+from tests.recovery.schedules import SCHEDULES, schedule
+
 
 def history(initial, *changes):
     states = [initial]
@@ -47,6 +49,7 @@ def recovery_cases():
     decide = {"history": 1, "pending": False}
     return {
         **inquiry_cases(),
+        **{f"interleavings.{name}Test": schedule(*case) for name, case in SCHEDULES.items()},
         "boarddelivery.lostTest": history(
             {"cardDone": False, "history": 0}, {"history": 1}, {}, {"cardDone": True}
         ),

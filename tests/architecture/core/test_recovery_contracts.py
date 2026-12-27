@@ -15,7 +15,15 @@ from .project import ROOT
 
 def test_recovery_contracts():
     """各障害の操作列に実装テストがあり、全件の成功と不変条件の反例を必須CIで照合する。"""
-    expected = {"reviewrace", "jobdeadline", "specwrite", "boarddelivery", "releasepair", "inquiryrace"}
+    expected = {
+        "interleavings",
+        "reviewrace",
+        "jobdeadline",
+        "specwrite",
+        "boarddelivery",
+        "releasepair",
+        "inquiryrace",
+    }
     assert set(INVALID) == expected == {key.split(".")[0] for key in CASES}
     assert {path.stem for path in (FORMAL / "recovery").glob("*.qnt")} == expected
     assert set(CASES) == recovery_cases().keys()
@@ -76,3 +84,80 @@ def test_recovery_report_rejects_incomplete_results(tmp_path):
             verify_report(path)
         if count == 0:
             suite.append(first)
+
+
+def test_interleaving_evidence(tmp_path):
+    """確定時の版、認可と送信、通知・監査の観測が欠けた場合や、古いコミットの結果を拒否する。"""
+    import json
+
+    from tests.recovery.contracts import states
+    from tests.recovery.interleaving_evidence import check_row, collect
+    from tests.recovery.schedules import SCHEDULES, outcomes
+
+    suite = ElementTree.Element("testsuite")
+    for name, (kind, order) in SCHEDULES.items():
+        key = f"interleavings.{name}Test"
+        trace = states(key)
+        final = trace[-1]
+        row = {
+            "case": name,
+            "order": order,
+            "codes": outcomes(trace),
+            "notifications": 0,
+            "committed": [{"table": "audit_events", "change": "insert"}],
+            "afterRetry": [],
+            "readVersion": 1,
+        }
+        if kind == "role":
+            row["actions"] = {"admin.revoke" if name == "demote" else "member.delete": 1}
+        elif kind == "review":
+            row["actions"] = {"step.approve": 2, "approve": 1}
+        elif kind == "move":
+            row["actions"] = {"unit.transfer": 1, "revoke": 1}
+        else:
+            failures = order.count("x")
+            success = name in {"sent", "retry"}
+            row.update(
+                simulated40001=failures,
+                forwarded=int(success),
+                checks=5 if name == "limit" else failures + 2,
+                reservationAttempts=failures + int(success),
+                actions={"invoke.start": 1, "invoke.end": 1} if success else {"invoke.denied": 1},
+            )
+            if "1" in order:
+                row["actions"]["revoke"] = 1
+            assert final["forwarded"] == int(success)
+            for field in ("forwarded", "checks", "reservationAttempts", "simulated40001"):
+                try:
+                    check_row(name, {**row, field: row[field] + 1})
+                except ValueError as exc:
+                    assert "再認可" in str(exc)
+                else:
+                    assert False, "[interleaving-evidence]"
+        for bad in (
+            {"codes": [200, 0, 409]},
+            {"order": ""},
+            {"actions": {}},
+            {"notifications": 1},
+            {"committed": []},
+        ):
+            with pytest.raises(ValueError, match=name):
+                check_row(name, {**row, **bad})
+        test = ElementTree.SubElement(suite, "testcase")
+        props = ElementTree.SubElement(test, "properties")
+        for field, value in (
+            ("nodeid", CASES[key][0]),
+            ("source_commit", "current"),
+            ("interleaving", json.dumps(row)),
+        ):
+            ElementTree.SubElement(props, "property", name=field, value=value)
+    path = tmp_path / "competition.xml"
+    tree = ElementTree.ElementTree(suite)
+    tree.write(path)
+    assert collect(path, "current")["results"].keys() == SCHEDULES.keys()
+    with pytest.raises(ValueError, match="SHA"):
+        collect(path, "previous")
+    suite.remove(suite[0])
+    tree.write(path)
+    with pytest.raises(ValueError, match="未実行"):
+        collect(path, "current")
