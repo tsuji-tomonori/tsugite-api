@@ -267,7 +267,9 @@
         });
     }
     if (!draft) restoreListRow();
-    if (!snapshot || location.hash !== snapshot.hash) return;
+    if (!snapshot) return;
+    const tabLink = !draft && snapshot.tabs && snapshot.tag === "A";
+    if (location.hash !== snapshot.hash && !tabLink) return;
     if (draft) {
       const editor = document.querySelector("[data-editor]");
       if (!editor) return;
@@ -294,8 +296,11 @@
     const area = snapshot.tabs
       ? Array.from(document.querySelectorAll(".work-tabs")).find(el => el.getAttribute("aria-label") === snapshot.tabs)
       : document;
-    const replacement = byId(snapshot.id) || Array.from(area?.querySelectorAll("button, a") || [])
-      .find(el => (snapshot.tabs || el.tagName === snapshot.tag) && el.textContent === snapshot.text);
+    // 読み込み中に別のタブへ進んだ場合も、表示されたページのタブに戻す。
+    const replacement = tabLink
+      ? area?.querySelector('[aria-current="page"], [aria-pressed="true"]')
+      : byId(snapshot.id) || Array.from(area?.querySelectorAll("button, a") || [])
+        .find(el => (snapshot.tabs || el.tagName === snapshot.tag) && el.textContent === snapshot.text);
     replacement?.focus({preventScroll:true});
   }
   function loading() {
@@ -304,8 +309,10 @@
     const status = document.createElement("p");
     status.setAttribute("role", "status");
     status.textContent = "読み込み中…";
-    const navigation = content.querySelectorAll(":scope > :is(.list-return, .page-heading, .work-tabs)");
-    content.replaceChildren(...navigation, status);
+    for (const child of Array.from(content.childNodes)) {
+      if (!child.matches?.(".list-return, .page-heading, .work-tabs")) child.remove();
+    }
+    content.append(status);
   }
   function focusNavigation(destination) {
     const selectors = {group: '#portal-nav .nav-item[aria-expanded="true"]',

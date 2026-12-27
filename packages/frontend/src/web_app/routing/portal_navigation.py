@@ -6,6 +6,7 @@ import asyncio
 from typing import Any
 from urllib.parse import parse_qs, urlencode
 
+from apis import client
 from apis import messages as messages_api
 from apis import session as session_api
 from js import window
@@ -46,12 +47,16 @@ async def history_changed() -> None:
             browser.loading()
     if window.matchMedia("(max-width: 780px)").matches:
         ctx["nav_open"] = False
-    if ctx.get("me"):
-        screen = resolve(route())
-        if screen and screen.restore_history:
+    # 取得中の同じ操作はまとめられるので、読み終えた時点のURLまで追う。
+    while True:
+        requested = str(window.location.hash)
+        try:
             await load(restore_history=True)
+        except client.ResponseError as error:
+            if error.status == 401 or requested == str(window.location.hash):
+                raise
+        if requested == str(window.location.hash):
             return
-    await load()
 
 
 def catalog_url(page: str) -> str:

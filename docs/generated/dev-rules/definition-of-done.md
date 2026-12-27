@@ -960,7 +960,7 @@
 | 確定前の読取が未停止でも、後から先祖が停止した場合は確定側の再判定を優先する。 | — | [test_workspace_lifecycle_preview_stopped_ancestor](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L177) |
 | 範囲別ルールは同じ商品・環境・本人の重複だけを拒否し、事前確認と失敗で記録を変えない。 | — | [test_workspace_lifecycle_preview_scoped_rule_collision](../../../packages/backend/tests/test_workspace_lifecycle_preview.py#L198) |
 
-### フロントエンド（499項目）
+### フロントエンド（500項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -1118,16 +1118,17 @@
 | 招待メールの422の形式不備だけを言い換え、別の制約や操作には影響させない。 | — | [test_invitation_email_feedback_is_scoped](../../../packages/frontend/tests/test_portal_usability.py#L43) |
 | 再認証、権限不足、業務上の拒否、応答形式の異常を区別する。 | — | [test_session_and_general_errors](../../../packages/frontend/tests/test_portal_usability.py#L80) |
 | 編集・一度表示するキーを保護し、離脱を許可したときだけ別画面を読む。 | — | [test_leave_confirmation_and_browser_back](../../../packages/frontend/tests/test_portal_usability.py#L109) |
-| 共有URLの条件を復元し、負数・全角数字・過大な桁数のページは先頭に戻す。 | — | [test_shared_catalog_url_and_page_limits](../../../packages/frontend/tests/test_portal_usability.py#L144) |
-| 明示例の優先順位と、オブジェクト・配列・数値・列挙・再帰スキーマの例を確かめる。 | — | [test_body_samples_follow_openapi](../../../packages/frontend/tests/test_portal_usability.py#L170) |
-| 再描画では欄のエラーを保持し、セッション切れの下書きは元の利用者だけに戻す。 | — | [test_refresh_keeps_only_same_user_draft](../../../packages/frontend/tests/test_portal_usability.py#L202) |
-| 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L247) |
-| ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L282) |
-| 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L306) |
-| 取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。 | 提供一覧の通信に失敗<br>提供一覧の一時障害<br>公開カタログの通信に失敗<br>公開カタログの一時障害 | [test_catalog_replays_the_same_read](../../../packages/frontend/tests/test_portal_usability.py#L364) |
-| カタログと提供一覧の認証・権限・入力エラーは従来どおり共通処理へ返す。 | — | [test_catalog_does_not_treat_authentication_or_permission_as_an_outage](../../../packages/frontend/tests/test_portal_usability.py#L401) |
-| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L420) |
-| 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L443) |
+| 古いタブの取得失敗後は最新URLを読み、現在の失敗と認証切れは呼び出し側へ返す。 | 移動前のタブの取得失敗を受けて問い合わせを読み込む<br>現在のタブの取得失敗は画面へ伝える<br>タブを切り替えた後も認証切れを通知する | [test_navigation_error_after_switch](../../../packages/frontend/tests/test_portal_usability.py#L170) |
+| 共有URLの条件を復元し、負数・全角数字・過大な桁数のページは先頭に戻す。 | — | [test_shared_catalog_url_and_page_limits](../../../packages/frontend/tests/test_portal_usability.py#L197) |
+| 明示例の優先順位と、オブジェクト・配列・数値・列挙・再帰スキーマの例を確かめる。 | — | [test_body_samples_follow_openapi](../../../packages/frontend/tests/test_portal_usability.py#L223) |
+| 再描画では欄のエラーを保持し、セッション切れの下書きは元の利用者だけに戻す。 | — | [test_refresh_keeps_only_same_user_draft](../../../packages/frontend/tests/test_portal_usability.py#L255) |
+| 更新後の一覧ではダウンロードを続け、移動前の画面に属する操作は理由を表示して終了する。 | — | [test_queue_keeps_download_on_same_screen](../../../packages/frontend/tests/test_portal_usability.py#L300) |
+| ナビと横断検索では端末幅に応じてメニューを閉じ、確認中はURLを変更しない。 | — | [test_navigation_restores_search_and_warns_on_secret](../../../packages/frontend/tests/test_portal_usability.py#L335) |
+| 取り消した利用権を一覧バッジから除外し、提供一覧や検索0件では申請を読み込まない。 | — | [test_catalog_status_uses_only_active_requests](../../../packages/frontend/tests/test_portal_usability.py#L359) |
+| 取得失敗後は旧行・件数を使わず、同じ条件で取得できた結果だけを表示に渡す。 | 提供一覧の通信に失敗<br>提供一覧の一時障害<br>公開カタログの通信に失敗<br>公開カタログの一時障害 | [test_catalog_replays_the_same_read](../../../packages/frontend/tests/test_portal_usability.py#L417) |
+| カタログと提供一覧の認証・権限・入力エラーは従来どおり共通処理へ返す。 | — | [test_catalog_does_not_treat_authentication_or_permission_as_an_outage](../../../packages/frontend/tests/test_portal_usability.py#L454) |
+| 列挙値と選択前の空欄を描画し、数値のパス例も入力例として示す。 | — | [test_param_examples_and_enums](../../../packages/frontend/tests/test_portal_usability.py#L473) |
+| 両端と近傍を残し、遠方の候補数は桁数に応じて増える。 | — | [test_graded_page_numbers](../../../packages/frontend/tests/test_portal_usability.py#L496) |
 | 表のヘッダーと強調を構造化し、入力中のHTMLとリンクを実行可能な要素に変換しない。 | — | [test_description_uses_text_nodes](../../../packages/frontend/tests/test_product_description.py#L9) |
 | 利用者には本人の編集欄を表示し、他者のプロフィールの読み込みと編集を制限する。 | — | [test_profile_reads_only_the_allowed_member](../../../packages/frontend/tests/test_profile_screen.py#L13) |
 | 氏名を空にしても編集中の表示名を残し、保存せずに氏名欄へエラーを返す。 | — | [test_profile_preview_and_invalid_name](../../../packages/frontend/tests/test_profile_screen.py#L56) |
@@ -1751,7 +1752,7 @@
 | 本人の3操作から1操作だけを外し、他の2操作と別プロジェクトをそのまま使える。 | 狭幅の明色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>狭幅の暗色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>標準幅の明色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>標準幅の暗色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>広幅の明色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>広幅の暗色で同じ環境の共有利用先ごとに本人の許可操作を確認する。 | [test_provider_restricts_one_shared_project_operation](../../../tests/e2e/browser/test_scoped_operation_policy.py#L69) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
 | タスクから問い合わせを経て戻っても、閲覧できる全タブの順序と位置を保つ。 | スマートフォンで利用者がタスクと問い合わせを往復する<br>PCで管理者が運営あての問い合わせとタスクを往復する | [test_task_pages_keep_navigation](../../../tests/e2e/browser/test_section_navigation.py#L47) |
-| 狭幅でもユーザー・管理者・属性および組織のタブを往復し、絞り込みと現在地を一致させる。 | — | [test_directory_pages_keep_navigation](../../../tests/e2e/browser/test_section_navigation.py#L84) |
+| 狭幅でもユーザー・管理者・属性および組織のタブを往復し、絞り込みと現在地を一致させる。 | — | [test_directory_pages_keep_navigation](../../../tests/e2e/browser/test_section_navigation.py#L110) |
 | 管理者・担当リーダーは理由を確認でき、監査担当も通常の保存とは別に確認する。 | 390pxの明色<br>390pxの暗色<br>1440pxの明色<br>1440pxの暗色 | [test_limited_stop_reason](../../../tests/e2e/browser/test_stop_reasons.py#L68) |
 | 同じ担当プロジェクトだけを停止して再開し、理由は確定した停止時だけ送る。 | — | [test_leader_stops_and_resumes_selected_project](../../../tests/e2e/browser/test_stop_reasons.py#L212) |
 | 管理者のAPI停止と担当リーダーの組織停止を区別し、双方の取消で保存・通知しない。 | 390pxの明色で停止の影響と取消を確認する。<br>390pxの暗色で停止の影響と取消を確認する。<br>1440pxの明色で停止の影響と取消を確認する。<br>1440pxの暗色で停止の影響と取消を確認する。 | [test_stop_scope_before_confirmation](../../../tests/e2e/browser/test_stop_scope_preview.py#L54) |

@@ -1,7 +1,7 @@
 """画面を移動しても関連ページのタブが同じ位置と順序に残ることを確認する。"""
 
 import pytest
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Request, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog_journey import choose_view, navigate
@@ -73,12 +73,38 @@ def test_task_pages_keep_navigation(
     expect(page.get_by_role("link", name="新しい問い合わせ", exact=True)).to_be_visible()
     follow_tabs(page, "タスクの表示", labels, [labels[-1], labels[0]])
     expect(page.get_by_label("審査タスクの表示")).to_be_visible()
+    if role == "利用チーム":
+        switch_during_read(page, labels)
     navigate(page, "通知")
     if role == "管理者":
         notice = ["受信した通知", "利用者に通知を送る"]
         follow_tabs(page, "通知の表示", notice, notice[::-1])
     else:
         expect(page.locator('.content a[href="#/notifications/create"]')).to_have_count(0)
+
+
+def switch_during_read(page: Page, labels: list[str]) -> None:
+    """取得中もタブを操作でき、遅い応答の後に最後に選んだ一覧を読み込む。"""
+    tabs = page.get_by_role("navigation", name="タスクの表示")
+    previous = tabs.get_by_role("link", name="自分の申請", exact=True)
+    latest = tabs.get_by_role("link", name="問い合わせ", exact=True)
+    held: list[Route] = []
+    requests: list[Request] = []
+    page.route("**/api/me", lambda route: held.append(route), times=1)
+    with page.expect_request("**/api/me"):
+        previous.press("Enter")
+    expect(page.locator(".content").get_by_role("status")).to_have_text("読み込み中…")
+    expect(tabs.get_by_role("link")).to_have_text(labels)
+    expect(previous).to_be_focused()
+    page.on("request", lambda request: requests.append(request))
+    latest.press("Enter")
+    page.wait_for_url("**/#/inquiries")
+    held[0].continue_()
+    expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
+    assert any("/api/inquiries?" in req.url for req in requests), "[section-tab-latest]"
+    expect(latest).to_have_attribute("aria-current", "page")
+    expect(latest).to_be_focused()
+    expect(page.get_by_text("問い合わせはありません。", exact=True)).to_be_visible()
 
 
 def test_directory_pages_keep_navigation(portal_session: PortalSession) -> None:

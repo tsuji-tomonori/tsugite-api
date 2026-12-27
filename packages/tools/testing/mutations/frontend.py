@@ -14,6 +14,15 @@ MUTATIONS = (
     ),
     Mutation(
         "section-navigation",
+        "遅い応答の到着前に切り替えたタブの一覧を読み込まない",
+        "packages/frontend/src/web_app/routing/portal_navigation.py",
+        "        if requested == str(window.location.hash):\n            return",
+        "        return",
+        "tests/e2e/browser/test_section_navigation.py::test_task_pages_keep_navigation[mobile-user]",
+        "section-tab-latest",
+    ),
+    Mutation(
+        "section-navigation",
         "選択したタブから同じ名前の左ナビへフォーカスを移す",
         "packages/frontend/public/portal-ux.js",
         'tabs: focused.closest(".work-tabs")?.getAttribute("aria-label"),',
