@@ -1596,6 +1596,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-10",
+                r"""受入条件と観測先を組み合わせた固定IDで、仮定、保証範囲、実装、テスト、実行した検査式と検出した欠陥を双方向に引ける。変更提案の先端で収集したテスト、実登録操作、永続化経路、物理表、制約、移行版を比較元と照合する。削除には対象IDと理由を求め、未実行や別の実装版で得た結果を合格にしない。有限モデル、実装観測、一般定理、実環境での測定は別々に示す。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_current_inventory_keeps_both_existing_traces",
+                            "test_obligation_denominator_rejects_replacement",
+                            "test_obligation_graph_requires_executed_assertions",
+                            "test_graph_connects_actual_sql_and_detects_omissions",
+                        ),
+                        r"""開発工程：全受入条件を観測先ごとに識別し、仮定・適用範囲・実行した式・変更影響を逆引きする。実登録・移行版・収集ケースの減少や別コミットの結果を検出する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
@@ -1625,9 +1641,14 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_trace_rejects_unrelated_missing_and_pending_evidence`
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_improved_requirements_keep_actor_purpose_scope_and_observation`
 - 受入テスト `packages/tools/tests/test_business_traceability.py::test_business_traceability_is_published_with_requirement_evidence`
+- 受入テスト `packages/tools/tests/test_obligation_inventory.py::test_current_inventory_keeps_both_existing_traces`
+- 受入テスト `packages/tools/tests/test_obligation_inventory.py::test_obligation_denominator_rejects_replacement`
+- 受入テスト `packages/tools/tests/test_obligation_inventory.py::test_obligation_graph_requires_executed_assertions`
+- 受入テスト `packages/tools/tests/test_obligation_inventory.py::test_graph_connects_actual_sql_and_detects_omissions`
 
 ### 変更履歴
 
+- 2026-12-27 AC-10 条件ごとの検証義務を実行した検査式から逆引きし、対象の削除や古い結果の混入による見かけ上の成功を防ぐ。
 - 2026-12-27 AC-07 規則変更なし：商品の各ページをURLで開く条件を加え、98要件・302受入条件の目的を照合する。
 - 2026-12-26 AC-09 規則変更なし：共通のデモ操作を左ナビの分類と段階ごとの登録画面に合わせ、通常の画面と同じ経路をたどる。
 
@@ -2421,6 +2442,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
         rejected=r"""用語の一致だけで対応済みとする方法では、実行されない性質やケースの欠落を検出できない。
 
 ### 変更履歴
+
+- 2026-12-27 規則変更なし：受入条件から検査式までの逆引きを加えたため、全件の検証区分と形式領域の集計を照合する。
 
 - 2026-12-27 AC-01 規則変更なし：商品ページの移動を実装検証に加え、受入条件302件の検証区分とREQ-038 AC-05の観測先を確認する。
 - 2026-12-24 AC-05 規則変更なし：切り戻し先のコミットが持つ明示的なAuthorizerの旧版呼出し期待と現行の環境拘束を区別する。旧版の既知の内部呼出し期待以外はすべて現行の契約を使用し、未知形式を拒否する。

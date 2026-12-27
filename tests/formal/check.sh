@@ -30,3 +30,4 @@ QUINT_SAMPLE_EXECUTABLE="$quint" FORMAL_COVERAGE_REPORT="$out/coverage.md" FORMA
 python3 -m packages.tools.testing.formal_verification --report "$out/replay.xml" --proof-dir "$out" --output "$out/verification.md"
 python3 -m tests.formal.sample_report --report "$out/replay.xml"
 uv run --locked --all-packages python -m tests.support.obligation_trace "$out/cross-layer-refinement.md"
+uv run --locked --all-packages python -m tests.support.obligation_scope "$out/scope.json"
