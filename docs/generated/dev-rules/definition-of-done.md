@@ -1547,7 +1547,7 @@
 | 承認済み操作の通信から本文を読むまでの時間を、成功と上流失敗の両方で表示する。 | 狭い明色の画面で成功・失敗の計測を確認する<br>狭い暗色の画面で成功・失敗の計測を確認する<br>広い明色の画面で成功・失敗の計測を確認する<br>広い暗色の画面で成功・失敗の計測を確認する | [test_approved_api_measures_response_body](../../../tests/e2e/browser/test_approved_response_time.py#L44) |
 | 本人の承認商品と操作に応じたキーを選び、取り消した後は一覧から対象が消える。 | — | [test_approved_scope_choices_follow_person_and_operation](../../../tests/e2e/browser/test_approved_scope_choices.py#L12) |
 | アクセス1件、同じ実行IDの業務操作2件、別IDの承認1件を混ぜず、画面と実ファイルを照合する。 | 390px明色の監査ファイル確認。<br>390px暗色の監査ファイル確認。<br>1280px明色の監査ファイル確認。<br>1280px暗色の監査ファイル確認。<br>1440px明色の監査ファイル確認。<br>1440px暗色の監査ファイル確認。 | [test_audit_export_notice](../../../tests/e2e/browser/test_audit_export_notice.py#L68) |
-| 条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。 | 小さく低い画面のダーク表示<br>スマートフォン幅のライト表示<br>高さが限られるPCのライト表示<br>PC幅のダーク表示 | [test_audit_list_area](../../../tests/e2e/browser/test_audit_list_area.py#L76) |
+| 条件を閉じた二つの監査一覧に画面高の70%を使い、検索・照合・横移動を保つ。 | 小さく低い画面のダーク表示<br>スマートフォン幅のライト表示<br>高さが限られるPCのライト表示<br>PC幅のダーク表示 | [test_audit_list_area](../../../tests/e2e/browser/test_audit_list_area.py#L77) |
 | ホームから5操作で指定した呼び出しの200応答と開始・終了だけを確認できる。 | PC幅で照合する<br>スマートフォン幅で照合する | [test_five_action_trace](../../../tests/e2e/browser/test_audit_shortcut.py#L21) |
 | 呼び出しの主体・対象と承認理由を、それぞれのリクエストIDで追跡できる。 | — | [test_audit_attribution_and_reason](../../../tests/e2e/browser/test_audit_shortcut.py#L53) |
 | 補助・主・危険操作を区別し、待機中だけ文字と同色のアイコンを表示する。 | — | [test_busy_icon_follows_button_color](../../../tests/e2e/browser/test_busy_icon.py#L11) |
@@ -1751,8 +1751,8 @@
 | 利用者が倉庫在庫と返品査定を探し、それぞれで固有の5操作と明細項目を確認できる。 | — | [test_catalog_shows_distinct_sample_business_specs](../../../tests/e2e/browser/test_sample_business_specs.py#L17) |
 | 本人の3操作から1操作だけを外し、他の2操作と別プロジェクトをそのまま使える。 | 狭幅の明色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>狭幅の暗色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>標準幅の明色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>標準幅の暗色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>広幅の明色で同じ環境の共有利用先ごとに本人の許可操作を確認する。<br>広幅の暗色で同じ環境の共有利用先ごとに本人の許可操作を確認する。 | [test_provider_restricts_one_shared_project_operation](../../../tests/e2e/browser/test_scoped_operation_policy.py#L69) |
 | 申請・監査画面で実際に取得したAPIが、共通または画面別の静的候補に含まれる。 | — | [test_observed_screen_usage](../../../tests/e2e/browser/test_screen_usage.py#L12) |
-| タスクから問い合わせを経て戻っても、閲覧できる全タブの順序と位置を保つ。 | スマートフォンで利用者がタスクと問い合わせを往復する<br>PCで管理者が運営あての問い合わせとタスクを往復する | [test_task_pages_keep_navigation](../../../tests/e2e/browser/test_section_navigation.py#L47) |
-| 狭幅でもユーザー・管理者・属性および組織のタブを往復し、絞り込みと現在地を一致させる。 | — | [test_directory_pages_keep_navigation](../../../tests/e2e/browser/test_section_navigation.py#L110) |
+| タスクから問い合わせを経て戻っても、閲覧できる全タブの順序と位置を保つ。 | スマートフォンで利用者がタスクと問い合わせを往復する<br>PCで管理者が運営あての問い合わせとタスクを往復する | [test_task_pages_keep_navigation](../../../tests/e2e/browser/test_section_navigation.py#L67) |
+| 狭幅でもユーザー・管理者・属性および組織のタブを往復し、絞り込みと現在地を一致させる。 | — | [test_directory_pages_keep_navigation](../../../tests/e2e/browser/test_section_navigation.py#L125) |
 | 管理者・担当リーダーは理由を確認でき、監査担当も通常の保存とは別に確認する。 | 390pxの明色<br>390pxの暗色<br>1440pxの明色<br>1440pxの暗色 | [test_limited_stop_reason](../../../tests/e2e/browser/test_stop_reasons.py#L68) |
 | 同じ担当プロジェクトだけを停止して再開し、理由は確定した停止時だけ送る。 | — | [test_leader_stops_and_resumes_selected_project](../../../tests/e2e/browser/test_stop_reasons.py#L212) |
 | 管理者のAPI停止と担当リーダーの組織停止を区別し、双方の取消で保存・通知しない。 | 390pxの明色で停止の影響と取消を確認する。<br>390pxの暗色で停止の影響と取消を確認する。<br>1440pxの明色で停止の影響と取消を確認する。<br>1440pxの暗色で停止の影響と取消を確認する。 | [test_stop_scope_before_confirmation](../../../tests/e2e/browser/test_stop_scope_preview.py#L54) |

@@ -1,12 +1,29 @@
 """画面を移動しても関連ページのタブが同じ位置と順序に残ることを確認する。"""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 import pytest
-from playwright.sync_api import Page, Request, Route, expect
+from playwright.sync_api import Locator, Page, Request, Route, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog_journey import choose_view, navigate
 
 __all__ = ["portal_session"]
+
+
+@contextmanager
+def pending_tab(page: Page, link: Locator) -> Iterator[None]:
+    """選んだタブの応答を止め、画面の切り替え途中を検証できるようにする。"""
+    held: list[Route] = []
+    page.route("**/api/me", lambda route: held.append(route), times=1)
+    with page.expect_request("**/api/me"):
+        link.press("Enter")
+    try:
+        expect(page.locator(".content").get_by_role("status")).to_have_text("読み込み中…")
+        yield
+    finally:
+        held[0].continue_()
 
 
 def follow_tabs(page: Page, group: str, labels: list[str], visit: list[str]) -> None:
@@ -17,10 +34,13 @@ def follow_tabs(page: Page, group: str, labels: list[str], visit: list[str]) -> 
     start = bar.bounding_box()
     assert start
     for label in visit:
-        bar.get_by_role("link", name=label, exact=True).press("Enter")
+        link = bar.get_by_role("link", name=label, exact=True)
+        with pending_tab(page, link):
+            expect(links).to_have_text(labels)
+            assert bar.bounding_box() == start, f"[section-tab-pending] {group} {label}"
         expect(bar.locator('[aria-current="page"]:visible'), "[section-tab-current]").to_have_text(label)
         expect(links).to_have_text(labels)
-        expect(bar.get_by_role("link", name=label, exact=True), "[section-tab-focus]").to_be_focused()
+        expect(link, "[section-tab-focus]").to_be_focused()
         assert bar.bounding_box() == start, f"[section-tab-position] {group} {label}"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
@@ -88,18 +108,13 @@ def switch_during_read(page: Page, labels: list[str]) -> None:
     tabs = page.get_by_role("navigation", name="タスクの表示")
     previous = tabs.get_by_role("link", name="自分の申請", exact=True)
     latest = tabs.get_by_role("link", name="問い合わせ", exact=True)
-    held: list[Route] = []
     requests: list[Request] = []
-    page.route("**/api/me", lambda route: held.append(route), times=1)
-    with page.expect_request("**/api/me"):
-        previous.press("Enter")
-    expect(page.locator(".content").get_by_role("status")).to_have_text("読み込み中…")
-    expect(tabs.get_by_role("link")).to_have_text(labels)
-    expect(previous).to_be_focused()
-    page.on("request", lambda request: requests.append(request))
-    latest.press("Enter")
-    page.wait_for_url("**/#/inquiries")
-    held[0].continue_()
+    with pending_tab(page, previous):
+        expect(tabs.get_by_role("link")).to_have_text(labels)
+        expect(previous).to_be_focused()
+        page.on("request", lambda request: requests.append(request))
+        latest.press("Enter")
+        page.wait_for_url("**/#/inquiries")
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     assert any("/api/inquiries?" in req.url for req in requests), "[section-tab-latest]"
     expect(latest).to_have_attribute("aria-current", "page")

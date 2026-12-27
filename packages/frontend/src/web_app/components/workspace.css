@@ -1,12 +1,18 @@
 /* 部署とプロジェクトの一覧・詳細の配置を定義する。 */
-/* 一覧の作成操作とタブの間を空け、小画面では同じ高さに見出しとタブを並べる。 */
-.content:has(> .directory-toolbar) > .work-tabs { margin-bottom: var(--action-gap); }
-@media (max-width: 780px) {
-  .content:has(> .directory-toolbar) > .page-heading:has(+ .work-tabs) {
-    float: left; width: 8rem; margin: 0 var(--space-8px) 0 0;
+/* 読み込み中に操作欄が消えても、一覧のタブは見出しの横に残す。 */
+.content:is(
+  [data-screen^="departments"], [data-screen^="projects"], [data-screen="workspace"], [data-screen="attributes/"]
+):not(:has(> .list-return)) {
+  & > .work-tabs { margin-bottom: var(--action-gap); }
+  @media (max-width: 780px) {
+    & > .page-heading:has(+ .work-tabs) {
+      float: left; width: 8rem; margin: 0 var(--space-8px) 0 0;
+    }
+    & > .page-heading h1 { font-size: var(--space-1rem); }
+    & > .work-tabs { justify-content: end; column-gap: var(--space-8px); }
   }
-  .content:has(> .directory-toolbar) > .page-heading h1 { font-size: var(--space-1rem); }
-  .content:has(> .directory-toolbar) > .work-tabs { justify-content: end; column-gap: var(--space-8px); }
+}
+@media (max-width: 780px) {
   .directory-toolbar { clear: both; }
 }
 .directory-toolbar + .resource-table { margin-block-start: 0; }
