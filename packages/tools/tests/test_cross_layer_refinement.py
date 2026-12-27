@@ -13,7 +13,7 @@ def test_cross_layer_guarantees_connect_models_and_implementation(monkeypatch, t
     """全保証を層間義務へ接続し、有限検査と実装適合性の範囲を生成する。"""
     model.validate()
     report = model.render()
-    assert "一般化された定理証明　0件" in report
+    assert "一般化された定理証明の件数と前提" in report
     assert "実装未証明部分" in report
     assert "grants.handoffTest" in report
     destination = Path(os.getenv("CROSS_LAYER_REPORT", tmp_path / "cross-layer-refinement.md"))

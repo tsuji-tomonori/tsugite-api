@@ -4,6 +4,42 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "read-sets",
+        "利用者に同じ組織の他人の個人利用権を表示する",
+        "packages/backend/src/app/core/access_visibility.py",
+        "Access.subject.is_(None) & Access.project.in_(actor.projects)",
+        "Access.project.in_(actor.projects)",
+        "packages/backend/tests/test_read_sets.py::test_grant_read_sets",
+        "grant-visibility",
+    ),
+    Mutation(
+        "read-sets",
+        "管理者一覧に未承認の利用権を混ぜる",
+        "packages/backend/src/app/apis/organization/managed_grants.py",
+        '.where(Access.status == "approved")',
+        '.where(Access.status.in_(("approved", "pending")))',
+        "packages/backend/tests/test_read_sets.py::test_grant_read_sets",
+        "managed-visibility",
+    ),
+    Mutation(
+        "read-sets",
+        "既存の他人の個人キーを共有キーとして返す",
+        "packages/backend/src/app/apis/consumer/keys.py",
+        '(PortalKey.kind == "shared") & PortalKey.project.in_(actor.projects)',
+        "PortalKey.project.in_(actor.projects)",
+        "packages/backend/tests/test_read_sets.py::test_key_and_mailbox_read_sets",
+        "key-projection",
+    ),
+    Mutation(
+        "read-sets",
+        "別の受信者の開封で通知が既読になる",
+        "packages/backend/src/app/apis/tasks/notifications.py",
+        "NoticeRead.notice_id == Notice.id, NoticeRead.subject == actor.subject",
+        "NoticeRead.notice_id == Notice.id",
+        "packages/backend/tests/test_read_sets.py::test_key_and_mailbox_read_sets",
+        "mailbox-read",
+    ),
+    Mutation(
         "provider-inquiry-live-scope",
         "提供元の同じグループにいる別人からも受領本文を読めてしまう",
         "packages/backend/src/app/apis/tasks/provider_inquiries.py",

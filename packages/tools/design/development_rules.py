@@ -2201,6 +2201,10 @@ DEVELOPMENT_RULES = (
             "tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment",
             "tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion",
             "tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges",
+            "tests/architecture/database/test_sql_proofs.py::test_sql_translation",
+            "tests/architecture/database/test_sql_proofs.py::test_sql_database_examples",
+            "tests/architecture/database/test_sql_proofs.py::test_sql_receipts",
+            "tests/architecture/database/test_operation_contract.py::test_read_result_projection",
         ),
     ),
     (

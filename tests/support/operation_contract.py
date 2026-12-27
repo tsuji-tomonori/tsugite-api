@@ -210,6 +210,18 @@ def review(operations, cases, source, commit):
                 guards.append(index)
         if not outcomes.get("成功") or (required - seen.keys()):
             raise ValueError(f"{route}: 未観測の成功または必要なCRUD {sorted(required - seen.keys())}")
+        read_only = route.startswith(("GET ", "POST ", "DELETE ")) and all(
+            effect.startswith("R ") for effect in allowed
+        )
+        if read_only:
+            for number in outcomes["成功"]:
+                recorded = source["records"][number].get("responses", [])
+                if (
+                    len(recorded) != 1
+                    or not recorded[0]["format"]
+                    or not 0 <= recorded[0]["identities"] <= recorded[0]["rows"]
+                ):
+                    raise ValueError(f"{route} 実行{number} 読取結果の照合がありません")
         dedicated = {
             i
             for indexes in seen.values()
@@ -229,6 +241,7 @@ def review(operations, cases, source, commit):
             "unchanged": unchanged,
             "guards": guards,
             "dedicated": sorted(dedicated),
+            "read_only": read_only,
         }
     if grouped:
         raise ValueError(f"未登録の経路 {sorted(grouped)}")

@@ -71,6 +71,24 @@ def statements(database, queries):
             "origin": origin(),
             "batch": len(parameters) if many else 1,
         }
+        # 実行値を保存せず、並び順と型だけで証明対象のプレースホルダーを追跡する。
+        compiled = context.compiled
+        if (
+            compiled is not None
+            and compiled.positiontup
+            and not many
+            and re.search(
+                r" (?:FROM|UPDATE) (?:access_rights|scoped_operation_rules|directory_tree) ",
+                " " + sql + " ",
+            )
+        ):
+            entry["bindings"] = [
+                [name, str(compiled.binds[name].type)]
+                for name in compiled.positiontup
+                if re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*", name)
+            ]
+            entry["arity"] = len(parameters)
+            entry["literal"] = sql != " ".join(statement.split())
         transactions.setdefault(connection, []).append(entry)
         log.append(entry)
 
@@ -144,6 +162,7 @@ class Capture:
         from app import migrate
 
         from packages.tools.operations import sync_member_emails
+        from tests.support.operation_results import projection
         from tests.support.operation_rows import INITIAL_ADMINISTRATORS, verify
 
         portal = request.getfixturevalue("portal")
@@ -166,6 +185,12 @@ class Capture:
                 with statements(engine(), self.queries) as (reads, sql):
                     yield record
             finally:
+                # 入力不正を返した要求を観測器で再解釈しない。
+                if (
+                    route == "POST /api/requests/{key}/{project}/{environment}"
+                    and record["status"] == 200
+                ):
+                    record["revocation"] = json.loads(http.content)["action"] == "revoke"
                 current = snapshot(observer)
                 changes, competing = changed_rows(previous, current, sql, self.queries)
                 record.update(
@@ -184,6 +209,7 @@ class Capture:
                     request.node.stash.get(INITIAL_ADMINISTRATORS, {"admin"}),
                 )
 
+        document = request.getfixturevalue("contract_cache")["portal"].document
         send = portal.send
         lock = Lock()
         active = 0
@@ -205,6 +231,10 @@ class Capture:
             try:
                 response = send(http, **kwargs)
                 status = response.status_code
+                observation = projection(document, path, response)
+                if observation is not None:
+                    with lock:
+                        batch.setdefault("responses", []).append(observation)
                 return response
             finally:
                 with lock:
