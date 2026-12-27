@@ -713,6 +713,16 @@ REQUIREMENTS = (
                         ("test_administrator_storage_guards",),
                         r"""開発工程：未初期化・外部名簿・保存済み・削除済みを区別し、有効管理者・所属・版と監査を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_sql_translation",),
+                        r"""開発工程：発行SQLの引数と述語を実行位置から取り出し、未対応の構文と型・位置の変更を主張ID付きで拒否する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_sql_database_examples",),
+                        r"""開発工程：利用権の環境・共有範囲と取消の版競合で、実DBの対象行・更新列と変換結果の最初の差を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -841,7 +851,9 @@ REQUIREMENTS = (
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges`
+        acceptance=r"""- 受入テスト `tests/architecture/database/test_sql_proofs.py::test_sql_database_examples`
+- 受入テスト `tests/architecture/database/test_sql_proofs.py::test_sql_translation`
+- 受入テスト `tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges`
 - 受入テスト `tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion`
 - 受入テスト `packages/backend/tests/test_migrate.py::test_dsql_catalog_blocks_unfinished_index`
 - 受入テスト `packages/backend/tests/test_migrate.py::test_partial_migration_is_not_published`
@@ -944,7 +956,9 @@ REQUIREMENTS = (
 - 2026-12-27 AC-02 規則変更なし：開発工程：復元すべき履歴の欠落、二重投入と初期値の誤りを検出する。
 - 2026-12-27 AC-02 規則変更なし：開発工程：中断位置の欠落、確定前の公開と再実行の不一致を証跡で検出する。
 - 2026-12-27 AC-01 規則変更なし：版管理表の有限モデルの上限を実際の先端と照合し、移行の物理検査を権限付与の前にも行う。
-- 2026-12-27 AC-02 規則変更なし：新旧の実装・DB版の組み合わせと移行後の保護列を、配備直前の検査と退避からの復元に結び付ける。""",
+- 2026-12-27 AC-02 規則変更なし：新旧の実装・DB版の組み合わせと移行後の保護列を、配備直前の検査と退避からの復元に結び付ける。
+- 2026-12-27 AC-01 規則変更なし：開発工程：発行SQLの引数と述語を実行位置から取り出し、未対応の構文と型・位置の変更を主張ID付きで拒否する。
+- 2026-12-27 AC-01 規則変更なし：開発工程：利用権の環境・共有範囲と取消の版競合で、実DBの対象行・更新列と変換結果の最初の差を照合する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、ポータルを初めて配備したとき、最初の管理者を招待できる.md",
@@ -2620,10 +2634,16 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_translation_refusal",),
                         r"""開発工程：管理者の解除条件で未対応の集合構文を識別し、古い変換結果を除外する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_sql_receipts",),
+                        r"""開発工程：対象SQL・DDL・変換器が違う証跡を無効にし、実DBの照合と定理の再検査の両方を求める。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_translation_refusal`
+        acceptance=r"""- 受入テスト `tests/architecture/database/test_sql_proofs.py::test_sql_receipts`
+- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_translation_refusal`
 - 受入テスト `tests/architecture/core/test_proof_contracts.py::test_protected_statements`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence`
@@ -2811,7 +2831,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-27 AC-05 規則変更なし：開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。
 - 2026-12-27 AC-05 規則変更なし：開発工程：切り戻し後の再配備、承認の再送と旧列廃止前の照合・退避および別領域への復元をQuintの操作列と照合する。
 - 2026-12-27 AC-08 規則変更なし：開発工程：比較元のLean命題と型・遷移の同時改変や公開定理の脱落を拒否する。
-- 2026-12-27 AC-08 規則変更なし：開発工程：管理者の解除条件で未対応の集合構文を識別し、古い変換結果を除外する。""",
+- 2026-12-27 AC-08 規則変更なし：開発工程：管理者の解除条件で未対応の集合構文を識別し、古い変換結果を除外する。
+- 2026-12-27 AC-08 規則変更なし：開発工程：対象SQL・DDL・変換器が違う証跡を無効にし、実DBの照合と定理の再検査の両方を求める。
+- 2026-12-27 AC-08 規則変更なし：管理者・転送・申請版の一般定理を有限検査の集計から分け、再検査した命題と保証の限界を参照する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",

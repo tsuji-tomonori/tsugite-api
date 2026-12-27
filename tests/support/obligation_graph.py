@@ -398,7 +398,11 @@ def publish(directory, graph, scope, execution):
     path = directory / "obligations"
     path.mkdir(parents=True, exist_ok=True)
     references = publish_operations(path, execution, graph["reverse"])
+    from tests.formal.proofs.sql_report import publish as publish_sql
+
     proof_report.publish(path, graph["proofs"])
+    publish_sql(path, graph["sql"])
+
     publish_decisions(path, graph)
     publish_defects(path, graph)
     interleaving_evidence.publish(path, graph["interleavings"])
@@ -413,7 +417,9 @@ def publish(directory, graph, scope, execution):
         "",
         "対象数はそれぞれ独立に収集。実際に到達した式は要件別の試験結果に掲載する。",
         "静的な呼出候補と発行SQLは区別する。運用実測は別途確認する。",
-        "[命題の比較元・独立再検査と未証明部分](proofs.md)",
+        f"[一般定理 {len(graph['proofs']['theorems'])} 件の比較元・独立再検査と未証明部分](proofs.md)",
+        "",
+        f"[発行SQLから生成した命題 {len(graph['sql']['proofs'])} 件と実DBでの差分試験](sql-refinement.md)",
         "",
         "[操作別の発行SQLと確定行](operations.md)",
         "",
@@ -482,6 +488,8 @@ def publish(directory, graph, scope, execution):
                 page.append("- [全版の停止位置と再実行・取消・復元](interruptions.md)")
             if key in {claim for _, claim in THEOREMS.values()}:
                 page.append("- [対応するLean命題と保証範囲](proofs.md)")
+            if key in {v["claim"] for v in graph["sql"]["proofs"].values()}:
+                page.append("- [発行SQL・対象行の証明と実DBでの回帰試験](sql-refinement.md)")
             if key in graph["traces"]:
                 page.extend(["", "[独立例と実測の照合、最初の不一致と回帰試験](decisions.md)"])
                 page.extend(["", "[確定行・発行SQLと検出した欠陥](../cross-layer-refinement.md)"])
@@ -503,6 +511,7 @@ def publish(directory, graph, scope, execution):
 
 
 def build(source, output, trace_path, base, body):
+    from tests.formal.proofs import sql_check
     from tests.support.operation_contract import review
 
     commit = git("rev-parse", "HEAD").strip()
@@ -539,6 +548,13 @@ def build(source, output, trace_path, base, body):
         inventory["claims"],
     )
     graph = {
+        "sql": sql_check.link(
+            json.loads(source.with_name("sql-refinement.json").read_text()),
+            execution,
+            commit,
+            reverse,
+            inventory["claims"],
+        ),
         "proofs": proof_report.link(
             json.loads(source.with_name("proofs.json").read_text()),
             commit,

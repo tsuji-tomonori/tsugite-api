@@ -71,6 +71,24 @@ def statements(database, queries):
             "origin": origin(),
             "batch": len(parameters) if many else 1,
         }
+        # 実行値を保存せず、並び順と型だけで証明対象のプレースホルダーを追跡する。
+        compiled = context.compiled
+        if (
+            compiled is not None
+            and compiled.positiontup
+            and not many
+            and re.search(
+                r" (?:FROM|UPDATE) (?:access_rights|scoped_operation_rules|directory_tree) ",
+                " " + sql + " ",
+            )
+        ):
+            entry["bindings"] = [
+                [name, str(compiled.binds[name].type)]
+                for name in compiled.positiontup
+                if re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*", name)
+            ]
+            entry["arity"] = len(parameters)
+            entry["literal"] = sql != " ".join(statement.split())
         transactions.setdefault(connection, []).append(entry)
         log.append(entry)
 
@@ -161,6 +179,14 @@ class Capture:
         @contextmanager
         def measure(route, http=None, params=None):
             record = {"test": request.node.nodeid, "route": route, "status": 0}
+            if (
+                route == "POST /api/requests/{key}/{project}/{environment}"
+                and http
+                and "application/json" in http.headers.get("content-type", "")
+                and http.content
+                and isinstance(body := json.loads(http.content), dict)
+            ):
+                record["revocation"] = body.get("action") == "revoke"
             previous = snapshot(observer)
             try:
                 with statements(engine(), self.queries) as (reads, sql):
