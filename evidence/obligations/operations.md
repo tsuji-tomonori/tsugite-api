@@ -1,6 +1,6 @@
 # 操作別の発行SQLと確定行
 
-実装 `7d5cbde03d94e98ac52bec7ae72b36ca6fdfba5c`。合成データのSQLite。外部サービスは試験用の応答。
+実装 `d9138a4afd495f754efe84a480ab8790948e36b5`。合成データのSQLite。外部サービスは試験用の応答。
 同時要求は区間全体で検査し、単独の更新実績には含めない。主キーは観測内の表別の行番号。
 ロールバック・同値更新・別取引を分離する。必要・許可以外の操作は禁止する。
 [全試行とSQLの原本](operations.json) の records を0から数え、sql の id で queries を引く。
@@ -678,6 +678,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 影響先　REQ-043/AC-03
 
 成功 70件　拒否 19件　例外 1件
+読取専用　公開仕様との照合 70 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 87件　例 1202
 - 必要 `R audit_events`　他の試験で同じ操作を観測 56件　例 1724
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 87件　例 1202
@@ -686,12 +687,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 87件　例 1202
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-688"></a>
+<a id="op-689"></a>
 ## `GET /api/access-logs`
 
 影響先　REQ-057/AC-02
 
 成功 22件　拒否 8件　例外 1件
+読取専用　公開仕様との照合 22 回。配列の要素 106 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 28件　例 184
 - 必要 `R directory_tree`　専用観測 28件　例 184
 - 必要 `R invocation_logs`　専用観測 22件　例 184
@@ -699,43 +701,44 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　専用観測 28件　例 184
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-701"></a>
+<a id="op-703"></a>
 ## `POST /api/apis/{key}/requests`
 
 影響先　REQ-055/AC-03、REQ-056/AC-06、REQ-056/AC-07、REQ-106/AC-01
 
-成功 220件　拒否 28件　例外 1件
-- 必要 `C access_rights`　専用観測 202件　例 17
-- 必要 `C audit_events`　専用観測 220件　例 17
-- 必要 `R access_rights`　専用観測 240件　例 17
-- 必要 `R affiliations`　専用観測 245件　例 17
-- 必要 `R assets`　専用観測 244件　例 17
-- 必要 `R directory_tree`　専用観測 245件　例 17
-- 必要 `R portal_members`　専用観測 245件　例 17
+成功 225件　拒否 28件　例外 1件
+- 必要 `C access_rights`　専用観測 207件　例 17
+- 必要 `C audit_events`　専用観測 225件　例 17
+- 必要 `R access_rights`　専用観測 245件　例 17
+- 必要 `R affiliations`　専用観測 250件　例 17
+- 必要 `R assets`　専用観測 249件　例 17
+- 必要 `R directory_tree`　専用観測 250件　例 17
+- 必要 `R portal_members`　専用観測 250件　例 17
 - 必要 `U access_rights`　専用観測 18件　例 231
-- 許可 `R asset_routes`　専用観測 244件　例 17
+- 許可 `R asset_routes`　専用観測 249件　例 17
 - 対象外 `U assets`　公開版の同時変更を検出する自己代入。版条件付きSQLと差分なしを別途検査
 
-<a id="op-718"></a>
+<a id="op-720"></a>
 ## `PUT /api/workspace/memberships`
 
 影響先　REQ-071/AC-01
 
-成功 224件　拒否 8件　例外 1件
-- 必要 `C affiliations`　専用観測 196件　例 5
-- 必要 `C audit_events`　専用観測 224件　例 5
-- 必要 `R affiliations`　専用観測 229件　例 5
-- 必要 `R directory_tree`　専用観測 229件　例 5
-- 必要 `R portal_members`　専用観測 229件　例 5
+成功 238件　拒否 8件　例外 1件
+- 必要 `C affiliations`　専用観測 210件　例 5
+- 必要 `C audit_events`　専用観測 238件　例 5
+- 必要 `R affiliations`　専用観測 243件　例 5
+- 必要 `R directory_tree`　専用観測 243件　例 5
+- 必要 `R portal_members`　専用観測 243件　例 5
 - 必要 `U affiliations`　専用観測 16件　例 5077
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-732"></a>
+<a id="op-734"></a>
 ## `GET /api/audit`
 
 影響先　REQ-056/AC-02、REQ-057/AC-01、REQ-057/AC-02
 
 成功 78件　拒否 3件　例外 1件
+読取専用　公開仕様との照合 78 回。配列の要素 92 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 79件　例 219
 - 必要 `R audit_events`　専用観測 78件　例 219
 - 必要 `R directory_tree`　専用観測 79件　例 219
@@ -744,40 +747,43 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　専用観測 79件　例 219
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-746"></a>
+<a id="op-749"></a>
 ## `GET /api/notifications/count`
 
 影響先　REQ-094/AC-03
 
-成功 101件　拒否 2件　例外 1件
-- 必要 `R access_rights`　専用観測 101件　例 1174
-- 必要 `R affiliations`　専用観測 101件　例 1174
-- 必要 `R assets`　専用観測 101件　例 1174
-- 必要 `R directory_tree`　専用観測 101件　例 1174
-- 必要 `R inquiries`　専用観測 101件　例 1174
-- 必要 `R notice_reads`　専用観測 101件　例 1174
-- 必要 `R notices`　専用観測 101件　例 1174
-- 必要 `R portal_members`　専用観測 101件　例 1174
+成功 105件　拒否 2件　例外 1件
+読取専用　公開仕様との照合 105 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R access_rights`　専用観測 105件　例 1174
+- 必要 `R affiliations`　専用観測 105件　例 1174
+- 必要 `R assets`　専用観測 105件　例 1174
+- 必要 `R directory_tree`　専用観測 105件　例 1174
+- 必要 `R inquiries`　専用観測 105件　例 1174
+- 必要 `R notice_reads`　専用観測 105件　例 1174
+- 必要 `R notices`　専用観測 105件　例 1174
+- 必要 `R portal_members`　専用観測 105件　例 1174
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-762"></a>
+<a id="op-766"></a>
 ## `GET /api/apis`
 
 影響先　REQ-008/AC-01
 
 成功 44件　拒否 4件　例外 2件
+読取専用　公開仕様との照合 44 回。配列の要素 40 件。識別子の重複検査 40 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 46件　例 161
 - 必要 `R assets`　他の試験で同じ操作を観測 44件　例 161
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 46件　例 161
 - 必要 `R portal_members`　他の試験で同じ操作を観測 46件　例 161
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 44件　例 161
 
-<a id="op-774"></a>
+<a id="op-779"></a>
 ## `GET /api/catalog-page`
 
 影響先　REQ-008/AC-01、REQ-024/AC-01、REQ-024/AC-02、REQ-024/AC-08、REQ-024/AC-09、REQ-038/AC-01、REQ-038/AC-02
 
 成功 101件　拒否 4件　例外 1件
+読取専用　公開仕様との照合 101 回。配列の要素 147 件。識別子の重複検査 83 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 18件　例 269
 - 必要 `R affiliations`　他の試験で同じ操作を観測 103件　例 269
 - 必要 `R assets`　他の試験で同じ操作を観測 101件　例 269
@@ -786,12 +792,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 103件　例 269
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 22件　例 269
 
-<a id="op-788"></a>
+<a id="op-794"></a>
 ## `GET /api/catalog-interest`
 
 影響先　REQ-028/AC-03
 
 成功 103件　拒否 45件　例外 2件
+読取専用　公開仕様との照合 103 回。配列の要素 10 件。識別子の重複検査 3 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 115件　例 477
 - 必要 `R assets`　専用観測 103件　例 477
 - 必要 `R catalog_activity`　専用観測 104件　例 477
@@ -800,7 +807,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　専用観測 115件　例 477
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-802"></a>
+<a id="op-809"></a>
 ## `PUT /api/workspace/units/{key}/state`
 
 影響先　REQ-004/AC-02、REQ-028/AC-03、REQ-059/AC-02
@@ -815,7 +822,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U directory_tree`　専用観測 23件　例 68
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-817"></a>
+<a id="op-824"></a>
 ## `GET /api/chat`
 
 影響先　REQ-028/AC-03、REQ-033/AC-01
@@ -829,21 +836,23 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 5件　例 421
 - 許可 `R catalog_activity`　他の試験で同じ操作を観測 4件　例 421
 
-<a id="op-831"></a>
+<a id="op-838"></a>
 ## `DELETE /api/auth/session`
 
 影響先　REQ-091/AC-07
 
 成功 2件　拒否 1件　例外 1件
+読取専用　公開仕様との照合 2 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 
-<a id="op-838"></a>
+<a id="op-846"></a>
 ## `GET /api/config`
 
 影響先　REQ-078/AC-03
 
 成功 3件　拒否 1件　例外 1件
+読取専用　公開仕様との照合 3 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 
-<a id="op-845"></a>
+<a id="op-854"></a>
 ## `PUT /api/apis/{key}/traffic-limits/{environment}`
 
 影響先　REQ-043/AC-02
@@ -860,7 +869,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U upstream_limits`　専用観測 1件　例 6590
 - 許可 `R asset_routes`　専用観測 12件　例 1863
 
-<a id="op-862"></a>
+<a id="op-871"></a>
 ## `PUT /api/apis/{key}/policy`
 
 影響先　REQ-061/AC-02
@@ -874,7 +883,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U assets`　他の試験で同じ操作を観測 16件　例 78
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 21件　例 78
 
-<a id="op-876"></a>
+<a id="op-885"></a>
 ## `PUT /api/publication-policy`
 
 影響先　REQ-106/AC-01
@@ -888,7 +897,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U directory_tree`　他の試験で同じ操作を観測 7件　例 2506
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-890"></a>
+<a id="op-899"></a>
 ## `PUT /api/inquiries/{inquiry_id}/confirmation`
 
 影響先　REQ-016/AC-02、REQ-017/AC-01、REQ-035/AC-01、REQ-067/AC-01、REQ-094/AC-04、REQ-094/AC-06
@@ -902,7 +911,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U inquiries`　他の試験で同じ操作を観測 3件　例 1262
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-904"></a>
+<a id="op-913"></a>
 ## `PUT /api/provider-inquiries/{inquiry_id}/confirmation`
 
 影響先　REQ-067/AC-04
@@ -916,12 +925,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U provider_inquiries`　他の試験で同じ操作を観測 1件　例 2400
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-918"></a>
+<a id="op-927"></a>
 ## `GET /api/dashboard/active-entitlements`
 
 影響先　REQ-028/AC-06
 
 成功 19件　拒否 5件　例外 1件
+読取専用　公開仕様との照合 19 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 19件　例 31
 - 必要 `R affiliations`　他の試験で同じ操作を観測 22件　例 31
 - 必要 `R assets`　他の試験で同じ操作を観測 19件　例 31
@@ -931,12 +941,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R scoped_operation_rules`　他の試験で同じ操作を観測 17件　例 31
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 19件　例 31
 
-<a id="op-933"></a>
+<a id="op-943"></a>
 ## `GET /api/dashboard`
 
 影響先　REQ-078/AC-03
 
 拒否 3件　成功 3件　例外 1件
+読取専用　公開仕様との照合 3 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 3件　例 1194
 - 必要 `R affiliations`　他の試験で同じ操作を観測 3件　例 1194
 - 必要 `R assets`　他の試験で同じ操作を観測 3件　例 1194
@@ -948,53 +959,53 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 3件　例 1194
 - 対象外 `R invocation_units`　部署指定のない集計は現在の権限で絞る
 
-<a id="op-950"></a>
+<a id="op-961"></a>
 ## `POST /api/requests/{key}/{project}/{environment}`
 
 影響先　REQ-047/AC-03、REQ-056/AC-06、REQ-056/AC-07、REQ-106/AC-01
 
-成功 187件　拒否 39件　例外 1件
-- 必要 `C audit_events`　他の試験で同じ操作を観測 187件　例 18
-- 必要 `R access_rights`　他の試験で同じ操作を観測 223件　例 18
-- 必要 `R affiliations`　他の試験で同じ操作を観測 223件　例 18
-- 必要 `R assets`　他の試験で同じ操作を観測 223件　例 18
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 223件　例 18
-- 必要 `R portal_members`　他の試験で同じ操作を観測 223件　例 18
-- 必要 `U access_rights`　他の試験で同じ操作を観測 187件　例 18
-- 許可 `R asset_routes`　他の試験で同じ操作を観測 223件　例 18
+成功 190件　拒否 39件　例外 1件
+- 必要 `C audit_events`　他の試験で同じ操作を観測 190件　例 18
+- 必要 `R access_rights`　他の試験で同じ操作を観測 226件　例 18
+- 必要 `R affiliations`　他の試験で同じ操作を観測 226件　例 18
+- 必要 `R assets`　他の試験で同じ操作を観測 226件　例 18
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 226件　例 18
+- 必要 `R portal_members`　他の試験で同じ操作を観測 226件　例 18
+- 必要 `U access_rights`　他の試験で同じ操作を観測 190件　例 18
+- 許可 `R asset_routes`　他の試験で同じ操作を観測 226件　例 18
 
-<a id="op-965"></a>
+<a id="op-976"></a>
 ## `POST /api/requests/{key}/{project}/{environment}/{principal}`
 
 影響先　REQ-047/AC-03、REQ-056/AC-06、REQ-106/AC-01
 
-成功 28件　拒否 15件　例外 2件
-- 必要 `C audit_events`　他の試験で同じ操作を観測 28件　例 20
-- 必要 `R access_rights`　他の試験で同じ操作を観測 41件　例 20
-- 必要 `R affiliations`　他の試験で同じ操作を観測 41件　例 20
-- 必要 `R assets`　他の試験で同じ操作を観測 41件　例 20
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 41件　例 20
-- 必要 `R portal_members`　他の試験で同じ操作を観測 41件　例 20
-- 必要 `U access_rights`　他の試験で同じ操作を観測 28件　例 20
-- 許可 `R asset_routes`　他の試験で同じ操作を観測 41件　例 20
+成功 30件　拒否 15件　例外 2件
+- 必要 `C audit_events`　他の試験で同じ操作を観測 30件　例 20
+- 必要 `R access_rights`　他の試験で同じ操作を観測 43件　例 20
+- 必要 `R affiliations`　他の試験で同じ操作を観測 43件　例 20
+- 必要 `R assets`　他の試験で同じ操作を観測 43件　例 20
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 43件　例 20
+- 必要 `R portal_members`　他の試験で同じ操作を観測 43件　例 20
+- 必要 `U access_rights`　他の試験で同じ操作を観測 30件　例 20
+- 許可 `R asset_routes`　他の試験で同じ操作を観測 43件　例 20
 
-<a id="op-980"></a>
+<a id="op-991"></a>
 ## `POST /api/apis/{key}/publication-decisions`
 
 影響先　REQ-008/AC-01、REQ-040/AC-03、REQ-106/AC-01
 
-成功 261件　拒否 29件　例外 7件
-- 必要 `C audit_events`　専用観測 261件　例 11
-- 必要 `C spec_releases`　専用観測 242件　例 11
-- 必要 `R affiliations`　専用観測 293件　例 11
-- 必要 `R assets`　専用観測 293件　例 11
-- 必要 `R directory_tree`　専用観測 293件　例 11
-- 必要 `R portal_members`　専用観測 293件　例 11
-- 必要 `R spec_releases`　専用観測 248件　例 11
-- 必要 `U assets`　専用観測 261件　例 11
-- 許可 `R asset_routes`　専用観測 293件　例 11
+成功 263件　拒否 29件　例外 7件
+- 必要 `C audit_events`　専用観測 263件　例 11
+- 必要 `C spec_releases`　専用観測 244件　例 11
+- 必要 `R affiliations`　専用観測 295件　例 11
+- 必要 `R assets`　専用観測 295件　例 11
+- 必要 `R directory_tree`　専用観測 295件　例 11
+- 必要 `R portal_members`　専用観測 295件　例 11
+- 必要 `R spec_releases`　専用観測 250件　例 11
+- 必要 `U assets`　専用観測 263件　例 11
+- 許可 `R asset_routes`　専用観測 295件　例 11
 
-<a id="op-996"></a>
+<a id="op-1007"></a>
 ## `DELETE /api/apis/{key}`
 
 影響先　REQ-050/AC-02、REQ-052/AC-01
@@ -1012,7 +1023,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 許可 `R asset_routes`　専用観測 8件　例 152
 - 許可 `R provider_inquiries`　専用観測 6件　例 152
 
-<a id="op-1014"></a>
+<a id="op-1025"></a>
 ## `DELETE /api/workspace/units/{key}`
 
 影響先　REQ-068/AC-01
@@ -1037,7 +1048,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 許可 `R asset_routes`　専用観測 9件　例 1950
 - 対象外 `U assets`　参照中の商品があれば移管先なしの廃止は拒否される
 
-<a id="op-1039"></a>
+<a id="op-1050"></a>
 ## `GET /api/apis/{key}`
 
 影響先　REQ-008/AC-01、REQ-028/AC-03、REQ-042/AC-03、REQ-049/AC-02、REQ-055/AC-03、REQ-092/AC-03、REQ-106/AC-01
@@ -1057,12 +1068,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 許可 `R asset_routes`　専用観測 298件　例 59
 - 許可 `R catalog_activity`　専用観測 2件　例 5732
 
-<a id="op-1059"></a>
+<a id="op-1070"></a>
 ## `GET /api/metric-dimensions`
 
 影響先　REQ-078/AC-03
 
 拒否 3件　例外 1件　成功 1件
+読取専用　公開仕様との照合 1 回。配列の要素 1 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 2件　例 2122
 - 必要 `R assets`　他の試験で同じ操作を観測 1件　例 2123
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 2件　例 2122
@@ -1071,12 +1083,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 2件　例 2122
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-1073"></a>
+<a id="op-1085"></a>
 ## `GET /api/access-logs/download`
 
 影響先　REQ-043/AC-03、REQ-057/AC-02
 
 成功 24件　拒否 7件　例外 1件
+読取専用　公開仕様との照合 24 回。配列の要素 288 件。識別子の重複検査 288 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 29件　例 1193
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 29件　例 1193
 - 必要 `R invocation_logs`　他の試験で同じ操作を観測 24件　例 1193
@@ -1084,7 +1097,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 29件　例 1193
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1086"></a>
+<a id="op-1099"></a>
 ## `PUT /api/apis/{key}`
 
 影響先　REQ-008/AC-01、REQ-041/AC-02、REQ-054/AC-01、REQ-055/AC-03、REQ-106/AC-02、REQ-106/AC-03
@@ -1103,7 +1116,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U access_rights`　他の試験で同じ操作を観測 8件　例 1139
 - 必要 `U assets`　他の試験で同じ操作を観測 31件　例 151
 
-<a id="op-1105"></a>
+<a id="op-1118"></a>
 ## `POST /api/auth/token`
 
 影響先　REQ-091/AC-07
@@ -1122,12 +1135,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U credential_leases`　専用観測 3件　例 5633
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 2件　例 596
 
-<a id="op-1124"></a>
+<a id="op-1137"></a>
 ## `GET /api/inquiries`
 
 影響先　REQ-094/AC-01、REQ-094/AC-03、REQ-094/AC-06、REQ-094/AC-09
 
 成功 99件　拒否 16件　例外 1件
+読取専用　公開仕様との照合 99 回。配列の要素 68 件。識別子の重複検査 68 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 113件　例 437
 - 必要 `R directory_tree`　専用観測 113件　例 437
 - 必要 `R inquiries`　専用観測 99件　例 437
@@ -1135,13 +1149,14 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　専用観測 113件　例 437
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1137"></a>
+<a id="op-1151"></a>
 ## `GET /api/credential-limits/{kind}/{key}`
 
 影響先　REQ-078/AC-03
 
 拒否 3件　例外 1件　成功 8件
-- 必要 `R access_rights`　他の試験で同じ操作を観測 7件　例 7754
+読取専用　公開仕様との照合 8 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R access_rights`　他の試験で同じ操作を観測 7件　例 7838
 - 必要 `R affiliations`　他の試験で同じ操作を観測 9件　例 1373
 - 必要 `R assets`　他の試験で同じ操作を観測 1件　例 1969
 - 必要 `R credential_rules`　他の試験で同じ操作を観測 8件　例 1969
@@ -1149,12 +1164,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 9件　例 1373
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 1件　例 1969
 
-<a id="op-1151"></a>
+<a id="op-1166"></a>
 ## `GET /api/apis/{key}/operation-policy`
 
 影響先　REQ-048/AC-01
 
 拒否 4件　例外 1件　成功 16件
+読取専用　公開仕様との照合 16 回。配列の要素 42 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　専用観測 16件　例 1995
 - 必要 `R affiliations`　専用観測 18件　例 1365
 - 必要 `R assets`　専用観測 18件　例 1365
@@ -1165,39 +1181,42 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R scoped_operation_rules`　専用観測 6件　例 2022
 - 許可 `R asset_routes`　専用観測 18件　例 1365
 
-<a id="op-1167"></a>
+<a id="op-1183"></a>
 ## `GET /api/health`
 
 影響先　REQ-078/AC-03
 
 成功 2件　拒否 1件　例外 1件
+読取専用　公開仕様との照合 2 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 
-<a id="op-1174"></a>
+<a id="op-1191"></a>
 ## `GET /api/notifications`
 
 影響先　REQ-032/AC-02、REQ-062/AC-01
 
-拒否 3件　例外 1件　成功 15件
-- 必要 `R affiliations`　専用観測 16件　例 1492
-- 必要 `R directory_tree`　専用観測 16件　例 1492
-- 必要 `R notice_reads`　専用観測 15件　例 7360
-- 必要 `R notices`　専用観測 15件　例 7360
-- 必要 `R portal_members`　専用観測 16件　例 1492
+拒否 3件　例外 1件　成功 19件
+読取専用　公開仕様との照合 19 回。配列の要素 19 件。識別子の重複検査 19 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R affiliations`　専用観測 20件　例 1492
+- 必要 `R directory_tree`　専用観測 20件　例 1492
+- 必要 `R notice_reads`　専用観測 19件　例 6888
+- 必要 `R notices`　専用観測 19件　例 6888
+- 必要 `R portal_members`　専用観測 20件　例 1492
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1187"></a>
+<a id="op-1205"></a>
 ## `GET /api/inquiry-board`
 
 影響先　REQ-016/AC-02、REQ-017/AC-01、REQ-035/AC-01、REQ-067/AC-01、REQ-094/AC-04、REQ-094/AC-06
 
 拒否 10件　例外 1件　成功 36件
+読取専用　公開仕様との照合 36 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 43件　例 1480
 - 必要 `R directory_tree`　専用観測 43件　例 1480
 - 必要 `R inquiries`　専用観測 36件　例 4819
 - 必要 `R portal_members`　専用観測 43件　例 1480
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1199"></a>
+<a id="op-1218"></a>
 ## `POST /api/members`
 
 影響先　REQ-063/AC-01
@@ -1211,7 +1230,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　専用観測 50件　例 682
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1213"></a>
+<a id="op-1232"></a>
 ## `POST /api/credentials`
 
 影響先　REQ-001/AC-01、REQ-006/AC-01、REQ-011/AC-01、REQ-037/AC-01、REQ-041/AC-01
@@ -1226,69 +1245,73 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R credential_leases`　専用観測 102件　例 177
 - 必要 `R credential_rules`　専用観測 120件　例 177
 - 必要 `R directory_tree`　専用観測 134件　例 124
-- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 3件　例 6884
+- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 3件　例 6968
 - 必要 `R portal_members`　専用観測 133件　例 177
 - 許可 `R asset_routes`　専用観測 130件　例 177
 - 対象外 `U credential_leases`　新規キーだけを使うため既存枠は更新しない
 
-<a id="op-1233"></a>
+<a id="op-1252"></a>
 ## `POST /api/keys`
 
 影響先　REQ-091/AC-07
 
-成功 16件　拒否 4件　例外 1件
-- 必要 `C api_keys`　他の試験で同じ操作を観測 16件　例 138
-- 必要 `C audit_events`　他の試験で同じ操作を観測 16件　例 138
+成功 19件　拒否 4件　例外 1件
+- 必要 `C api_keys`　他の試験で同じ操作を観測 19件　例 138
+- 必要 `C audit_events`　他の試験で同じ操作を観測 19件　例 138
 - 必要 `R access_rights`　他の試験で同じ操作を観測 10件　例 525
-- 必要 `R affiliations`　他の試験で同じ操作を観測 17件　例 138
+- 必要 `R affiliations`　他の試験で同じ操作を観測 20件　例 138
 - 必要 `R assets`　他の試験で同じ操作を観測 11件　例 525
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 17件　例 138
-- 必要 `R portal_members`　他の試験で同じ操作を観測 17件　例 138
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 20件　例 138
+- 必要 `R portal_members`　他の試験で同じ操作を観測 20件　例 138
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 11件　例 525
 
-<a id="op-1248"></a>
+<a id="op-1267"></a>
 ## `GET /api/key-assets`
 
 影響先　REQ-018/AC-01
 
 拒否 2件　例外 1件　成功 2件
-- 必要 `R access_rights`　他の試験で同じ操作を観測 2件　例 7025
-- 必要 `R affiliations`　他の試験で同じ操作を観測 2件　例 7025
-- 必要 `R assets`　他の試験で同じ操作を観測 2件　例 7025
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 2件　例 7025
-- 必要 `R portal_members`　他の試験で同じ操作を観測 2件　例 7025
-- 許可 `R asset_routes`　他の試験で同じ操作を観測 2件　例 7025
+読取専用　公開仕様との照合 2 回。配列の要素 2 件。識別子の重複検査 2 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R access_rights`　他の試験で同じ操作を観測 2件　例 7109
+- 必要 `R affiliations`　他の試験で同じ操作を観測 2件　例 7109
+- 必要 `R assets`　他の試験で同じ操作を観測 2件　例 7109
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 2件　例 7109
+- 必要 `R portal_members`　他の試験で同じ操作を観測 2件　例 7109
+- 許可 `R asset_routes`　他の試験で同じ操作を観測 2件　例 7109
 
-<a id="op-1261"></a>
+<a id="op-1281"></a>
 ## `GET /api/keys`
 
 影響先　REQ-018/AC-04
 
-成功 26件　拒否 2件　例外 1件
-- 必要 `R affiliations`　他の試験で同じ操作を観測 26件　例 572
-- 必要 `R api_keys`　他の試験で同じ操作を観測 26件　例 572
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 26件　例 572
-- 必要 `R portal_members`　他の試験で同じ操作を観測 26件　例 572
+成功 30件　拒否 2件　例外 1件
+読取専用　公開仕様との照合 30 回。配列の要素 27 件。識別子の重複検査 27 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R affiliations`　他の試験で同じ操作を観測 30件　例 572
+- 必要 `R api_keys`　他の試験で同じ操作を観測 30件　例 572
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 30件　例 572
+- 必要 `R portal_members`　他の試験で同じ操作を観測 30件　例 572
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1273"></a>
+<a id="op-1294"></a>
 ## `GET /api/members`
 
 影響先　REQ-063/AC-01
 
 拒否 74件　成功 100件　例外 4件
+読取専用　公開仕様との照合 100 回。配列の要素 547 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 46件　例 390
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 110件　例 390
 - 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 98件　例 392
 - 必要 `R portal_members`　他の試験で同じ操作を観測 110件　例 390
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1285"></a>
+<a id="op-1307"></a>
 ## `GET /api/provider-inquiries`
 
 影響先　REQ-067/AC-04
 
 拒否 4件　例外 2件　成功 21件
+読取専用　公開仕様との照合 21 回。配列の要素 11 件。識別子の重複検査 11 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 24件　例 1514
 - 必要 `R assets`　専用観測 10件　例 2386
 - 必要 `R directory_tree`　専用観測 24件　例 1514
@@ -1296,60 +1319,65 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R provider_inquiries`　専用観測 21件　例 2371
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-1298"></a>
+<a id="op-1321"></a>
 ## `POST /api/demo/{persona}`
 
 影響先　REQ-078/AC-03
 
-成功 1051件　拒否 3件　例外 1件
+成功 1064件　拒否 3件　例外 1件
+読取専用　公開仕様との照合 1064 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R portal_members`　他の試験で同じ操作を観測 19件　例 683
 
-<a id="op-1306"></a>
+<a id="op-1330"></a>
 ## `GET /api/access-logs/dimensions`
 
 影響先　REQ-078/AC-03
 
 拒否 6件　例外 1件　成功 2件
+読取専用　公開仕様との照合 2 回。配列の要素 2 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 6件　例 1354
-- 必要 `R assets`　他の試験で同じ操作を観測 2件　例 6834
+- 必要 `R assets`　他の試験で同じ操作を観測 2件　例 6918
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 6件　例 1354
-- 必要 `R invocation_logs`　他の試験で同じ操作を観測 2件　例 6834
-- 必要 `R invocation_units`　他の試験で同じ操作を観測 2件　例 6834
+- 必要 `R invocation_logs`　他の試験で同じ操作を観測 2件　例 6918
+- 必要 `R invocation_units`　他の試験で同じ操作を観測 2件　例 6918
 - 必要 `R portal_members`　他の試験で同じ操作を観測 6件　例 1354
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-1320"></a>
+<a id="op-1345"></a>
 ## `GET /api/managed-grants`
 
 影響先　REQ-047/AC-03
 
-拒否 2件　例外 2件　成功 29件
-- 必要 `R access_rights`　他の試験で同じ操作を観測 29件　例 5157
-- 必要 `R affiliations`　他の試験で同じ操作を観測 30件　例 5157
-- 必要 `R assets`　他の試験で同じ操作を観測 29件　例 5157
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 30件　例 5157
-- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 6件　例 5166
-- 必要 `R portal_members`　他の試験で同じ操作を観測 30件　例 5157
+拒否 2件　例外 2件　成功 35件
+読取専用　公開仕様との照合 35 回。配列の要素 22 件。識別子の重複検査 22 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R access_rights`　他の試験で同じ操作を観測 35件　例 5157
+- 必要 `R affiliations`　他の試験で同じ操作を観測 36件　例 5157
+- 必要 `R assets`　他の試験で同じ操作を観測 35件　例 5157
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 36件　例 5157
+- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 10件　例 5166
+- 必要 `R portal_members`　他の試験で同じ操作を観測 36件　例 5157
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-1334"></a>
+<a id="op-1360"></a>
 ## `GET /api/members/{subject}/profile`
 
 影響先　REQ-063/AC-01
 
 拒否 6件　例外 1件　成功 5件
+読取専用　公開仕様との照合 5 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 9件　例 1797
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 9件　例 1797
 - 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 5件　例 1829
 - 必要 `R portal_members`　他の試験で同じ操作を観測 9件　例 1797
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1346"></a>
+<a id="op-1373"></a>
 ## `GET /api/management-targets`
 
 影響先　REQ-078/AC-03
 
 成功 4件　拒否 2件　例外 1件
+読取専用　公開仕様との照合 4 回。配列の要素 3 件。識別子の重複検査 3 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 4件　例 1166
 - 必要 `R affiliations`　他の試験で同じ操作を観測 4件　例 1166
 - 必要 `R assets`　他の試験で同じ操作を観測 4件　例 1166
@@ -1357,21 +1385,21 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 4件　例 1166
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-1359"></a>
+<a id="op-1387"></a>
 ## `PUT /api/notifications/{key}/read`
 
 影響先　REQ-078/AC-03
 
-拒否 3件　成功 9件　例外 1件
-- 必要 `C notice_reads`　専用観測 7件　例 1172
-- 必要 `R affiliations`　専用観測 10件　例 1171
-- 必要 `R directory_tree`　専用観測 10件　例 1171
-- 必要 `R notice_reads`　専用観測 9件　例 1172
-- 必要 `R notices`　専用観測 10件　例 1171
-- 必要 `R portal_members`　専用観測 10件　例 1171
+拒否 3件　成功 10件　例外 1件
+- 必要 `C notice_reads`　専用観測 8件　例 1172
+- 必要 `R affiliations`　専用観測 11件　例 1171
+- 必要 `R directory_tree`　専用観測 11件　例 1171
+- 必要 `R notice_reads`　専用観測 10件　例 1172
+- 必要 `R notices`　専用観測 11件　例 1171
+- 必要 `R portal_members`　専用観測 11件　例 1171
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1373"></a>
+<a id="op-1401"></a>
 ## `GET /api/me`
 
 影響先　REQ-028/AC-03、REQ-061/AC-01
@@ -1384,12 +1412,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 許可 `R catalog_activity`　他の試験で同じ操作を観測 1030件　例 16
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1386"></a>
+<a id="op-1414"></a>
 ## `GET /api/metrics`
 
 影響先　REQ-005/AC-02
 
 成功 8件　拒否 4件　例外 1件
+読取専用　公開仕様との照合 8 回。配列の要素 1042 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 10件　例 1195
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 10件　例 1195
 - 必要 `R invocation_logs`　他の試験で同じ操作を観測 8件　例 1195
@@ -1397,12 +1426,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 10件　例 1195
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1399"></a>
+<a id="op-1428"></a>
 ## `GET /api/metrics/monthly`
 
 影響先　REQ-091/AC-08
 
 拒否 5件　例外 1件　成功 6件
+読取専用　公開仕様との照合 6 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 9件　例 1632
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 9件　例 1632
 - 必要 `R invocation_logs`　他の試験で同じ操作を観測 6件　例 1848
@@ -1410,19 +1440,20 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 9件　例 1632
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1412"></a>
+<a id="op-1442"></a>
 ## `GET /api/me/profile`
 
 影響先　REQ-078/AC-03
 
 拒否 4件　例外 1件　成功 16件
+読取専用　公開仕様との照合 16 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 16件　例 1795
 - 必要 `R directory_tree`　専用観測 17件　例 1795
 - 必要 `R portal_member_profiles`　専用観測 16件　例 1795
 - 必要 `R portal_members`　専用観測 17件　例 1795
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1424"></a>
+<a id="op-1455"></a>
 ## `POST /api/credentials/{key_id}/token-exchange`
 
 影響先　REQ-091/AC-07
@@ -1430,7 +1461,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 拒否 9件　成功 9件　例外 1件
 - 必要 `C audit_events`　他の試験で同じ操作を観測 9件　例 552
 - 必要 `C credential_leases`　他の試験で同じ操作を観測 1件　例 552
-- 必要 `R access_rights`　他の試験で同じ操作を観測 3件　例 7152
+- 必要 `R access_rights`　他の試験で同じ操作を観測 3件　例 7236
 - 必要 `R affiliations`　他の試験で同じ操作を観測 11件　例 551
 - 必要 `R api_keys`　他の試験で同じ操作を観測 11件　例 551
 - 必要 `R assets`　他の試験で同じ操作を観測 3件　例 1930
@@ -1441,19 +1472,21 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U credential_leases`　他の試験で同じ操作を観測 1件　例 1932
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 3件　例 1930
 
-<a id="op-1443"></a>
+<a id="op-1474"></a>
 ## `POST /api/auth/session`
 
 影響先　REQ-091/AC-07
 
 成功 1件　拒否 4件　例外 2件
+読取専用　公開仕様との照合 1 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 
-<a id="op-1450"></a>
+<a id="op-1482"></a>
 ## `GET /api/credentials/options`
 
 影響先　REQ-006/AC-01
 
 成功 19件　拒否 4件　例外 1件
+読取専用　公開仕様との照合 19 回。配列の要素 50 件。識別子の重複検査 22 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 19件　例 568
 - 必要 `R affiliations`　他の試験で同じ操作を観測 21件　例 568
 - 必要 `R assets`　他の試験で同じ操作を観測 19件　例 568
@@ -1463,7 +1496,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 21件　例 568
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 19件　例 568
 
-<a id="op-1465"></a>
+<a id="op-1498"></a>
 ## `POST /api/credentials/{key_id}/token`
 
 影響先　REQ-011/AC-01、REQ-041/AC-01
@@ -1471,7 +1504,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 拒否 3件　成功 8件　例外 1件
 - 必要 `C audit_events`　他の試験で同じ操作を観測 8件　例 507
 - 必要 `C credential_leases`　他の試験で同じ操作を観測 1件　例 1929
-- 必要 `R access_rights`　他の試験で同じ操作を観測 1件　例 7164
+- 必要 `R access_rights`　他の試験で同じ操作を観測 1件　例 7248
 - 必要 `R affiliations`　他の試験で同じ操作を観測 8件　例 507
 - 必要 `R api_keys`　他の試験で同じ操作を観測 8件　例 507
 - 必要 `R assets`　他の試験で同じ操作を観測 2件　例 661
@@ -1482,23 +1515,25 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U credential_leases`　他の試験で同じ操作を観測 2件　例 508
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 2件　例 661
 
-<a id="op-1484"></a>
+<a id="op-1517"></a>
 ## `POST /api/definition-preview`
 
 影響先　REQ-042/AC-02
 
 成功 14件　拒否 31件　例外 1件
+読取専用　公開仕様との照合 14 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 42件　例 940
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 42件　例 940
 - 必要 `R portal_members`　他の試験で同じ操作を観測 42件　例 940
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1495"></a>
+<a id="op-1529"></a>
 ## `POST /api/apis/{key}/change-preview`
 
 影響先　REQ-041/AC-02、REQ-050/AC-03、REQ-054/AC-01
 
 成功 4件　拒否 8件　例外 2件
+読取専用　公開仕様との照合 4 回。配列の要素 2 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 4件　例 156
 - 必要 `R affiliations`　他の試験で同じ操作を観測 10件　例 156
 - 必要 `R assets`　他の試験で同じ操作を観測 10件　例 156
@@ -1506,23 +1541,25 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 10件　例 156
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 10件　例 156
 
-<a id="op-1508"></a>
+<a id="op-1543"></a>
 ## `POST /api/tag-preview`
 
 影響先　REQ-008/AC-04
 
 成功 103件　拒否 37件　例外 1件
+読取専用　公開仕様との照合 103 回。配列の要素 102 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 9件　例 320
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 105件　例 320
 - 必要 `R portal_members`　他の試験で同じ操作を観測 9件　例 320
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1519"></a>
+<a id="op-1555"></a>
 ## `GET /api/provider-inquiries/{inquiry_id}`
 
 影響先　REQ-067/AC-04
 
 拒否 12件　例外 2件　成功 9件
+読取専用　公開仕様との照合 9 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 20件　例 1518
 - 必要 `R assets`　他の試験で同じ操作を観測 6件　例 2388
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 20件　例 1518
@@ -1530,12 +1567,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R provider_inquiries`　他の試験で同じ操作を観測 19件　例 2368
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 6件　例 2388
 
-<a id="op-1532"></a>
+<a id="op-1569"></a>
 ## `GET /api/provider-inquiries/{inquiry_id}/assignment`
 
 影響先　REQ-067/AC-04
 
 拒否 5件　例外 2件　成功 1件
+読取専用　公開仕様との照合 1 回。配列の要素 2 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 5件　例 1522
 - 必要 `R assets`　他の試験で同じ操作を観測 2件　例 2380
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 5件　例 1522
@@ -1544,72 +1582,75 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R provider_inquiries`　他の試験で同じ操作を観測 3件　例 2380
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 2件　例 2380
 
-<a id="op-1546"></a>
+<a id="op-1584"></a>
 ## `GET /api/publication-requests`
 
 影響先　REQ-008/AC-01、REQ-008/AC-03、REQ-008/AC-04、REQ-022/AC-01、REQ-024/AC-10、REQ-031/AC-01、REQ-055/AC-01、REQ-055/AC-02、REQ-106/AC-01
 
 拒否 2件　例外 1件　成功 30件
+読取専用　公開仕様との照合 30 回。配列の要素 28 件。識別子の重複検査 28 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 30件　例 2508
 - 必要 `R assets`　他の試験で同じ操作を観測 30件　例 2508
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 30件　例 2508
 - 必要 `R portal_members`　他の試験で同じ操作を観測 30件　例 2508
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 30件　例 2508
 
-<a id="op-1558"></a>
+<a id="op-1597"></a>
 ## `PUT /api/apis/{key}/publication`
 
 影響先　REQ-008/AC-01、REQ-106/AC-01
 
-成功 274件　拒否 6件　例外 2件
-- 必要 `C audit_events`　他の試験で同じ操作を観測 272件　例 9
-- 必要 `R affiliations`　他の試験で同じ操作を観測 279件　例 9
-- 必要 `R assets`　他の試験で同じ操作を観測 279件　例 9
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 279件　例 9
-- 必要 `R portal_members`　他の試験で同じ操作を観測 279件　例 9
-- 必要 `U assets`　他の試験で同じ操作を観測 272件　例 9
-- 許可 `R asset_routes`　他の試験で同じ操作を観測 279件　例 9
+成功 276件　拒否 6件　例外 2件
+- 必要 `C audit_events`　他の試験で同じ操作を観測 274件　例 9
+- 必要 `R affiliations`　他の試験で同じ操作を観測 281件　例 9
+- 必要 `R assets`　他の試験で同じ操作を観測 281件　例 9
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 281件　例 9
+- 必要 `R portal_members`　他の試験で同じ操作を観測 281件　例 9
+- 必要 `U assets`　他の試験で同じ操作を観測 274件　例 9
+- 許可 `R asset_routes`　他の試験で同じ操作を観測 281件　例 9
 
-<a id="op-1572"></a>
+<a id="op-1611"></a>
 ## `GET /api/apis/{key}/policy`
 
 影響先　REQ-002/AC-01、REQ-044/AC-01、REQ-051/AC-01
 
 拒否 68件　成功 68件　例外 1件
+読取専用　公開仕様との照合 68 回。配列の要素 5 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 6件　例 397
 - 必要 `R assets`　他の試験で同じ操作を観測 134件　例 397
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 6件　例 397
 - 必要 `R portal_members`　他の試験で同じ操作を観測 6件　例 397
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 134件　例 397
 
-<a id="op-1584"></a>
+<a id="op-1624"></a>
 ## `GET /api/publication-policy`
 
 影響先　REQ-106/AC-01
 
 拒否 2件　例外 1件　成功 5件
+読取専用　公開仕様との照合 5 回。配列の要素 14 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 5件　例 2503
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 5件　例 2503
 - 必要 `R portal_members`　他の試験で同じ操作を観測 5件　例 2503
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1595"></a>
+<a id="op-1636"></a>
 ## `POST /api/apis`
 
 影響先　REQ-008/AC-01、REQ-040/AC-03、REQ-054/AC-01、REQ-055/AC-03、REQ-106/AC-01
 
-成功 396件　拒否 95件　例外 3件
-- 必要 `C asset_routes`　専用観測 396件　例 8
-- 必要 `C assets`　専用観測 396件　例 8
-- 必要 `C audit_events`　専用観測 396件　例 8
-- 必要 `R affiliations`　専用観測 362件　例 8
-- 必要 `R asset_routes`　専用観測 401件　例 8
+成功 398件　拒否 95件　例外 3件
+- 必要 `C asset_routes`　専用観測 398件　例 8
+- 必要 `C assets`　専用観測 398件　例 8
+- 必要 `C audit_events`　専用観測 398件　例 8
+- 必要 `R affiliations`　専用観測 364件　例 8
+- 必要 `R asset_routes`　専用観測 403件　例 8
 - 必要 `R assets`　他の試験で同じ操作を観測 6件　例 49
-- 必要 `R directory_tree`　専用観測 426件　例 8
-- 必要 `R portal_members`　専用観測 362件　例 8
+- 必要 `R directory_tree`　専用観測 428件　例 8
+- 必要 `R portal_members`　専用観測 364件　例 8
 - 必要 `U assets`　他の試験で同じ操作を観測 6件　例 49
 
-<a id="op-1611"></a>
+<a id="op-1652"></a>
 ## `DELETE /api/members/{subject}`
 
 影響先　REQ-063/AC-01
@@ -1628,7 +1669,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U portal_members`　他の試験で同じ操作を観測 10件　例 1117
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1630"></a>
+<a id="op-1671"></a>
 ## `PUT /api/inquiries/{inquiry_id}/reply`
 
 影響先　REQ-016/AC-02、REQ-017/AC-01、REQ-035/AC-01、REQ-067/AC-01、REQ-094/AC-04、REQ-094/AC-06
@@ -1642,7 +1683,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U inquiries`　他の試験で同じ操作を観測 11件　例 444
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1644"></a>
+<a id="op-1685"></a>
 ## `PUT /api/provider-inquiries/{inquiry_id}/reply`
 
 影響先　REQ-067/AC-04
@@ -1657,21 +1698,22 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U provider_inquiries`　他の試験で同じ操作を観測 1件　例 2396
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 3件　例 2396
 
-<a id="op-1659"></a>
+<a id="op-1700"></a>
 ## `GET /api/requests`
 
 影響先　REQ-106/AC-01
 
-成功 128件　拒否 3件　例外 1件
-- 必要 `R access_rights`　他の試験で同じ操作を観測 128件　例 221
-- 必要 `R affiliations`　他の試験で同じ操作を観測 129件　例 221
-- 必要 `R assets`　他の試験で同じ操作を観測 128件　例 221
-- 必要 `R audit_events`　他の試験で同じ操作を観測 128件　例 221
-- 必要 `R directory_tree`　他の試験で同じ操作を観測 129件　例 221
-- 必要 `R portal_members`　他の試験で同じ操作を観測 129件　例 221
-- 許可 `R asset_routes`　他の試験で同じ操作を観測 128件　例 221
+成功 134件　拒否 3件　例外 1件
+読取専用　公開仕様との照合 134 回。配列の要素 153 件。識別子の重複検査 153 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R access_rights`　他の試験で同じ操作を観測 134件　例 221
+- 必要 `R affiliations`　他の試験で同じ操作を観測 135件　例 221
+- 必要 `R assets`　他の試験で同じ操作を観測 134件　例 221
+- 必要 `R audit_events`　他の試験で同じ操作を観測 134件　例 221
+- 必要 `R directory_tree`　他の試験で同じ操作を観測 135件　例 221
+- 必要 `R portal_members`　他の試験で同じ操作を観測 135件　例 221
+- 許可 `R asset_routes`　他の試験で同じ操作を観測 134件　例 221
 
-<a id="op-1673"></a>
+<a id="op-1715"></a>
 ## `DELETE /api/keys/{key}`
 
 影響先　REQ-078/AC-03
@@ -1685,7 +1727,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U api_keys`　他の試験で同じ操作を観測 11件　例 554
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1687"></a>
+<a id="op-1729"></a>
 ## `POST /api/credentials/{key_id}/rotate`
 
 影響先　REQ-078/AC-03
@@ -1699,12 +1741,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U api_keys`　他の試験で同じ操作を観測 6件　例 5631
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1701"></a>
+<a id="op-1743"></a>
 ## `GET /api/alerts`
 
 影響先　REQ-043/AC-03
 
 成功 47件　拒否 2件　例外 1件
+読取専用　公開仕様との照合 47 回。配列の要素 49 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 47件　例 1234
 - 必要 `R alert_rules`　他の試験で同じ操作を観測 47件　例 1234
 - 必要 `R assets`　他の試験で同じ操作を観測 47件　例 1234
@@ -1713,7 +1756,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 47件　例 1234
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-1715"></a>
+<a id="op-1758"></a>
 ## `PUT /api/workspace/product-tags`
 
 影響先　REQ-008/AC-02
@@ -1727,7 +1770,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U directory_tree`　他の試験で同じ操作を観測 1件　例 310
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1729"></a>
+<a id="op-1772"></a>
 ## `PUT /api/workspace/metadata/{key}`
 
 影響先　REQ-061/AC-01
@@ -1741,7 +1784,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U directory_tree`　他の試験で同じ操作を観測 39件　例 5876
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1743"></a>
+<a id="op-1786"></a>
 ## `PUT /api/alerts`
 
 影響先　REQ-043/AC-03
@@ -1758,7 +1801,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U alert_rules`　専用観測 9件　例 1209
 - 許可 `R asset_routes`　専用観測 29件　例 1188
 
-<a id="op-1760"></a>
+<a id="op-1803"></a>
 ## `PUT /api/apis/{key}/version-retirement/{environment}`
 
 影響先　REQ-032/AC-02
@@ -1774,22 +1817,22 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 12件　例 60
 - 必要 `U assets`　他の試験で同じ操作を観測 5件　例 60
 
-<a id="op-1776"></a>
+<a id="op-1819"></a>
 ## `POST /api/notifications`
 
 影響先　REQ-062/AC-01
 
-拒否 5件　成功 7件　例外 1件
-- 必要 `C audit_events`　専用観測 7件　例 1170
-- 必要 `C notices`　専用観測 7件　例 1170
+拒否 5件　成功 10件　例外 1件
+- 必要 `C audit_events`　専用観測 10件　例 1170
+- 必要 `C notices`　専用観測 10件　例 1170
 - 必要 `R access_rights`　他の試験で同じ操作を観測 3件　例 1169
-- 必要 `R affiliations`　専用観測 9件　例 1168
+- 必要 `R affiliations`　専用観測 12件　例 1168
 - 必要 `R assets`　他の試験で同じ操作を観測 4件　例 1168
-- 必要 `R directory_tree`　専用観測 9件　例 1168
-- 必要 `R portal_members`　専用観測 9件　例 1168
+- 必要 `R directory_tree`　専用観測 12件　例 1168
+- 必要 `R portal_members`　専用観測 12件　例 1168
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 4件　例 1168
 
-<a id="op-1791"></a>
+<a id="op-1834"></a>
 ## `PUT /api/task-assignment`
 
 影響先　REQ-094/AC-05
@@ -1806,7 +1849,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U assets`　他の試験で同じ操作を観測 3件　例 6404
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 13件　例 6388
 
-<a id="op-1808"></a>
+<a id="op-1851"></a>
 ## `PUT /api/credential-limits/{kind}/{key}`
 
 影響先　REQ-078/AC-03
@@ -1823,7 +1866,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U credential_rules`　他の試験で同じ操作を観測 2件　例 512
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 17件　例 494
 
-<a id="op-1825"></a>
+<a id="op-1868"></a>
 ## `PUT /api/apis/{key}/operation-policy`
 
 影響先　REQ-048/AC-01
@@ -1846,7 +1889,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U scoped_operation_rules`　専用観測 1件　例 2063
 - 許可 `R asset_routes`　専用観測 43件　例 71
 
-<a id="op-1848"></a>
+<a id="op-1891"></a>
 ## `PUT /api/provider-inquiries/{inquiry_id}/assignment`
 
 影響先　REQ-067/AC-04
@@ -1861,7 +1904,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U provider_inquiries`　他の試験で同じ操作を観測 8件　例 2384
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 7件　例 2384
 
-<a id="op-1863"></a>
+<a id="op-1906"></a>
 ## `PUT /api/apis/{key}/suspension`
 
 影響先　REQ-004/AC-02、REQ-059/AC-02
@@ -1876,24 +1919,26 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U assets`　専用観測 10件　例 65
 - 許可 `R asset_routes`　専用観測 12件　例 65
 
-<a id="op-1878"></a>
+<a id="op-1921"></a>
 ## `POST /api/chat`
 
 影響先　REQ-028/AC-03、REQ-033/AC-01
 
 拒否 5件　成功 6件　例外 3件
+読取専用　公開仕様との照合 6 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 9件　例 420
 - 必要 `R assets`　他の試験で同じ操作を観測 1件　例 420
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 9件　例 420
 - 必要 `R portal_members`　他の試験で同じ操作を観測 9件　例 420
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 1件　例 420
 
-<a id="op-1890"></a>
+<a id="op-1934"></a>
 ## `GET /api/audit/stop-reason`
 
 影響先　REQ-004/AC-02、REQ-059/AC-02
 
 拒否 25件　例外 2件　成功 151件
+読取専用　公開仕様との照合 151 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 46件　例 1650
 - 必要 `R audit_events`　専用観測 151件　例 3024
 - 必要 `R directory_tree`　専用観測 62件　例 1650
@@ -1901,7 +1946,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R stop_reasons`　専用観測 151件　例 3024
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1903"></a>
+<a id="op-1948"></a>
 ## `POST /api/inquiries`
 
 影響先　REQ-016/AC-02、REQ-017/AC-01、REQ-035/AC-01、REQ-067/AC-01、REQ-094/AC-04、REQ-094/AC-06
@@ -1914,7 +1959,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　専用観測 39件　例 438
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-1916"></a>
+<a id="op-1961"></a>
 ## `POST /api/provider-inquiries`
 
 影響先　REQ-067/AC-04
@@ -1928,12 +1973,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R provider_inquiries`　専用観測 9件　例 2372
 - 許可 `R asset_routes`　専用観測 11件　例 2372
 
-<a id="op-1930"></a>
+<a id="op-1975"></a>
 ## `GET /api/task-assignment`
 
 影響先　REQ-094/AC-05
 
 拒否 9件　例外 1件　成功 2件
+読取専用　公開仕様との照合 2 回。配列の要素 5 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 4件　例 6440
 - 必要 `R affiliations`　他の試験で同じ操作を観測 9件　例 1542
 - 必要 `R assets`　他の試験で同じ操作を観測 7件　例 6385
@@ -1942,27 +1988,29 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 9件　例 1542
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 7件　例 6385
 
-<a id="op-1944"></a>
+<a id="op-1990"></a>
 ## `GET /api/tasks/{task_key}`
 
 影響先　REQ-094/AC-09
 
 拒否 14件　例外 1件　成功 12件
-- 必要 `R access_rights`　他の試験で同じ操作を観測 4件　例 8501
+読取専用　公開仕様との照合 12 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
+- 必要 `R access_rights`　他の試験で同じ操作を観測 4件　例 8585
 - 必要 `R affiliations`　他の試験で同じ操作を観測 24件　例 464
 - 必要 `R assets`　他の試験で同じ操作を観測 17件　例 5788
 - 必要 `R audit_events`　他の試験で同じ操作を観測 17件　例 5788
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 24件　例 464
 - 必要 `R inquiries`　他の試験で同じ操作を観測 7件　例 464
 - 必要 `R portal_members`　他の試験で同じ操作を観測 24件　例 464
-- 許可 `R asset_routes`　他の試験で同じ操作を観測 10件　例 8490
+- 許可 `R asset_routes`　他の試験で同じ操作を観測 10件　例 8574
 
-<a id="op-1959"></a>
+<a id="op-2006"></a>
 ## `GET /api/task-reviews`
 
 影響先　REQ-094/AC-02
 
 拒否 3件　例外 1件　成功 26件
+読取専用　公開仕様との照合 26 回。配列の要素 15 件。識別子の重複検査 15 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 27件　例 1506
 - 必要 `R assets`　他の試験で同じ操作を観測 26件　例 5774
 - 必要 `R audit_events`　他の試験で同じ操作を観測 26件　例 5774
@@ -1970,12 +2018,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 27件　例 1506
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-1972"></a>
+<a id="op-2020"></a>
 ## `GET /api/apis/{key}/traffic-limits`
 
 影響先　REQ-043/AC-02
 
 拒否 2件　例外 1件　成功 3件
+読取専用　公開仕様との照合 3 回。配列の要素 0 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　専用観測 3件　例 6583
 - 必要 `R assets`　専用観測 3件　例 6583
 - 必要 `R directory_tree`　専用観測 3件　例 6583
@@ -1983,24 +2032,24 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R upstream_limits`　専用観測 3件　例 6583
 - 許可 `R asset_routes`　専用観測 3件　例 6583
 
-<a id="op-1985"></a>
+<a id="op-2034"></a>
 ## `POST /api/workspace/units/{key}/transfer`
 
 影響先　REQ-070/AC-01、REQ-070/AC-03
 
 成功 22件　拒否 19件　例外 1件
-- 必要 `C access_rights`　専用観測 2件　例 7749
-- 必要 `C affiliations`　専用観測 6件　例 7255
-- 必要 `C alert_rules`　専用観測 1件　例 7749
+- 必要 `C access_rights`　専用観測 2件　例 7833
+- 必要 `C affiliations`　専用観測 6件　例 7339
+- 必要 `C alert_rules`　専用観測 1件　例 7833
 - 必要 `C audit_events`　専用観測 18件　例 1050
-- 必要 `C credential_rules`　専用観測 1件　例 7749
+- 必要 `C credential_rules`　専用観測 1件　例 7833
 - 必要 `C directory_tree`　専用観測 17件　例 1050
-- 必要 `C scoped_operation_rules`　他の試験で同じ操作を観測 1件　例 8743
-- 必要 `D access_rights`　専用観測 2件　例 7749
-- 必要 `D affiliations`　専用観測 8件　例 7255
-- 必要 `D alert_rules`　専用観測 1件　例 7749
-- 必要 `D credential_rules`　専用観測 1件　例 7749
-- 必要 `D scoped_operation_rules`　他の試験で同じ操作を観測 1件　例 8743
+- 必要 `C scoped_operation_rules`　他の試験で同じ操作を観測 1件　例 8827
+- 必要 `D access_rights`　専用観測 2件　例 7833
+- 必要 `D affiliations`　専用観測 8件　例 7339
+- 必要 `D alert_rules`　専用観測 1件　例 7833
+- 必要 `D credential_rules`　専用観測 1件　例 7833
+- 必要 `D scoped_operation_rules`　他の試験で同じ操作を観測 1件　例 8827
 - 必要 `R access_rights`　専用観測 23件　例 1050
 - 必要 `R affiliations`　専用観測 38件　例 1050
 - 必要 `R alert_rules`　専用観測 21件　例 1050
@@ -2011,7 +2060,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　専用観測 38件　例 1050
 - 必要 `R scoped_operation_rules`　専用観測 23件　例 1050
 - 必要 `U access_rights`　他の試験で同じ操作を観測 1件　例 1947
-- 必要 `U affiliations`　他の試験で同じ操作を観測 1件　例 8186
+- 必要 `U affiliations`　他の試験で同じ操作を観測 1件　例 8270
 - 必要 `U api_keys`　他の試験で同じ操作を観測 1件　例 1947
 - 必要 `U assets`　専用観測 7件　例 1050
 - 必要 `U directory_tree`　専用観測 18件　例 1050
@@ -2020,19 +2069,20 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 許可 `R provider_inquiries`　他の試験で同じ操作を観測 4件　例 1947
 - 対象外 `U credential_rules`　移管では本人別の追加制限が残るため旧版保護の解除処理は呼ばない
 
-<a id="op-2022"></a>
+<a id="op-2071"></a>
 ## `POST /api/review-flow-trial`
 
 影響先　REQ-106/AC-03
 
 拒否 68件　例外 2件　成功 67件
+読取専用　公開仕様との照合 67 回。配列の要素 73 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 69件　例 2255
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 69件　例 2255
 - 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 68件　例 2256
 - 必要 `R portal_members`　他の試験で同じ操作を観測 69件　例 2255
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2034"></a>
+<a id="op-2084"></a>
 ## `DELETE /api/workspace/memberships`
 
 影響先　REQ-071/AC-01
@@ -2046,21 +2096,21 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U affiliations`　専用観測 22件　例 35
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2048"></a>
+<a id="op-2098"></a>
 ## `PUT /api/workspace/units/{key}`
 
 影響先　REQ-028/AC-03、REQ-071/AC-01
 
-成功 281件　拒否 17件　例外 1件
-- 必要 `C audit_events`　専用観測 281件　例 4
-- 必要 `C directory_tree`　専用観測 101件　例 4
-- 必要 `R affiliations`　専用観測 295件　例 4
-- 必要 `R directory_tree`　専用観測 295件　例 4
-- 必要 `R portal_members`　専用観測 295件　例 4
-- 必要 `U directory_tree`　専用観測 179件　例 6
+成功 291件　拒否 17件　例外 1件
+- 必要 `C audit_events`　専用観測 291件　例 4
+- 必要 `C directory_tree`　専用観測 103件　例 4
+- 必要 `R affiliations`　専用観測 305件　例 4
+- 必要 `R directory_tree`　専用観測 305件　例 4
+- 必要 `R portal_members`　専用観測 305件　例 4
+- 必要 `U directory_tree`　専用観測 187件　例 6
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2062"></a>
+<a id="op-2112"></a>
 ## `PUT /api/members/{subject}/admin-role`
 
 影響先　REQ-066/AC-02
@@ -2074,7 +2124,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U directory_tree`　他の試験で同じ操作を観測 2件　例 688
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2076"></a>
+<a id="op-2126"></a>
 ## `PATCH /api/members/{subject}/profile`
 
 影響先　REQ-063/AC-01
@@ -2089,7 +2139,7 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U portal_member_profiles`　他の試験で同じ操作を観測 4件　例 1811
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2091"></a>
+<a id="op-2141"></a>
 ## `PATCH /api/me/profile`
 
 影響先　REQ-078/AC-03
@@ -2104,12 +2154,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `U portal_member_profiles`　専用観測 2件　例 1803
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2106"></a>
+<a id="op-2156"></a>
 ## `GET /api/workspace/units/{key}/usage`
 
 影響先　REQ-005/AC-01
 
 拒否 13件　例外 1件　成功 17件
+読取専用　公開仕様との照合 17 回。配列の要素 33 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 28件　例 2115
 - 必要 `R assets`　他の試験で同じ操作を観測 17件　例 2115
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 28件　例 2115
@@ -2119,12 +2170,13 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R portal_members`　他の試験で同じ操作を観測 28件　例 2115
 - 許可 `R asset_routes`　未観測 0件
 
-<a id="op-2121"></a>
+<a id="op-2172"></a>
 ## `GET /api/workspace/units/{key}/lifecycle-preview`
 
 影響先　REQ-068/AC-02、REQ-070/AC-02
 
 成功 11件　拒否 5件　例外 1件
+読取専用　公開仕様との照合 11 回。配列の要素 16 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R access_rights`　他の試験で同じ操作を観測 10件　例 1049
 - 必要 `R affiliations`　他の試験で同じ操作を観測 14件　例 1049
 - 必要 `R alert_rules`　他の試験で同じ操作を観測 10件　例 1049
@@ -2132,463 +2184,465 @@ HTTP 200　商品DBの照合行数 1　maximum_open_lines, minimum_open_lines
 - 必要 `R assets`　他の試験で同じ操作を観測 10件　例 1049
 - 必要 `R credential_rules`　他の試験で同じ操作を観測 10件　例 1049
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 14件　例 1049
-- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 1件　例 8725
+- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 1件　例 8809
 - 必要 `R portal_members`　他の試験で同じ操作を観測 14件　例 1049
 - 必要 `R scoped_operation_rules`　他の試験で同じ操作を観測 8件　例 1049
 - 許可 `R asset_routes`　他の試験で同じ操作を観測 10件　例 1049
 
-<a id="op-2139"></a>
+<a id="op-2191"></a>
 ## `GET /api/workspace/unit-summaries`
 
 影響先　REQ-069/AC-05
 
 拒否 7件　例外 1件　成功 5件
+読取専用　公開仕様との照合 5 回。配列の要素 11 件。識別子の重複検査 0 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 10件　例 1661
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 10件　例 1661
-- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 1件　例 8573
+- 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 1件　例 8657
 - 必要 `R portal_members`　他の試験で同じ操作を観測 10件　例 1661
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2151"></a>
+<a id="op-2204"></a>
 ## `GET /api/workspace`
 
 影響先　REQ-008/AC-02、REQ-019/AC-01、REQ-028/AC-03、REQ-061/AC-01
 
 成功 137件　拒否 2件　例外 1件
+読取専用　公開仕様との照合 137 回。配列の要素 1802 件。識別子の重複検査 427 件。公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。
 - 必要 `R affiliations`　他の試験で同じ操作を観測 137件　例 44
 - 必要 `R directory_tree`　他の試験で同じ操作を観測 137件　例 44
 - 必要 `R portal_member_profiles`　他の試験で同じ操作を観測 119件　例 44
 - 必要 `R portal_members`　他の試験で同じ操作を観測 137件　例 44
 - 対象外 `R assets`　共通認可の提供者照合はこの操作の権限区分では使わない
 
-<a id="op-2163"></a>
+<a id="op-2217"></a>
 ## `GET /power-meters/low-usage`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　kwh, meter_id, site
 
-<a id="op-2170"></a>
+<a id="op-2224"></a>
 ## `GET /power-meters/meter-sites`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　count, site
 
-<a id="op-2177"></a>
+<a id="op-2231"></a>
 ## `GET /power-meters/meters/{meter_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　kwh, meter_id, site
 
-<a id="op-2184"></a>
+<a id="op-2238"></a>
 ## `GET /power-meters/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2191"></a>
+<a id="op-2245"></a>
 ## `GET /power-meters/energy-total`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　total
 
-<a id="op-2198"></a>
+<a id="op-2252"></a>
 ## `GET /power-meters/meters`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　kwh, meter_id, site
 
-<a id="op-2205"></a>
+<a id="op-2259"></a>
 ## `GET /presale-quotas/limited-presales`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　campaign, presale_id, release_date, remaining_slots
 
-<a id="op-2212"></a>
+<a id="op-2266"></a>
 ## `GET /presale-quotas/presale-campaigns`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　campaign, count
 
-<a id="op-2219"></a>
+<a id="op-2273"></a>
 ## `GET /presale-quotas/presales/{presale_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　campaign, presale_id, release_date, remaining_slots
 
-<a id="op-2226"></a>
+<a id="op-2280"></a>
 ## `GET /presale-quotas/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2233"></a>
+<a id="op-2287"></a>
 ## `GET /presale-quotas/presales`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　campaign, presale_id, release_date, remaining_slots
 
-<a id="op-2240"></a>
+<a id="op-2294"></a>
 ## `GET /presale-quotas/presale-capacities`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　maximum_remaining_slots, minimum_remaining_slots
 
-<a id="op-2247"></a>
+<a id="op-2301"></a>
 ## `GET /purchase-orders/suppliers`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　count, supplier
 
-<a id="op-2254"></a>
+<a id="op-2308"></a>
 ## `GET /purchase-orders/orders/{order_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　order_id, supplier, units
 
-<a id="op-2261"></a>
+<a id="op-2315"></a>
 ## `GET /purchase-orders/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2268"></a>
+<a id="op-2322"></a>
 ## `GET /purchase-orders/orders`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　order_id, supplier, units
 
-<a id="op-2275"></a>
+<a id="op-2329"></a>
 ## `POST /purchase-orders/orders`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　order_id, supplier, units
 
-<a id="op-2282"></a>
+<a id="op-2336"></a>
 ## `GET /purchase-orders/ordered-units`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　total
 
-<a id="op-2289"></a>
+<a id="op-2343"></a>
 ## `GET /rail-services/on-time-services`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　delay_minutes, line, train_id
 
-<a id="op-2296"></a>
+<a id="op-2350"></a>
 ## `GET /rail-services/rail-lines`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　count, line
 
-<a id="op-2303"></a>
+<a id="op-2357"></a>
 ## `GET /rail-services/delay-range`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　maximum, minimum
 
-<a id="op-2310"></a>
+<a id="op-2364"></a>
 ## `GET /rail-services/trains/{train_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　delay_minutes, line, train_id
 
-<a id="op-2317"></a>
+<a id="op-2371"></a>
 ## `GET /rail-services/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2324"></a>
+<a id="op-2378"></a>
 ## `GET /rail-services/trains`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　delay_minutes, line, train_id
 
-<a id="op-2331"></a>
+<a id="op-2385"></a>
 ## `GET /receipt-inspections/low-defect-lots`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　defect_count, dock, inspection_id, lot_code
 
-<a id="op-2338"></a>
+<a id="op-2392"></a>
 ## `GET /receipt-inspections/inspection-docks`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　count, dock
 
-<a id="op-2345"></a>
+<a id="op-2399"></a>
 ## `GET /receipt-inspections/inspection-defects`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　maximum_defect_count, minimum_defect_count
 
-<a id="op-2352"></a>
+<a id="op-2406"></a>
 ## `GET /receipt-inspections/inspections/{inspection_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　defect_count, dock, inspection_id, lot_code
 
-<a id="op-2359"></a>
+<a id="op-2413"></a>
 ## `GET /receipt-inspections/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2366"></a>
+<a id="op-2420"></a>
 ## `GET /receipt-inspections/inspections`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　defect_count, dock, inspection_id, lot_code
 
-<a id="op-2373"></a>
+<a id="op-2427"></a>
 ## `GET /return-grading/budget-resales`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　disposition, grade, resale_yen, return_id
 
-<a id="op-2380"></a>
+<a id="op-2434"></a>
 ## `GET /return-grading/return-grades`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　count, grade
 
-<a id="op-2387"></a>
+<a id="op-2441"></a>
 ## `GET /return-grading/appraisals/{return_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　disposition, grade, resale_yen, return_id
 
-<a id="op-2394"></a>
+<a id="op-2448"></a>
 ## `GET /return-grading/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2401"></a>
+<a id="op-2455"></a>
 ## `GET /return-grading/appraisals`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　disposition, grade, resale_yen, return_id
 
-<a id="op-2408"></a>
+<a id="op-2462"></a>
 ## `GET /return-grading/resale-prices`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　maximum_resale_yen, minimum_resale_yen
 
-<a id="op-2415"></a>
+<a id="op-2469"></a>
 ## `GET /low-stock`
 
 影響先　REQ-078/AC-03
 
 HTTP 200　商品DBの照合行数 1　sku, stock
 
-<a id="op-2422"></a>
+<a id="op-2476"></a>
 ## `GET /warehouses`
 
 影響先　REQ-078/AC-03
 
 HTTP 200　商品DBの照合行数 1　count, warehouse
 
-<a id="op-2429"></a>
+<a id="op-2483"></a>
 ## `GET /items/{sku}`
 
 影響先　REQ-078/AC-03
 
 HTTP 200　商品DBの照合行数 1　sku, stock
 
-<a id="op-2436"></a>
+<a id="op-2490"></a>
 ## `GET /health`
 
 影響先　REQ-078/AC-03
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2443"></a>
+<a id="op-2497"></a>
 ## `GET /items`
 
 影響先　REQ-078/AC-03
 
 HTTP 200　商品DBの照合行数 1　sku, stock
 
-<a id="op-2450"></a>
+<a id="op-2504"></a>
 ## `GET /stock-total`
 
 影響先　REQ-078/AC-03
 
 HTTP 200　商品DBの照合行数 1　total
 
-<a id="op-2457"></a>
+<a id="op-2511"></a>
 ## `HEAD /`
 
 影響先　REQ-078/AC-03
 
 HTTP 204　商品DBの照合行数 0　
 
-<a id="op-2464"></a>
+<a id="op-2518"></a>
 ## `GET /service-intervals/upcoming-services`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　part_number, plan_id, remaining_hours, workshop
 
-<a id="op-2471"></a>
+<a id="op-2525"></a>
 ## `GET /service-intervals/service-workshops`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　count, workshop
 
-<a id="op-2478"></a>
+<a id="op-2532"></a>
 ## `GET /service-intervals/service-plans/{plan_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　part_number, plan_id, remaining_hours, workshop
 
-<a id="op-2485"></a>
+<a id="op-2539"></a>
 ## `GET /service-intervals/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2492"></a>
+<a id="op-2546"></a>
 ## `GET /service-intervals/service-plans`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　part_number, plan_id, remaining_hours, workshop
 
-<a id="op-2499"></a>
+<a id="op-2553"></a>
 ## `GET /service-intervals/service-interval-range`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　maximum_remaining_hours, minimum_remaining_hours
 
-<a id="op-2506"></a>
+<a id="op-2560"></a>
 ## `GET /shelf-replenishment/small-refills`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　aisle, refill_id, refill_units, shelf_label
 
-<a id="op-2513"></a>
+<a id="op-2567"></a>
 ## `GET /shelf-replenishment/refill-aisles`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　aisle, count
 
-<a id="op-2520"></a>
+<a id="op-2574"></a>
 ## `GET /shelf-replenishment/refills/{refill_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　aisle, refill_id, refill_units, shelf_label
 
-<a id="op-2527"></a>
+<a id="op-2581"></a>
 ## `GET /shelf-replenishment/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2534"></a>
+<a id="op-2588"></a>
 ## `GET /shelf-replenishment/refills`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　aisle, refill_id, refill_units, shelf_label
 
-<a id="op-2541"></a>
+<a id="op-2595"></a>
 ## `GET /shelf-replenishment/refill-volumes`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　maximum_refill_units, minimum_refill_units
 
-<a id="op-2548"></a>
+<a id="op-2602"></a>
 ## `GET /store-directory/small-stores`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　city, seats, store_code
 
-<a id="op-2555"></a>
+<a id="op-2609"></a>
 ## `GET /store-directory/service-areas`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　city, count
 
-<a id="op-2562"></a>
+<a id="op-2616"></a>
 ## `GET /store-directory/stores/{store_code}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　city, seats, store_code
 
-<a id="op-2569"></a>
+<a id="op-2623"></a>
 ## `GET /store-directory/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2576"></a>
+<a id="op-2630"></a>
 ## `GET /store-directory/stores`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　city, seats, store_code
 
-<a id="op-2583"></a>
+<a id="op-2637"></a>
 ## `GET /store-directory/seat-capacity`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　total
 
-<a id="op-2590"></a>
+<a id="op-2644"></a>
 ## `sync_member_emails.sync`
 
 影響先　REQ-060/AC-01
@@ -2599,126 +2653,126 @@ HTTP 200　商品DBの照合行数 1　total
 - 必要 `R portal_members`　他の試験で同じ操作を観測 3件　例 1955
 - 必要 `U portal_member_profiles`　他の試験で同じ操作を観測 1件　例 1956
 
-<a id="op-2601"></a>
+<a id="op-2655"></a>
 ## `GET /warehouse-stock/low-stock`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　sku, stock
 
-<a id="op-2608"></a>
+<a id="op-2662"></a>
 ## `GET /warehouse-stock/warehouses`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　count, warehouse
 
-<a id="op-2615"></a>
+<a id="op-2669"></a>
 ## `GET /warehouse-stock/items/{sku}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　sku, stock
 
-<a id="op-2622"></a>
+<a id="op-2676"></a>
 ## `GET /warehouse-stock/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2629"></a>
+<a id="op-2683"></a>
 ## `GET /warehouse-stock/items`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　sku, stock
 
-<a id="op-2636"></a>
+<a id="op-2690"></a>
 ## `GET /warehouse-stock/stock-total`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　total
 
-<a id="op-2643"></a>
+<a id="op-2697"></a>
 ## `GET /weather-stations/dry-stations`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　basin, rain_mm, station_id
 
-<a id="op-2650"></a>
+<a id="op-2704"></a>
 ## `GET /weather-stations/river-basins`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　basin, count
 
-<a id="op-2657"></a>
+<a id="op-2711"></a>
 ## `GET /weather-stations/observations/{station_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　basin, rain_mm, station_id
 
-<a id="op-2664"></a>
+<a id="op-2718"></a>
 ## `GET /weather-stations/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2671"></a>
+<a id="op-2725"></a>
 ## `GET /weather-stations/observations`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　basin, rain_mm, station_id
 
-<a id="op-2678"></a>
+<a id="op-2732"></a>
 ## `GET /weather-stations/rainfall-range`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　maximum, minimum
 
-<a id="op-2685"></a>
+<a id="op-2739"></a>
 ## `GET /web-assortments/expiring-listings`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　channel, listing_id, seller_sku, visible_days
 
-<a id="op-2692"></a>
+<a id="op-2746"></a>
 ## `GET /web-assortments/listing-channels`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　channel, count
 
-<a id="op-2699"></a>
+<a id="op-2753"></a>
 ## `GET /web-assortments/listings/{listing_id}`
 
 影響先　REQ-014/AC-01、REQ-080/AC-02、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 1　channel, listing_id, seller_sku, visible_days
 
-<a id="op-2706"></a>
+<a id="op-2760"></a>
 ## `GET /web-assortments/health`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 0　
 
-<a id="op-2713"></a>
+<a id="op-2767"></a>
 ## `GET /web-assortments/listings`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01
 
 HTTP 200　商品DBの照合行数 2　channel, listing_id, seller_sku, visible_days
 
-<a id="op-2720"></a>
+<a id="op-2774"></a>
 ## `GET /web-assortments/listing-periods`
 
 影響先　REQ-014/AC-01、REQ-088/AC-01

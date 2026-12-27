@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`7d5cbde03d94e98ac52bec7ae72b36ca6fdfba5c`
+検証コミット　`d9138a4afd495f754efe84a480ab8790948e36b5`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -335,6 +335,10 @@
 - `python -m pytest tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment` → 合格 1 件
 - `python -m pytest tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion` → 合格 1 件
 - `python -m pytest tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_sql_proofs.py::test_sql_translation` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_sql_proofs.py::test_sql_database_examples` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_sql_proofs.py::test_sql_receipts` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_operation_contract.py::test_read_result_projection` → 合格 1 件
 
 ## DEV-076　層間検証の欠陥を対象テスト付きの必須変異として登録する
 

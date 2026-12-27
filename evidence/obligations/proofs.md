@@ -1,7 +1,7 @@
 # 命題と独立再検査
 
-実装 `7d5cbde03d94e98ac52bec7ae72b36ca6fdfba5c`　比較元 `2d2172265f47ffad3a1304c77f37c1758c683ac2`　初回の命題固定
-固定した具体例を確認。任意長の有限操作列について証明した一般定理は 0 件。
+実装 `d9138a4afd495f754efe84a480ab8790948e36b5`　比較元 `7caf2186b8aac47c961502de77c61a4ce6a36bb6`　基準一致
+固定した具体例を確認。任意長の有限操作列について証明した一般定理は 3 件。
 公開定理の型は基準の命題と同じ定数を参照する。Lean 4.30.0 の leanchecker を通し、別のプロセスでビルド結果から依存先をたどり、Lean4Lean の空の環境から再検査した。依存版、各命題と証明のハッシュ、宣言一覧は[検査記録](proofs.json)を参照。
 
 ## 保証の範囲
@@ -12,26 +12,26 @@
 
 有効管理者の初回登録後に、権限を持つ人が登録済みの相手を追加・解除する。外部名簿の独立した変更を除く。
 
-命題の固定のみ。一般定理は未証明。
+型一致・再検査成功　174 宣言。使用公理　Quot.sound, propext。
 
 ### [REQ-027/AC-01/grants.handoffTest](REQ-027.md)　`noForward : ForwardSafety`
 
 申請版と利用対象（商品・プロジェクト・環境）を固定し、同じ版の取消確定を最終確認で観測する。確認後の送信との原子性を含めない。
 
-命題の固定のみ。一般定理は未証明。
+型一致・再検査成功　250 宣言。使用公理　Quot.sound, propext。
 
 ### [REQ-047/AC-02/grants.reapplyTest](REQ-047.md)　`onlyOnce : ReviewSafety`
 
 申請版は一意で再利用しない。承認・却下の確定順で履歴を数える。DBと外部通知の同時確定を含めない。
 
-命題の固定のみ。一般定理は未証明。
+型一致・再検査成功　190 宣言。使用公理　Quot.sound, propext。
 
 ## 再現手順
 
 Ubuntu x86_64、Git、curl、zstd、Pythonを使う。
 
 ```sh
-BASE_SHA=2d2172265f47ffad3a1304c77f37c1758c683ac2 bash tests/formal/proofs/check.sh
+BASE_SHA=7caf2186b8aac47c961502de77c61a4ce6a36bb6 bash tests/formal/proofs/check.sh
 ```
 
 仕様を変える場合は証明から分けて定義を提出し、影響する各要件と命題名をPRに「命題更新：REQ-066/AC-01 lastAdmin 理由」の書式で記す。共通ファイルを変更する場合は全命題を照合する。
