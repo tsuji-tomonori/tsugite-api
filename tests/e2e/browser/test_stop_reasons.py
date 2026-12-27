@@ -7,7 +7,7 @@ from playwright.sync_api import Locator, Page, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, approved, headers, invocation_headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -95,6 +95,7 @@ def test_limited_stop_reason(portal_session: PortalSession, width: int, theme: s
     enter(page, "管理者")
     navigate(page, "APIカタログ")
     page.get_by_role("link", name="在庫", exact=True).click()
+    open_product_page(page, "アクセス制御")
     panel = page.get_by_role("group", name="呼び出しの停止・再開")
     marker = "合成の商品版を定期保守する"
     panel.get_by_role("button", name="APIへのアクセスを一時停止", exact=True).click()

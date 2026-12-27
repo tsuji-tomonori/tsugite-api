@@ -9,7 +9,7 @@
   width: fit-content; padding: 4px 10px; border-radius: 6px; font-size: var(--portal-caption);
   background: var(--warning-soft); color: var(--warning);
 }
-.own-inquiry-detail .inquiry-state.replied { color: var(--success); background: var(--success-soft); }
+.own-inquiry-detail .inquiry-state.replied { color: var(--ink); background: transparent; padding: 0; }
 .inquiry-rows td > :is(span, strong) { display: block; margin-bottom: 6px; }
 .inquiry-rows td > button {
   display: block; border: none; padding: 6px 0; min-height: 36px; color: var(--primary);
@@ -95,3 +95,12 @@
   .content[data-screen="inquiries/create"] .chat-inquiry { padding: var(--action-gap); }
   .chat-inquiry:has(#inquiry-title) .btn-grouping > * { flex: 1 0 100%; }
 }
+
+.provider-inquiry-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--action-gap); padding: var(--space-12px); overflow-wrap: anywhere;
+}
+.provider-inquiry-row + .provider-inquiry-row { border-top: 1px solid var(--line); }
+.provider-inquiry-row small { flex-shrink: 0; }
+.provider-inquiry-row:is(:hover, :focus-visible) { background: var(--rollover); }
+.provider-inquiry-row[aria-current="true"] { background: var(--selected); }

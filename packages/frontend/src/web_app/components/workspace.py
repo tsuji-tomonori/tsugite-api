@@ -18,7 +18,6 @@ from components import credential_views
 from components import workspace_views as directory
 from components.controls import btn, field, link
 from components.department_trend import scope_hierarchy, trend_chart
-from components.page_heading import page_heading
 from components.stop_reason import stop_reason_field, stop_reason_reference
 from components.workspace_lifecycle import LifecyclePreview
 from components.workspace_members import affiliation_editor, members_view
@@ -151,6 +150,8 @@ def detail_panel(target: UnitView, preview: LifecyclePreview | None) -> None:
                     )
                 if target.managed:
                     monitor_link(root, unit["id"])
+                if preview:
+                    preview.transfer_tab()
     if target.data["admin"]:
         directory.retirement_form(root, kind_label(root)[1], unit, target.by_id, target.paths, preview)
     members_view(root, unit, target.data)
@@ -164,8 +165,6 @@ def unit_detail(target: UnitView, kind: str, label: str) -> None:
     preview = None
     if target.managed and target.data["admin"] and (ctx.get("me") or {}).get("admin") is True:
         preview = LifecyclePreview(unit["id"], paths, directory.destinations(unit, target.by_id, paths))
-    if root in KINDS:
-        directory.directory_tabs(root, preview)
     if not (ctx.get("directory_origin") or preview):
         detail_panel(target, preview)
         return
@@ -269,9 +268,3 @@ def view(draw: Callable[[UnitView], None] | None = None) -> None:
         panel(target)
     else:
         unavailable()
-
-
-def list_heading(root: str) -> None:
-    """組織一覧に見出しを付ける。"""
-    page_heading(kind_label(root)[1] + "一覧")
-    view()

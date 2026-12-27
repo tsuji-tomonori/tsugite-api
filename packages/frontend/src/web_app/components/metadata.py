@@ -14,7 +14,6 @@ from routing.portal_navigation import go
 from runtime.portal_ui import ctx, route, value
 
 from components.controls import btn, field, link
-from components.work_tabs import member_tabs
 
 BUILTIN_ROUTES = {"department": "departments", "project": "projects"}
 
@@ -24,7 +23,6 @@ def field_list() -> None:
     data = ctx.get("workspace")
     if not data:
         return
-    member_tabs("metadata")
     labels = {item["key"]: item["label"] for item in data["metadata_fields"]}
     with t.section(classes="box"):
         if data["admin"]:
@@ -183,7 +181,6 @@ def field_editor() -> None:
         t.p("編集できる項目が見つかりません。")
         return
 
-    member_tabs("metadata")
     with t.div(classes="work-pair destination-layout metadata-settings"):
         with t.nav(classes="work-panel destinations", aria_label="属性の設定先"):
             with t.h2():

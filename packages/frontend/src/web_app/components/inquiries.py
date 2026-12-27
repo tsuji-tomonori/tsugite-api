@@ -50,9 +50,6 @@ def inquiries() -> None:
             ):
                 t.option("自分の分", value="mine", selected=not admin_view)
                 t.option("運営あて", value="incoming", selected=admin_view)
-        else:
-            with t.div(classes="work-tabs"):
-                t.a("自分の問い合わせ", href="#/inquiries?scope=mine", aria_current="page")
         if not admin_view:
             link("新しい問い合わせ", "inquiries/create", button=True)
     entries = visible_inquiry_rows()
@@ -199,6 +196,7 @@ def inquiry_list(
                                 type="button",
                                 aria_label="運営あての受付を一覧内で表示 " + key,
                                 id="incoming-inquiry-select-" + key,
+                                data_row_action="true",
                                 on_click=action(select_incoming_inquiry, offset, key),
                                 **({"aria_current": "true"} if key == selected else {}),
                             )
@@ -206,6 +204,7 @@ def inquiry_list(
                             t.button(
                                 "一覧内で表示",
                                 id="own-inquiry-select-" + key,
+                                data_row_action="true",
                                 type="button",
                                 aria_label="一覧内で表示・受付番号 " + key,
                                 on_click=action(show_own_inquiry, offset, key),

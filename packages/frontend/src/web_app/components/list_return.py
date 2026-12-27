@@ -47,7 +47,7 @@ def list_return(screen_path: str, target: str, visible_title: Callable[[str], st
         def back_to_task(event: Any) -> None:
             if not (event.ctrlKey or event.metaKey or event.shiftKey or event.altKey):
                 event.preventDefault()
-                window.history.back()
+                window.history.go(-ctx["review_page_depth"])
 
         attrs = {"on_click": back_to_task}
     t.a(label + "へ戻る", href="#/" + target, classes="list-return", **attrs)

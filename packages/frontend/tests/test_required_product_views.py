@@ -280,19 +280,42 @@ def test_listing_registration_accepts_slug_and_openapi(
 
 
 def test_product_detail_links_to_application(portal_module: Module, portal: dict[str, Any]) -> None:
-    """公開商品には名称、説明、利用申請への入口、API操作と公開履歴を表示する。"""
-    doc = render(portal_module("components.listing_detail").detail_page)[1]
+    """公開商品に名称、説明、利用申請、操作を表示し、利用条件・履歴は別ページで開く。"""
+    import js
+
+    screen = portal_module("pages.discover.api_detail").SCREENS[0]
+    assert screen.heading() == "在庫照会"
+    js.window.location.hash = "#/api/s1?view=visibility"
+
+    def product_page() -> None:
+        portal_module("components.work_tabs").section_tabs(screen.path, screen.parent)
+        screen.view()
+
+    doc = render(product_page)[1]
+    assert "公開範囲" not in visible(doc)
+    assert "公開版の変更履歴" not in visible(doc)
+    tabs = doc.getElementsByTagName("nav")[0].getElementsByTagName("a")
+    assert [node.getAttribute("href") for node in tabs] == [
+        "#/api/s1",
+        "#/api/s1?view=conditions",
+        "#/api/s1?view=releases",
+    ]
+    assert tabs[0].getAttribute("aria-current") == "page"
     assert all(
         value in visible(doc)
         for value in (
-            "在庫照会",
             "倉庫ごとの在庫を確認",
             "利用申請",
             "API操作一覧",
-            "公開版の変更履歴",
+            "変更履歴",
             "商品コードで在庫を取得",
+            "Python SDKをダウンロード",
         )
     )
+    js.window.location.hash = "#/api/s1?view=conditions"
+    terms = visible(render(product_page)[1])
+    assert "環境別の利用条件" in terms and "別の環境・申請対象を選ぶ" in terms
+    assert "ダウンロード" not in terms and "API操作一覧" not in terms
 
 
 def test_approved_request_links_to_client(portal_module: Module, right: dict[str, Any]) -> None:
@@ -718,7 +741,10 @@ def test_provider_publication_buttons_follow_status(
         doc = render(detail.detail_page)[1]
         assert action in [visible(b) for b in doc.getElementsByTagName("button")]
         assert "finance" in visible(doc) and "利用中" in visible(doc)
-        assert "公開範囲と承認ルール" in visible(doc)
+        assert "公開範囲と承認ルール" not in visible(doc)
+        nav = render(portal_module("components.work_tabs").section_tabs, "api/", "catalog")[1]
+        tabs = nav.getElementsByTagName("a")
+        assert [visible(a) for a in tabs][-3:] == ["公開範囲", "操作権限", "アクセス制御"]
 
 
 def test_operation_list_honors_user_scope(
@@ -829,8 +855,11 @@ def test_restricted_visibility_displays_selected_metadata_values(
     portal["me"]["owners"] = ["supply"]
     portal["policy"].update(visibility="restricted", metadata_values=audience)
     product["published"] = bool(audience)
+    assert ("公開中" if audience else "未掲載") in visible(render(detail.detail_page)[1])
+    detail.window.location.hash = "#/api/s1?view=visibility"
     doc = render(detail.detail_page)[1]
-    assert ("公開中" if audience else "未掲載") in visible(doc)
+    assert "公開範囲と承認ルール" in visible(doc)
+    assert "API操作一覧" not in visible(doc)
     options = control(doc, "select", "policy-visibility").getElementsByTagName("option")
     assert [o.getAttribute("value") for o in options if o.hasAttribute("selected")] == ["restricted"]
     boxes = [

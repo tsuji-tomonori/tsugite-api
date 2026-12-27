@@ -721,7 +721,7 @@ def view(
         t.p(
             f"{info.get('title', asset['name'])} · {info.get('version', '')} · OpenAPI {spec.get('openapi', '')}"
         )
-        if info.get("description"):
+        if info.get("description") and info["description"] != asset.get("summary"):
             t.p(info["description"])
         t.h3("API操作一覧")
         if bindings:

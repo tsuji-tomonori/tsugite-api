@@ -55,6 +55,9 @@ async def filter_members() -> None:
         member_prefix=value("member-prefix"),
         member_admins=value("member-scope") == "admin",
     )
+    target = "#/members?scope=" + ("admin" if ctx["member_admins"] else "all")
+    window.history.replaceState(None, "", target)
+    ctx["loaded_hash"] = target
     await load()
 
 

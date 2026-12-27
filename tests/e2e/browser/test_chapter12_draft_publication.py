@@ -7,7 +7,7 @@ from playwright.sync_api import Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -241,6 +241,7 @@ def test_chapter12_submits_selected_draft(
 
     navigate(page, "提供するAPI")
     page.reload()
+    page.get_by_role("heading", level=1).wait_for()
     expect(link).to_have_attribute("href", "#/api/" + draft["id"])
     expect(row.get_by_role("cell", name="公開中", exact=True)).to_be_visible()
     peer_link = page.get_by_role("table", name="API一覧").get_by_role(
@@ -262,7 +263,7 @@ def test_chapter12_submits_selected_draft(
             "aria-current", "page"
         )
         expect(inventory.get_by_role("link", name="合成比較用の下書き", exact=True)).to_be_visible()
-    page.locator("summary").filter(has_text="公開版の変更履歴").press("Enter")
+    open_product_page(page, "変更履歴")
     history = page.get_by_role("table", name="公開版の変更履歴")
     expect(history.get_by_role("row")).to_have_count(2)
     edition = history.get_by_role("rowheader", name="第1版", exact=True).locator("..")

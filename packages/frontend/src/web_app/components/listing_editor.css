@@ -45,8 +45,6 @@
 .identity-fields:has(#slug-format:not([hidden]), #api-slug-error) small:not(.field-error) { display: none; }
 #catalog-preview .product-cell { margin: 2.25rem 0; font-size: 1.125rem; }
 #catalog-preview #preview-slug { display: block; margin-top: .375rem; font-family: monospace; }
-#catalog-preview .status-chip { color: var(--primary); background: var(--selected); border-color: transparent; }
-#catalog-preview .status-chip::before { content: "● " / ""; font-size: .75em; }
 .listing-registration #summary { min-height: 15rem; }
 .listing-registration #spec { min-height: 10rem; font: .875rem/1.65 monospace; background: #141f35; color: #edf2ff; }
 .listing-registration #spec-result { padding: 0; }

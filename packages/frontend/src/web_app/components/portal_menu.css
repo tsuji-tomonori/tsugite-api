@@ -92,7 +92,7 @@
 @media (min-width: 781px) {
   .mast-portal {
     padding-inline: 0 24px; gap: 12px;
-    background-image: linear-gradient(to right, var(--rail-surface) 212px, transparent 212px);
+    box-shadow: inset 212px 0 var(--rail-surface);
   }
   .mast-portal .identity {
     width: 154px; padding-left: 24px; background: var(--rail-surface);

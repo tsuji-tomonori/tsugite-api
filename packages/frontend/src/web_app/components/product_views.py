@@ -9,6 +9,7 @@ from apis import access as access_api
 from apis import client
 from content.button_style import button_classes
 from content.input_rules import input_rule
+from content.product_pages import has_usage_conditions
 from js import document
 from puepy import t
 from runtime.portal_ui import ctx, value
@@ -530,21 +531,14 @@ def requirements(asset: dict[str, Any], env: str, field: Callable[..., None], fi
             )
 
 
-def has_usage_conditions(asset: dict[str, Any]) -> bool:
-    """公開中の提供環境に一つでも利用条件があれば、詳細とその入口を表示する。"""
-    return bool(asset["published"]) and any(
-        env in asset.get("offers", {}) for env in asset["environments"]
-    )
-
-
 def usage_conditions(asset: dict[str, Any]) -> None:
     """申請に進む前に、公開中の商品の提供環境ごとの条件を読み取れるようにする。"""
     if not has_usage_conditions(asset):
         return
     environments = asset["environments"]
     offers = asset.get("offers", {})
-    with t.details(classes="box usage-conditions", id="api-conditions"):
-        t.summary("環境別の利用条件")
+    with t.section(classes="box usage-conditions", id="api-conditions"):
+        t.h2("環境別の利用条件")
         for env in environments:
             label = ENV[env]
             rule = offers.get(env, {})
@@ -632,9 +626,8 @@ def release_history(asset: dict[str, Any]) -> None:
     """公開版ごとの変更内容を表で表示する。"""
     if not asset.get("releases"):
         return
-    with t.details(classes="box release-history", id="api-releases"):
-        with t.summary():
-            t.span("公開版の変更履歴", id="release-history-heading")
+    with t.section(classes="box release-history", id="api-releases"):
+        t.h2("公開版の変更履歴", id="release-history-heading")
         with (
             t.div(
                 classes="table-scroll release-table",

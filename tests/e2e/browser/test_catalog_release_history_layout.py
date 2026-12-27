@@ -6,13 +6,13 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 
 __all__ = ["portal_session"]
 
 
 def test_catalog_release_history_keeps_current_conditions(portal_session: PortalSession) -> None:
-    """版1から2に公開更新した商品で、履歴を開いても現在の利用条件を切り替えない。"""
+    """同じ商品の操作、現行の利用条件、変更履歴を固有URLで開き、再読込や履歴移動でも選択を保つ。"""
     api, page, capture = portal_session
     owner, user = (headers(api, role) for role in ("provider", "consumer"))
     title = "倉庫在庫照会"
@@ -41,10 +41,17 @@ def test_catalog_release_history_keeps_current_conditions(portal_session: Portal
     address = str(api.base_url).rstrip("/") + "/#/api/" + published["id"]
     heading = page.get_by_role("heading", name=title, level=1, exact=True)
     expect(heading).to_be_visible()
+    tabs = page.get_by_role("navigation", name="商品の情報", exact=True)
+    expect(tabs.get_by_role("link")).to_have_text(["API操作", "利用条件", "変更履歴"])
+    current_tab = tabs.locator('[aria-current="page"]')
+    expect(current_tab).to_have_text("API操作")
+    operations = page.locator("#api-operations")
     conditions = page.locator(".usage-conditions")
-    conditions.locator("summary").press("Enter")
+    expect(operations).to_be_visible()
+    expect(conditions).to_have_count(0)
+    open_product_page(page, "利用条件")
+    expect(operations).to_have_count(0)
     expect(conditions.get_by_text(current, exact=True)).to_be_visible()
-    toggle = page.locator("summary").filter(has_text="公開版の変更履歴")
     region = page.get_by_role("region", name="公開版の変更履歴", exact=True)
     table = region.get_by_role("table")
     for width in (1440, 390):
@@ -52,9 +59,14 @@ def test_catalog_release_history_keeps_current_conditions(portal_session: Portal
         for theme in ("light", "dark"):
             page.get_by_label("表示モード").select_option(theme)
             expect(page.locator("html")).to_have_attribute("data-mode", theme)
-            expect(region).to_be_hidden()
-            toggle.press("Enter")
-            expect(toggle).to_be_focused()
+            expect(region).to_have_count(0)
+            tab_position = tabs.bounding_box()
+            open_product_page(page, "変更履歴")
+            expect(conditions, "[catalog-page-isolation]").to_have_count(0)
+            expect(operations).to_have_count(0)
+            expect(page).to_have_url(address + "?view=releases")
+            expect(heading).to_be_visible()
+            assert tabs.bounding_box() == tab_position, "[catalog-page-navigation-position]"
             expect(table.get_by_role("columnheader")).to_have_text(
                 ["公開版", "公開日", "APIバージョン", "OpenAPI", "変更内容", "提供者の説明"]
             )
@@ -82,31 +94,29 @@ def test_catalog_release_history_keeps_current_conditions(portal_session: Portal
                     const region = el.closest('[role="region"]').getBoundingClientRect();
                     return item.left < region.right && item.right > region.left;
                 }"""), "[release-current-delta-visible]"
+            assert page.evaluate("document.documentElement.scrollWidth === innerWidth && scrollX === 0")
+            capture(
+                page,
+                f"release-history-{width}-{theme}",
+                "選んだ商品の公開版と変更内容を履歴ページで確認",
+            )
+            open_product_page(page, "利用条件")
+            expect(page).to_have_url(address + "?view=conditions")
             expect(conditions.get_by_text(current, exact=True)).to_be_visible()
             expect(conditions.get_by_text(previous, exact=True)).to_have_count(0)
-            expect(page).to_have_url(address)
-            assert page.evaluate("document.documentElement.scrollWidth === innerWidth && scrollX === 0")
-            capture(page, f"release-history-{width}-{theme}", "現在の利用条件と同じ商品の公開版履歴")
-            toggle.press("Enter")
-            expect(region).to_be_hidden()
+            expect(region).to_have_count(0)
 
-        sections = page.get_by_role("group", name="商品の情報", exact=True)
-        expect(sections.get_by_role("button")).to_have_text(["API操作", "利用条件", "変更履歴"])
-        conditions.locator("summary").press("Enter")
-        expect(conditions.get_by_text(current, exact=True)).to_be_hidden()
-        for name, target in (
-            ("利用条件", conditions.locator("summary")),
-            ("変更履歴", toggle),
-            ("API操作", page.locator("#api-operations")),
-        ):
-            button = sections.get_by_role("button", name=name, exact=True)
-            button.press("Enter")
-            expect(target).to_be_focused()
-            expect(target).to_be_in_viewport()
-            expect(sections.locator('[aria-pressed="true"]')).to_have_text(name)
-            expect(page).to_have_url(address)
-        expect(conditions.get_by_text(current, exact=True)).to_be_visible()
-        expect(region).to_be_visible()
-        toggle.press("Enter")
-        expect(region).to_be_hidden()
+    page.go_back()
+    expect(current_tab).to_have_text("変更履歴")
+    expect(region).to_be_visible()
+    page.go_forward()
+    expect(current_tab).to_have_text("利用条件")
+    page.reload()
+    expect(current_tab).to_have_text("利用条件", timeout=30000)
+    expect(conditions.get_by_text(current, exact=True)).to_be_visible()
+    open_product_page(page, "API操作")
+    expect(page).to_have_url(address)
+    expect(operations).to_be_visible()
+    expect(region).to_have_count(0)
+    expect(conditions).to_have_count(0)
     assert api.get(resource, headers=user).raise_for_status().json() == published

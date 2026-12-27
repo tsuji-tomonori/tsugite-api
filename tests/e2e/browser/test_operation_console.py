@@ -10,7 +10,7 @@ from playwright.sync_api import Response, expect, sync_playwright
 
 from tests.e2e.browser.test_api_docs import delivery_service, delivery_spec
 from tests.support.catalog import headers, publish_asset
-from tests.support.catalog_journey import browser_evidence, navigate
+from tests.support.catalog_journey import browser_evidence, navigate, open_product_page
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 
@@ -102,19 +102,11 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                 owner.get_by_role("button", name="提供チーム", exact=True).click()
                 navigate(owner, "提供するAPI")
                 owner.get_by_role("link", name="配送見積", exact=True).click()
-                panel = owner.locator("details").filter(
-                    has=owner.locator("summary").filter(has_text="利用者ごとの操作権限")
-                )
-
-                def open_policy() -> None:
-                    if panel.get_attribute("open") is None:
-                        panel.locator("summary").first.click()
-
-                open_policy()
+                open_product_page(owner, "操作権限")
+                panel = owner.locator("#api-permissions")
                 panel.get_by_label("対象の利用者").select_option(label="consumer（佐藤 花子）")
                 guide_page(panel.get_by_label("対象の利用者"), "operations-1")
                 panel.get_by_role("button", name="権限を表示").click()
-                open_policy()
                 guide_page(panel.get_by_role("button", name="参照だけを選ぶ"), "operations-2")
                 panel.get_by_role("button", name="参照だけを選ぶ").click()
                 expect(panel.get_by_role("checkbox", name="GET " + path)).to_be_checked()
@@ -129,7 +121,6 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                 expect(
                     owner.get_by_text("consumer（佐藤 花子） の操作権限を保存しました")
                 ).to_be_visible()
-                open_policy()
                 expect(panel.get_by_text("現在の設定　個別設定 · 2 操作を許可")).to_be_visible()
                 panel.scroll_into_view_if_needed()
                 capture(
@@ -263,7 +254,6 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                     owner.reload()
                     expect(panel).to_be_visible(timeout=30000)
                     expect(owner.locator("html")).to_have_attribute("data-mode", mode)
-                    open_policy()
                     panel.get_by_label("対象の利用者").select_option(label="consumer（佐藤 花子）")
                     panel.get_by_role("button", name="権限を表示", exact=True).click()
 
@@ -271,7 +261,6 @@ def test_person_operation_console(tmp_path: Path, request: pytest.FixtureRequest
                     owner.set_viewport_size({"width": width, "height": 980})
                     owner.get_by_label("表示モード", exact=True).select_option(mode)
                     expect(owner.locator("html")).to_have_attribute("data-mode", mode)
-                    open_policy()
                     if (width, mode) != (390, "light"):
                         panel.get_by_role("button", name="すべて外す", exact=True).click()
                         with owner.expect_response(policy_is_put) as stopped:

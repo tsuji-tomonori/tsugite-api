@@ -9,7 +9,6 @@ from runtime.request_history import records, toggle_pin
 from components.catalog import asset_icon
 from components.controls import btn
 from components.list_layout import result_table
-from components.work_tabs import route_tabs
 
 
 def asset_links(keys: list[str], assets: dict[str, str]) -> None:
@@ -58,15 +57,6 @@ def history_view() -> None:
         for r in records("calls")
         if not r.get("asset") or (r["asset"], r["env"], r["project"]) in rights
     ]
-    route_tabs(
-        "APIクライアントの表示",
-        "console-history",
-        (
-            ("console", "承認済みAPI"),
-            ("console?mode=direct", "URL直接入力"),
-            ("console-history", "実行履歴"),
-        ),
-    )
     if not entries:
         t.p("実行履歴はありません。")
         return
@@ -108,5 +98,5 @@ def history_view() -> None:
                     else:
                         t.span("未確認", classes="status-chip")
                 with t.td(role="cell"):
-                    t.a("入力画面に戻す", href="#/console?history=" + r["id"])
+                    t.a("入力画面に戻す", href="#/console?history=" + r["id"], data_row_action="true")
     t.p("保存を選んだ入力だけを復元します。認証ヘッダーは保存しません。", classes="info-line")

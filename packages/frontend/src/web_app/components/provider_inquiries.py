@@ -8,6 +8,7 @@ from puepy import t
 from runtime.portal_ui import ctx
 
 from components.controls import btn, link
+from components.work_tabs import page_links
 
 
 def provider_inquiry_create() -> None:
@@ -131,24 +132,33 @@ def provider_inquiry_panel(snapshot: dict[str, Any]) -> None:
 def provider_inquiries() -> None:
     """現在の受付・明示担当・割当管理の入口を分けて表示する。"""
     snapshot = inquiry_actions.current_snapshot()
-    with t.div(classes="btn-grouping"):
-        for key, label in inquiry_actions.SCOPES.items():
-            me = ctx.get("me") or {}
-            if (key == "triage" and not me.get("admin")) or (key == "assigned" and not me.get("owners")):
-                continue
-            link(label, inquiry_actions.destination(key), button=True)
+    me = ctx.get("me") or {}
+    scopes = [
+        (inquiry_actions.destination(key), label)
+        for key, label in inquiry_actions.SCOPES.items()
+        if key == "mine"
+        or (key == "triage" and me.get("admin"))
+        or (key == "assigned" and me.get("owners"))
+    ]
+    if len(scopes) > 1:
+        current = inquiry_actions.destination(snapshot["scope"] if snapshot else "mine")
+        with t.div(classes="inquiry-tools"):
+            page_links("提供元への問い合わせの表示", current, scopes)
     if not snapshot:
         return
     rows = snapshot["rows"]
     scope, offset = snapshot["scope"], snapshot["offset"]
     with t.section(classes="box", aria_label=inquiry_actions.SCOPES[scope]):
         for row in rows[:20]:
-            with t.div():
-                link(
-                    row["title"] or row["asset_name"],
-                    inquiry_actions.destination(scope, offset, row["inquiry_id"]),
-                )
-                t.small(row["status"])
+            label = row["title"] or row["asset_name"]
+            with t.a(
+                href="#/" + inquiry_actions.destination(scope, offset, row["inquiry_id"]),
+                classes="provider-inquiry-row",
+                aria_label=label,
+                aria_current="true" if row == snapshot["selected"] else "false",
+            ):
+                t.span(label)
+                t.small(row["status"], classes="muted")
         if not rows:
             t.p("問い合わせはありません。")
         if offset:

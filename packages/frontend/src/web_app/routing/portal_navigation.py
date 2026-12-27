@@ -179,7 +179,7 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
     inventory_origin = enter_inventory_detail(
         page,
         visible=bool(screen and screen.visible(user)),
-        same_location=target_hash == ctx.get("loaded_hash"),
+        same_location=origin.partition("?")[0] == page,
     )
     keep_catalog = (
         screen
@@ -203,22 +203,30 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
             elif (
                 catalog_origin
                 and previous_path.startswith(("api/", "apply/"))
-                and any(row["id"] == asset for row in ctx.get("catalog_detail_rows", ()))
+                and (
+                    previous_path == page
+                    or any(row["id"] == asset for row in ctx.get("catalog_detail_rows", ()))
+                )
             ):
                 ctx["catalog_detail_origin"] = origin = catalog_origin
         if previous_path in ("api/" + asset, "apply/" + asset, "edit/" + asset):
             origin_list = str(ctx.get("api_list_origin", ""))
-            if origin_list.partition("?")[0] in ("catalog", "inventory"):
+            if origin_list.partition("?")[0] in ("catalog", "inventory") or previous_path == page:
                 origin = origin_list
+        review = (
+            screen.path == "api/"
+            and origin.startswith("tasks/REV-")
+            and origin.endswith("/publication/" + asset)
+        )
+        if review:
+            # 戻る・進むでは各履歴に残した審査タスクからの距離を使う。
+            depth = window.history.state
+            if not isinstance(depth, int):
+                depth = ctx.get("review_page_depth", 0) + 1 if previous_path == page else 1
+                window.history.replaceState(depth, "", target_hash)
+            ctx["review_page_depth"] = depth
         ctx["api_list_origin"] = inventory_origin or (
-            origin
-            if origin.partition("?")[0] in ("catalog", "inventory")
-            or (
-                screen.path == "api/"
-                and origin.startswith("tasks/REV-")
-                and origin.endswith("/publication/" + asset)
-            )
-            else screen.parent
+            origin if review or origin.partition("?")[0] in ("catalog", "inventory") else screen.parent
         )
     if page == "members" and target_hash != ctx.get("loaded_hash"):
         scope = parse_qs(target_hash.partition("?")[2]).get("scope")

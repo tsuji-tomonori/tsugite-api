@@ -7,7 +7,7 @@ from playwright.sync_api import Locator, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import FORM, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 
 __all__ = ["portal_session"]
 
@@ -125,4 +125,16 @@ def test_inbox_and_board_show_same_publication_review(
     expect_review_details(detail, titles[0], wanted, keys[wanted])
     expect(detail.get_by_role("heading", name=titles[1], exact=True)).to_have_count(0)
     capture(page, "board-publication", "ボードでも同じキーと段階の公開審査を表示")
+    detail.get_by_role("link", name="申請の詳細").press("Enter")
+    open_product_page(page, "アクセス制御")
+    page.go_back()
+    tabs = page.get_by_role("navigation", name="商品の情報")
+    expect(tabs.locator('[aria-current="page"]')).to_have_text("API操作")
+    page.go_forward()
+    expect(tabs.locator('[aria-current="page"]')).to_have_text("アクセス制御")
+    page.get_by_role("link", name="タスク詳細へ戻る").press("Enter")
+    expect(page, "[review-product-return]").to_have_url(expected)
+    expect_review_details(detail, titles[0], wanted, keys[wanted])
+    page.get_by_role("link", name="タスクボードへ戻る").press("Enter")
+    expect(card).to_be_focused()
     assert writes == []

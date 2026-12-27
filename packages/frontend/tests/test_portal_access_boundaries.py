@@ -240,7 +240,8 @@ def test_history_rechecks_current_project_and_environment(
     view.ctx["console_rights"] = []
     view.ctx["me"] = {"allowed_screens": ["console", "console-history"]}
     empty = render(view.history_view)[1]
-    assert [(content(link), link.getAttribute("href")) for link in empty.getElementsByTagName("a")] == [
+    tabs = render(portal_module("components.work_tabs").section_tabs, "console-history", "")[1]
+    assert [(content(link), link.getAttribute("href")) for link in tabs.getElementsByTagName("a")] == [
         ("承認済みAPI", "#/console"),
         ("URL直接入力", "#/console?mode=direct"),
         ("実行履歴", "#/console-history"),

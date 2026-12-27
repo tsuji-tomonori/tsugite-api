@@ -33,11 +33,12 @@ SCREENS = {
         "pages/provider/inventory",
         "components/listing_editor",
         "components/listing_detail",
+        "content/product_pages",
         "components/requests",
     ),
-    "visibility": ("components/listing_detail", "actions/listing_detail"),
+    "visibility": ("components/listing_detail", "content/product_pages", "actions/listing_detail"),
     "review": ("components/requests",),
-    "operations": ("components/operation_views",),
+    "operations": ("components/operation_views", "content/product_pages"),
     "member": ("pages/organization/members", "components/members", "actions/members"),
     "organization": (*WORKSPACE, "components/workspace_members"),
     "limits": (*WORKSPACE, "components/credential_views", "components/credential_scope"),
@@ -52,7 +53,12 @@ SCREENS = {
         "components/listing_detail",
         "actions/listing_editor",
     ),
-    "notice": ("pages/tasks/notifications", "components/notifications", "actions/notifications"),
+    "notice": (
+        "pages/tasks/notifications",
+        "components/notifications",
+        "actions/notifications",
+        "components/work_tabs",
+    ),
     "metrics": ("pages/organization/metrics", "components/metrics", "components/activity_filters"),
     "alerts": ("pages/organization/alerts", "components/alerts"),
     "rotate": CREDENTIALS,
@@ -97,7 +103,7 @@ FEATURE_SCREENS = {
         ("アラート",),
     ),
     "REQ-048/AC-02": (
-        ("components/operation_views",),
+        ("components/operation_views", "content/product_pages"),
         (
             "利用者ごとの操作権限",
             "適用範囲",
@@ -199,7 +205,12 @@ FEATURE_SCREENS = {
         ("APIキー一覧", "シークレットを更新", "APIキーを失効"),
     ),
     "REQ-007/AC-01": (
-        ("pages/consumer/api_client", "components/console", "components/manual_request"),
+        (
+            "pages/consumer/api_client",
+            "components/console",
+            "components/work_tabs",
+            "components/manual_request",
+        ),
         ("APIクライアント", "承認済みAPI", "API商品", "OpenAPIの操作", "この操作を実行"),
     ),
     "REQ-009/AC-01": (
@@ -211,7 +222,12 @@ FEATURE_SCREENS = {
         ("API仕様", "短期認証で呼び出す"),
     ),
     "REQ-007/AC-02": (
-        ("pages/consumer/api_client", "components/console", "components/manual_request"),
+        (
+            "pages/consumer/api_client",
+            "components/console",
+            "components/work_tabs",
+            "components/manual_request",
+        ),
         (
             "APIクライアント",
             "URL直接入力",
@@ -222,7 +238,12 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-010/AC-02": (
-        ("pages/consumer/api_client", "components/console", "components/manual_request"),
+        (
+            "pages/consumer/api_client",
+            "components/console",
+            "components/work_tabs",
+            "components/manual_request",
+        ),
         (
             "APIクライアント",
             "URL直接入力",
@@ -234,23 +255,23 @@ FEATURE_SCREENS = {
         ),
     ),
     "REQ-027/AC-01": (
-        ("pages/consumer/api_client", "components/console"),
+        ("pages/consumer/api_client", "components/console", "components/work_tabs"),
         ("APIクライアント", "承認済みAPI", "API商品"),
     ),
     "REQ-027/AC-11": (
-        ("components/console",),
+        ("components/console", "components/work_tabs"),
         ("承認済みAPI", "API商品", "認証情報・プロジェクト・環境"),
     ),
     "REQ-027/AC-12": (
-        ("components/console",),
+        ("components/console", "components/work_tabs"),
         ("承認済みAPI", "認証情報・プロジェクト・環境"),
     ),
     "REQ-027/AC-13": (
-        ("components/console",),
+        ("components/console", "components/work_tabs"),
         ("OpenAPIの操作", "認証情報・プロジェクト・環境", "この操作を実行"),
     ),
     "REQ-034/AC-03": (
-        ("pages/consumer/api_client", "components/console"),
+        ("pages/consumer/api_client", "components/console", "components/work_tabs"),
         ("APIクライアント", "承認済みAPI", "API商品", "認証情報・プロジェクト・環境"),
     ),
     "REQ-028/AC-03": (
@@ -271,6 +292,7 @@ FEATURE_SCREENS = {
         (
             *SCREENS["publish"],
             "components/task_detail",
+            "content/product_pages",
             "components/product_views",
             "pages/provider/incoming_requests",
         ),
@@ -318,11 +340,11 @@ FEATURE_SCREENS = {
     ),
     "REQ-047/AC-01": (("components/requests",), ("自分の申請",)),
     "REQ-051/AC-01": (
-        ("components/listing_detail", "pages/discover/catalog"),
+        ("components/listing_detail", "content/product_pages", "pages/discover/catalog"),
         ("公開範囲と承認ルール", "カタログの公開範囲", "公開先部署", "公開・承認条件を保存"),
     ),
     "REQ-051/AC-02": (
-        ("components/listing_detail",),
+        ("components/listing_detail", "content/product_pages"),
         (
             "公開先部署",
             "公開先プロジェクト",
@@ -370,6 +392,7 @@ FEATURE_SCREENS = {
             "pages/tasks/task_board",
             "components/task_board",
             "components/task_detail",
+            "content/product_pages",
             "components/product_views",
         ),
         ("自分の対応待ち", "公開承認依頼", "判断理由", "この段階を承認", "公開版の変更履歴"),
@@ -497,6 +520,7 @@ FEATURE_SCREENS = {
             "components/workspace_views",
             "components/workspace_members",
             "components/listing_detail",
+            "content/product_pages",
         ),
         (
             "属性一覧",
@@ -513,7 +537,7 @@ FEATURE_SCREENS = {
     ),
     "REQ-062/AC-01": (("components/notifications",), ("既読にする",)),
     "REQ-062/AC-02": (
-        ("components/notifications",),
+        ("components/notifications", "components/work_tabs"),
         ("利用者に通知を送る", "送信先", "送信先のAPIと利用プロジェクト"),
     ),
     "REQ-091/AC-07": (
@@ -593,19 +617,19 @@ FEATURE_SCREENS = {
     ),
     "REQ-033/AC-01": (
         ("pages/discover/chat", "components/chat_views"),
-        ("チャット", "質問", "送信", "ガイドで確認"),
+        ("チャット", "質問", "質問を送信", "ガイドで確認"),
     ),
     "REQ-033/AC-02": (
         ("pages/discover/chat", "components/chat_views"),
-        ("チャット", "質問", "送信", "この質問を運営に送信"),
+        ("チャット", "質問", "質問を送信", "この質問を運営に送信"),
     ),
     "REQ-033/AC-04": (
         ("pages/discover/chat", "components/chat_views"),
-        ("チャット", "送信", "ガイドで確認"),
+        ("チャット", "質問を送信", "ガイドで確認"),
     ),
     "REQ-033/AC-03": (
         ("pages/discover/home", "components/home", "components/chat_views"),
-        ("ホーム", "チャットでAPIを探す", "送信"),
+        ("ホーム", "チャットで質問する", "質問を送信"),
     ),
 }
 

@@ -96,7 +96,9 @@ def filters_view(chart: bool, *, scope: str = "metrics") -> None:
             classes="searchbar audit-id-search", on_submit=lambda event: submit_filters(False, event)
         ):
             field("照合するリクエストID", "access-id", text=request_id)
-            t.button("IDで検索", type="submit", classes=button_classes("view"))
+            with t.button(type="submit", classes=button_classes("view"), aria_label="IDで検索"):
+                t.span("IDで検索", classes="search-label")
+                t.span("検索", classes="search-short")
     with disclosure("検索条件", status=status, resume=not chart):
         if scope == "audit":
             t.p(

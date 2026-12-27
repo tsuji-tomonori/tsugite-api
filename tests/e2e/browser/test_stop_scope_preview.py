@@ -7,7 +7,7 @@ from playwright.sync_api import Locator, Page, Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.support.catalog import approved, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 
 __all__ = ["portal_session"]
 
@@ -94,6 +94,7 @@ def test_stop_scope_before_confirmation(portal_session: PortalSession, width: in
     admin_writes = observe(admin_page)
     navigate(admin_page, "APIカタログ")
     admin_page.get_by_role("link", name="在庫", exact=True).click()
+    open_product_page(admin_page, "アクセス制御")
     panel = admin_page.get_by_role("group", name="呼び出しの停止・再開")
     expect(panel).to_contain_text("このAPIの版を呼び出す、全環境のすべての利用者")
     expect(panel).to_contain_text("掲載状態や個別の利用権は変更せず、通知も送信しません。")

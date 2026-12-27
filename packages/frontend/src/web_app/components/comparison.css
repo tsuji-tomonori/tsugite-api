@@ -11,14 +11,13 @@
 .product-cell .sample-label { display: inline-block; margin-left: 8px; font-size: .75rem; color: var(--secondary); }
 .product-cell .description { font-weight: 400; display: block; margin: 0; line-height: 1.5; }
 .tag-label, .request-status, .pinned-status small, .catalog-state small, .status-chip {
-  display: inline-block; background: var(--page); border-radius: 6px;
-  padding: 3px 9px; font-size: .8125rem; font-weight: 600; border: 1px solid var(--line);
-  max-width: 100%; overflow-wrap: anywhere;
+  display: inline-block; font-size: var(--portal-caption); max-width: 100%; overflow-wrap: anywhere;
 }
-.request-status.approved, .status-chip.approved { background: var(--success-soft); color: var(--success); border-color: transparent; }
-.request-status.pending, .status-chip.pending { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
-:is(.request-status, .status-chip):is(.approved, .pending)::before { content: "● " / ""; font-size: .75em; }
-.tag-label { color: var(--secondary); margin: 2px 4px 2px 0; }
+.request-status.pending, .status-chip:is(.pending, .rejected) {
+  padding: 3px 9px; border-radius: var(--control-radius); font-weight: 600;
+}
+.request-status.pending, .status-chip.pending { background: var(--warning-soft); color: var(--warning); }
+.tag-label { color: var(--secondary); margin-inline-end: var(--space-8px); }
 .pinned-status { display: none; }
 .catalog-update { color: var(--secondary); font-variant-numeric: tabular-nums; }
 .content .resource-table:has(.product-cell) table { table-layout: fixed; min-width: 48rem; }

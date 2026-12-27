@@ -164,9 +164,9 @@ def test_retry_inquiry_submission(
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
     question = "月面探査車の走行距離を取得できるAPIを探して"
     if chat:
-        page.get_by_role("link", name="チャットでAPIを探す").click()
+        page.get_by_role("link", name="チャットで質問する").click()
         page.get_by_label("質問", exact=True).fill(question)
-        page.get_by_role("button", name="送信", exact=True).click()
+        page.get_by_role("button", name="質問を送信", exact=True).click()
         turn = page.locator("article.chat-turn").filter(has_text=question)
         send = turn.get_by_role("button", name="この質問を運営に送信")
         error = "APIから応答を取得できませんでした"

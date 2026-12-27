@@ -29,7 +29,6 @@ from components.activity_filters import filters_view
 from components.controls import btn
 from components.list_layout import download_button
 from components.pagination import page_limit, pagination
-from components.work_tabs import audit_tabs
 
 
 def select_audit_link(path: str, event: Any) -> None:
@@ -61,8 +60,6 @@ def logs_view(scope: str = "personal") -> None:
     if scope == "audit" and not can_audit(ctx["me"]):
         t.p("監査履歴を閲覧する権限がありません。")
         return
-    if scope == "audit":
-        audit_tabs("audit-logs")
     if "log_rows" not in ctx:
         retry = scope == "audit" and ctx.get("audit_list_retry_pending")
         attrs = {"data_list_retry_pending": "true"} if retry else {}
@@ -150,10 +147,6 @@ def detail_view() -> None:
         return
     path, row, unit, view = detail
     key = row["request_id"]
-    if audit and not view:
-        audit_tabs("audit-logs")
-    if not audit and view in ("", "inquiry"):
-        personal_log_tabs(key, unit, view)
     if view in ("inquiry", "chat"):
         label = "監査履歴の詳細へ戻る" if audit else "アクセスログの詳細へ戻る"
         t.a(label, href="#/" + detail_path(key, unit, audit=audit))
@@ -181,14 +174,6 @@ def detail_view() -> None:
                 log_detail_body(row, unit, audit=audit)
     else:
         log_detail_body(row, unit, audit=audit)
-
-
-def personal_log_tabs(key: str, unit: str, current: str) -> None:
-    """同じ本人ログの詳細と問い合わせを、既存のURLで切り替える。"""
-    with t.nav(classes="personal-log-tabs", aria_label="アクセスログ詳細の表示"):
-        for label, view in (("リクエスト", ""), ("問い合わせ", "inquiry")):
-            attrs = {"aria_current": "page"} if view == current else {}
-            t.a(label, href="#/" + detail_path(key, unit, view), **attrs)
 
 
 def inquiry_log_summary(row: dict[str, Any]) -> None:

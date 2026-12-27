@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_image
 
 __all__ = ["portal_session"]
@@ -83,17 +83,14 @@ def test_catalog_offer_preview_keeps_comparison(
         expect(comparison).to_be_hidden()
 
     conditions = page.locator(".usage-conditions")
-    toggle = conditions.locator("summary")
-    expect(toggle, "[catalog-offer-preview] 詳細画面で利用条件を先に読める").to_be_visible()
-    expect(conditions).not_to_have_attribute("open", "")
-    expect(page.get_by_text(production_terms, exact=True)).to_be_hidden()
-    toggle.press("Enter")
-    expect(toggle).to_be_focused()
+    expect(conditions).to_have_count(0)
+    open_product_page(page, "利用条件")
+    expect(conditions, "[catalog-offer-preview] 申請前に利用条件を読める").to_be_visible()
     gap = conditions.evaluate(
         """element => element.querySelector('section').getBoundingClientRect().top
-          - element.querySelector('summary').getBoundingClientRect().bottom"""
+          - element.querySelector('h2').getBoundingClientRect().bottom"""
     )
-    assert gap >= 12, f"[catalog-offer-focus-clearance] 環境の見出しとフォーカス枠の間隔が不足: {gap}px"
+    assert gap >= 12, f"[catalog-offer-focus-clearance] 利用条件と環境の見出しの間隔が不足: {gap}px"
     blocks = conditions.get_by_role("region")
     expect(blocks).to_have_count(2)
     sandbox = conditions.get_by_role("region", name="基本版（検証）", exact=True)
@@ -107,16 +104,16 @@ def test_catalog_offer_preview_keeps_comparison(
     expect(conditions.get_by_role("checkbox")).to_have_count(0)
     expect(conditions.get_by_role("region", name="準本番", exact=True)).to_have_count(0)
     expect(conditions.get_by_role("region", name="本番", exact=True)).not_to_contain_text(sandbox_terms)
-    expect(page).to_have_url(current)
-    expect(page.get_by_role("heading", name="API操作一覧")).to_be_visible()
-    expect(page.get_by_text("公開版の変更履歴", exact=True)).to_be_visible()
+    expect(page).to_have_url(current + "?view=conditions")
+    expect(page.get_by_role("heading", name="API操作一覧")).to_have_count(0)
+    expect(page.get_by_text("公開版の変更履歴", exact=True)).to_have_count(0)
+    if width == 1440:
+        expect(comparison.get_by_role("link", name=other["name"], exact=True)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     capture_image(
         request.node, f"catalog-offer/{theme}", page, "catalog-offer-preview", "利用条件の事前確認"
     )
 
-    toggle.press("Space")
-    expect(conditions).not_to_have_attribute("open", "")
     back = page.get_by_role("link", name="APIカタログへ戻る", exact=True)
     back.press("Enter")
     expect(query).to_have_value("倉庫在庫")
@@ -139,7 +136,7 @@ def test_catalog_offer_preview_keeps_comparison(
     browser = page.context.browser
     assert browser is not None
     direct = browser.new_page(viewport={"width": width, "height": 844})
-    detail_url = f"{base}/{href}"
+    detail_url = f"{base}/{href}?view=conditions"
     try:
         direct.goto(detail_url)
         direct.get_by_role("button", name="利用チーム", exact=True).click()
@@ -154,9 +151,8 @@ def test_catalog_offer_preview_keeps_comparison(
             direct.get_by_role("combobox", name="表示モード").select_option(mode)
             expect(direct.locator("html")).to_have_attribute("data-mode", mode)
             preview = direct.locator(".usage-conditions")
-            summary = preview.locator("summary")
-            expect(preview).not_to_have_attribute("open", "")
-            summary.press("Enter")
+            expect(preview).to_be_visible()
+            expect(direct.locator("#api-operations")).to_have_count(0)
             for label, terms in (("基本版（検証）", sandbox_terms), ("本番", production_terms)):
                 offer = preview.get_by_role("region", name=label, exact=True)
                 expect(
@@ -172,6 +168,5 @@ def test_catalog_offer_preview_keeps_comparison(
                 f"catalog-direct-{mode}",
                 "検索履歴のないページで同じ商品と公開中の環境条件を表示",
             )
-            summary.press("Enter")
     finally:
         direct.close()

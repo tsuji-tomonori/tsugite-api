@@ -19,7 +19,7 @@ from components.list_layout import result_table
 from components.member_identity import full_name_cell
 from components.operation_area import operation_area
 from components.pagination import pagination
-from components.work_tabs import destination_list, member_tabs
+from components.work_tabs import destination_list
 
 
 def invite_form(projects: Sequence[str], names: dict[str, str] | None = None) -> None:
@@ -70,20 +70,12 @@ def invite_form(projects: Sequence[str], names: dict[str, str] | None = None) ->
                 )
 
 
-def invite_link() -> None:
-    """一覧を閲覧できる管理者にユーザーの招待画面を案内する。"""
-    user = ctx.get("me") or {}
-    if ctx.get("member_failure") != 403 and "members/create" in user.get("allowed_screens", ()):
-        link("ユーザーを追加", "members/create", button=True)
-
-
 def members_view() -> None:
     """利用者の一覧と管理操作を描画する。"""
     if ctx.get("member_failure") == 403:
         t.p("ユーザー一覧を閲覧する権限がありません。", role="alert")
         return
     data = ctx.get("members")
-    member_tabs("members?scope=admin" if ctx.get("member_admins") else "members?scope=all")
     with t.form(
         classes="member-search", on_submit=action(filter_members), data_list_forget_return="true"
     ):
@@ -94,7 +86,10 @@ def members_view() -> None:
             options=[("", "すべて"), ("admin", "管理者")],
             text="admin" if ctx.get("member_admins") else "",
         )
-        t.button("検索", type="submit", classes=button_classes("view"))
+        with t.div(classes="btn-grouping"):
+            t.button("検索", type="submit", classes=button_classes("view"))
+            if "members/create" in (ctx.get("me") or {}).get("allowed_screens", ()):
+                link("ユーザーを追加", "members/create", button=True)
     if data is None:
         if ctx.get("member_failure") == 409:
             t.p("一覧の内容が変更されました。検索条件を保って先頭から読み直してください。", role="alert")

@@ -149,11 +149,13 @@ def test_personal_inquiry_ignores_labels_from_an_older_list_read(
 def test_personal_log_tabs_use_original_urls_for_the_same_record(
     portal_module: Callable[[str], ModuleType],
 ) -> None:
-    """現在地だけを選択状態とし、リクエストIDを変えず元の二つのURLへ移動する。"""
-    component = portal_module("components.logs")
-    dom = render(component.personal_log_tabs, "id+/=", "", "inquiry")[1]
-    record, inquiry = dom.getElementsByTagName("a")
+    """現在地だけを選択状態とし、リクエストIDを変えず詳細・問い合わせ・チャットへ移動する。"""
+    component = portal_module("components.work_tabs")
+    component.ctx["log_detail"] = ("logs/id", {"request_id": "id+/="}, "", "inquiry")
+    dom = render(component.section_tabs, "logs/", "logs")[1]
+    record, inquiry, chat = dom.getElementsByTagName("a")
     assert record.getAttribute("href") == "#/logs/id%2B%2F%3D"
     assert inquiry.getAttribute("href") == "#/logs/id%2B%2F%3D?view=inquiry"
     assert inquiry.getAttribute("aria-current") == "page"
-    assert not record.hasAttribute("aria-current")
+    assert chat.getAttribute("href") == "#/logs/id%2B%2F%3D?view=chat"
+    assert record.getAttribute("aria-current") == chat.getAttribute("aria-current") == "false"

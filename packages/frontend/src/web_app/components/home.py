@@ -31,7 +31,7 @@ def dashboard(visible_title: Callable[[str], str | None]) -> None:
             ("catalog", ""),
             ("mine", ""),
             ("console-history", "最近使ったAPI"),
-            ("chat", "チャットでAPIを探す"),
+            ("chat", "チャットで質問する"),
             ("guide", ""),
         ]
     }

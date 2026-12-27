@@ -16,7 +16,7 @@ from runtime.portal_ui import ctx, viewer
 from components.controls import btn, field, link
 from components.list_layout import result_table
 from components.pagination import page_limit, pagination
-from components.work_tabs import destination_list, route_tabs
+from components.work_tabs import destination_list
 
 
 def notice_form(me: dict[str, Any], targets: Sequence[tuple[str, str]]) -> None:
@@ -70,14 +70,8 @@ def notice_form(me: dict[str, Any], targets: Sequence[tuple[str, str]]) -> None:
                 btn("通知を送信", send_notice, intent="execute")
 
 
-def create_link() -> None:
-    """通知を作成する画面への入口を表示する。"""
-    link("利用者に通知を送る", "notifications/create", button=True)
-
-
 def notices_view() -> None:
     """受信通知・既読操作・配信欄を表示する。"""
-    me = ctx["me"]
     rows = ctx["notices"]["items"]
     if (receipt := ctx.get("notice_receipt")) and receipt[0] == viewer():
         _, notice_id, project_label, asset_label = receipt
@@ -92,8 +86,6 @@ def notices_view() -> None:
         t.span(f"未読通知 {ctx.get('badge', 0)}件")
         t.a(f"自分が対応できるタスク {ctx.get('actionable', 0)}件", href="#/tasks?scope=actionable")
         t.a("タスクボードを開く", href="#/tasks", classes=button_classes("view"))
-        if me["admin"] or me["owners"] and ctx.get("targets"):
-            create_link()
     if not rows:
         t.p("届いている通知はありません。", classes="empty")
     else:
@@ -124,15 +116,7 @@ def notices_view() -> None:
 
 
 def notice_create() -> None:
-    """一覧へ戻るリンクと入力欄を表示する。"""
-    route_tabs(
-        "通知の表示",
-        "notifications/create",
-        (
-            ("notifications/create", "新しい配信"),
-            ("notifications", "受信した通知"),
-        ),
-    )
+    """配信できる宛先がある場合に入力欄を表示する。"""
     me = ctx["me"]
     if me["admin"] or me["owners"] and ctx.get("targets"):
         notice_form(me, target_options())

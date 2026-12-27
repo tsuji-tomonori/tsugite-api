@@ -9,7 +9,7 @@ from playwright.sync_api import Page, Request, expect
 from packages.tools.demo.seed_marketplace import CATALOG, offer
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import headers, publish_asset
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 
 __all__ = ["portal_session"]
 
@@ -97,17 +97,18 @@ def test_catalog_sku_spec_matches_direct_current_version(
         toggle.press("Enter")
         expect(sku).not_to_have_attribute("open", "")
         conditions = view.locator(".usage-conditions")
-        conditions.locator("summary").press("Enter")
+        open_product_page(view, "利用条件")
         expect(conditions.get_by_text(terms, exact=True)).to_be_visible()
         expect(conditions.get_by_text("旧版の在庫照会条件", exact=True)).to_have_count(0)
-        history = view.locator("summary").filter(has_text="公開版の変更履歴")
-        history.press("Enter")
+        open_product_page(view, "変更履歴")
+        expect(conditions).to_have_count(0)
         table = view.get_by_role("region", name="公開版の変更履歴").get_by_role("table")
         expect(table.get_by_role("cell", name="1.0.0", exact=True)).to_be_visible()
         expect(table.get_by_role("cell", name="2.0.0", exact=True)).to_be_visible()
-        history.press("Enter")
-        expect(table).to_be_hidden()
+        open_product_page(view, "利用条件")
+        expect(table).to_have_count(0)
         expect(conditions.get_by_text(terms, exact=True)).to_be_visible()
+        open_product_page(view, "API操作")
         toggle.press("Enter")
         expect(sku.get_by_text("SKU-CURRENT", exact=True)).to_be_visible()
         assert view.evaluate("document.documentElement.scrollWidth === innerWidth && scrollX === 0")

@@ -60,7 +60,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         page.get_by_role("button", name="利用チーム", exact=True).click()
         expect(page.get_by_role("heading", level=1, name="ホーム", exact=True)).to_be_visible()
         expect(page.get_by_role("link", name="公開審査", exact=True)).to_have_count(0)
-        page.get_by_role("link", name="チャットでAPIを探す").press("Enter")
+        page.get_by_role("link", name="チャットで質問する").press("Enter")
         expect(page.get_by_role("heading", level=1, name="チャット", exact=True)).to_be_visible()
         question_box = page.get_by_label("質問", exact=True)
         expect(question_box).to_be_visible()
@@ -88,7 +88,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         assert not question_box.evaluate("el => el.checkValidity()")
         expect(page.get_by_role("log", name="会話")).to_be_empty()
         question_box.fill("")
-        expect(page.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
+        expect(page.get_by_role("heading", name="質問の例")).to_be_visible()
         # 初回の受付応答を保留し、処理速度に依存せず待機中の表示を確認する。
         held: list[Route] = []
         page.route("**/api/chat", lambda route: held.append(route), times=1)
@@ -114,7 +114,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
         capture_image(request.node, "chat", page, "recommendation", "日本語の質問への商品候補")
         guide_question = "APIキーを発行する手順を教えて"
         page.get_by_label("質問", exact=True).fill(guide_question)
-        page.get_by_role("button", name="送信", exact=True).click()
+        page.get_by_role("button", name="質問を送信", exact=True).click()
         manual = history.locator("article.chat-turn").filter(has_text=guide_question)
         source = manual.locator("details.chat-source").filter(has_text=BY_ID["credential"].title)
         expect(source.locator("ol > li"), "[chat-citation-real-steps]").to_have_text(
@@ -145,7 +145,7 @@ def test_home_chat_and_inquiry(demo_url: str, request: pytest.FixtureRequest) ->
             ),
         )
         page.get_by_label("質問", exact=True).fill(question)
-        page.get_by_role("button", name="送信", exact=True).click()
+        page.get_by_role("button", name="質問を送信", exact=True).click()
         turn = history.locator("article.chat-turn").filter(has_text=question)
         send = turn.get_by_role("button", name="この質問を運営に送信")
         expect(send).to_be_visible()
@@ -1640,7 +1640,7 @@ def test_chapter03_chat_candidates_and_local_receipt(
             expect(page.get_by_role("heading", name="ホーム", exact=True)).to_be_visible()
             page.get_by_label("表示モード", exact=True).select_option(theme)
             expect(page.locator("html")).to_have_attribute("data-mode", theme)
-            page.get_by_role("link", name="チャットでAPIを探す").press("Enter")
+            page.get_by_role("link", name="チャットで質問する").press("Enter")
             expect(page.get_by_role("heading", level=1, name="チャット", exact=True)).to_be_visible()
             history = page.get_by_role("log", name="会話")
             question = page.get_by_label("質問", exact=True)
@@ -1650,7 +1650,7 @@ def test_chapter03_chat_candidates_and_local_receipt(
             )
             expect(history).to_be_empty()
             expect(question).to_have_value("")
-            expect(page.get_by_role("heading", name="どのAPIをお探しですか？")).to_be_visible()
+            expect(page.get_by_role("heading", name="質問の例")).to_be_visible()
             capture_scene(request.node, page, 437, 0, "consumer", question)
 
             held: list[Route] = []
@@ -1665,7 +1665,7 @@ def test_chapter03_chat_candidates_and_local_receipt(
 
             def start(question_text: str) -> None:
                 question.fill(question_text)
-                page.get_by_role("button", name="送信", exact=True).press("Enter")
+                page.get_by_role("button", name="質問を送信", exact=True).press("Enter")
 
             page.on("request", observe)
             page.route("**/api/chat", lambda route: held.append(route), times=1)

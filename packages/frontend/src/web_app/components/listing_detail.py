@@ -18,6 +18,7 @@ from content.button_style import ButtonIntent, button_classes
 from content.input_rules import input_rule
 from content.openapi_fields import resolve
 from content.portal_labels import LABEL
+from content.product_pages import product_pages
 from content.product_sdk import generate
 from js import document, window
 from puepy import t
@@ -25,13 +26,12 @@ from puepy.core import Component
 from routing.inventory_selection import choose_inventory_detail, current_selection
 from routing.portal_navigation import go, load
 from runtime.portal_download import save_blob
-from runtime.portal_ui import action, ctx
+from runtime.portal_ui import action, ctx, route_params
 from runtime.request_history import console_url
 
 from components import api_docs, operation_views, product_views
 from components.controls import btn, field, link
 from components.operation_area import operation_area
-from components.page_heading import page_heading
 from components.product_description import asset_description
 from components.published_version_compare import version_compare
 from components.review_flow import flow_preview
@@ -44,12 +44,11 @@ def policy_form(
     rules: dict[str, Any],
     tree: list[dict[str, Any]],
     *,
-    expanded: bool = False,
     fields: tuple[()] | list[dict[str, Any]] = (),
 ) -> None:
     """公開範囲の編集欄を描画する。"""
-    with t.details(classes="box", id="api-visibility", open=expanded):
-        t.summary("公開範囲と承認ルール")
+    with t.section(classes="box", id="api-visibility"):
+        t.h2("公開範囲と承認ルール")
         field(
             "カタログの公開範囲",
             "policy-visibility",
@@ -235,7 +234,9 @@ def version_delete_dialog(asset: dict[str, Any]) -> None:
             t.button("削除する", type="submit", classes=button_classes("danger"))
 
 
-def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, Any]]) -> None:
+def docs_actions(
+    a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, Any]], *, downloads: bool = True
+) -> None:
     """利用申請と定義の取得を案内する。"""
     with t.div(classes="btn-grouping docs-actions"):
         active = active_applications(a, rights, me["subject"])
@@ -282,19 +283,20 @@ def docs_actions(a: dict[str, Any], me: dict[str, Any], rights: list[dict[str, A
                 href="#/apply/" + a["id"],
                 classes=button_classes("view" if active or rejected else primary),
             )
-        if a["published"] and a.get("releases"):
+        if downloads and a["published"] and a.get("releases"):
             t.button(
                 "Python SDKをダウンロード",
                 type="button",
                 classes=button_classes("view"),
                 on_click=lambda event: download_sdk(a),
             )
-        t.button(
-            "OpenAPI定義をダウンロード（YAML）",
-            type="button",
-            classes=button_classes("view"),
-            on_click=lambda event: download_spec(a),
-        )
+        if downloads:
+            t.button(
+                "OpenAPI定義をダウンロード（YAML）",
+                type="button",
+                classes=button_classes("view"),
+                on_click=lambda event: download_spec(a),
+            )
         if a["published"]:
             link("提供元に問い合わせる", "provider-inquiries/create/" + a["id"], button=True)
 
@@ -303,10 +305,10 @@ def detail_page() -> None:
     """商品情報・仕様・操作権限を組み立てる。"""
     a = ctx["detail"]
     if not a:
-        page_heading("APIの詳細")
-        t.p("APIを読み込み中…")
+        if not ctx.get("error"):
+            t.p("APIを読み込み中…", role="status")
         return
-    page_heading(a["name"])
+    section, _ = product_pages(a, ctx["me"], route_params().get("view", ""))
     if (selected := current_selection()) is not None:
         with t.div(classes="paired-layout catalog-detail-layout"):
             with t.nav(classes="paired-list box", aria_label="提供するAPIの一覧"):
@@ -320,15 +322,15 @@ def detail_page() -> None:
                         **attrs,
                     )
             with t.div(classes="catalog-detail-main"):
-                detail_body(a)
+                detail_body(a, section)
         return
     if not ctx.get("catalog_detail_origin"):
-        detail_body(a)
+        detail_body(a, section)
         return
     with t.div(classes="paired-layout catalog-detail-layout"):
         t.catalog_detail_panel(asset_id=a["id"], classes="paired-list box", aria_label="検索結果")
         with t.div(classes="catalog-detail-main"):
-            detail_body(a)
+            detail_body(a, section)
 
 
 @t.component()
@@ -338,7 +340,7 @@ class CatalogDetailPanel(Component):
     asset_id: str
 
     def populate(self) -> None:
-        """補助一覧を表示し、応答前には商品詳細を全幅で使えるようにする。"""
+        """補助一覧の領域を確保し、応答後に商品へのリンクを表示する。"""
         if not (rows := ctx.get("catalog_detail_rows")):
             return
         t.h2("検索結果")
@@ -393,59 +395,24 @@ def api_stop_dialog(asset: dict[str, Any]) -> None:
                 t.button("停止する", type="submit", classes=button_classes("danger"))
 
 
-def detail_sections(asset: dict[str, Any]) -> None:
-    """権限と現在の商品の情報に合わせて、開ける項目に直接移動する。"""
-    sections = [("api-operations", "API操作")]
-    if product_views.has_usage_conditions(asset):
-        sections.append(("api-conditions", "利用条件"))
-    if asset.get("releases"):
-        sections.append(("api-releases", "変更履歴"))
-    if asset["owner"] in ctx["me"]["owners"]:
-        sections += [("api-visibility", "公開範囲"), ("api-permissions", "操作権限")]
-    if ctx["me"]["admin"]:
-        sections.append(("api-control", "アクセス制御"))
-    if len(sections) == 1:
-        return
-
-    def jump(event: Any) -> None:
-        selected = str(event.currentTarget.value)
-        target = document.getElementById(selected)
-        for key, _ in sections:
-            document.getElementById("jump-" + key).ariaPressed = str(key == selected).lower()
-        if target.tagName == "DETAILS":
-            target.open = True
-            target = target.querySelector("summary")
-        options = window.Object.new()
-        options.preventScroll = True
-        target.focus(options)
-        options.block = "start"
-        options.behavior = "instant"
-        target.scrollIntoView(options)
-
-    with t.div(classes="work-tabs detail-sections", role="group", aria_label="商品の情報"):
-        for key, label in sections:
-            t.button(
-                label,
-                classes=button_classes("view"),
-                type="button",
-                id="jump-" + key,
-                value=key,
-                aria_controls=key,
-                aria_pressed=str(key == sections[0][0]).lower(),
-                on_click=jump,
-            )
-
-
-def detail_body(a: dict[str, Any]) -> None:
-    """選択中の商品に対する既存の操作と詳細を表示する。"""
-    detail_sections(a)
-    asset_description(a["summary"])
-    with t.div(classes="product-meta"):
-        if a.get("tags"):
-            t.p("タグ　" + "、".join(a["tags"]))
-        t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
-        t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
-    if ctx["me"]["admin"]:
+def detail_body(a: dict[str, Any], section: str) -> None:
+    """選択したページだけを描画し、他ページの入力や操作を混在させない。"""
+    if section == "conditions":
+        product_views.usage_conditions(a)
+        docs_actions(a, ctx["me"], ctx.get("rights", []), downloads=False)
+    elif section == "releases":
+        product_views.release_history(a)
+    elif section == "visibility":
+        policy_form(
+            a,
+            ctx["policy"],
+            ctx["policy_directory"]["units"],
+            fields=ctx["policy_directory"].get("metadata_fields", []),
+        )
+        product_views.saved_environment_settings(a, ctx["policy"], ctx["policy_directory"]["units"])
+    elif section == "permissions":
+        operation_views.provider_view(a, ctx, field, btn, load)
+    elif section == "control":
         with t.div(id="api-control", tabindex="-1", classes="api-control"):
             with operation_area("呼び出しの停止・再開"):
                 t.p("状態：" + ("一時停止中" if a["suspended"] else "稼働中"))
@@ -459,6 +426,18 @@ def detail_body(a: dict[str, Any]) -> None:
                     link("通知画面を開く", "notifications", button=True)
                 else:
                     api_stop_dialog(a)
+    else:
+        operations_page(a)
+
+
+def operations_page(a: dict[str, Any]) -> None:
+    """商品の概要、申請・公開操作、API仕様と実行欄を表示する。"""
+    asset_description(a["summary"])
+    with t.div(classes="product-meta"):
+        if a.get("tags"):
+            t.p("タグ　" + "、".join(a["tags"]))
+        t.p(a["owner"] + " · " + ("公開中" if a["published"] else "未掲載"), classes="muted")
+        t.p("公開責任者　" + (a.get("responsible_label") or a.get("responsible") or a["owner"]))
     if a.get("publication_stage"):
         t.p(product_views.publication_status(a))
     if a.get("can_review_publication") and not str(ctx.get("api_list_origin", "")).startswith("tasks/"):
@@ -491,14 +470,6 @@ def detail_body(a: dict[str, Any]) -> None:
         version_compare(a)
         product_views.publication_progress(a)
         publication_actions(a)
-        policy_form(
-            a,
-            ctx["policy"],
-            ctx["policy_directory"]["units"],
-            fields=ctx["policy_directory"].get("metadata_fields", []),
-        )
-        product_views.saved_environment_settings(a, ctx["policy"], ctx["policy_directory"]["units"])
-        operation_views.provider_view(a, ctx, field, btn, load)
         limits_form(a)
     docs_actions(a, ctx["me"], ctx.get("rights", []))
     for row in ctx.get("rights", []):
@@ -511,8 +482,6 @@ def detail_body(a: dict[str, Any]) -> None:
             )
             if row.get("decision_reason"):
                 t.span("判断理由　" + row["decision_reason"])
-    product_views.usage_conditions(a)
-    product_views.release_history(a)
     api_docs.view(
         a,
         ctx.get("rights", []),

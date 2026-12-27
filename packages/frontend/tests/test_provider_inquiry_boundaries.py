@@ -277,9 +277,12 @@ def test_inquiry_navigation_preserves_scope_and_offers_only_appropriate_entries(
 
     def links() -> dict[str, str]:
         _, dom = render(view.provider_inquiries)
-        return {content(el): el.getAttribute("href") for el in dom.getElementsByTagName("a")}
+        return {
+            el.getAttribute("aria-label") or content(el): el.getAttribute("href")
+            for el in dom.getElementsByTagName("a")
+        }
 
-    assert set(links()) == {"自分の問い合わせ"}
+    assert not links()
     actions.ctx["me"] = {"subject": "provider", "owners": ["supply"]}
     assert set(links()) == {"自分の問い合わせ", "自分の担当のみ"}
     actions.ctx["me"]["admin"] = True

@@ -8,7 +8,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from tests.support.catalog import FORM, headers, publish_asset
-from tests.support.catalog_journey import browser_evidence, navigate
+from tests.support.catalog_journey import browser_evidence, navigate, open_product_page
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_screen
@@ -56,7 +56,7 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
             publisher.get_by_role("button", name="提供チーム", exact=True).click()
             navigate(publisher, "提供するAPI")
             publisher.get_by_role("link", name="在庫", exact=True).click()
-            publisher.get_by_text("公開範囲と承認ルール", exact=True).click()
+            open_product_page(publisher, "公開範囲")
             guide_page(publisher.get_by_label("カタログの公開範囲"), "visibility-1")
             publisher.get_by_label("カタログの公開範囲").select_option("restricted")
             for group in ("公開先部署", "判断を委任する部署のリーダー"):
@@ -68,9 +68,7 @@ def test_provider_policy_console(tmp_path: Path, request: pytest.FixtureRequest)
             guide_page(publisher.get_by_role("button", name="公開・承認条件を保存"), "visibility-3")
             publisher.get_by_role("button", name="公開・承認条件を保存").click()
             expect(publisher.get_by_text("公開範囲と承認ルールを保存しました")).to_be_visible()
-            summary = publisher.get_by_text("公開範囲と承認ルール", exact=True)
-            if summary.locator("..").get_attribute("open") is None:
-                summary.click()
+            expect(publisher.get_by_label("カタログの公開範囲")).to_have_value("restricted")
             capture(
                 publisher,
                 "policy",

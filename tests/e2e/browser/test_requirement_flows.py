@@ -24,6 +24,7 @@ from tests.support.catalog_journey import (
     browser_evidence,
     confirm_credential_options,
     navigate,
+    open_product_page,
 )
 from tests.support.guide_pages import guide_page
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
@@ -268,10 +269,9 @@ def test_release_history(portal_session: PortalSession) -> None:
     open_portal(api, page, "利用チーム")
     navigate(page, "APIカタログ")
     page.get_by_role("link", name="在庫", exact=True).click()
-    history = page.locator("details").filter(has=page.locator("summary", has_text="公開版の変更履歴"))
-    table = history.get_by_role("table", name="公開版の変更履歴")
-    expect(table).to_be_hidden()
-    history.locator("summary").click()
+    table = page.get_by_role("table", name="公開版の変更履歴")
+    expect(table).to_have_count(0)
+    open_product_page(page, "変更履歴")
     expect(table.get_by_role("columnheader")).to_have_text(
         ["公開版", "公開日", "APIバージョン", "OpenAPI", "変更内容", "提供者の説明"]
     )
@@ -404,6 +404,7 @@ def test_admin_stops_target_after_denial(portal_session: PortalSession) -> None:
     navigate(page, "監査履歴")
     page.get_by_role("row").filter(has_text=denied.headers["x-request-id"]).click()
     page.get_by_role("link", name="対象APIを開く").click()
+    open_product_page(page, "アクセス制御")
     stop = page.get_by_role("button", name=re.compile(r"API.*一時停止|全アクセス.*停止"))
     expect(stop).to_be_visible()
     stop.click()
@@ -470,7 +471,7 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
     capture(page.locator("html"), "log-detail", "アクセスログ詳細の全項目と操作")
     page.get_by_role("button", name="このIDでチャットに質問").click()
     page.get_by_label("質問", exact=True).fill("処理に何ミリ秒かかった？")
-    page.get_by_role("button", name="送信", exact=True).click()
+    page.get_by_role("button", name="質問を送信", exact=True).click()
     expect(page.get_by_role("log")).to_contain_text(" ms")
     page.get_by_role("link", name="アクセスログの詳細へ戻る").click()
     page.get_by_role("button", name="このIDで問い合わせる").click()
@@ -1282,7 +1283,7 @@ def test_confirmation_page_boundary(portal_session: PortalSession) -> None:
 
 
 def test_mobile_department_directory(portal_session: PortalSession) -> None:
-    """幅320pxで部署が未登録・1件・複数件のとき、説明や一覧と作成操作の余白を保つ。"""
+    """幅320pxで部署が未登録・1件・複数件のとき、タブや一覧と作成操作の余白を保つ。"""
     api, page, capture = portal_session
     admin = headers(api, "admin")
     page.set_viewport_size({"width": 320, "height": 800})
@@ -1303,10 +1304,10 @@ def test_mobile_department_directory(portal_session: PortalSession) -> None:
             if count
             else page.get_by_text("部署は登録されていません。")
         )
-        above = page.get_by_text("名称から詳細を開けます。", exact=True)
-        description, create, content = (item.bounding_box() for item in (above, control, below))
-        assert description and create and content
-        assert create["y"] - description["y"] - description["height"] >= 16
+        above = page.get_by_role("navigation", name="組織の表示", exact=True)
+        tabs, create, content = (item.bounding_box() for item in (above, control, below))
+        assert tabs and create and content
+        assert create["y"] - tabs["y"] - tabs["height"] >= 16
         assert content["y"] - create["y"] - create["height"] >= 16
         assert create["x"] >= 0 and create["x"] + create["width"] <= 320
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

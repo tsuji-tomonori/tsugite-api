@@ -31,7 +31,6 @@
   font-size: var(--portal-caption); border-radius: var(--control-radius);
 }
 :is(.dashboard-summary > .stat, .content[data-screen="dashboard"] .box > .stat, .dashboard-secondary .stat) strong { font-size: var(--panel-heading); }
-.content .dashboard-sections { margin-top: var(--action-gap); }
 .content .time-chart {
   height: 190px; border-left: none;
   background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--line) calc(25% - 1px), var(--line) 25%);
@@ -50,7 +49,6 @@
   .dashboard-picker > .btn { font-size: .875rem; padding-inline: 10px; }
   .dashboard-period { gap: 4px; }
   .content .dashboard-key-figures .stat { padding: 12px; font-size: var(--portal-caption); }
-  .content .dashboard-sections { column-gap: var(--action-gap); }
 }
 
 .dashboard-plot .time-chart { margin-top: 44px; }

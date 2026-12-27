@@ -16,7 +16,6 @@ from runtime.portal_ui import action, ctx, route, value, viewer
 from components.controls import btn, field, link
 from components.list_layout import result_table
 from components.pagination import pagination
-from components.work_tabs import route_tabs
 from components.workspace_lifecycle import LifecyclePreview
 
 PAGE_SIZE = 10
@@ -91,16 +90,6 @@ def summary_cells(row: dict[str, Any]) -> None:
                     t.li(name)
 
 
-def directory_tabs(root: str, preview: LifecyclePreview | None = None) -> None:
-    """閲覧できる組織の一覧と、選んだ組織の管理操作を並べる。"""
-    route_tabs(
-        "組織の表示",
-        root,
-        (("departments", "部署"), ("projects", "プロジェクト")),
-        extra=preview.transfer_tab if preview else None,
-    )
-
-
 def list_view(
     root: str,
     label: str,
@@ -112,9 +101,6 @@ def list_view(
 ) -> None:
     """組織一覧をページ単位で描画する。"""
     custom = root.startswith("attributes/")
-    if not custom:
-        directory_tabs(root)
-        t.p("名称から詳細を開けます。", classes="directory-description")
     rows = directory_rows(root, kind, by_id, paths)
     descending = ctx.get("directory_descending", {}).get(root, False)
 

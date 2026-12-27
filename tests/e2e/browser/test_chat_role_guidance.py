@@ -19,9 +19,9 @@ def test_chat_shows_guidance_for_current_role(portal_session: PortalSession) -> 
 
     for page, role in ((consumer, "利用チーム"), (admin, "管理者")):
         open_portal(api, page, role)
-        page.get_by_role("link", name="チャットでAPIを探す", exact=True).click()
+        page.get_by_role("link", name="チャットで質問する", exact=True).click()
         page.get_by_label("質問", exact=True).fill(question)
-        page.get_by_role("button", name="送信", exact=True).click()
+        page.get_by_role("button", name="質問を送信", exact=True).click()
 
     def turn(page: Page) -> Locator:
         return (

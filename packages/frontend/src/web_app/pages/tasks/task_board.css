@@ -9,9 +9,9 @@
 .task-toolbar .field { flex: 0 1 20rem; min-width: 0; margin: 0; }
 .task-filter-label { margin: var(--space-1p25rem) 0 var(--space-p5rem); color: var(--secondary); font-size: var(--text-p875rem); }
 .task-filters { display: flex; flex-wrap: wrap; gap: var(--action-gap); }
-.task-filter.btn { display: inline-flex; align-items: center; gap: var(--space-p5rem); min-height: 44px; padding: var(--space-p45rem) var(--space-p8rem); border-radius: 2rem; }
-.task-filter[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--primary-ink); }
-.task-count { font-size: var(--text-p8rem); font-variant-numeric: tabular-nums; }
+.task-filter.btn { display: inline-flex; align-items: center; gap: var(--space-p5rem); min-height: 44px; padding: var(--space-p45rem) var(--space-p8rem); border-radius: var(--control-radius); }
+.task-filter[aria-pressed="true"] { border-color: var(--primary); background: var(--selected); color: var(--primary); }
+.task-count { font-size: var(--portal-caption); font-variant-numeric: tabular-nums; }
 .task-board {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
@@ -36,9 +36,8 @@
 .task-ticket:hover, .task-ticket:focus-visible { border-color: var(--focus); background: var(--rollover); }
 .task-ticket > .product-symbol { grid-row: 1 / span 3; align-self: center; }
 .task-ticket > :not(.product-symbol) { grid-column: 2; }
-.task-kind { color: var(--primary); font-size: var(--text-p8rem); font-weight: var(--weight-bold); }
-.task-ticket:has([data-icon="chat"]) .task-kind { color: var(--warning); }
-.task-context, .task-owner { font-size: var(--text-p8rem); overflow-wrap: anywhere; }
+.task-kind { color: var(--secondary); font-size: var(--portal-caption); }
+.task-context, .task-owner { font-size: var(--portal-caption); overflow-wrap: anywhere; }
 .task-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-weight: var(--weight-bold); }
 .task-detail { max-width: 64rem; min-width: 0; overflow-wrap: anywhere; }
 .task-detail > *, .task-operation > *, .task-subject :is(h2, p), .task-assignment p, .task-request p { margin-block: 0; }

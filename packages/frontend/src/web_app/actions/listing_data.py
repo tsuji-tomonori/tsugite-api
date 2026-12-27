@@ -9,9 +9,10 @@ from apis import access as access_api
 from apis import client
 from apis import organization as organization_api
 from apis import products as products_api
+from content.product_pages import product_pages
 from js import window
 from routing.portal_navigation import go, load, set_catalog_location
-from runtime.portal_ui import ctx, expire_session, render, route, value, viewer
+from runtime.portal_ui import ctx, expire_session, render, route, route_params, value, viewer
 
 from actions.catalog import catalog_parameters
 from actions.decision_confirmation import confirmed_reason
@@ -84,28 +85,40 @@ async def review_publication(
 
 
 async def load_listing(page: str) -> None:
-    """詳細・権限・利用申請を読み込む。"""
+    """詳細ページの表示対象を選んでから、そのページで使う情報だけを取得する。"""
+    generation = ctx.get("navigation_read_generation")
+    me = ctx["me"]
     ctx["detail"] = None
     ctx.pop("catalog_detail_rows", None)
     ctx.pop("catalog_detail_panel", None)
+    requested = route_params().get("view", "")
     asset = await products_api.asset(page.split("/", 1)[1])
-    ctx["keys"] = await access_api.keys()
-    if asset["owner"] in ctx["me"]["owners"]:
-        ctx["op_policy"] = await products_api.operations(asset["id"])
-        ctx["policy"], ctx["policy_directory"] = await asyncio.gather(
-            products_api.policy(asset["id"]), organization_api.workspace()
-        )
+    data: dict[str, Any] = {}
     if page.startswith("edit/"):
-        ctx["publication_policy"] = await products_api.publication_policy()
-    elif (
-        page.startswith("api/")
-        and asset["owner"] in ctx["me"]["owners"]
-        and not asset["published"]
-        and not asset.get("publication_stage")
-    ):
-        asset["draft_publication_policy"] = await products_api.publication_policy()
-    ctx["rights"] = await access_api.asset_requests(asset["id"])
-    ctx["detail"] = asset
+        data["policy_directory"], data["publication_policy"] = await asyncio.gather(
+            organization_api.workspace(), products_api.publication_policy()
+        )
+    else:
+        section, _ = product_pages(asset, me, requested)
+        if section == "operations":
+            data["keys"], data["rights"] = await asyncio.gather(
+                access_api.keys(), access_api.asset_requests(asset["id"])
+            )
+            if asset["owner"] in me["owners"] and not asset["published"]:
+                data["policy_directory"] = await organization_api.workspace()
+                if not asset.get("publication_stage"):
+                    asset["draft_publication_policy"] = await products_api.publication_policy()
+        elif section == "conditions":
+            data["rights"] = await access_api.asset_requests(asset["id"])
+        elif section == "visibility":
+            data["policy"], data["policy_directory"] = await asyncio.gather(
+                products_api.policy(asset["id"]), organization_api.workspace()
+            )
+        elif section == "permissions":
+            data["op_policy"] = await products_api.operations(asset["id"])
+    if generation is not ctx.get("navigation_read_generation") or ctx.get("me") is not me:
+        return
+    ctx.update(data, detail=asset)
     if page.startswith("api/") and (origin := ctx.get("catalog_detail_origin")):
         asyncio.create_task(load_catalog_detail_rows(page, origin, asset))
 

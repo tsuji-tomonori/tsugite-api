@@ -1,6 +1,7 @@
 /* ポータル全体の配色と共通レイアウトを定義する。 */
 /* 業務デモの明暗トークン。color-scheme は端末設定と利用者の選択に追従する。 */
 :root {
+  scrollbar-color: var(--field-edge) var(--surface);
   /* デジタル庁デザインシステムの余白・ボタンの指針を基にしたポータル共通値。 */
   --auth-margin: clamp(2rem, 10vh, 6rem);
   --auth-padding: clamp(1.25rem, 4vw, 2.5rem);
@@ -210,7 +211,7 @@ a:hover, summary:hover { color: var(--primary); text-decoration-thickness: 2px; 
 .rail-links a[aria-current="page"] { font-weight: 700; background: var(--selected); }
 .rail-links a[aria-current="page"]:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
 .nav-item:hover { color: var(--link); text-decoration: underline; }
-.nav-item.active { color: var(--ink); font-weight: 700; background: var(--selected); box-shadow: inset 3px 0 var(--primary); }
+.nav-item.active { color: var(--ink); font-weight: 700; background: var(--selected); }
 .list-return { display: block; width: fit-content; margin-bottom: 8px; text-decoration: underline; text-underline-offset: 0.2em; }
 .content { background: var(--surface); font-size: var(--portal-body); line-height: 1.6; width: 100%; max-width: 1720px; min-width: 0; margin: 0 auto; padding: 24px 36px 64px; }
 .page-heading, .results-head, .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -277,11 +278,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .description { margin: 8px 0 16px; }
 .pill { display: inline-block; font-weight: 600; color: var(--secondary); }
 .pending { color: var(--cs-color-text-status-warning); }
-.approved { color: var(--cs-color-text-status-success); }
 .rejected, .revoked { color: var(--cs-color-text-status-error); }
-.pending::before { content: "◷ "; }
-.approved::before { content: "✓ "; }
-.rejected::before, .revoked::before { content: "× "; }
 .pager { justify-content: center; margin: 16px 0; }
 .box, .empty { margin-block: var(--section-space); }
 .box h2 { margin-bottom: 16px; }
@@ -289,7 +286,7 @@ textarea.form-control { min-height: 76px; resize: vertical; }
 .mono, .code { font-family: var(--cs-font-family-monospace); overflow-wrap: anywhere; white-space: pre-wrap; }
 .mono { font-size: var(--cs-font-size-body-s); }
 .code { border: 1px solid var(--line); border-radius: 4px; background: var(--rollover); color: var(--ink); padding: 10px 12px; }
-.decision { border-left: 3px solid var(--line); padding: 4px 12px; }
+.decision { padding-block: 4px; }
 .notice {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow-wrap: anywhere;
   background: var(--cs-color-background-status-success); color: var(--ink); border: 2px solid var(--cs-color-border-status-success);

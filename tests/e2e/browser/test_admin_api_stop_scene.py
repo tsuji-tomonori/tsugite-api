@@ -7,7 +7,7 @@ from playwright.sync_api import Request, expect
 
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session, publish
 from tests.support.catalog import FORM, SPEC, headers, invocation_headers
-from tests.support.catalog_journey import navigate
+from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
 
@@ -111,6 +111,7 @@ def test_admin_confirms_exact_api_version_stop(
     page.get_by_role("row").filter(has_text=request_id).click()
     page.get_by_role("link", name="対象APIを開く", exact=True).press("Enter")
     assert urlsplit(page.url).fragment == "/api/" + old["id"]
+    open_product_page(page, "アクセス制御")
     panel = page.get_by_role("group", name="呼び出しの停止・再開")
     stop = panel.get_by_role("button", name="APIへのアクセスを一時停止", exact=True)
     writes: list[tuple[str, str, dict | None]] = []
