@@ -13,7 +13,7 @@ from app.outputs.workspace import Removed, UnitTransferResult
 from app.schemas.errors import domain_errors
 from app.schemas.unit_lifecycle import LifecyclePreview, Transfer
 from fastapi import APIRouter, HTTPException, Request, Response
-from sqlalchemy import select
+from sqlalchemy import insert, select
 from tsugite_db.models import (
     Access,
     Affiliation,
@@ -42,7 +42,8 @@ def move_record(db, row, identity, **changes):
     # Aurora DSQLでは主キーをUPDATEできないため、同じトランザクションで置換する。
     values = {col.key: getattr(row, col.key) for col in row.__table__.columns}
     values.update(changes)
-    db.add(type(row)(**values))
+    # ORMの新規登録は版を1に戻す。承認根拠が参照する版も含め、移管元の値をそのまま挿入する。
+    db.execute(insert(type(row)).values(**values))
     db.delete(row)
 
 

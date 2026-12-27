@@ -95,6 +95,7 @@ def test_catalog_sample_is_installed_once(portal, tmp_path):
         asset.published = False
     with Session(engine()) as db, db.begin():
         migrate.install_catalog_sample(db, sample, spec_path, "again")
+    with Session(engine()) as db:
         assert db.get_one(Asset, sample["id"]).published is False
         original = db.get_one(Asset, existing["id"])
         assert not original.published and original.revision == existing["revision"]

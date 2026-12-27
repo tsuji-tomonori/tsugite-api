@@ -26,7 +26,10 @@ from packages.tools.testing.requirement_evidence import (
     node_anchor,
     property_values,
 )
+from tests.recovery import interleaving_evidence
 from tests.support import obligation_scope
+from tests.support.decision_report import publish_decisions
+from tests.support.defect_report import link_defects, publish_defects
 
 
 def denominator(scope):
@@ -90,8 +93,9 @@ def baseline(base):
         manifest = tree / "scope.json"
         config = tomllib.loads((tree / "pyproject.toml").read_text())
         paths = config["tool"]["pytest"]["ini_options"]["pythonpath"]
+        prior = tree / "tests/support/obligation_scope.py"
         subprocess.run(
-            [sys.executable, obligation_scope.__file__, str(manifest)],
+            [sys.executable, str(prior) if prior.exists() else obligation_scope.__file__, str(manifest)],
             cwd=tree,
             check=True,
             env={**os.environ, "PYTHONPATH": os.pathsep.join(str(tree / p) for p in paths)},
@@ -211,7 +215,7 @@ def connect(scope, inventory, results=None):
     return direct, evidence, roles
 
 
-def index_graph(scope, inventory, direct, evidence, traces):
+def index_graph(scope, inventory, direct, evidence, traces, execution=None):
     """参照の種類を区別して逆引きを生成し、静的な到達候補を実行済みSQLに数えない。"""
     reverse = defaultdict(set)
     claims = inventory["claims"]
@@ -256,11 +260,48 @@ def index_graph(scope, inventory, direct, evidence, traces):
             verb, table, function = effect.split()
             reverse[effect].update(keys)
             reverse["table " + table].update(keys)
+    if execution is not None:
+        for operation, report in execution["contracts"].items():
+            keys = reverse[operation]
+            if "sample" in report:
+                sample = report["sample"]
+                if "file" in sample:
+                    reverse[sample["file"]].update(keys)
+                for sql in sample["sql"]:
+                    reverse["SQL " + sql].update(keys)
+                continue
+            for indexes in report["outcomes"].values():
+                for number in indexes:
+                    actual = execution["records"][number]
+                    related = keys | direct.get(actual["test"], set())
+                    reverse[f"execution {number}"].update(related)
+                    for statement in actual["sql"]:
+                        sql = execution["queries"][statement["id"]]
+                        reverse["SQL " + sql].update(related)
+                        source = statement["origin"]
+                        reverse[source].update(related)
+                        reverse[source.partition(":")[0]].update(related)
+                    for row in actual["changes"]:
+                        reverse["table " + row["table"]].update(related)
     for claim in CLAIMS:
         key = claim.identifier
         trace = traces.get(key)
         if not trace or not trace.get("sql") or not trace.get("detection"):
             raise ValueError(f"{key}: 発行SQLまたは欠陥の検出結果がありません")
+        for ref in (
+            "business_examples",
+            "decision_coverage",
+            "decision_regression",
+            "decision_replay",
+            "decision_space",
+            "decision_witness",
+            "decision_report",
+        ):
+            reverse[f"tests/support/{ref}.py"].add(key)
+        reverse["tests/formal/compositions/authority.qnt"].add(key)
+        for diff in trace.get("差分検出", {}).values():
+            if "検査式" in diff:
+                reverse["mutation " + diff["検査式"]].add(key)
         reverse["table " + claim.table].add(key)
         reverse["mutation " + trace["mutation"]].add(key)
         for statement in trace["sql"]:
@@ -290,10 +331,74 @@ def index_graph(scope, inventory, direct, evidence, traces):
     return {k: sorted(v) for k, v in sorted(reverse.items()) if v}
 
 
-def publish(directory, graph, scope):
+def publish_operations(path, execution, reverse):
+    """実行番号から機密値を持たない発行SQLと確定行を引けるようにする。"""
+    (path / "operations.json").write_text(
+        json.dumps(execution, ensure_ascii=False, separators=(",", ":")) + "\n"
+    )
+    lines = [
+        "# 操作別の発行SQLと確定行",
+        "",
+        f"実装 `{execution['commit']}`。合成データのSQLite。外部サービスは試験用の応答。",
+        "同時要求は区間全体で検査し、単独の更新実績には含めない。主キーは観測内の表別の行番号。",
+        "ロールバック・同値更新・別取引を分離する。必要・許可以外の操作は禁止する。",
+        "[全試行とSQLの原本](operations.json) の records を0から数え、sql の id で queries を引く。",
+        "",
+        "```sh",
+        "uv run --locked --all-packages python -m tests.support.operation_sql /tmp/operations.json",
+        "uv run --locked --all-packages python -m tests.support.operation_contract /tmp/operations.json",
+        "```",
+        "",
+    ]
+    references = defaultdict(list)
+    for name, report in execution["contracts"].items():
+        route = report["route"]
+        conditions = sorted({k.rsplit("/", 1)[0] for k in reverse[name]})
+        anchor = "op-" + str(len(lines))
+        lines += [f'<a id="{anchor}"></a>', f"## `{route}`", "", "影響先　" + "、".join(conditions), ""]
+        for req in {k.partition("/")[0] for k in conditions}:
+            references[req].append(f"- [`{route}`](operations.md#{anchor})")
+        if "sample" in report:
+            sample = report["sample"]
+            lines.extend(
+                [
+                    f"HTTP {sample['status']}　商品DBの照合行数 {sample['count']}　"
+                    + ", ".join(sample.get("columns", [])),
+                    "",
+                ]
+            )
+            continue
+        lines.append(
+            "　".join(f"{kind} {len(indexes)}件" for kind, indexes in report["outcomes"].items())
+        )
+        for expected in report["required"] + report["optional"]:
+            ids = report["observations"].get(expected, [])
+            level = "必要" if expected in report["required"] else "許可"
+            source = (
+                "専用観測"
+                if set(ids) & set(report["dedicated"])
+                else "他の試験で同じ操作を観測"
+                if ids
+                else "未観測"
+            )
+            lines.append(
+                f"- {level} `{expected}`　{source} {len(ids)}件" + (f"　例 {ids[0]}" if ids else "")
+            )
+        for effect, reason in report["excluded"].items():
+            lines.append(f"- 対象外 `{effect}`　{reason}")
+        lines.append("")
+    (path / "operations.md").write_text("\n".join(lines) + "\n")
+    return references
+
+
+def publish(directory, graph, scope, execution):
     """再現に必要な引数と保証範囲を要件別に掲載する。"""
     path = directory / "obligations"
     path.mkdir(parents=True, exist_ok=True)
+    references = publish_operations(path, execution, graph["reverse"])
+    publish_decisions(path, graph)
+    publish_defects(path, graph)
+    interleaving_evidence.publish(path, graph["interleavings"])
     for name, data in (("graph", graph), ("scope", scope)):
         (path / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n")
     lines = [
@@ -303,6 +408,13 @@ def publish(directory, graph, scope):
         "",
         "対象数はそれぞれ独立に収集。実際に到達した式は要件別の試験結果に掲載する。",
         "静的な呼出候補と発行SQLは区別する。運用実測は別途確認する。",
+        "[操作別の発行SQLと確定行](operations.md)",
+        "",
+        "[欠陥を検出した検査式と変更前後のSQL](defects.md)",
+        "",
+        "[競合と確定後の応答・再送結果](interleavings.md)",
+        "",
+        "[領域間の決定表、実行した入力、反例と回帰試験](decisions.md)",
         "",
         *[f"- {name}　{len(items)}件" for name, items in denominator(scope).items()],
         "",
@@ -347,9 +459,18 @@ def publish(directory, graph, scope):
             )
             for node in claim["tests"]:
                 page.append(f"- [`{node}`](../items/{req}.md#{node_anchor(node)})")
+            for name, row in graph["defects"]["results"].items():
+                if key in row["claims"]:
+                    page.append(f"- [必須欠陥　{name}](defects.md)　検出 `[{row['observation']}]`")
+            for name, row in graph["interleavings"]["results"].items():
+                if key in row["claims"]:
+                    page.append(f"- [競合と再送　{name}](interleavings.md)")
             if key in graph["traces"]:
+                page.extend(["", "[独立例と実測の照合、最初の不一致と回帰試験](decisions.md)"])
                 page.extend(["", "[確定行・発行SQLと検出した欠陥](../cross-layer-refinement.md)"])
             page.append("")
+        if references[req]:
+            page.extend(["## 関連する操作の観測", "", *references[req], ""])
         (path / f"{req}.md").write_text("\n".join(page) + "\n")
         item = directory / "items" / f"{req}.md"
         label = f"[検証義務、仮定と保証範囲](../obligations/{req}.md)"
@@ -365,6 +486,8 @@ def publish(directory, graph, scope):
 
 
 def build(source, output, trace_path, base, body):
+    from tests.support.operation_contract import review
+
     commit = git("rev-parse", "HEAD").strip()
     scope = json.loads(source.read_text())
     if scope["commit"] != commit:
@@ -386,8 +509,21 @@ def build(source, output, trace_path, base, body):
     }
     direct, evidence, roles = connect(scope, inventory, results)
     traces = source_traces["claims"]
-    reverse = index_graph(scope, inventory, direct, evidence, traces)
+    execution = json.loads(source.with_name("operations.json").read_text())
+    execution["contracts"] = review(scope["operations"], scope["tests"], execution, commit)
+    reverse = index_graph(scope, inventory, direct, evidence, traces, execution)
+    defects = link_defects(
+        json.loads(source.with_name("defects.json").read_text()), commit, reverse, direct, scope
+    )
+    races = interleaving_evidence.link(
+        json.loads(source.with_name("interleavings.json").read_text()),
+        commit,
+        reverse,
+        inventory["claims"],
+    )
     graph = {
+        "interleavings": races,
+        "defects": defects,
         "commit": commit,
         "merge": os.getenv("GITHUB_SHA", "ローカル"),
         "base": base,
@@ -396,10 +532,11 @@ def build(source, output, trace_path, base, body):
         "retired": retired,
         "results": evidence,
         "traces": traces,
+        "decisions": source_traces["decisions"],
         "reverse": reverse,
         "impact": {path: reverse[path] for path in sorted(changed) if path in reverse},
     }
-    publish(output, graph, scope)
+    publish(output, graph, scope, execution)
     print(f"{len(direct)}ケース、{len(graph['claims'])}主張。分類 {dict(Counter(roles.values()))}")
 
 

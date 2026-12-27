@@ -206,7 +206,7 @@ def test_portal_permissions_integration(states, portal, monkeypatch):
             response = portal_request(portal, action, key, mask, flags)
             assert response.status_code == (
                 (201 if action == "register" else 200) if expected else 403
-            ), (action, flags, response.text)
+            ), f"[review-trial] {action} {flags} {response.status_code}"
 
 
 @pytest.mark.parametrize("states", histories("invocationaccess"))

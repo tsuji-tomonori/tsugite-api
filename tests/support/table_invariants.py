@@ -13,7 +13,20 @@ def check_grants(rows):
         steps = evidence.get("steps", [])
         decisions = evidence.get("decisions", [])
         assert row["status"] in {"pending", "approved", "withdrawn", "revoked", "rejected"}
-        if row["status"] == "pending" and steps:
+        if row["status"] == "pending" and evidence.get("flow"):
+            # 逐次の承認段数と区別し、分岐で省いた段階もその前提が揃うまで通過させない。
+            completed = set(evidence["completed"])
+            assert len(completed) == len(decisions) and completed == {d["node"] for d in decisions}
+            passed = set()
+            ready = []
+            for index, node in enumerate(evidence["flow"]):
+                if set(node["after"]) <= passed:
+                    if index in completed or index in evidence["skipped"]:
+                        passed.add(index)
+                    else:
+                        ready.append(node["reviewer"])
+            assert completed <= passed and ready and row["stage"] == ready[0]
+        elif row["status"] == "pending" and steps:
             assert len(decisions) < len(steps) and row["stage"] == steps[len(decisions)]
         else:
             assert row["stage"] is None
@@ -73,7 +86,7 @@ def check_invocations(before, after, tree):
         assert all((row["request_id"], unit) in after["invocation_units"] for unit in ancestors)
 
 
-def check_rows(before, after):
+def check_rows(before, after, requests=1):
     assert len(after["alembic_version"]) == 1 and after["alembic_version"] == before["alembic_version"]
     check_grants(after["access_rights"])
     for key, row in after["api_keys"].items():
@@ -96,14 +109,18 @@ def check_rows(before, after):
         assert not row["stop"] or row["calls"] <= row["threshold"]
         prev = before["alert_rules"].get(key)
         if prev and row["window"] != prev["window"] and row["window"] != -1:
-            assert row["calls"] == 1
+            assert 1 <= row["calls"] <= requests
     for key, row in after["inquiries"].items():
         assert bool(row["answer"]) == (row["answered_at"] is not None)
         previous = before["inquiries"].get(key)
         if previous:
             assert (row["subject"], row["question"]) == (previous["subject"], previous["question"])
             if previous["answer"]:
-                assert row == previous
+                assert row == previous or (
+                    previous["awaiting_confirmation"]
+                    and row
+                    == {**previous, "awaiting_confirmation": False, "revision": previous["revision"] + 1}
+                )
     for notice, subject in after["notice_reads"]:
         assert (notice,) in after["notices"] and subject
     for row in after["notices"].values():

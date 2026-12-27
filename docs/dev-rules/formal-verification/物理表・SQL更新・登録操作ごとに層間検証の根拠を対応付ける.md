@@ -16,3 +16,8 @@ OpenAPIの掲載項目だけを追うと、隠れた登録操作やDBの更新�
 
 - `tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations`
 - `tests/architecture/database/test_refinement_evidence.py::test_refinement_evidence_rejects_removed_observations`
+- `tests/architecture/database/test_operation_contract.py::test_queries_keep_sample_result_sets`
+- `tests/architecture/database/test_operation_contract.py::test_operation_requires_own_commit`
+- `tests/architecture/database/test_operation_contract.py::test_operation_rejects_forbidden_access`
+- `tests/architecture/database/test_operation_contract.py::test_administrator_storage_guards`
+- `tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment`

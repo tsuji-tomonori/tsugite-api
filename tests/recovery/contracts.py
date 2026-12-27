@@ -6,6 +6,22 @@ from tests.recovery.scenarios import recovery_cases
 
 HERE = Path(__file__).resolve().parent
 CASES = {
+    "interleavings.demoteTest": ("tests/recovery/test_interleavings.py::test_admin_delete[demote]",),
+    "interleavings.deleteTest": ("tests/recovery/test_interleavings.py::test_admin_delete[delete]",),
+    "interleavings.approveTest": (
+        "tests/recovery/test_interleavings.py::test_parallel_approval[approve]",
+    ),
+    "interleavings.transferTest": (
+        "tests/recovery/test_interleavings.py::test_transfer_grant[transfer]",
+    ),
+    "interleavings.revokeTest": ("tests/recovery/test_interleavings.py::test_transfer_grant[revoke]",),
+    "interleavings.cancelTest": ("tests/recovery/test_interleavings.py::test_dispatch_cancel[cancel]",),
+    "interleavings.sentTest": ("tests/recovery/test_interleavings.py::test_dispatch_cancel[sent]",),
+    "interleavings.retryCancelTest": (
+        "tests/recovery/test_interleavings.py::test_dispatch_cancel[retryCancel]",
+    ),
+    "interleavings.retryTest": ("tests/recovery/test_interleavings.py::test_dispatch_cancel[retry]",),
+    "interleavings.limitTest": ("tests/recovery/test_interleavings.py::test_dispatch_cancel[limit]",),
     "inquiryrace.differentTest": (
         "tests/recovery/test_inquiries.py::test_concurrent_replies[different]",
         "tests/recovery/test_delivery.py::test_inquiry_delivery",

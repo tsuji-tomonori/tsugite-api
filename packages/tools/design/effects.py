@@ -373,7 +373,7 @@ class SourceIndex:
                             else [argument]
                         ):
                             found |= entities(inner)
-                            if full in {"db.get", "session.get"}:
+                            if full in {"db.get", "session.get", "sqlalchemy.insert"}:
                                 found |= constructor(inner)
                 if not found and op != "R":
                     facts.unresolved.add((func, part.lineno, "ORM書込先"))

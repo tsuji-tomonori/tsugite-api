@@ -179,7 +179,7 @@ jobs:
   contracts:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     services:
       postgres:
         image: postgres:17
@@ -211,6 +211,17 @@ jobs:
           TABLE_TEST_POSTGRES_URL: postgresql+psycopg://postgres@127.0.0.1:5432/table_contracts
         run: uv run --locked --all-packages pytest -q tests/formal/tables/test_changes.py packages/database/tests/test_table_migrations.py
       - run: uv run --locked --package tsugite-backend --group dev python -m tests.support.table_crud --output artifacts/formal/tables/crud.json
+      - run: |
+          uv run --locked --all-packages python -m tests.support.operation_sql artifacts/formal/tables/operations.json
+          uv run --locked --all-packages python -m tests.support.operation_contract artifacts/formal/tables/operations.json --scope artifacts/formal/scope.json
+      #: 必須のSQL・DDL・移行変異を個別に注入し、発行SQLと検出した検査式を照合する。
+      - name: 必須欠陥の検出理由と検査式の除去による生存を確認
+        run: uv run --locked --all-packages python -m tests.support.defect_evidence artifacts/formal/tables/defects.json
+      - name: 独立した接続で競合と再送を再生
+        run: |
+          uv run --locked --all-packages python -m tests.recovery.verify
+          uv run --locked --all-packages pytest -q tests/recovery/test_interleavings.py --junitxml=artifacts/formal/tables/interleavings.xml
+          uv run --locked --all-packages python -m tests.recovery.interleaving_evidence artifacts/formal/tables/interleavings.xml artifacts/formal/tables/interleavings.json
       - run: uv run --locked --all-packages python -m packages.tools.testing.http_contracts
       - run: |
           lint=packages/tools/testing/openapi-lint
