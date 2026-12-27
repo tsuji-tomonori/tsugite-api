@@ -27,7 +27,7 @@ def client(db, version, *, upgrade=False):
     }
     env.update(TSUGITE_DEMO="1", DATABASE_URL=str(db.url))
     with (
-        serve_portal(env, **version, migrate=upgrade, startup_timeout=60) as url,
+        serve_portal(env, **version, migrate=upgrade) as url,
         httpx.Client(base_url=url, trust_env=False, timeout=30) as api,
     ):
         yield api, headers(api, "provider"), headers(api, "consumer")

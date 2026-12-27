@@ -27,6 +27,8 @@ def recorded_version(ref):
 
 def release_tags(base):
     tags = git("tag", "--merged", base, "--sort=-v:refname", "-l", "lambda/backend/v*").splitlines()
+    if not tags:
+        raise ValueError("比較元に公開タグがありません")
     pins = json.loads(git("show", f"{base}:deploy/rollback.json"))
     active = "lambda/backend/v" + str(pins["backend"]) if "backend" in pins else tags[0]
     if active not in tags or not re.fullmatch(r"lambda/backend/v[1-9]\d*", active):
@@ -84,7 +86,15 @@ def released(root: Path, tag):
             }
         }
         subprocess.run(["uv", "sync", "--locked", "--all-packages"], cwd=root, env=env, check=True)
-        yield {"root": root, "python": str(root / ".venv/bin/python")}, sha
+        # 初回の読み込みと起動を分ける。古い版の依存不一致はHTTP待ちに入る前に検出する。
+        python = root / ".venv/bin/python"
+        subprocess.run(
+            [python, "-c", "import app.main"],
+            cwd=root,
+            env=env | {"TSUGITE_DEMO": "1", "DATABASE_URL": "sqlite://"},
+            check=True,
+        )
+        yield {"root": root, "python": str(python)}, sha
     finally:
         git("worktree", "remove", "--force", str(root))
 

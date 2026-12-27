@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @contextmanager
-def serve_portal(env, *, log=None, root=ROOT, python=sys.executable, migrate=True, startup_timeout=10):
+def serve_portal(env, *, log=None, root=ROOT, python=sys.executable, migrate=True):
     if migrate:
         subprocess.run(
             [python, "-m", "alembic", "-c", "packages/database/alembic.ini", "upgrade", "head"],
@@ -32,10 +32,7 @@ def serve_portal(env, *, log=None, root=ROOT, python=sys.executable, migrate=Tru
         stderr=subprocess.STDOUT,
     )
     try:
-        deadline = time.monotonic() + startup_timeout
-        while time.monotonic() < deadline:
-            if proc.poll() is not None:
-                raise RuntimeError(f"ポータルが起動中に終了しました（終了コード {proc.returncode}）")
+        for _ in range(100):
             try:
                 with urlopen(url + "/api/health", timeout=0.5) as r:
                     if r.status == 200:
