@@ -307,10 +307,22 @@ REQUIREMENTS = (
                         ),
                         r"""運用実測：固定の費用とAWS応答を使い、手動起動、隔離先、費用、切替後の版と復元先を照合する。業務再開と復旧目標は実際の演習で確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_drill_comparison",),
+                        r"""運用実測：合成した移行前後の行と演習後の監査・新規書込みを比較し、模擬結果と未測定の実績を区別する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_drill_observation_defects",),
+                        r"""運用実測：接続先、版、権限、失われた更新、費用、撤収の欠落を合成した演習記録で検出する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/backend/tests/test_operation_effects.py::test_authorizer_and_department_snapshot`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_recovery_evidence.py::test_drill_observation_defects`
+- 受入テスト `packages/tools/tests/test_recovery_evidence.py::test_drill_comparison`
+- 受入テスト `packages/backend/tests/test_operation_effects.py::test_authorizer_and_department_snapshot`
 - 受入テスト `packages/tools/tests/test_recovery_drill.py::test_recovery_drill_workflow_only_runs_manually`
 - 受入テスト `packages/tools/tests/test_recovery_drill.py::test_recovery_drill_rejects_invalid_input_without_aws`
 - 受入テスト `packages/tools/tests/test_recovery_drill.py::test_recovery_drill_preflight_and_wrong_account`
@@ -399,7 +411,9 @@ REQUIREMENTS = (
 - 2026-12-23 CDK共通試験に空の互換下限を入力しても、通知・呼出履歴の関連付け・費用の検査条件は維持する。
 - 2026-12-27 AC-07 規則変更なし：画面からの交換で失効済みと他人の認証情報を拒否することを確認する。
 - 2026-12-27 AC-07 規則変更なし：交換後も直前のトークンが本来の期限まで使えることを観測する。
-- 2026-12-27 AC-08 規則変更なし：認可を経た呼出が実行時点の部署に属し、別の環境の集計に混じらないことを検証する。""",
+- 2026-12-27 AC-08 規則変更なし：認可を経た呼出が実行時点の部署に属し、別の環境の集計に混じらないことを検証する。
+- 2026-12-27 AC-11 規則変更なし：運用実測：合成した移行前後の行と演習後の監査・新規書込みを比較し、模擬結果と未測定の実績を区別する。
+- 2026-12-27 AC-11 規則変更なし：運用実測：接続先、版、権限、失われた更新、費用、撤収の欠落を合成した演習記録で検出する。""",
     ),
     RequirementSource(
         path="REQ-107.md",

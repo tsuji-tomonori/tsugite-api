@@ -71,7 +71,7 @@ def require_schema(conn, config):
         valid = {idx["name"] for table in tables for idx in catalog.get_indexes(table.name)}
     missing = {idx.name for table in tables for idx in table.indexes} - valid
     if missing:
-        raise RuntimeError(f"構築未完了の索引 {sorted(missing)}")
+        raise RuntimeError(f"構築未完了の索引 {sorted(map(str, missing))}")
 
 
 def migrate(event):

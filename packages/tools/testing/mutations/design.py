@@ -4,6 +4,14 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "requirements",
+        "運用実測待ちの同じ条件を観測数で重複集計する",
+        "packages/tools/design/business_traceability.py",
+        'any(observation.expected.startswith("運用実測：") for observation in condition.observations)',
+        'sum(observation.expected.startswith("運用実測：") for observation in condition.observations)',
+        "packages/tools/tests/test_business_traceability.py::test_business_purpose_scope_covers_all_requirements_and_conditions",
+    ),
+    Mutation(
         "obligation-trace",
         "要件で指定した画面が一つ足りなくても許す",
         "tests/support/obligation_graph.py",

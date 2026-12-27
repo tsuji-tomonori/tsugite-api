@@ -1844,7 +1844,7 @@
 | 320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。 | 320pxで部署の事前確認と確定を分離する。<br>320pxでプロジェクトの事前確認と確定を分離する。 | [test_workspace_preview_actions_stay_separated](../../../tests/e2e/browser/test_workspace_preflight.py#L265) |
 | 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L125) |
 
-### 開発ツール（342項目）
+### 開発ツール（345項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -2073,6 +2073,9 @@
 | 手動起動の既定値とOIDC前の入力検査を照合する。 | — | [test_recovery_drill_workflow_only_runs_manually](../../../packages/tools/tests/test_recovery_drill.py#L152) |
 | 演習の対象・復旧点・残予算・ロールの誤りと切替の未反映を識別する。 | — | [test_recovery_drill_rejects_untrusted_inputs_and_rollbacks](../../../packages/tools/tests/test_recovery_drill.py#L171) |
 | 復元中は同じジョブを監視し、失敗・時間切れ・元クラスター上書きを完了扱いしない。 | — | [test_restore_distinguishes_failure_timeout_and_original_cluster](../../../packages/tools/tests/test_recovery_drill.py#L211) |
+| 時点復元の損失、旧版切り戻しの損失なしと実測未実施の区別を確認する。 | — | [test_drill_comparison](../../../packages/tools/tests/test_recovery_evidence.py#L32) |
+| 復旧操作の成功後でも対象違い、監査欠落、旧版DB、書込み失敗や時刻の矛盾を拒否する。 | — | [test_drill_observation_defects](../../../packages/tools/tests/test_recovery_evidence.py#L51) |
+| 模擬した手動実行のSHA・復旧点・新規クラスターと版番号を同じ業務観測に結ぶ。 | — | [test_drill_receipt](../../../packages/tools/tests/test_recovery_evidence.py#L92) |
 | バイナリとテキストの断片を順番に保存してから完成版にする。 | — | [test_pdf_receives_bounded_chunks](../../../packages/tools/tests/test_report_pdf.py#L10) |
 | 読取途中で失敗した場合は一時ファイルだけを消し、失敗を返す。 | — | [test_pdf_stream_failure_preserves_previous_file](../../../packages/tools/tests/test_report_pdf.py#L34) |
 | PRの行カバレッジを対象ブランチの最低値と許容低下幅の両方で判定する。 | 下限と低下幅がともに境界なら合格する<br>低下がなくても最低行カバレッジ未満なら失敗する<br>下限を満たしていても低下幅を超えたら失敗する<br>低下幅の判定を無効にしたルールでは下限だけを使う<br>改善した計測は低下幅の判定に合格する | [test_branch_gate](../../../packages/tools/tests/test_required_ci_coverage.py#L77) |

@@ -198,9 +198,8 @@ def purpose_scope(
         if any(not condition.observations for condition in item.conditions):
             raise ValueError(f"{item.identifier}: 観測可能な成功条件が必要です")
         operational_waiting += sum(
-            observation.expected.startswith("運用実測：")
+            any(observation.expected.startswith("運用実測：") for observation in condition.observations)
             for condition in item.conditions
-            for observation in condition.observations
         )
         traces.append(trace_requirement(item, {}))
     return PurposeScope(
