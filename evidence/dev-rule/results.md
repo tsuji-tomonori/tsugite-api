@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`c0392eaa19d940b5d3ef9548a6b896a114c662cb`
+検証コミット　`3cb2ede53c725ceb014ff0102cd65720ab01abdb`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -328,10 +328,18 @@
 
 - `python -m pytest tests/architecture/database/test_refinement_evidence.py::test_all_tables_writes_and_routes_have_refinement_obligations` → 合格 1 件
 - `python -m pytest tests/architecture/database/test_refinement_evidence.py::test_refinement_evidence_rejects_removed_observations` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_operation_contract.py::test_queries_keep_sample_result_sets` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_operation_contract.py::test_operation_requires_own_commit` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_operation_contract.py::test_operation_rejects_forbidden_access` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_operation_contract.py::test_administrator_storage_guards` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment` → 合格 1 件
 
 ## DEV-076　層間検証の欠陥を対象テスト付きの必須変異として登録する
 
 - `python -m pytest tests/architecture/database/test_refinement_evidence.py::test_required_refinement_mutations_are_executed_by_the_required_gate` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_defect_evidence.py::test_conflicting_product_edit` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_defect_evidence.py::test_only_target_assertion_kills_mutation` → 合格 1 件
+- `python -m pytest tests/architecture/database/test_defect_evidence.py::test_required_defect_evidence` → 合格 1 件
 
 ## DEV-077　配備用のCedar認可ポリシーを公開OpenAPIから生成する
 
@@ -343,6 +351,11 @@
 - `python -m pytest packages/tools/tests/test_cross_layer_refinement.py::test_cross_layer_guarantees_connect_models_and_implementation` → 合格 1 件
 - `python -m pytest packages/tools/tests/test_obligation_inventory.py::test_inventory_lists_conditions_without_claims_and_rejects_invalid_registrations` → 合格 1 件
 - `python -m pytest packages/tools/tests/test_obligation_inventory.py::test_current_inventory_keeps_both_existing_traces` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_decision_witness.py::test_authority_composition` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_decision_witness.py::test_example_independence` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_decision_witness.py::test_coverage_requires_real_inputs` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed` → 合格 1 件
 
 ## DEV-079　各物理表に同名のQuint仕様を一つずつ置く
 
@@ -581,6 +594,7 @@
 - `python -m pytest tests/architecture/core/test_recovery_contracts.py::test_recovery_contracts` → 合格 1 件
 - `python -m pytest tests/architecture/core/test_authorizer_rollback_contract.py::test_only_known_legacy_authorizer_expectation_is_adapted` → 合格 1 件
 - `python -m pytest tests/architecture/core/test_authorizer_rollback_contract.py::test_unknown_authorizer_contract_is_not_accepted` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence` → 合格 1 件
 
 ## DEV-130　障害操作列の証跡では成功したケースを重複なくそろえる
 
