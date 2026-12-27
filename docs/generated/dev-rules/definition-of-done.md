@@ -622,7 +622,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（347項目）
+### バックエンド（348項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -740,6 +740,7 @@
 | 版履歴のない公開済み商品の提供内容を変える前に、直前の公開版だけを保存する。 | — | [test_edit_retains_unrecorded_legacy_release](../../../packages/backend/tests/test_operation_effects.py#L250) |
 | 名簿同期は確認した本人の行だけを作成・更新し、確認できない変更を保存しない。 | — | [test_directory_sync_commits_only_verified_changes](../../../packages/backend/tests/test_operation_effects.py#L268) |
 | 実際の認証情報で許可された呼出を、実行時の部署と対象環境だけの月次集計に含める。 | — | [test_authorizer_and_department_snapshot](../../../packages/backend/tests/test_operation_effects.py#L287) |
+| 同一商品の別環境、別版、別人と別プロジェクトを混在させ、申請の過不足と開示列を照合する。 | — | [test_requests_match_visible_rows_and_columns](../../../packages/backend/tests/test_operation_effects.py#L327) |
 | 提供者は購読者に仕様内の操作を設定でき、解除すると個別設定が一覧から消える。 | — | [test_subscriber_operation_policy_is_scoped_and_resettable](../../../packages/backend/tests/test_operation_policy.py#L6) |
 | 同じ利用者・版・環境・共有プロジェクトだけを既存制限に追加し、保存済みキーは書き換えない。 | — | [test_scoped_operation_rule_intersects_without_changing_shared_grants_or_keys](../../../packages/backend/tests/test_operation_policy.py#L28) |
 | 互換版前は追加制限を保存せず、個別解除後は従来の空欄と許可操作を戻す。 | — | [test_scoped_operation_keeps_legacy_global_values_and_guards_writes](../../../packages/backend/tests/test_operation_policy.py#L58) |

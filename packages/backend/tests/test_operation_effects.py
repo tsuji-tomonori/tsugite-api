@@ -319,4 +319,66 @@ def test_authorizer_and_department_snapshot(portal, monkeypatch):
         counts = (
             portal.get("/api/metrics/monthly", headers=admin, params=params).raise_for_status().json()
         )
-        assert counts["calls"] == expected and (counts["p95_ms"] is not None) == bool(expected)
+        assert counts["calls"] == expected and (counts["p95_ms"] is not None) == bool(expected), (
+            "[monthly-environment]"
+        )
+
+
+def test_requests_match_visible_rows_and_columns(portal):
+    """同一商品の別環境、別版、別人と別プロジェクトを混在させ、申請の過不足と開示列を照合する。"""
+    from collections import Counter
+
+    owner, user = (headers(portal, who) for who in ("provider", "consumer"))
+    first, _, _ = approved(portal, owner, user)
+    other = (
+        portal.post(
+            "/api/apis",
+            headers=owner,
+            json={**FORM, "name": "別版", "slug": "another-version", "version_of": first},
+        )
+        .raise_for_status()
+        .json()["id"]
+    )
+    # 一覧の期待値を可視性の実装から作らず、公開する申請を入力例で指定する。
+    examples = [
+        ("another-env", first, "finance", "production", None, True),
+        ("my-personal", first, "finance", "sandbox", "consumer", True),
+        ("other-person", first, "finance", "sandbox", "provider", False),
+        ("unrelated", first, "other", "sandbox", None, False),
+        ("other-version", other, "finance", "sandbox", None, True),
+    ]
+    with Session(engine()) as db, db.begin():
+        for identity, asset, project, env, subject, _ in examples:
+            db.add(
+                Access(
+                    id=identity,
+                    asset_id=asset,
+                    project=project,
+                    environment=env,
+                    subject=subject,
+                    applicant=subject or "consumer",
+                    reason=identity,
+                    status="pending",
+                )
+            )
+    public = set(
+        "id asset_id asset_name project environment reason subject applicant decision_reason application stage status revision tasks reviewable".split()
+    )
+    for view in ("", first, other):
+        response = portal.get(
+            "/api/requests", headers=user, params={"asset_id": view}
+        ).raise_for_status()
+        rows = response.json()
+        expected = Counter(
+            identity
+            for identity, asset, _, _, _, visible in examples
+            if visible and (not view or view == asset)
+        )
+        if not view or view == first:
+            expected[first + "/finance/sandbox"] += 1
+        assert Counter(row["id"] for row in rows) == expected, "[request-visible-multiset]"
+        assert all(set(row) == public for row in rows), "[request-visible-columns]"
+        for row in rows:
+            assert row["asset_name"] == ("別版" if row["asset_id"] == other else FORM["name"]), (
+                "[request-asset-join]"
+            )

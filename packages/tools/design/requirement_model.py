@@ -767,10 +767,16 @@ REQUIREMENTS = (
                         ("test_target_confines_identity_and_environment",),
                         r"""開発工程：申請・プロフィールの本人、商品版、環境が異なる行の変更を検出する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_requests_match_visible_rows_and_columns",),
+                        r"""開発工程：同じ商品の別環境、別版、別人・別組織の権限を並べ、申請一覧に含むべき行と公開列の過不足を確認する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_operation_effects.py::test_requests_match_visible_rows_and_columns`
+- 受入テスト `tests/architecture/database/test_operation_contract.py::test_target_confines_identity_and_environment`
 - 受入テスト `tests/architecture/database/test_operation_contract.py::test_administrator_storage_guards`
 - 受入テスト `tests/architecture/database/test_operation_contract.py::test_operation_rejects_forbidden_access`
 - 受入テスト `tests/architecture/database/test_operation_contract.py::test_operation_requires_own_commit`
@@ -848,7 +854,8 @@ REQUIREMENTS = (
 - 2026-12-27 AC-05 規則変更なし：操作別のSQL、取引境界と確定行を照合し、別操作・同値更新・中断による代用を拒否する。
 - 2026-12-27 AC-05 規則変更なし：未知のSQL、参照を許可しない表、拒否時の業務変更があれば検査を失敗させる。
 - 2026-12-27 AC-01 規則変更なし：未初期化・外部名簿・保存済み・削除済みを区別し、有効管理者・所属・版と監査を確認する。
-- 2026-12-27 AC-05 規則変更なし：申請・プロフィールの本人、商品版、環境が異なる行の変更を検出する。""",
+- 2026-12-27 AC-05 規則変更なし：申請・プロフィールの本人、商品版、環境が異なる行の変更を検出する。
+- 2026-12-27 AC-05 規則変更なし：開発工程：同じ商品の別環境、別版、別人・別組織の権限を並べ、申請一覧に含むべき行と公開列の過不足を確認する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、ポータルを初めて配備したとき、最初の管理者を招待できる.md",
@@ -11380,7 +11387,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-03 組織の移管と廃止を実行できる管理者をルーターの共通認可で判定する。
 - 2026-12-04 組織の廃止・移管をトップナビの「組織・管理」にまとめ、実装原本の参照先を更新した。
 - 2026-12-07 規則変更なし：test_retirement_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
-- 2026-12-09 規則変更なし：部署を廃止するときの既存所属の照合を一括取得に変更した。""",
+- 2026-12-09 規則変更なし：部署を廃止するときの既存所属の照合を一括取得に変更した。
+- 2026-12-27 AC-01 規則変更なし：移管と共用する主キー置換を版を保つ挿入に変更し、単純削除は利用中の組織を拒否して関連行を変更しないことを確認する。""",
     ),
     RequirementSource(
         path="管理者は、部署やプロジェクトを管理するとき、一覧から対象の所属と設定を変更できる.md",

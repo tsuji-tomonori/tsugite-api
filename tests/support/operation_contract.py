@@ -201,7 +201,8 @@ def review(operations, cases, source, commit):
             i
             for indexes in seen.values()
             for i in indexes
-            if source["records"][i]["test"].partition("[")[0].removeprefix(BACKEND) in CONTRACTS
+            if route
+            in CONTRACTS.get(source["records"][i]["test"].partition("[")[0].removeprefix(BACKEND), {})
         }
         result[name] = {
             "route": route,

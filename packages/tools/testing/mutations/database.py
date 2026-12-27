@@ -5,6 +5,33 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "operation-crud",
+        "一覧で別人の申請を混入",
+        "packages/backend/src/app/core/access_visibility.py",
+        "Access.subject.is_(None) & Access.project.in_(actor.projects)",
+        "Access.project.in_(actor.projects)",
+        "packages/backend/tests/test_operation_effects.py::test_requests_match_visible_rows_and_columns",
+        "request-visible-multiset",
+    ),
+    Mutation(
+        "operation-crud",
+        "商品と申請の結合条件を削除",
+        "packages/backend/src/app/apis/tasks/requests.py",
+        "select(Access, Asset, last_decision).join(Asset, Asset.id == Access.asset_id)",
+        "select(Access, Asset, last_decision).join(Asset, Asset.id == Asset.id)",
+        "packages/backend/tests/test_operation_effects.py::test_requests_match_visible_rows_and_columns",
+        "request-visible-multiset",
+    ),
+    Mutation(
+        "operation-crud",
+        "月次集計から環境を除去",
+        "packages/backend/src/app/apis/organization/metrics.py",
+        "AccessLog.at >= start, AccessLog.at < end, AccessLog.environment == environment",
+        "AccessLog.at >= start, AccessLog.at < end",
+        "packages/backend/tests/test_operation_effects.py::test_authorizer_and_department_snapshot",
+        "monthly-environment",
+    ),
+    Mutation(
+        "operation-crud",
         "移管で承認済みの利用権を初期版から登録し直す",
         "packages/backend/src/app/apis/organization/unit_lifecycle.py",
         "db.execute(insert(type(row)).values(**values))",

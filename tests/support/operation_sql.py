@@ -267,6 +267,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     args, tests = parser.parse_known_args()
+    start = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     capture = Capture()
     code = pytest.main(
         [
@@ -279,9 +280,11 @@ def main():
         ],
         plugins=[capture],
     )
+    if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != start:
+        raise ValueError("観測中に実装SHAが変わりました")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     data = {
-        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "commit": start,
         "queries": capture.queries,
         "samples": capture.samples,
         "records": capture.records,
