@@ -113,7 +113,7 @@ jobs:
 
   formal:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -144,6 +144,17 @@ jobs:
       #: 全形式モデルの不変条件を検査し、日本語の一覧と操作列を再生成して差分を調べ、操作列を単体・結合テストで再生する。
       - name: 要件とQuintの操作列を照合
         run: bash tests/formal/check.sh
+      #: 命題の基準をPRの比較元から読み、固定したLeanと独立したカーネルで証明を確認する。
+      - name: 命題を照合して依存先を空の環境から再検査
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if git cat-file -e "$BASE_SHA:tests/formal/proofs/check.sh" 2>/dev/null; then
+            git show "$BASE_SHA:tests/formal/proofs/check.sh" | bash
+          else
+            bash tests/formal/proofs/check.sh
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -157,6 +168,7 @@ jobs:
             artifacts/formal/classification.md
             artifacts/formal/business-traceability.md
             artifacts/formal/cross-layer-refinement.md
+            artifacts/formal/proofs.json
             artifacts/formal/scope.json
             artifacts/formal/trace.json
             artifacts/formal/requirement-quality.md
@@ -509,7 +521,7 @@ jobs:
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/verification.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/business-traceability.md" artifacts/formal/
           cp "$RUNNER_TEMP/formal-verification/artifacts/formal/cross-layer-refinement.md" artifacts/formal/
-          cp "$RUNNER_TEMP/formal-verification/artifacts/formal/"{scope,trace}.json artifacts/formal/
+          cp "$RUNNER_TEMP/formal-verification/artifacts/formal/"{scope,trace,proofs}.json artifacts/formal/
           cp "$RUNNER_TEMP/table-verification/artifacts/formal/tables/"{operations,defects,interleavings,releasepair,interruptions-sqlite,interruptions-postgresql}.json artifacts/formal/
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         if: needs.plan.outputs.packages != '[]'
@@ -734,6 +746,8 @@ jobs:
         env:
           EVIDENCE_COMMIT: ${{ github.event.pull_request.head.sha }}
           EVIDENCE_PR: ${{ github.event.pull_request.number }}
+          PROOF_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           mkdir -p evidence
           cp artifacts/formal/verification.md evidence/formal-verification.md

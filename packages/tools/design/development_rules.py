@@ -2233,6 +2233,9 @@ DEVELOPMENT_RULES = (
             "tests/architecture/core/test_decision_witness.py::test_coverage_requires_real_inputs",
             "tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval",
             "tests/architecture/core/test_decision_witness.py::test_revoke_cannot_be_misattributed",
+            "tests/architecture/core/test_proof_contracts.py::test_protected_statements",
+            "tests/architecture/core/test_proof_contracts.py::test_proof_replay",
+            "tests/architecture/core/test_proof_contracts.py::test_translation_refusal",
         ),
     ),
     (

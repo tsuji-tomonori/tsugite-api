@@ -1789,10 +1789,16 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_shortened_case_keeps_approval",),
                         r"""開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_proof_replay",),
+                        r"""開発工程：独立再検査の対象SHA、公理と依存先を主張ごとに照合し、具体例と一般証明を区別する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_proof_replay`
+- 受入テスト `tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
 - 受入テスト `tests/e2e/browser/test_demo_capture.py::test_demo_capture` / `demo-check.png`
@@ -1948,7 +1954,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 AC-02・AC-05 複数のPRを一括マージしても、統合元のPRと検証結果をGit履歴から一意に照合して保存する。
 - 2026-12-27 AC-10 規則変更なし：同じ受入試験に複数の画面を指定した場合は、画面の組と検査式の一致を確認して一つの検証結果として数える。
 - 2026-12-27 AC-10 規則変更なし：全操作の実行SQL、読取列、確定行、許可範囲と検証義務を既存の証跡から逆引きする。
-- 2026-12-27 AC-10 規則変更なし：開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。""",
+- 2026-12-27 AC-10 規則変更なし：開発工程：取消の反例を短縮し、同じ入力から同じ試験を生成して正常版と最終確認を忘れた版で比較する。
+- 2026-12-27 AC-10 規則変更なし：開発工程：独立再検査の対象SHA、公理と依存先を主張ごとに照合し、具体例と一般証明を区別する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を準備するとき、コミットメッセージの形式を検証できる.md",
@@ -2603,10 +2610,22 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_authority_composition",),
                         r"""開発工程：有限の共通入力で複数の方針が許容する結果を交差し、矛盾、欠落、到達不能と他環境の干渉を区別する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_protected_statements",),
+                        r"""開発工程：比較元のLean命題と型・遷移の同時改変や公開定理の脱落を拒否する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_translation_refusal",),
+                        r"""開発工程：管理者の解除条件で未対応の集合構文を識別し、古い変換結果を除外する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
+        acceptance=r"""- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_translation_refusal`
+- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_protected_statements`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_interleaving_evidence`
 - 受入テスト `tests/architecture/core/test_decision_witness.py::test_example_independence`
 - 受入テスト `tests/architecture/core/test_decision_witness.py::test_authority_composition`
@@ -2790,7 +2809,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-27 AC-07 規則変更なし：開発工程：モデルと実装の共通の誤りを検出するため、独立した業務例と実測が混ざった試験を拒否する。
 - 2026-12-27 AC-05 規則変更なし：二接続の操作段階を形式仕様と再生で照合し、SQLSTATE 40001の模擬を実際の競合と分ける。
 - 2026-12-27 AC-05 規則変更なし：開発工程：競合の再生で接続別の応答、確定差分、監査・送信・認可・再試行の件数と実装の版を照合する。
-- 2026-12-27 AC-05 規則変更なし：開発工程：切り戻し後の再配備、承認の再送と旧列廃止前の照合・退避および別領域への復元をQuintの操作列と照合する。""",
+- 2026-12-27 AC-05 規則変更なし：開発工程：切り戻し後の再配備、承認の再送と旧列廃止前の照合・退避および別領域への復元をQuintの操作列と照合する。
+- 2026-12-27 AC-08 規則変更なし：開発工程：比較元のLean命題と型・遷移の同時改変や公開定理の脱落を拒否する。
+- 2026-12-27 AC-08 規則変更なし：開発工程：管理者の解除条件で未対応の集合構文を識別し、古い変換結果を除外する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、配備の資材を作るとき、固定した依存関係からLambdaのレイヤーを再生成できる.md",
