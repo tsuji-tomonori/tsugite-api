@@ -1084,8 +1084,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_integration_history.py::test_first_parent_changes_and_deleted_requirement`
 - 受入テスト `packages/tools/tests/test_integration_history.py::test_pre_identifier_and_incomplete_checkout`
 - 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_without_requirement_is_unresolved`
-- 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_with_requirement_is_aligned`
-- 2026-12-27 AC-03 規則変更なし：開発工程：実登録した疎通確認と既定のマウントを公開操作から逆引きする。""",
+- 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_with_requirement_is_aligned`""",
         rejected=r"""一覧用のマップを手で更新する方法や、既存要件の編集だけでfeatブランチの条件を満たす運用は採用しない。
 
 ### 変更履歴
@@ -1104,7 +1103,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-06 AC-04 テスト関数外の共通処理の変更と受入先の参照変更を逆引き検査に含め、既存テストだけでは検出できなかった差分を拒否する。
 - 2026-12-07 用語のJSON中間物を廃止し、Python正本から用語一覧と命名規則を直接検査する。
 - 2026-12-07 AC-03・AC-04 公開・非掲載操作から直接・間接に呼ぶ共通関数と、別ファイルのfixture・helperを受入先へ逆引きする。
-- 2026-12-08 AC-06を追加し、初回から最新mainまでの統合差分を固定ACの導入時点と業務実装の構文差分で分類し、未解決を必須CIで拒否する。""",
+- 2026-12-08 AC-06を追加し、初回から最新mainまでの統合差分を固定ACの導入時点と業務実装の構文差分で分類し、未解決を必須CIで拒否する。
+- 2026-12-27 AC-03 規則変更なし：実登録した疎通確認と既定のマウントを公開操作から逆引きする。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、変更提案を取り込むとき、配備を自動実行できる.md",
@@ -3156,8 +3156,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
-- 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`
-- 2026-12-27 AC-01 規則変更なし：未承認のプロジェクトに対し認証情報の候補と空の対象一覧を確認する。""",
+- 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`""",
         rejected=r"""短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
@@ -3187,7 +3186,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-04 受入テスト「credentials_console」で、マニュアルに掲載する操作時点の画面を撮影する。
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
 - 2026-12-05 受入テスト「credentials_console」を更新し、画面例は閲覧用HTMLとして確認する。
-- 2026-12-07 規則変更なし：test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_operation_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-27 AC-01 規則変更なし：未承認のプロジェクトに対し認証情報の候補と空の対象一覧を確認する。""",
     ),
     RequirementSource(
         path="利用者は、APIを呼び出すとき、承認済みの操作またはURLを指定して実行できる.md",
@@ -5946,8 +5946,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/chat_result_api_chat_get` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/unit_api_workspace_units__key__put` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
 - 公開操作 `portal/workspace_api_workspace_get` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
-- 公開操作 `portal/change_state_api_workspace_units__key__state_put` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
-- 2026-12-27 AC-03 規則変更なし：同じ商品を複数回閲覧したときの集計と明細の閲覧権限を照合する。""",
+- 公開操作 `portal/change_state_api_workspace_units__key__state_put` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`""",
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
@@ -6049,7 +6048,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 受入テスト「governance_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
 - 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
-- 2026-12-07 規則変更なし：test_department_interest_history、test_portal_permissions_integration、test_portal_permissions_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_department_interest_history、test_portal_permissions_integration、test_portal_permissions_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-27 AC-03 規則変更なし：同じ商品を複数回閲覧したときの集計と明細の閲覧権限を照合する。""",
     ),
     RequirementSource(
         path="利用者は、利用申請が承認待ちのとき、利用申請を取り下げることができる.md",
