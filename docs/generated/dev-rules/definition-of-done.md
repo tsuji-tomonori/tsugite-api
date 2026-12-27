@@ -2019,7 +2019,7 @@
 | 正本から生成した一覧に重点二条件の逆引きを載せ、ほかの全条件も観測先まで結ぶ。 | — | [test_current_inventory_keeps_both_existing_traces](../../../packages/tools/tests/test_obligation_inventory.py#L42) |
 | 条件、表、操作、移行、検証先の件数を保った置換と同じ関数内の検査式削除を検出する。 | — | [test_obligation_denominator_rejects_replacement](../../../packages/tools/tests/test_obligation_inventory.py#L68) |
 | 成功ケースに同じ実装の検査式を要求し、異なる版・空の結果・スキップ・重複を通さない。 | — | [test_obligation_graph_requires_executed_assertions](../../../packages/tools/tests/test_obligation_inventory.py#L113) |
-| 取消のSQLと検査式を逆引きし、別の式・別の仮定・他の試験による代用を拒否する。 | — | [test_graph_connects_actual_sql_and_detects_omissions](../../../packages/tools/tests/test_obligation_inventory.py#L142) |
+| 取消のSQLと検査式を逆引きし、別の式・別の仮定・他の試験による代用を拒否する。 | — | [test_graph_connects_actual_sql_and_detects_omissions](../../../packages/tools/tests/test_obligation_inventory.py#L160) |
 | 二つの安定IDから検査結果を引き、SQLと変更ファイルから該当条件だけを逆引きできる。 | — | [test_trace_both_directions](../../../packages/tools/tests/test_obligation_trace.py#L24) |
 | 同じ関数の別操作で検査しても削除した検査式や別のコミットの結果を補えない。 | — | [test_trace_rejects_missing_checks_and_foreign_results](../../../packages/tools/tests/test_obligation_trace.py#L35) |
 | 既存の別条件への付け替えと、表仕様を伴わない移行処理だけの変更を拒否する。 | — | [test_trace_rejects_wrong_policy_and_ddl](../../../packages/tools/tests/test_obligation_trace.py#L55) |

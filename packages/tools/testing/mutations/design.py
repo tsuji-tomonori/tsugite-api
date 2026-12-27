@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "obligation-trace",
+        "要件で指定した画面が一つ足りなくても許す",
+        "tests/support/obligation_graph.py",
+        "if groups != expected:",
+        "if groups > expected:",
+        "packages/tools/tests/test_obligation_inventory.py::test_obligation_graph_requires_executed_assertions",
+        "required-screen-set",
+    ),
+    Mutation(
+        "obligation-trace",
         "別の実装のJUnit検査式を検証義務に結び付ける",
         "tests/support/obligation_graph.py",
         'if not commit or property_values(case, "source_commit") != [commit]:',
