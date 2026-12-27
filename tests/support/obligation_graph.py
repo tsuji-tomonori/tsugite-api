@@ -192,6 +192,7 @@ def index_graph(scope, inventory, direct, evidence, traces):
             key,
             claim["condition"],
             claim["source"],
+            "packages/tools/design/requirement_model.py",
             claim["target"],
             *claim["layers"],
             *claim["assumptions"],
@@ -206,6 +207,8 @@ def index_graph(scope, inventory, direct, evidence, traces):
             reverse[mutation.source].update(keys)
     for operation, data in scope["operations"].items():
         keys = set().union(*(by_function[node] for node in data["tests"]))
+        if not keys:
+            raise ValueError(f"{operation}: 登録操作から検証義務を逆引きできません")
         for ref in (
             operation,
             data.get("route", operation),
@@ -238,11 +241,16 @@ def index_graph(scope, inventory, direct, evidence, traces):
             for rule in table[kind]:
                 reverse[f"{name} {kind} {rule}"].update(keys)
         reverse[f"tests/formal/tables/{name}.qnt"].update(keys)
-        reverse[f"packages/database/src/tsugite_db/models/{name}.py"].update(keys)
+        if name != "alembic_version":
+            reverse[f"packages/database/src/tsugite_db/models/{name}.py"].update(keys)
     for version, change in scope["revisions"].items():
         keys = set().union(*(reverse["table " + table] for table in change["tables"]))
         reverse["revision " + version].update(keys)
         reverse[change["file"]].update(keys)
+    for path, keys in reverse.items():
+        if path.startswith(("packages/", "tests/", "docs/")) and path.endswith((".qnt", ".md", ".py")):
+            if not Path(path).is_file():
+                raise ValueError(f"{path}: 変更元が存在しません")
     return {k: sorted(v) for k, v in sorted(reverse.items()) if v}
 
 
@@ -327,7 +335,9 @@ def build(source, output, trace_path, base, body):
         raise ValueError("母集合の実装SHAが異なります")
     retired = compare(baseline(base), scope, body) if base else {}
     changed = (
-        set(git("diff", "--no-renames", "--name-only", base, commit).splitlines()) if base else set()
+        set(git("diff", "--no-renames", "--name-only", "-z", base, commit).split("\0"))
+        if base
+        else set()
     )
     inventory = current_inventory()
     source_traces = json.loads(trace_path.read_text())

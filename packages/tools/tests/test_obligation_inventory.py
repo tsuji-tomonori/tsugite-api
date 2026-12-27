@@ -182,6 +182,13 @@ def test_graph_connects_actual_sql_and_detects_omissions():
     assert reverse["assert " + HANDOFF.assertions[1]] == [HANDOFF.identifier]
     assert reverse[ADMIN.assumptions] == [ADMIN.identifier]
     assert set(roles.values()) == {"受入条件の直接観測"}
+    scope["operations"]["invoke"] = {"tests": ["test_unrelated.py::test_other"]}
+    with pytest.raises(ValueError, match="invoke.*逆引き"):
+        graph.index_graph(scope, inventory, direct, evidence, traces)
+    scope["operations"]["invoke"]["tests"] = [claims[HANDOFF.identifier]["tests"][0].partition("[")[0]]
+    assert graph.index_graph(scope, inventory, direct, evidence, traces)["invoke"] == [
+        HANDOFF.identifier
+    ]
     traces[ADMIN.identifier]["sql"] = []
     with pytest.raises(ValueError, match="REQ-066.*発行SQL"):
         graph.index_graph(scope, inventory, direct, evidence, traces)

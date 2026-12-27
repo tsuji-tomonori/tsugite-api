@@ -17,6 +17,7 @@
 > Quint credentials.lifetimeTest — 実行時点の最短の上限に達した瞬間から拒否する。
 > 実装検証 test_credentials_console test_issue_use_and_retire_credentials — 発行画面で指定した更新時刻を実際のトークンの応答と照合する。
 > 実装検証 test_credential_options_batch_approved_product_limits — 発行条件の取得で承認済み商品を増やし、商品別・全体の上限、閲覧範囲、DB照会数を照合する。
+> 実装検証 test_project_with_no_approvals_can_see_empty_options — 未承認のプロジェクトに対し認証情報の候補と空の対象一覧を確認する。
 
 ### 受入テスト
 
@@ -27,6 +28,7 @@
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
 - 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`
+- 2026-12-27 AC-01 規則変更なし：未承認のプロジェクトに対し認証情報の候補と空の対象一覧を確認する。
 
 ## 却下した方針
 

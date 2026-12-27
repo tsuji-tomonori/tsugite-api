@@ -238,6 +238,16 @@ REQUIREMENTS = (
                         ("test_old_browser_session_requires_sign_in",),
                         r"""業務画面：旧セッションの本人照会拒否を境に保護された一覧を隠し、同じ利用者の再ログイン後に一覧へ戻る。Cookieの属性と同一性はAPI試験で照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_interactive_exchange_requires_registered_credential",),
+                        r"""画面からの交換で失効済みと他人の認証情報を拒否することを確認する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_oauth_exchange_keeps_original_token_valid",),
+                        r"""交換後も直前のトークンが本来の期限まで使えることを観測する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -380,7 +390,9 @@ REQUIREMENTS = (
 - 2026-12-06 AC-08 集計画面の再描画後も選択した月と環境を維持し、送信先の集計条件と一致させる。
 - 2026-12-07 AC-10 月間の呼出元の試行、税込の確定請求の観測方法と、入力不足の場合の判定を追加した。
 - 2026-12-09 規則変更なし：共通クライアント経由でセッション更新の受入試験を行う。
-- 2026-12-23 CDK共通試験に空の互換下限を入力しても、通知・呼出履歴の関連付け・費用の検査条件は維持する。""",
+- 2026-12-23 CDK共通試験に空の互換下限を入力しても、通知・呼出履歴の関連付け・費用の検査条件は維持する。
+- 2026-12-27 AC-07 規則変更なし：画面からの交換で失効済みと他人の認証情報を拒否することを確認する。
+- 2026-12-27 AC-07 規則変更なし：交換後も直前のトークンが本来の期限まで使えることを観測する。""",
     ),
     RequirementSource(
         path="REQ-107.md",
@@ -987,6 +999,11 @@ REQUIREMENTS = (
                         ),
                         r"""開発工程：公開操作ごとの仕様・実装差分と受入先、DB移行と配備設定の差分を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_registered_gateway_probe_and_default_mount",),
+                        r"""開発工程：実登録した疎通確認と既定のマウントを公開操作から逆引きする。""",
+                    ),
                 ),
             ),
             Policy(
@@ -1039,7 +1056,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/tools/tests/test_acceptance_history.py::test_implementation_change_without_test_change_requires_history`
+        acceptance=r"""- 受入テスト `packages/tools/tests/test_operation_requirements.py::test_registered_gateway_probe_and_default_mount`
+- 受入テスト `packages/tools/tests/test_acceptance_history.py::test_implementation_change_without_test_change_requires_history`
 
 - 受入テスト `packages/tools/tests/test_acceptance_history.py::test_history_requires_each_owning_requirement`
 - 受入テスト `packages/tools/tests/test_acceptance_history.py::test_orphan_journey_cannot_pass_with_unrelated_requirement`
@@ -1066,7 +1084,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_integration_history.py::test_first_parent_changes_and_deleted_requirement`
 - 受入テスト `packages/tools/tests/test_integration_history.py::test_pre_identifier_and_incomplete_checkout`
 - 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_without_requirement_is_unresolved`
-- 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_with_requirement_is_aligned`""",
+- 受入テスト `packages/tools/tests/test_integration_history.py::test_semantic_runtime_change_with_requirement_is_aligned`
+- 2026-12-27 AC-03 規則変更なし：開発工程：実登録した疎通確認と既定のマウントを公開操作から逆引きする。""",
         rejected=r"""一覧用のマップを手で更新する方法や、既存要件の編集だけでfeatブランチの条件を満たす運用は採用しない。
 
 ### 変更履歴
@@ -3123,6 +3142,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_credential_options_batch_approved_product_limits",),
                         r"""発行条件の取得で承認済み商品を増やし、商品別・全体の上限、閲覧範囲、DB照会数を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_project_with_no_approvals_can_see_empty_options",),
+                        r"""未承認のプロジェクトに対し認証情報の候補と空の対象一覧を確認する。""",
+                    ),
                 ),
             ),
         ),
@@ -3132,7 +3156,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/e2e/browser/test_credentials_console.py::test_credentials_console` / `credentials.png`
 - 受入テスト `packages/backend/tests/test_quint_policy.py::test_operation_policy`
 - 受入テスト `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`　必須条件 `bearer-all` `bearer-project`
-- 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`""",
+- 公開操作 `portal/issue_api_credentials_post` → `packages/backend/tests/test_required_credentials.py::test_issue_use_and_retire_credentials`
+- 2026-12-27 AC-01 規則変更なし：未承認のプロジェクトに対し認証情報の候補と空の対象一覧を確認する。""",
         rejected=r"""短期の呼び出し用に無期限のBearerを配る方法は採用しない。
 
 ### 変更履歴
@@ -3325,6 +3350,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ("test_catalog_reclassifies_only_on_publication",),
                         r"""分類辞書を属性一覧で保存し、再公開までは旧タグ、再公開後に新しい自動タグで同じ商品を見つけられることを確認する。手入力のタグは維持し、分類に合わない商品には付けない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_classification_metadata",),
+                        r"""分類辞書の更新権限と古い版による変更の拒否を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -3356,6 +3386,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         "実装検証",
                         ("test_publish_and_apply_from_product_page",),
                         r"""業務画面：提供ガイドから商品登録を開き、既存タグを残して自動候補を追加し、再実行で追加がなく、保存前に不要な候補を削除できることを確認する。保存の副作用はQuintの照合を維持する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_tag_preview",),
+                        r"""登録前のタグ候補の作成権限とカタログが変わらないことを確認する。""",
                     ),
                 ),
             ),
@@ -3406,7 +3441,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 - 2026-12-20 規則変更なし：共通認可の経路一覧に本人の有効な利用権を集計する読み取りAPIを登録する。既存の許可条件は変えない。
 
-- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。""",
+- 2026-12-18 AC-01 規則変更なし：関連する受入テストで、タスクボードの承認前確認を経て既存の審査・保存・表示の結果を照合する。
+- 2026-12-27 AC-04 規則変更なし：登録前のタグ候補の作成権限とカタログが変わらないことを確認する。
+- 2026-12-27 AC-02 規則変更なし：分類辞書の更新権限と古い版による変更の拒否を照合する。""",
         rejected=r"""OpenAPIの操作タグを商品分類に流用すると、提供者が商品を分類するために操作仕様を書き換える必要があるため採用しない。
 
 ### 変更履歴
@@ -5790,6 +5827,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("interest.departmentTest",),
                         r"""部署の設定変更・権限変更の直後に閲覧可否が切り替わる。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_product_interest",),
+                        r"""同じ商品を複数回閲覧したときの集計と明細の閲覧権限を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -5904,7 +5946,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 公開操作 `portal/chat_result_api_chat_get` → `packages/backend/tests/test_quint_interest.py::test_product_interest`
 - 公開操作 `portal/unit_api_workspace_units__key__put` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
 - 公開操作 `portal/workspace_api_workspace_get` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
-- 公開操作 `portal/change_state_api_workspace_units__key__state_put` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`""",
+- 公開操作 `portal/change_state_api_workspace_units__key__state_put` → `packages/backend/tests/test_quint_interest.py::test_department_interest_history`
+- 2026-12-27 AC-03 規則変更なし：同じ商品を複数回閲覧したときの集計と明細の閲覧権限を照合する。""",
         rejected=r"""すべての利用者に全プロジェクトの実績を表示する方法は採用しない。
 
 ### 変更履歴
@@ -7379,6 +7422,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_notification_task_board", "test_task_pages_keep_navigation"),
                         r"""表示のみ：利用者と管理者が問い合わせや作成画面に移ってもタブからタスクに戻れることを確認する。通知から処理できるタスクを開くと絞り込みと通知への戻り先を表示する。左ナビの「タスク」内で「自分の申請」を開き、「自分の対応待ち」からボードへ移ると通知への戻り先は表示しない。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_inquiry_badge_independent_of_read_state",),
+                        r"""回答と本人確認ごとの要対応件数を通知の既読から分離して照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -7474,6 +7522,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         "実装検証",
                         ("test_task_review_link_roundtrip",),
                         r"""表示のみ：提供者が利用審査のキー・件名・URLをコピーし、別タブで同じ審査を直接開く。元のタブではブラウザーの戻る操作で列・フォーカス・カードの画面内の位置を復元する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        ("test_shared_task_visibility",),
+                        r"""共有先の本人と担当者の閲覧、第三者への非開示を同じキーで確認する。""",
                     ),
                 ),
             ),
@@ -7664,7 +7717,9 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 AC-07 規則変更なし：カードの情報量と空の列を減らし、通知起点の戻り先と詳細の受付番号を検証する。
 - 2026-12-05 通知ベル・通知一覧の要対応件数と、担当・処理状態を引き継いだボードを検証する。
 - 2026-12-05 受入テスト「test_task_detail_history」を更新し、公開審査の参照画面から戻った後も、選択したタスクと起点を復元する。
-- 2026-12-07 規則変更なし：test_personal_review_history、test_private_inquiry_history、test_project_task_assignment が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_personal_review_history、test_private_inquiry_history、test_project_task_assignment が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-27 AC-03 規則変更なし：回答と本人確認ごとの要対応件数を通知の既読から分離して照合する。
+- 2026-12-27 AC-09 規則変更なし：共有先の本人と担当者の閲覧、第三者への非開示を同じキーで確認する。""",
     ),
     RequirementSource(
         path="提供者は、APIを出品するとき、下書きを登録できる.md",
