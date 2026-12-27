@@ -162,6 +162,7 @@ class Capture:
         from app import migrate
 
         from packages.tools.operations import sync_member_emails
+        from tests.support.operation_results import projection
         from tests.support.operation_rows import INITIAL_ADMINISTRATORS, verify
 
         portal = request.getfixturevalue("portal")
@@ -179,19 +180,17 @@ class Capture:
         @contextmanager
         def measure(route, http=None, params=None):
             record = {"test": request.node.nodeid, "route": route, "status": 0}
-            if (
-                route == "POST /api/requests/{key}/{project}/{environment}"
-                and http
-                and "application/json" in http.headers.get("content-type", "")
-                and http.content
-                and isinstance(body := json.loads(http.content), dict)
-            ):
-                record["revocation"] = body.get("action") == "revoke"
             previous = snapshot(observer)
             try:
                 with statements(engine(), self.queries) as (reads, sql):
                     yield record
             finally:
+                # 入力不正を返した要求を観測器で再解釈しない。
+                if (
+                    route == "POST /api/requests/{key}/{project}/{environment}"
+                    and record["status"] == 200
+                ):
+                    record["revocation"] = json.loads(http.content)["action"] == "revoke"
                 current = snapshot(observer)
                 changes, competing = changed_rows(previous, current, sql, self.queries)
                 record.update(
@@ -210,6 +209,7 @@ class Capture:
                     request.node.stash.get(INITIAL_ADMINISTRATORS, {"admin"}),
                 )
 
+        document = request.getfixturevalue("contract_cache")["portal"].document
         send = portal.send
         lock = Lock()
         active = 0
@@ -231,6 +231,10 @@ class Capture:
             try:
                 response = send(http, **kwargs)
                 status = response.status_code
+                observation = projection(document, path, response)
+                if observation is not None:
+                    with lock:
+                        batch.setdefault("responses", []).append(observation)
                 return response
             finally:
                 with lock:

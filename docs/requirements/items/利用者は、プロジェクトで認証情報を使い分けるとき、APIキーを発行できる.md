@@ -16,6 +16,7 @@
 
 > Quint entitlement.principalTest — 本人に限定した権利は別人・共有キー・システムから使えない。
 > 実装検証 test_workspace_key_console test_scoped_keys_reach_https test_legacy_credential_inventory_and_independent_revocation — 旧キーの利用範囲や独立した失効を発行・呼び出しで確認する。
+> 実装検証 test_key_and_mailbox_read_sets — 本人限定キーと同じプロジェクトの共有キーを混ぜ、別部署を含む四者の一覧の行と秘密値を含まない公開列を照合する。
 
 <!-- AC-02 -->
 ポータルの「APIキーを作成」では短期Bearer・アプリと、発行権限がある場合はシステムの各方式を切り替えられるようにし、キー自体を失効させるまで期限付きアクセストークンを取得できることを表示する。発行済みの固定キーも同じ一覧で識別・失効できる。アプリ認証は対象APIごとの許可操作と有効・失効の状態を示し、実行には利用者本人の許可も必要と案内する。
@@ -35,6 +36,7 @@
 
 ### 受入テスト
 
+- 受入テスト `packages/backend/tests/test_read_sets.py::test_key_and_mailbox_read_sets`
 - 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_single_target_respects_owner_and_operation`
 - 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_leader_prepares_approved_system_credential_without_issuing` / `scoped-system-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_personal_app_demo_scope_before_issue` / `scoped-bearer-before-issue.png` / `scoped-bearer-receipt.png` / `scoped-app-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
@@ -102,3 +104,4 @@
 - 2026-12-05 受入テスト「credentials_console・workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
 - 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-27 AC-01 規則変更なし：本人限定キーと同じプロジェクトの共有キーを混ぜ、別部署を含む四者の一覧の行と秘密値を含まない公開列を照合する。

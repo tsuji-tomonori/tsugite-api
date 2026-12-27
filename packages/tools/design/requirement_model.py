@@ -848,10 +848,16 @@ REQUIREMENTS = (
                         ("test_required_defect_evidence",),
                         r"""開発工程：SQL・取引の差と個々の検査式でPR・定期共通の必須変異を判定し、検査式の除去で生存する欠陥を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_read_result_projection",),
+                        r"""開発工程：読取専用の成功応答と発行SQLを操作ごとに結び、公開列・一覧の重複・ダウンロード時の内部情報を照合する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/database/test_sql_proofs.py::test_sql_database_examples`
+        acceptance=r"""- 受入テスト `tests/architecture/database/test_operation_contract.py::test_read_result_projection`
+- 受入テスト `tests/architecture/database/test_sql_proofs.py::test_sql_database_examples`
 - 受入テスト `tests/architecture/database/test_sql_proofs.py::test_sql_translation`
 - 受入テスト `tests/architecture/database/test_migration_resumption.py::test_migration_evidence_requires_both_edges`
 - 受入テスト `tests/architecture/database/test_migration_resumption.py::test_saved_rows_and_conversion`
@@ -958,7 +964,8 @@ REQUIREMENTS = (
 - 2026-12-27 AC-01 規則変更なし：版管理表の有限モデルの上限を実際の先端と照合し、移行の物理検査を権限付与の前にも行う。
 - 2026-12-27 AC-02 規則変更なし：新旧の実装・DB版の組み合わせと移行後の保護列を、配備直前の検査と退避からの復元に結び付ける。
 - 2026-12-27 AC-01 規則変更なし：開発工程：発行SQLの引数と述語を実行位置から取り出し、未対応の構文と型・位置の変更を主張ID付きで拒否する。
-- 2026-12-27 AC-01 規則変更なし：開発工程：利用権の環境・共有範囲と取消の版競合で、実DBの対象行・更新列と変換結果の最初の差を照合する。""",
+- 2026-12-27 AC-01 規則変更なし：開発工程：利用権の環境・共有範囲と取消の版競合で、実DBの対象行・更新列と変換結果の最初の差を照合する。
+- 2026-12-27 AC-05 規則変更なし：開発工程：読取専用の成功応答と発行SQLを操作ごとに結び、公開列・一覧の重複・ダウンロード時の内部情報を照合する。""",
     ),
     RequirementSource(
         path="dev-rules/開発者は、ポータルを初めて配備したとき、最初の管理者を招待できる.md",
@@ -4575,6 +4582,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                         ),
                         r"""旧キーの利用範囲や独立した失効を発行・呼び出しで確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_key_and_mailbox_read_sets",),
+                        r"""本人限定キーと同じプロジェクトの共有キーを混ぜ、別部署を含む四者の一覧の行と秘密値を含まない公開列を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -4634,7 +4646,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_single_target_respects_owner_and_operation`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_read_sets.py::test_key_and_mailbox_read_sets`
+- 受入テスト `packages/frontend/tests/test_required_people_credentials.py::test_single_target_respects_owner_and_operation`
 - 受入テスト `tests/e2e/browser/test_system_credential_lifecycle.py::test_leader_prepares_approved_system_credential_without_issuing` / `scoped-system-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `tests/e2e/browser/test_credential_timeline.py::test_personal_app_demo_scope_before_issue` / `scoped-bearer-before-issue.png` / `scoped-bearer-receipt.png` / `scoped-app-receipt.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_quint_credential_environments.py::test_replay_credential_environment_scope`
@@ -4697,7 +4710,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 2026-12-05 認証情報の発行を専用画面から行い、中止後の再入力と発行後の一覧表示を受入テストで確認する。
 - 2026-12-05 受入テスト「credentials_console・workspace_key_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 test_workspace_key_console の開始画面・操作先を更新し、従来の業務結果も照合する。
-- 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_entitlement_policy が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-27 AC-01 規則変更なし：本人限定キーと同じプロジェクトの共有キーを混ぜ、別部署を含む四者の一覧の行と秘密値を含まない公開列を照合する。""",
     ),
     RequirementSource(
         path="利用者は、プロジェクトの一覧を開いたとき、自分が所属するプロジェクトを確認できる.md",
@@ -8848,10 +8862,16 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ("test_membership_removed_after_listing", "test_user_flow"),
                         r"""所属解除後の取消拒否と管理画面からの取消後の呼び出し拒否を確認する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_grant_read_sets",),
+                        r"""異なる人の個人利用権・共有利用権・別商品・別環境の保留を同居させ、提供者と担当リーダーの一覧と取消後に残る全行・公開列を確認する。""",
+                    ),
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_managed_grant_revocation.py::test_managed_grant_revocation_confirmation` / `grant-confirm-before.png` / `grant-confirm-cancelled.png` / `grant-confirm-managed-after.png` / `grant-confirm-applicant-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark` `department-leader-mobile-light` `department-leader-wide-dark` `project-leader-mobile-dark` `project-leader-wide-light`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_read_sets.py::test_grant_read_sets`
+- 受入テスト `tests/e2e/browser/test_managed_grant_revocation.py::test_managed_grant_revocation_confirmation` / `grant-confirm-before.png` / `grant-confirm-cancelled.png` / `grant-confirm-managed-after.png` / `grant-confirm-applicant-after.png`　必須条件 `mobile-light` `mobile-dark` `wide-light` `wide-dark` `department-leader-mobile-light` `department-leader-wide-dark` `project-leader-mobile-dark` `project-leader-wide-light`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_unit`
 - 受入テスト `packages/backend/tests/test_quint_cedar.py::test_portal_permissions_integration`
 
@@ -8911,7 +8931,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 共有する認可モデルにチャットと管理対象者の詳細を追加し、この要件の許可範囲を再確認した。
 - 2026-12-05 旧版の提供終了操作を提供者の担当範囲に追加し、対象環境・終了日時・移行先の入力を形式モデルで確認する。
 - 2026-12-07 規則変更なし：test_grant_history、test_managed_grants、test_ordered_history、test_portal_permissions_integration、test_portal_permissions_unit が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
-- 2026-12-27 AC-03 規則変更なし：共有する権限判定の応答コードの検査式に識別子を付け、公開審査の判定の取り違えを区別する。""",
+- 2026-12-27 AC-03 規則変更なし：共有する権限判定の応答コードの検査式に識別子を付け、公開審査の判定の取り違えを区別する。
+- 2026-12-27 AC-03 規則変更なし：異なる人の個人利用権・共有利用権・別商品・別環境の保留を同居させ、提供者と担当リーダーの一覧と取消後に残る全行・公開列を確認する。""",
     ),
     RequirementSource(
         path="提供者は、利用者の実行範囲を制限するとき、API操作を指定できる.md",
@@ -10684,6 +10705,11 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                         ),
                         r"""停止した版の操作と全利用者通知の配信を分け、同一通知の受信、所属なし、本人の既読非波及を照合する。""",
                     ),
+                    Observation(
+                        "実装検証",
+                        ("test_key_and_mailbox_read_sets",),
+                        r"""全体と二つの所属先の通知を同時に用意し、受信者別の対象行・件数・重複・既読の独立性を照合する。""",
+                    ),
                 ),
             ),
             Policy(
@@ -10707,7 +10733,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                 ),
             ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_admin_api_stop_scene.py::test_admin_confirms_exact_api_version_stop` / `global-stop-notice-compose.png` / `global-stop-notice-sent.png` / `global-stop-notice-received.png` / `global-stop-notice-read.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
+        acceptance=r"""- 受入テスト `packages/backend/tests/test_read_sets.py::test_key_and_mailbox_read_sets`
+- 受入テスト `tests/e2e/browser/test_admin_api_stop_scene.py::test_admin_confirms_exact_api_version_stop` / `global-stop-notice-compose.png` / `global-stop-notice-sent.png` / `global-stop-notice-received.png` / `global-stop-notice-read.png`　必須条件 `mobile-light` `mobile-dark` `standard-light` `standard-dark` `wide-light` `wide-dark`
 - 受入テスト `packages/backend/tests/test_required_messages.py::test_global_notice_does_not_require_project_membership`
 - 受入テスト `tests/e2e/browser/test_portal.py::test_governance_console` / `notices.png`
 - 受入テスト `tests/e2e/browser/test_requirement_flows.py::test_notification_read_state_is_personal` / `notification-own-read.png` / `notification-other-unread.png`
@@ -10761,7 +10788,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 2026-12-05 招待・通知・ルール設定を専用画面で開き、キャンセルから戻って同じ操作を完了できることを受入テストで確認する。
 - 2026-12-05 受入テスト「governance_console」を更新し、画面例は閲覧用HTMLとして確認する。
 - 2026-12-05 test_governance_console の開始画面・操作先を更新し、従来の業務結果も照合する。
-- 2026-12-07 規則変更なし：test_read_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。""",
+- 2026-12-07 規則変更なし：test_read_history が共有するQuint操作列の採取時に、生成元モデルと初期状態からの連番を検査する。
+- 2026-12-27 AC-01 規則変更なし：全体と二つの所属先の通知を同時に用意し、受信者別の対象行・件数・重複・既読の独立性を照合する。""",
     ),
     RequirementSource(
         path="管理者は、利用者の在籍状況が変わったとき、利用者を追加または削除できる.md",

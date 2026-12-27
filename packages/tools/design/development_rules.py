@@ -2204,6 +2204,7 @@ DEVELOPMENT_RULES = (
             "tests/architecture/database/test_sql_proofs.py::test_sql_translation",
             "tests/architecture/database/test_sql_proofs.py::test_sql_database_examples",
             "tests/architecture/database/test_sql_proofs.py::test_sql_receipts",
+            "tests/architecture/database/test_operation_contract.py::test_read_result_projection",
         ),
     ),
     (

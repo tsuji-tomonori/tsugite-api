@@ -240,3 +240,49 @@ def test_target_confines_identity_and_environment():
     assert target(
         url, "portal_member_profiles", {"subject": "self"}, "U", {"subject": "self"}, {}, {}, []
     )
+
+
+def test_read_result_projection():
+    """契約外の列、一覧の重複、履歴の内部情報と読取観測の欠落を別々に拒否する。"""
+    from httpx import Response
+
+    from tests.support.operation_results import projection
+
+    schema = {"type": "array", "items": {"properties": {"id": {}, "name": {}}}}
+    operation = {"responses": {"200": {"content": {"application/json": {"schema": schema}}}}}
+    document = {"paths": {"/visible": {"get": operation}}}
+    route = "GET /visible"
+    entries = [{"id": "first", "name": "private-value"}, {"id": "second", "name": "private-value"}]
+    summary = projection(document, route, Response(200, json=entries))
+    assert summary == dict(format="application/json", rows=2, identities=2, columns=["id", "name"])
+    for invalid, why in (
+        ([entries[0]] * 2, "重複"),
+        ([dict(entries[0], secret="private-value")], "公開仕様"),
+    ):
+        error = failure(projection, document, route, Response(200, json=invalid))
+        assert why in error and "private-value" not in error, "[read-projection]"
+    invalid = Response(
+        200,
+        headers={"content-type": "application/x-ndjson"},
+        content=b'{"request_id":"private-value","limit_kind":"hidden"}\n',
+    )
+    assert "内部" in failure(projection, document, route, invalid), "[read-export]"
+    assert projection(document, route, Response(422, content=b"{")) is None
+    sql = "SELECT access_rights.id FROM access_rights"
+    key = sha256(sql.encode()).hexdigest()[:20]
+    op = {"visible": {"route": route, "sql": ["R access_rights access"], "symbols": {}}}
+    event = {
+        "test": "test_visible",
+        "route": route,
+        "status": 200,
+        "read": {"access_rights": ["id"]},
+        "changes": [],
+        "sql": [{"id": key, "outcome": "rollback", "origin": "app.py:1"}],
+        "competing": [],
+        "responses": [summary],
+    }
+    data = {"commit": "a", "passed": True, "queries": {key: sql}, "records": [event]}
+    assert review(op, {"test_visible"}, data, "a")["visible"]["read_only"]
+    for responses in ([], [{**summary, "identities": 3}]):
+        event["responses"] = responses
+        assert "読取結果" in failure(review, op, {"test_visible"}, data, "a"), "[read-observation]"

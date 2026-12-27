@@ -405,7 +405,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（236項目）
+### アーキテクチャ（237項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -535,6 +535,7 @@
 | 許可外の表の読取り、拒否時の業務更新、未解決のSQL、未確定の取引を別々に検出する。 | — | [test_operation_rejects_forbidden_access](../../../tests/architecture/database/test_operation_contract.py#L174) |
 | 外部から引継いだ名簿で最後の一人・削除済み本人・所属・版・監査の整合性を照合する。 | — | [test_administrator_storage_guards](../../../tests/architecture/database/test_operation_contract.py#L195) |
 | 他の本人、環境、版に存在する同じ組織の行を操作対象に含めない。 | — | [test_target_confines_identity_and_environment](../../../tests/architecture/database/test_operation_contract.py#L223) |
+| 契約外の列、一覧の重複、履歴の内部情報と読取観測の欠落を別々に拒否する。 | — | [test_read_result_projection](../../../tests/architecture/database/test_operation_contract.py#L245) |
 | DB層はHTTPのルーターに依存しない | — | [test_persistence_has_no_http_dependencies](../../../tests/architecture/database/test_persistence.py#L6) |
 | 各テーブルと同名のファイルにモデルを1件置き、全モデルを共通のメタデータに登録する。 | — | [test_model_files_match_registered_tables](../../../tests/architecture/database/test_persistence.py#L16) |
 | 全物理表・SQL更新経路・非OpenAPIを含む実登録操作を漏れなく分類して証跡を作る。 | — | [test_all_tables_writes_and_routes_have_refinement_obligations](../../../tests/architecture/database/test_refinement_evidence.py#L52) |
@@ -646,7 +647,7 @@
 | 通信やログだけのケースを未完了とし、実行したアサーションだけをケースごとに掲載する。 | — | [test_item_requires_observed_evidence](../../../tests/architecture/tools/test_item_evidence.py#L67) |
 | 差分対象外でも実装を再生したケースで到達した検査式を要件別ページで確認できる。 | — | [test_replay_result_on_requirement_page](../../../tests/architecture/tools/test_item_evidence.py#L100) |
 
-### バックエンド（354項目）
+### バックエンド（356項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -865,6 +866,8 @@
 | 版移行モデルの操作をHTTPで再生し、通知、版別利用権、転送、成功記録を各状態に照合する。 | — | [test_version_trace](../../../packages/backend/tests/test_quint_versions.py#L166) |
 | 提供者の版・環境に限り、承認済みレコードと期限時点で有効な件数を区別する。 | — | [test_provider_version_status_read_model](../../../packages/backend/tests/test_quint_versions.py#L248) |
 | 個人の外部所属が不明なら未確認、確定済みの停止・無効所属・取消なら除外する。 | — | [test_provider_version_status_distinguishes_unknown_from_zero](../../../packages/backend/tests/test_quint_versions.py#L280) |
+| 提供者・申請者・リーダー・別部署の利用権について共有と個人、承認待ちと取消を混ぜずに返す。 | — | [test_grant_read_sets](../../../packages/backend/tests/test_read_sets.py#L8) |
+| 同じプロジェクトの個人キーと共有キー、別部署への通知を含めて開示列・行・本人別の未読数を照合する。 | — | [test_key_and_mailbox_read_sets](../../../packages/backend/tests/test_read_sets.py#L92) |
 | 上流の307と転送前後の環境パスを識別し、個別パス・クエリ・資格情報を出力しない。 | — | [test_upstream_redirect_diagnostics](../../../packages/backend/tests/test_request_logs.py#L44) |
 | HTTPの結果と原因から重要度を決め、対象APIと画面を安全に記録する。 | 正常に応答した呼び出しを記録する<br>権限不足の呼び出しを利用者起因に分類する<br>未処理例外をサーバー障害に分類する<br>保存仕様が壊れたときにデータ修正の手順を残す<br>入力値の型が違うときに利用者起因に分類する | [test_http_log](../../../packages/backend/tests/test_request_logs.py#L88) |
 | 入口で拒否しても追跡IDを返し、未検証の利用者や画面を記録しない。 | — | [test_origin_denial](../../../packages/backend/tests/test_request_logs.py#L117) |

@@ -4,6 +4,42 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "read-sets",
+        "契約外の応答列を残す",
+        "tests/support/operation_results.py",
+        "if set(row) - fields.keys():",
+        "if False:",
+        "tests/architecture/database/test_operation_contract.py::test_read_result_projection",
+        "read-projection",
+    ),
+    Mutation(
+        "read-sets",
+        "重複した識別子の行を許可する",
+        "tests/support/operation_results.py",
+        "if len(set(ids)) != len(ids):",
+        "if False:",
+        "tests/architecture/database/test_operation_contract.py::test_read_result_projection",
+        "read-projection",
+    ),
+    Mutation(
+        "read-sets",
+        "出力時の内部制限種別を検査しない",
+        "tests/support/operation_results.py",
+        'if any("limit_kind" in row for row in rows):',
+        "if False:",
+        "tests/architecture/database/test_operation_contract.py::test_read_result_projection",
+        "read-export",
+    ),
+    Mutation(
+        "read-sets",
+        "読取専用の観測がなくても受理する",
+        "tests/support/operation_contract.py",
+        "if read_only:",
+        "if False:",
+        "tests/architecture/database/test_operation_contract.py::test_read_result_projection",
+        "read-observation",
+    ),
+    Mutation(
         "sql-refinement",
         "引数の順序を照合しない",
         "tests/formal/proofs/sql_input.py",

@@ -373,6 +373,14 @@ def publish_operations(path, execution, reverse):
         lines.append(
             "　".join(f"{kind} {len(indexes)}件" for kind, indexes in report["outcomes"].items())
         )
+        if report["read_only"]:
+            responses = [execution["records"][i]["responses"][0] for i in report["outcomes"]["成功"]]
+            lines.append(
+                f"読取専用　公開仕様との照合 {len(responses)} 回。"
+                f"配列の要素 {sum(r['rows'] for r in responses)} 件。"
+                f"識別子の重複検査 {sum(r['identities'] for r in responses)} 件。"
+                "公開列は各実行の responses、権限別の行集合は対応する試験の検査式を参照。"
+            )
         for expected in report["required"] + report["optional"]:
             ids = report["observations"].get(expected, [])
             level = "必要" if expected in report["required"] else "許可"
