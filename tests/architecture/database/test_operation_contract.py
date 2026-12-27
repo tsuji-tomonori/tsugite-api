@@ -2,6 +2,7 @@
 
 import inspect
 import json
+from collections import Counter
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
@@ -13,6 +14,43 @@ from sample_api.main import PRODUCTS, app
 from tests.support.operation_contract import command, observe, review
 from tests.support.operation_rows import ADMIN, roster, target, verify_admin
 from tests.support.operation_sql import template
+
+
+def sample_expectation(endpoint, operation, fields):
+    """SQLやバインド値を参照せず、商品ごとの見本データ、公開パラメーターと返却型から計算する。"""
+    db = inspect.getmodule(endpoint).db
+    columns = tuple(row["name"] for row in db.connection.execute("PRAGMA table_info(records)"))
+    key, dimension, *_, measure = columns
+    records = [dict(zip(columns, row, strict=True)) for row in sorted(db.rows)]
+    name = endpoint.__name__
+    keys = {p["name"]: p["example"] for p in operation.get("parameters", []) if p["in"] == "path"}
+    conditions = {
+        p["name"]: p["schema"]["default"] for p in operation.get("parameters", []) if p["in"] == "query"
+    }
+    if name == "detail":
+        records = [r for r in records if r[key] == keys[key]]
+    elif name == "next_day":
+        records = [r for r in records if r[key] >= conditions["on_or_after"]][:1]
+    elif name == "preview_order":
+        records = [{**records[0], "units": 7}]
+    elif name.startswith("by_"):
+        counts = Counter(r[dimension] for r in records)
+        records = [{dimension: k, "count": n} for k, n in sorted(counts.items())]
+    elif name == "below_limit":
+        records = sorted(
+            (r for r in records if r[measure] <= conditions["maximum"]),
+            key=lambda r: (r[measure], r[key]),
+        )
+    elif name.endswith("_summary"):
+        values = [r[measure] for r in records]
+        if fields == ("total",):
+            return [{"total": sum(values)}]
+        if fields not in (("minimum", "maximum"), ("minimum_" + measure, "maximum_" + measure)):
+            raise ValueError(f"未定義の集計列 {fields}")
+        return [{fields[0]: min(values), fields[1]: max(values)}]
+    elif not name.startswith("list_"):
+        raise ValueError(f"未定義の商品操作 {name}")
+    return [{field: row[field] for field in fields} for row in records]
 
 
 def test_queries_keep_sample_result_sets(monkeypatch, record_property):
@@ -30,7 +68,7 @@ def test_queries_keep_sample_result_sets(monkeypatch, record_property):
             result = method(database, model, query, *params)
             assert before == conn.total_changes
             rows = [dict(row) for row in conn.execute(query, params)]
-            observed.append((sql, rows, method.__name__ == "one"))
+            observed.append((sql, rows, method.__name__ == "one", tuple(model.model_fields)))
             return result
 
         return capture
@@ -70,10 +108,12 @@ def test_queries_keep_sample_result_sets(monkeypatch, record_property):
                     if path == "/health":
                         assert not observed and body == {"status": "ok"}
                     else:
-                        ((sql, rows, one),) = observed
+                        ((sql, rows, one, fields),) = observed
+                        expected = sample_expectation(route.endpoint, op, fields)
+                        assert rows == expected, "[sample-query-spec]"
                         if isinstance(body, dict) and list(body) == ["items"]:
                             body = body["items"]
-                        assert ([body] if one else body) == rows, "[sample-row-multiset]"
+                        assert ([body] if one else body) == expected, "[sample-row-multiset]"
                         detail.update(
                             sql=[sql], count=len(rows), columns=sorted(rows[0]) if rows else []
                         )

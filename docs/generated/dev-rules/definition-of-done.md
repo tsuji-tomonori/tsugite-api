@@ -509,11 +509,11 @@
 | 三つの役割がそろった配布物は通過し、一つでも定義が欠けると失敗する。 | — | [test_model_distribution_requires_all_three_roles](../../../tests/architecture/core/test_rule_checks.py#L117) |
 | 同階層と親階層からの相対インポートを、別名に左右されず元の行番号と絶対名で報告する。 | — | [test_relative_imports_resolve_with_original_line_numbers](../../../tests/architecture/core/test_rule_checks.py#L130) |
 | 日本語のモジュール説明を受理し、旧コメント形式と重複した英訳を検出する。 | — | [test_module_purpose_requires_one_japanese_docstring](../../../tests/architecture/core/test_rule_checks.py#L144) |
-| 全商品と既定パスで、応答の全行・全列・重複数を読み取り専用SQLiteの検索結果と照合する。 | — | [test_queries_keep_sample_result_sets](../../../tests/architecture/database/test_operation_contract.py#L18) |
-| 同じ表を別経路で更新した結果やロールバック・自己代入・未実行の結果を必要な確定行に数えない。 | — | [test_operation_requires_own_commit](../../../tests/architecture/database/test_operation_contract.py#L107) |
-| 許可外の表の読取り、拒否時の業務更新、未解決のSQL、未確定の取引を別々に検出する。 | — | [test_operation_rejects_forbidden_access](../../../tests/architecture/database/test_operation_contract.py#L134) |
-| 外部から引継いだ名簿で最後の一人・削除済み本人・所属・版・監査の整合性を照合する。 | — | [test_administrator_storage_guards](../../../tests/architecture/database/test_operation_contract.py#L155) |
-| 他の本人、環境、版に存在する同じ組織の行を操作対象に含めない。 | — | [test_target_confines_identity_and_environment](../../../tests/architecture/database/test_operation_contract.py#L183) |
+| 全商品と既定パスで、応答の全行・全列・重複数を読み取り専用SQLiteの検索結果と照合する。 | — | [test_queries_keep_sample_result_sets](../../../tests/architecture/database/test_operation_contract.py#L56) |
+| 同じ表を別経路で更新した結果やロールバック・自己代入・未実行の結果を必要な確定行に数えない。 | — | [test_operation_requires_own_commit](../../../tests/architecture/database/test_operation_contract.py#L147) |
+| 許可外の表の読取り、拒否時の業務更新、未解決のSQL、未確定の取引を別々に検出する。 | — | [test_operation_rejects_forbidden_access](../../../tests/architecture/database/test_operation_contract.py#L174) |
+| 外部から引継いだ名簿で最後の一人・削除済み本人・所属・版・監査の整合性を照合する。 | — | [test_administrator_storage_guards](../../../tests/architecture/database/test_operation_contract.py#L195) |
+| 他の本人、環境、版に存在する同じ組織の行を操作対象に含めない。 | — | [test_target_confines_identity_and_environment](../../../tests/architecture/database/test_operation_contract.py#L223) |
 | DB層はHTTPのルーターに依存しない | — | [test_persistence_has_no_http_dependencies](../../../tests/architecture/database/test_persistence.py#L6) |
 | 各テーブルと同名のファイルにモデルを1件置き、全モデルを共通のメタデータに登録する。 | — | [test_model_files_match_registered_tables](../../../tests/architecture/database/test_persistence.py#L16) |
 | 全物理表・SQL更新経路・非OpenAPIを含む実登録操作を漏れなく分類して証跡を作る。 | — | [test_all_tables_writes_and_routes_have_refinement_obligations](../../../tests/architecture/database/test_refinement_evidence.py#L52) |

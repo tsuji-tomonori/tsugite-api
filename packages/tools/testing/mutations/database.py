@@ -5,6 +5,33 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "operation-crud",
+        "在庫一覧で上限に一致する商品を除外",
+        "packages/sample_api/src/sample_api/apis/warehouse_stock.py",
+        "WHERE stock <= ? ORDER BY",
+        "WHERE stock < ? ORDER BY",
+        "tests/architecture/database/test_operation_contract.py::test_queries_keep_sample_result_sets",
+        "sample-query-spec",
+    ),
+    Mutation(
+        "operation-crud",
+        "見本の営業日を指定日の翌日から検索",
+        "packages/sample_api/src/sample_api/apis/business_calendar.py",
+        "WHERE business_date >= ? ORDER BY",
+        "WHERE business_date > ? ORDER BY",
+        "tests/architecture/database/test_operation_contract.py::test_queries_keep_sample_result_sets",
+        "sample-query-spec",
+    ),
+    Mutation(
+        "operation-crud",
+        "通貨別詳細の絞り込みを外す",
+        "packages/sample_api/src/sample_api/apis/exchange_rates.py",
+        "WHERE currency = ?",
+        "WHERE currency = ? OR 1=1",
+        "tests/architecture/database/test_operation_contract.py::test_queries_keep_sample_result_sets",
+        "sample-query-spec",
+    ),
+    Mutation(
+        "operation-crud",
         "一覧で別人の申請を混入",
         "packages/backend/src/app/core/access_visibility.py",
         "Access.subject.is_(None) & Access.project.in_(actor.projects)",
