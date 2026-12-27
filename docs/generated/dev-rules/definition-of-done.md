@@ -413,12 +413,12 @@
 | 公開操作のOpenAPI IDと実装が対応する | — | [test_published_operations_have_stable_ids](../../../tests/architecture/backend/test_routes.py#L6) |
 | FastAPIに登録した業務ルートはapis配下で定義し、下位層からルーターを参照しない。 | — | [test_route_handlers_belong_to_api_layer](../../../tests/architecture/backend/test_routes.py#L18) |
 | デモを含む全操作で、公開するパス・クエリの各項目に記録またはマスクの方針がある。 | — | [test_parameters_have_logging_policy](../../../tests/architecture/backend/test_session_logs.py#L8) |
-| 登録された再利用ワークフロー・アクションとサンプルが、実行入口から参照されることを確かめる。 | — | [test_local_actions_and_samples_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L80) |
-| 孤立した循環参照と呼出先の削除を検出し、イベントを持つ入口から到達する連鎖を認める。 | — | [test_reusable_workflows_require_reachable_callers](../../../tests/architecture/core/test_asset_reachability.py#L133) |
-| 単なる文字列・出力専用・別の一時ファイルをサンプルの利用実績に含めない。 | — | [test_sample_references_require_real_input_operations](../../../tests/architecture/core/test_asset_reachability.py#L149) |
-| Git追跡下の全非Python資材を入口と参照からたどり、孤立物とモデル中間物を拒否する。 | — | [test_all_non_python_files_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L302) |
-| 参照のない資材と相互参照だけの孤立群を拒否し、Pythonから読む資材だけを認める。 | — | [test_unreferenced_and_cyclic_resources_are_rejected](../../../tests/architecture/core/test_asset_reachability.py#L318) |
-| 形式ケースJSONを拒否し、ワークフロー・静的入口・ロックファイルを必要資材として認める。 | — | [test_model_intermediates_are_rejected_and_tool_inputs_remain](../../../tests/architecture/core/test_asset_reachability.py#L346) |
+| 登録された再利用ワークフロー・アクションとサンプルが、実行入口から参照されることを確かめる。 | — | [test_local_actions_and_samples_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L89) |
+| 孤立した循環参照と呼出先の削除を検出し、イベントを持つ入口から到達する連鎖を認める。 | — | [test_reusable_workflows_require_reachable_callers](../../../tests/architecture/core/test_asset_reachability.py#L136) |
+| 単なる文字列・出力専用・別の一時ファイルをサンプルの利用実績に含めない。 | — | [test_sample_references_require_real_input_operations](../../../tests/architecture/core/test_asset_reachability.py#L152) |
+| Git追跡下の全非Python資材を入口と参照からたどり、孤立物とモデル中間物を拒否する。 | — | [test_all_non_python_files_have_consumers](../../../tests/architecture/core/test_asset_reachability.py#L316) |
+| 参照のない資材と相互参照だけの孤立群を拒否し、Pythonから読む資材だけを認める。 | — | [test_unreferenced_and_cyclic_resources_are_rejected](../../../tests/architecture/core/test_asset_reachability.py#L332) |
+| 形式ケースJSONを拒否し、ワークフロー・静的入口・ロックファイルを必要資材として認める。 | — | [test_model_intermediates_are_rejected_and_tool_inputs_remain](../../../tests/architecture/core/test_asset_reachability.py#L360) |
 | 旧版は環境引数を追加する前の期待、現行は環境を拘束する期待を保持する。 | — | [test_only_known_legacy_authorizer_expectation_is_adapted](../../../tests/architecture/core/test_authorizer_rollback_contract.py#L12) |
 | 未知の版や期待の欠落は回復成功とはみなさない。 | — | [test_unknown_authorizer_contract_is_not_accepted](../../../tests/architecture/core/test_authorizer_rollback_contract.py#L27) |
 | 全層の単体テスト・アーキテクチャテスト・E2Eに簡潔な日本語の説明がある。 | — | [test_test_cases_have_japanese_descriptions](../../../tests/architecture/core/test_case_descriptions.py#L20) |
