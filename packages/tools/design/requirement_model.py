@@ -1765,7 +1765,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-09",
-                r"""隔離デモで操作の撮影を有効にしたときは、AC-06の条件を操作の前後で個別に検査し、クリック・入力・選択・キーボード操作を手順、役割、実行、コミット、時刻、表示領域、検証結果と結び付ける。字幕の画像を流用せず、操作前後の静的な写しごとに対象の位置と画像の寸法を測る。スクロールや倍率の変更に追従し、消えた対象を強調しない。目録に入力値を含めず、別実行の画像や未確認の結果を混ぜない。撮影が無効なら操作用の素材を生成せず、通常の証跡とガイドを維持する。""",
+                r"""隔離デモで操作の撮影を有効にしたときは、AC-06の条件を操作の前後で個別に検査し、クリック・入力・選択・キーボード操作を手順、役割、実行、コミット、時刻、表示領域、検証結果と結び付ける。字幕の画像を流用せず、操作前後の静的な写しごとに対象の位置と画像の寸法を測る。スクロールや倍率の変更に追従し、消えた対象を強調しない。目録に入力値を含めず、別実行の画像や未確認の結果を混ぜない。撮影が無効なら操作用の素材を生成せず、通常の証跡とガイドを維持する。完成版は20業務と全ガイド手順を同じ版の合格した隔離試験に結び、実画面の対象・役割・進捗と結果を示す。日本語字幕、チャプター、役割別と全体の通し版、要件・試験と手順から引ける時刻索引を実尺から生成する。欠落・重複・時刻不整合・破損がある版の発行を拒否し、動画で受入判定を代替しない。""",
                 (
                     Observation(
                         "実装検証",
@@ -1788,6 +1788,17 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_demo_series_refuses_mixed_cases",
                         ),
                         r"""開発工程：録画とは独立した合成の台本目録で、別申請・掲載版・提供環境・世代の混在や別のガイド導線を拒否する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_video_workflows_cover_current_guide_and_scenes",
+                            "test_video_timeline_requires_every_frame_and_caption",
+                            "test_video_rejects_failed_skipped_and_mixed_results",
+                            "test_video_rejects_live_configuration_and_secrets",
+                            "test_video_distribution_rejects_corrupt_and_extra_files",
+                        ),
+                        r"""開発工程：ガイドと合格した隔離試験から、業務順・役割・字幕・時刻索引を検証し、欠落・重複・失敗・機密・別実行・破損を拒否する。""",
                     ),
                 ),
             ),
@@ -1829,6 +1840,11 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_parallel_demo_runs_are_isolated`
 - 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_series_links_synthetic_request`
 - 受入テスト `tests/architecture/frontend/test_demo_metadata.py::test_demo_series_refuses_mixed_cases`
+- 受入テスト `tests/architecture/frontend/test_guide_coverage.py::test_video_workflows_cover_current_guide_and_scenes`
+- 受入テスト `tests/architecture/frontend/test_guide_coverage.py::test_video_timeline_requires_every_frame_and_caption`
+- 受入テスト `tests/architecture/frontend/test_video_evidence.py::test_video_rejects_failed_skipped_and_mixed_results`
+- 受入テスト `tests/architecture/frontend/test_video_evidence.py::test_video_rejects_live_configuration_and_secrets`
+- 受入テスト `tests/architecture/frontend/test_video_evidence.py::test_video_distribution_rejects_corrupt_and_extra_files`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_apply_recording_rejects_another_result`
 - 受入テスト `packages/tools/tests/test_publish_evidence.py::test_demo_artifacts_stay_private`
 
@@ -1854,6 +1870,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `packages/tools/tests/test_obligation_inventory.py::test_graph_connects_actual_sql_and_detects_omissions`
 
 ### 変更履歴
+
+- 2026-12-28 AC-09 撮影済みの手順と実際の業務の順序を区別して20業務を再現できるようにし、編集後の動画・字幕と要件への対応を検査する。
 
 - 2026-12-27 AC-10 条件ごとの検証義務を実行した検査式から逆引きし、対象の削除や古い結果の混入による見かけ上の成功を防ぐ。
 - 2026-12-27 AC-07 規則変更なし：商品の各ページをURLで開く条件を加え、98要件・302受入条件の目的を照合する。
@@ -5149,6 +5167,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 配備後テスト `tests/e2e/deployed/test_origin_boundary.py::test_deployed_guide_pages`
 
 ### 変更履歴
+
+- 2026-12-28 AC-01・AC-02・AC-03・AC-04 規則変更なし：刷新後のホーム、タブと一覧に合わせ、業務ごとの手順と記事を結ぶ。初見の模擬試験で迷った申請条件、承認範囲、招待結果の照合箇所を明記する。
 
 - 2026-12-27 AC-03 規則変更なし：ガイドの操作名と手順を、チャットの質問例と商品ごとの各ページに合わせる。
 - 2026-12-26 AC-01・AC-02 規則変更なし：登録の段階や認証方式と同じ入力欄を操作例に示す。役割別の目次から操作例を選び、本人に許可された操作先や手順の記事に移れるようにする。

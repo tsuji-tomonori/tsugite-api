@@ -8,7 +8,10 @@ from typing import Any
 from content.button_style import button_classes
 from content.guide_content import BY_ID, GUIDES, QUICK_STARTS, audiences
 from content.guide_features import FEATURES
+from content.guide_page_paths import preview_url
 from content.guide_search import search
+from content.guide_workflows import ROLES as WORKFLOW_ROLES
+from content.guide_workflows import WORKFLOWS
 from content.input_rules import input_rule
 from js import document
 from puepy import t
@@ -56,6 +59,34 @@ def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
         panel.querySelector("summary").focus()
 
     quick_start(ctx.get("me") or {}, routes)
+    mode = str(document.documentElement.getAttribute("data-mode")) if document else "auto"
+    with t.details(classes="box guide-workflows"):
+        t.summary("業務の流れを役割別に確認する")
+        t.p(
+            "担当を切り替える場面では、確認する人と結果を示しています。例にある商品名や所属は自分の対象に置き換えてください。"
+        )
+        for actor, label in WORKFLOW_ROLES.items():
+            with t.section():
+                t.h2(label)
+                for workflow in WORKFLOWS:
+                    if workflow.role != actor:
+                        continue
+                    with t.details():
+                        t.summary(workflow.title)
+                        with t.ol():
+                            for identity, text in workflow.points:
+                                with t.li(id="workflow-" + identity):
+                                    t.span(text)
+                                    article_id, _, number = identity.partition("-")
+                                    if number.isdigit() and article_id in BY_ID:
+                                        t.a(
+                                            f"記事の手順{number}の画面例（別タブ）",
+                                            href=preview_url(identity, mode),
+                                            data_guide_page=identity,
+                                            target="_blank",
+                                            rel="noopener",
+                                            aria_label=f"{BY_ID[article_id].title}の手順{number}の画面例（別タブ）",
+                                        )
 
     results = search(query, role)
     with t.div(classes="list-tools"):

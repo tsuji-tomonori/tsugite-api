@@ -9,7 +9,14 @@ from uuid import UUID, uuid4
 from packages.frontend.src.web_app.content.guide_content import BY_ID
 
 INVALID = "デモの操作と画像の対応を確認できません"
-ROLES = {"利用者": "consumer", "提供者": "provider", "管理者": "admin"}
+ROLES = {
+    "利用者": "consumer",
+    "提供者": "provider",
+    "管理者": "admin",
+    "リーダー": "leader",
+    "監査担当": "auditor",
+    "ログイン前": "preauth",
+}
 STEPS = {
     f"{guide.id}-{i}": ROLES[guide.role]
     for guide in BY_ID.values()

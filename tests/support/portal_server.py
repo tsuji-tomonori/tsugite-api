@@ -9,10 +9,20 @@ from pathlib import Path
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
+DEMO_ORIGINS: set[str] = set()
 
 
 @contextmanager
 def serve_portal(env, *, log=None, root=ROOT, python=sys.executable, migrate=True):
+    # 撮影専用の子プロセスでは、指定の一時領域に新規作成する架空DBしか起動しない。
+    import os
+
+    recording = os.getenv("TSUGITE_VIDEO_RUN")
+    if recording:
+        from tests.support.video.capture import check_demo
+
+        check_demo(env, Path(recording))
+        log = subprocess.DEVNULL
     if migrate:
         subprocess.run(
             [python, "-m", "alembic", "-c", "packages/database/alembic.ini", "upgrade", "head"],
@@ -41,7 +51,10 @@ def serve_portal(env, *, log=None, root=ROOT, python=sys.executable, migrate=Tru
                 time.sleep(0.1)
         else:
             raise RuntimeError("ポータルが起動しませんでした")
+        if recording:
+            DEMO_ORIGINS.add(url)
         yield url
     finally:
+        DEMO_ORIGINS.discard(url)
         proc.terminate()
         proc.wait(timeout=10)

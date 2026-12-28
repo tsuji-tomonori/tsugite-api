@@ -6,6 +6,7 @@ from functools import cache
 
 from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS
 from packages.frontend.src.web_app.content.guide_features import FEATURES
+from packages.frontend.src.web_app.content.guide_workflows import WORKFLOWS
 from tests.architecture.core.project import ROOT
 
 # 各記事で利用する業務画面・操作。画面名と共通部品の文言も実装から読み取る。
@@ -18,6 +19,7 @@ WORKSPACE = (
 )
 SCREENS = {
     "apply": (
+        "content/asset_pages",
         "pages/discover/catalog",
         "components/catalog",
         "components/application",
@@ -25,10 +27,15 @@ SCREENS = {
         "components/listing_detail",
         "components/requests",
     ),
-    "status": ("components/requests", "components/request_progress"),
+    "status": (
+        "components/requests",
+        "components/request_progress",
+        "components/work_tabs",
+        "pages/tasks/task_board",
+    ),
     "credential": CREDENTIALS,
     "keys": CREDENTIALS,
-    "invoke": ("components/api_docs", "components/requests"),
+    "invoke": ("components/api_docs", "components/requests", "content/asset_pages"),
     "publish": (
         "pages/provider/inventory",
         "components/listing_editor",
@@ -37,12 +44,24 @@ SCREENS = {
         "components/requests",
     ),
     "visibility": ("components/listing_detail", "content/asset_pages", "actions/listing_detail"),
-    "review": ("components/requests",),
+    "review": (
+        "components/requests",
+        "components/work_tabs",
+        "components/task_detail",
+        "pages/tasks/task_board",
+        "components/task_board",
+    ),
     "operations": ("components/operation_views", "content/asset_pages"),
-    "member": ("pages/organization/members", "components/members", "actions/members"),
+    "member": (
+        "components/work_tabs",
+        "pages/organization/members",
+        "components/members",
+        "actions/members",
+    ),
     "organization": (*WORKSPACE, "components/workspace_members"),
     "limits": (*WORKSPACE, "components/credential_views", "components/credential_scope"),
     "logs": (
+        "components/work_tabs",
         "pages/consumer/access_logs",
         "pages/organization/audit_logs",
         "components/activity_filters",
@@ -62,7 +81,13 @@ SCREENS = {
     "metrics": ("pages/organization/metrics", "components/metrics", "components/activity_filters"),
     "alerts": ("pages/organization/alerts", "components/alerts"),
     "rotate": CREDENTIALS,
-    "audit": ("pages/organization/operation_history", "components/audit", "components/list_layout"),
+    "audit": (
+        "components/work_tabs",
+        "pages/organization/audit_logs",
+        "pages/organization/operation_history",
+        "components/audit",
+        "components/list_layout",
+    ),
     "suspend": (*WORKSPACE, "components/workspace"),
 }
 
@@ -660,6 +685,20 @@ def test_all_guide_references_match_their_screens():
             assert quoted <= labels.union(step.targets), (guide.id, number, quoted - labels)
 
     assert FEATURES.keys() == FEATURE_SCREENS.keys()
+    # 業務は複数の画面をまたぐ。記事やガイド自身の引用を画面上の操作名として数えない。
+    base = ROOT / "packages/frontend/src/web_app"
+    controls = set().union(
+        *(
+            screen_literals(str(path.relative_to(base).with_suffix("")))
+            for path in base.rglob("*.py")
+            if not path.stem.startswith("guide")
+        )
+    )
+    controls.update(label for g in GUIDES for s in g.walkthrough for label in s.targets)
+    for workflow in WORKFLOWS:
+        for key, instruction in workflow.points:
+            unknown = set(re.findall("［([^］]+)］", instruction)) - controls
+            assert not unknown, f"[video-label] {key} {sorted(unknown)}"
     for key, feature in FEATURES.items():
         modules, essential = FEATURE_SCREENS[key]
         labels = set().union(*(screen_literals(module) for module in modules))

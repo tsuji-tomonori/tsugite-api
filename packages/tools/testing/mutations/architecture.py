@@ -4,6 +4,33 @@ from ._case import Mutation
 
 MUTATIONS = (
     Mutation(
+        "guide-video",
+        "別実行の撮影素材を同じ試験に混ぜる",
+        "tests/support/video/evidence.py",
+        'or row["run"] != root.name',
+        "or False",
+        "tests/architecture/frontend/test_video_evidence.py::test_video_rejects_failed_skipped_and_mixed_results",
+        "video-evidence",
+    ),
+    Mutation(
+        "guide-video",
+        "場面間に空白があっても通し版に含める",
+        "tests/support/video/index.py",
+        'if start + point["start_ms"] != elapsed or stop <= elapsed:',
+        "if stop <= elapsed:",
+        "tests/architecture/frontend/test_guide_coverage.py::test_video_timeline_requires_every_frame_and_caption",
+        "video-time",
+    ),
+    Mutation(
+        "guide-video",
+        "役割別の案内で実画面に存在しないボタンに誘導する",
+        "packages/frontend/src/web_app/content/guide_workflows.py",
+        "［要対応のタスク］",
+        "［要対応の承認一覧へ］",
+        "tests/architecture/frontend/test_guide_wording.py::test_all_guide_references_match_their_screens",
+        "video-label",
+    ),
+    Mutation(
         "proof-replay",
         "Pythonの変換評価の読込元を登録しない",
         "tests/architecture/core/test_asset_reachability.py",

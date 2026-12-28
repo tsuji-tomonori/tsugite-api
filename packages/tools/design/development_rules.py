@@ -2858,7 +2858,7 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-170",
-        "ポータルの登録画面と認証フォームの状態を比較試験の台帳に過不足なく対応付ける。実際の登録宣言を読み取り、台帳に残った廃止画面も区別する。業務デモの各場面を要件と実画面試験に照合し、未確認の操作を区別する。条件の欠落や権限外の表示、別の版の証跡を合格にしない。撮影時は同じ実行と版の画像だけを組にし、操作の前後で対象の位置と表示倍率を測り直す。対象が消えた後に古い位置を強調しない。入力値や不正な記録を受け付けず、撮影しないときは画像を収集しない。",
+        "ポータルの登録画面と認証フォームの状態を比較試験の台帳に過不足なく対応付ける。実際の登録宣言を読み取り、台帳に残った廃止画面も区別する。業務デモの各場面を要件と実画面試験に照合し、未確認の操作を区別する。条件の欠落や権限外の表示、別の版の証跡を合格にしない。撮影時は同じ実行と版の画像だけを組にし、操作の前後で対象の位置と表示倍率を測り直す。対象が消えた後に古い位置を強調しない。入力値や不正な記録を受け付けず、撮影しないときは画像を収集しない。完成版は業務とガイド手順を網羅し、合格した試験の画像、役割別・全体の実尺と字幕、要件への索引を照合する。",
         (
             "tests/architecture/frontend/test_ui_baseline_registry.py::test_registry_detects_route_changes",
             "tests/architecture/frontend/test_scene_coverage.py::test_scene_inventory",
@@ -2874,6 +2874,11 @@ DEVELOPMENT_RULES = (
             "tests/architecture/frontend/test_demo_metadata.py::test_disabled_demo_ignores_source",
             "tests/architecture/frontend/test_demo_metadata.py::test_demo_series_links_synthetic_request",
             "tests/architecture/frontend/test_demo_metadata.py::test_demo_series_refuses_mixed_cases",
+            "tests/architecture/frontend/test_guide_coverage.py::test_video_workflows_cover_current_guide_and_scenes",
+            "tests/architecture/frontend/test_guide_coverage.py::test_video_timeline_requires_every_frame_and_caption",
+            "tests/architecture/frontend/test_video_evidence.py::test_video_rejects_failed_skipped_and_mixed_results",
+            "tests/architecture/frontend/test_video_evidence.py::test_video_rejects_live_configuration_and_secrets",
+            "tests/architecture/frontend/test_video_evidence.py::test_video_distribution_rejects_corrupt_and_extra_files",
         ),
     ),
 )

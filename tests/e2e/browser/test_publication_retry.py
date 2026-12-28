@@ -10,6 +10,7 @@ from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal,
 from tests.support.catalog import FORM, headers
 from tests.support.catalog_journey import navigate, open_product_page
 from tests.support.screenshots import capture_scene
+from tests.support.video import detail as video_detail
 
 __all__ = ["portal_session"]
 
@@ -185,6 +186,7 @@ def test_retry_publication_check_from_task(
         expect(finished).to_have_count(1)
         expect(page.get_by_role("status").filter(has_text="公開時の接続確認：成功")).to_have_count(0)
         expect(finished).to_have_attribute("id", "ticket-review-" + ticket)
+        video_detail("publication-recovered", finished)
         audited = api.get("/api/audit", headers=auditor, params={"asset_id": item["id"]})
         assert sorted(
             (entry["action"], entry["actor"])

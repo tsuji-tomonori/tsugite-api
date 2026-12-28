@@ -18,11 +18,12 @@ from tests.support.catalog import FORM, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import ROOT
 from tests.support.screenshots import capture_scene
+from tests.support.video import RECORDER
 
 PRODUCT = "第8編の合成在庫API"
 PROJECT = "chapter08-logistics"
 PROJECT_NAME = "合成物流プロジェクト"
-KEY = "ch08-own-production-failure"
+REQUEST_ID = "ch08-own-production-failure"
 NEIGHBOR = "ch08-own-production-ok"
 CALLED = datetime(2026, 12, 1, 6, 42, 0, tzinfo=UTC)
 RESPONDED = CALLED + timedelta(milliseconds=1280)
@@ -88,7 +89,7 @@ def prepare_log(portal: PortalSession, database: Path) -> dict[str, str]:
     with sqlite3.connect(database) as db:
         for key, status, diagnostics in (
             (
-                KEY,
+                REQUEST_ID,
                 502,
                 json.dumps(
                     {
@@ -129,7 +130,7 @@ def select_fixed_period(page: Page) -> None:
     assert (query["scope"], query["start"], query["end"]) == (["personal"], [WINDOW_START], [WINDOW_END])
     assert {
         row["request_id"]: (row["status"], row["project"], row["environment"]) for row in response.json()
-    } == {KEY: (502, PROJECT, "production"), NEIGHBOR: (200, PROJECT, "production")}
+    } == {REQUEST_ID: (502, PROJECT, "production"), NEIGHBOR: (200, PROJECT, "production")}
 
 
 def record_chapter_scene(case: pytest.Item, page: Page, target: Locator) -> None:
@@ -137,6 +138,8 @@ def record_chapter_scene(case: pytest.Item, page: Page, target: Locator) -> None
     if not (ROOT / ".git").exists():
         return
     capture_scene(case, page, 442, 17, "consumer", target)
+    if RECORDER.get():
+        return
     kind, raw = case.user_properties[-1]
     assert kind == "ui_scene"
     scene = json.loads(raw)
@@ -179,7 +182,7 @@ def test_chapter08_opens_empty_production_log_inquiry(
     select_fixed_period(page)
     listing = page.get_by_role("table", name="アクセスログ一覧", exact=True)
     expect(listing.get_by_role("link", name=NEIGHBOR, exact=True)).to_be_visible()
-    link = listing.get_by_role("link", name=KEY, exact=True)
+    link = listing.get_by_role("link", name=REQUEST_ID, exact=True)
     tab_to(page, link)
     link.press("Enter")
     tabs = page.get_by_role("navigation", name="アクセスログ詳細の表示", exact=True)
@@ -202,7 +205,7 @@ def test_chapter08_opens_empty_production_log_inquiry(
         ("商品", PRODUCT),
         ("結果", "サーバーエラー（HTTP 502）"),
         ("操作", "GET /items"),
-        ("リクエストID", KEY),
+        ("リクエストID", REQUEST_ID),
         ("所属（利用プロジェクト）", PROJECT_NAME),
         ("環境", "本番"),
     ):
@@ -219,7 +222,7 @@ def test_chapter08_opens_empty_production_log_inquiry(
         .locator("xpath=..")
     )
     expect(form.get_by_text("送信先：運営", exact=True)).to_be_visible()
-    expect(form.locator("p.mono")).to_contain_text(KEY)
+    expect(form.locator("p.mono")).to_contain_text(REQUEST_ID)
     expect(form.get_by_text("このリクエストIDを添えて送信します。", exact=True)).to_be_visible()
     expect(form.get_by_role("button", name="問い合わせを送信", exact=True)).to_be_enabled()
     note = form.get_by_label("問い合わせ内容")
@@ -240,7 +243,7 @@ def test_chapter08_opens_empty_production_log_inquiry(
 
     endpoint = "**/api/inquiries"
     draft = "この呼び出しの結果を確認してください"
-    sent_body = f"リクエストID　{KEY}\n{draft}"
+    sent_body = f"リクエストID　{REQUEST_ID}\n{draft}"
     sent_panel = form.get_by_role("region", name="送信済みの問い合わせ", exact=True)
     submit = form.get_by_role("button", name="問い合わせを送信", exact=True)
 
@@ -272,7 +275,7 @@ def test_chapter08_opens_empty_production_log_inquiry(
     assert accepted.value.status == 201
     record = accepted.value.json()
     receipt = record["inquiry_id"]
-    assert receipt and receipt != KEY
+    assert receipt and receipt != REQUEST_ID
     assert len(writes) == 2
     first, second = (out.post_data_json for out in writes)
     assert first == second and second["question"] == record["question"] == sent_body
@@ -281,7 +284,7 @@ def test_chapter08_opens_empty_production_log_inquiry(
     expect(confirmation).to_have_attribute("role", "status")
     expect(confirmation).to_be_visible()
     expect(sent_panel.get_by_text(draft, exact=True)).to_be_visible()
-    check("リクエストID", KEY)
+    check("リクエストID", REQUEST_ID)
     check("所属（利用プロジェクト）", PROJECT_NAME)
     expect(summary).not_to_contain_text(NEIGHBOR)
     records = api.get("/api/inquiries", headers=user).raise_for_status().json()

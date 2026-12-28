@@ -13,6 +13,7 @@ from pytest_given import given, then, when
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import ROOT
 from tests.support.screenshots import capture_image
+from tests.support.video import detail as video_detail
 
 
 @contextmanager
@@ -319,6 +320,7 @@ def catalog_journey(
             assert invoked.value.status == 200
             output = item.locator("pre[aria-live]").filter(has_text="HTTP 200")
             expect(output).to_contain_text("TS-01")
+            video_detail("trial-result", output)
             expect(item.locator("pre").filter(has_text="curl")).to_contain_text(
                 "/invoke/stock-lookup/sandbox/finance/items/TS-01"
             )
