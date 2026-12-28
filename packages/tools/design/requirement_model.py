@@ -1403,11 +1403,30 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-08",
+                r"""主ブランチへのマージ後に AC-07 の発行と三役の読み戻しを確認したら、GitHub Packages の連携先・非公開設定と匿名取得の拒否を確認する。発行した全映像・字幕・チャプター・索引をコミットと実行ごとに保存し、全ファイルを読み戻して照合する。定期検査ではパッケージに動画を追加せず、このリポジトリが発行した45日経過後の動画版だけを削除する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_guide_publication_workflow",
+                            "test_guide_package_private",
+                            "test_guide_package_archive",
+                            "test_guide_package_expiry",
+                        ),
+                        r"""開発工程：保存前後の権限と匿名取得の拒否、配備済みの版と全ファイルの一致、削除対象と保存期間を検査する。""",
+                    ),
+                ),
+            ),
         ),
         acceptance=r"""- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_publication_workflow`
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment`
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_activation_order`
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation`
+- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_private`
+- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_archive`
+- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_expiry`
 - 受入テスト `packages/infra/tests/test_guide_videos.py::test_private_guide_storage`
 - 受入テスト `tests/e2e/aws/test_guide_videos.py::test_guide_video_storage`
 - 受入テスト `packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets`
@@ -1437,6 +1456,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-08 マージ時に配備した操作動画を後から一式で取得できるよう、非公開の GitHub Packages に実行ごとに保存し、読み戻しと保存期限を検査する。
 - 2026-12-28 AC-07 配備後の実画面と映像の版違いを防ぎ、同じ配備の成功と編集済みの全編を確認してから発行する。
 - 2026-12-26 AC-03 規則変更なし：配備後の専用利用者がサイドバーのカタログから検索する手順に合わせ、固定サンプルの商品ID・名称と詳細リンクの照合を維持した。
 
@@ -1934,6 +1954,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-12 規則変更なし：test_guide_publication_workflow で、PRの試写にはパッケージ保存の権限も処理も渡さないことを確認する。AC-07ではパッケージの保存を含む98要件・309受入条件を照合する。
 - 2026-12-28 AC-11 規則変更なし：全体表示の業務画面を撮影計画と照合し、操作の前後・部署とプロジェクトの違いを指定する。見本の画面名を検査しない変異を検出する。
 - 2026-12-28 AC-11 規則変更なし：字幕の操作名を各場面の表示と照合する。結果画面で消えた操作を案内する変異や認証タブ名が旧表記に戻る変異を検出する。アクセスログの手順2は利用者の画面例と動画で同じ採取箇所を使う。
 - 2026-12-28 AC-12 試写で変更した業務と引き継ぎを検査し、配備後の全編は別途照合する。AC-07では今回の追加を含む98要件・308受入条件を確認する。
@@ -2788,6 +2809,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-01 規則変更なし：REQ-079 AC-08 のパッケージ保存を実装検証に加え、有限状態モデル108条件・実装適合性201条件を照合する。
 - 2026-12-28 AC-01 規則変更なし：動画に関する受入条件と guidevideos.permittedEditionsTest を含む有限状態モデル108条件・実装適合性200条件を照合する。
 - 2026-12-28 AC-01 規則変更なし：REQ-082 AC-11の動画と時刻索引の検証を含め、有限状態モデル107条件・実装適合性197条件を照合する。
 - 2026-12-27 規則変更なし：受入条件から検査式までの逆引きを加えたため、全件の検証区分と形式領域の集計を照合する。

@@ -84,6 +84,34 @@ main への配備後と定期検査後は [Guide videos](.github/workflows/guide
 失敗時は実行サマリーで失敗した段階、対象コミット、生成時間と容量を確認し、同じ版が配備中なら失敗したジョブを再実行します。
 切り戻しの指定中は動画を発行しません。動画の保存期限は45日、アクセスログの保存期限は7日です。
 
+### マージ時の動画をまとめて取得する
+
+main へのマージ後は、配備と発行を確認した全編を GitHub Packages（GHCR）にも非公開で保存します。
+初回の `format-v1` は非公開設定を確認するための空の版です。
+動画のタグは `sha-<コミットの40桁>-<Guide videos の実行ID>-<試行番号>` です。
+保存後に全ファイルを読み戻し、非公開設定、匿名取得の拒否、タグと内容の一致を確認した結果を実行サマリーに記録します。
+定期検査では GHCR に動画を追加せず、このリポジトリから保存した45日経過後の動画版を整理します。
+
+閲覧権限のある方は GitHub の Packages で、リポジトリ名に `-guide-videos` を付けたパッケージを開きます。
+ORAS で取得するには、タグを除いたパッケージ名（ホスト・所有者を含む）を `PACKAGE`、対象のタグを `TAG` に設定します。
+次のコマンドでは GitHub の利用者名と `read:packages` 権限の個人用アクセストークン（classic）を入力します。
+トークンはこの取得に限って標準入力で渡します。
+
+```bash
+(
+  set -eu
+  umask 077
+  dest=$(mktemp -d)
+  read -rp "GitHub 利用者名 " account
+  read -rsp "アクセストークン " token
+  echo
+  printf '%s' "$token" | oras pull --username "$account" --password-stdin --output "$dest" "$PACKAGE:$TAG"
+  echo "$dest"
+)
+```
+
+各編の MP4、日本語字幕、チャプターと全体の `index.json` を取得できます。ポータルでの視聴には GHCR の認証は不要です。
+
 [要件一覧](docs/requirements/index.md) · [設計書](docs/generated/README.md) · [開発ルール](docs/dev-rules/README.md) · [配備の初回設定](deploy/README.md) · [検証証跡](https://github.com/tsuji-tomonori/tsugite-api/blob/evidence/evidence/report.md)
 """
     deploy = [
