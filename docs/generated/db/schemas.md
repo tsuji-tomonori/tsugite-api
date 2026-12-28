@@ -2568,6 +2568,190 @@
 
 </details>
 
+<a id="guidecue"></a>
+
+## 操作動画で直接開ける手順（GuideCue）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| ガイドの手順識別子 | step | 必須 | 文字列 |
+| 業務の章番号 | chapter | 必須 | 文字列 |
+| 操作画面のルート | route | 必須 | 文字列 |
+| 手順の開始位置（ミリ秒） | start_ms | 必須 | 整数 |
+| 日本語字幕 | caption | 必須 | 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "caption": {
+      "title": "日本語字幕",
+      "type": "string"
+    },
+    "chapter": {
+      "title": "業務の章番号",
+      "type": "string"
+    },
+    "route": {
+      "title": "操作画面のルート",
+      "type": "string"
+    },
+    "start_ms": {
+      "title": "手順の開始位置（ミリ秒）",
+      "type": "integer"
+    },
+    "step": {
+      "title": "ガイドの手順識別子",
+      "type": "string"
+    }
+  },
+  "required": [
+    "step",
+    "chapter",
+    "route",
+    "start_ms",
+    "caption"
+  ],
+  "title": "操作動画で直接開ける手順",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="guidelibrary"></a>
+
+## 配備済みの版と一致する操作動画の索引（GuideLibrary）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 配備したコミット | revision | 必須 | 文字列 |
+| 動画を生成した実行の識別子 | generation | 必須 | 文字列 |
+| 利用者本人が視聴できる映像 | movies | 必須 | 配列 / [現在の役割で閲覧できる操作動画（GuideMovie）](#guidemovie) |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "generation": {
+      "title": "動画を生成した実行の識別子",
+      "type": "string"
+    },
+    "movies": {
+      "items": {
+        "$ref": "#/components/schemas/GuideMovie"
+      },
+      "title": "利用者本人が視聴できる映像",
+      "type": "array"
+    },
+    "revision": {
+      "title": "配備したコミット",
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision",
+    "generation",
+    "movies"
+  ],
+  "title": "配備済みの版と一致する操作動画の索引",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="guidemovie"></a>
+
+## 現在の役割で閲覧できる操作動画（GuideMovie）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 短編の番号または通し版の識別子 | edition | 必須 | 文字列 |
+| 再生時間（ミリ秒） | duration_ms | 必須 | 整数 |
+| 分割した映像の総数 | parts | 必須 | 整数 |
+| 映像全体のSHA-256 | sha256 | 必須 | 文字列 |
+| 再生順の手順と開始位置 | cues | 必須 | 配列 / [操作動画で直接開ける手順（GuideCue）](#guidecue) |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "cues": {
+      "items": {
+        "$ref": "#/components/schemas/GuideCue"
+      },
+      "title": "再生順の手順と開始位置",
+      "type": "array"
+    },
+    "duration_ms": {
+      "title": "再生時間（ミリ秒）",
+      "type": "integer"
+    },
+    "edition": {
+      "title": "短編の番号または通し版の識別子",
+      "type": "string"
+    },
+    "parts": {
+      "title": "分割した映像の総数",
+      "type": "integer"
+    },
+    "sha256": {
+      "title": "映像全体のSHA-256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "edition",
+    "duration_ms",
+    "parts",
+    "sha256",
+    "cues"
+  ],
+  "title": "現在の役割で閲覧できる操作動画",
+  "type": "object"
+}
+```
+
+</details>
+
+<a id="guidevideopart"></a>
+
+## 認証した利用者に渡す操作動画の一部（GuideVideoPart）
+
+| 項目の和名 | 物理名 | 指定 | 型・制約 |
+| --- | --- | --- | --- |
+| 先頭を0とする分割番号 | part | 必須 | 整数 |
+| 映像の指定範囲をBase64に変換した文字列 | content | 必須 | 文字列 |
+
+<details><summary>JSON Schema</summary>
+
+```json
+{
+  "properties": {
+    "content": {
+      "title": "映像の指定範囲をBase64に変換した文字列",
+      "type": "string"
+    },
+    "part": {
+      "title": "先頭を0とする分割番号",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "part",
+    "content"
+  ],
+  "title": "認証した利用者に渡す操作動画の一部",
+  "type": "object"
+}
+```
+
+</details>
+
 <a id="httpvalidationerror"></a>
 
 ## リクエスト入力エラー（HTTPValidationError）

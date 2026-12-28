@@ -9,6 +9,7 @@ from puepy import t
 
 from components.catalog import search_fields
 from components.guide_preview import example_controls
+from components.guide_video import video_button
 from components.work_tabs import panel_switch, panel_tabs
 
 TOPICS = {
@@ -43,6 +44,7 @@ def quick_start(user: dict[str, Any], routes: dict[str, Any]) -> None:
                         aria_labelledby=panel + "-button",
                     ):
                         lesson(key, path[key], examples, screen if screen.visible(user) else None)
+                        video_button("動画で手順を見る", user=user, step=key + "-1")
 
 
 def topic_list(role: str, panels: list[tuple[str, str]]) -> None:

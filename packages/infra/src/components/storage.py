@@ -14,6 +14,7 @@ def private_bucket(
     notifications_handler_role: iam.IRole | None = None,
     versioned: bool | None = None,
     lifecycle_rules: Sequence[s3.LifecycleRule] | None = None,
+    access_logs: s3.IBucket | None = None,
 ) -> s3.Bucket:
     return s3.Bucket(
         scope,
@@ -24,4 +25,6 @@ def private_bucket(
         notifications_handler_role=notifications_handler_role,
         versioned=versioned,
         lifecycle_rules=lifecycle_rules,
+        server_access_logs_bucket=access_logs,
+        server_access_logs_prefix=f"access/{key}/" if access_logs is not None else None,
     )

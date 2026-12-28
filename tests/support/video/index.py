@@ -2,6 +2,7 @@
 
 import hashlib
 import html
+from dataclasses import dataclass
 from pathlib import Path
 
 from packages.frontend.src.web_app.content.guide_content import GUIDES
@@ -103,6 +104,56 @@ def timing(
             elapsed = stop
         chapters.append((start, elapsed, key + " " + WORKFLOWS[int(key) - 1].title))
     return tuple(captions), tuple(captions if short else chapters)
+
+
+@dataclass(frozen=True)
+class Edition:
+    """配信対象ごとの実際の編集順と、その映像に含まれる役割を記録する。"""
+
+    keys: list[str]
+    captions: tuple[Cue, ...]
+    chapters: tuple[Cue, ...]
+    info: dict
+
+
+def editions(cuts: dict[str, list[dict]], full: bool) -> dict[str, Edition]:
+    """提供者だけが見る版からは、管理者による公開審査の場面自体を除いて時刻を再計算する。"""
+    result = {}
+    for name, selection in programs(cuts, full).items():
+        for restricted in (False, True) if name in ("12", "provider") else (False,):
+            included = {key: cuts[key] for key in selection}
+            if restricted:
+                elapsed = 0
+                included["12"] = []
+                for point in cuts["12"]:
+                    if point["actor"] == "admin":
+                        continue
+                    stop = elapsed + point["end_ms"] - point["start_ms"]
+                    included["12"].append({**point, "start_ms": elapsed, "end_ms": stop})
+                    elapsed = stop
+            short = name in cuts
+            captions, chapters = timing(included, selection, short)
+            points = [point for rows in included.values() for point in rows]
+            roles = {WORKFLOWS[int(k) - 1].role for k in selection}
+            roles.update(p["actor"] for p in points if p["actor"] != "preauth")
+            if not roles <= ROLES.keys() or (restricted and roles != {"provider"}):
+                raise ValueError(INVALID)
+            starts = (
+                {name: 0}
+                if short
+                else {key: cue[0] for key, cue in zip(selection, chapters, strict=True)}
+            )
+            keys = [p["id"] for p in points]
+            info = {
+                "edition": name,
+                "roles": sorted(roles),
+                "starts": starts,
+                "duration_ms": chapters[-1][1],
+                "steps": {key: cue[0] for key, cue in zip(keys, captions, strict=True)},
+            }
+            filename = {"provider": "provider-only", "12": "12-provider"}[name] if restricted else name
+            result[filename] = Edition(keys, captions, chapters, info)
+    return result
 
 
 def stamp(ms: int) -> str:

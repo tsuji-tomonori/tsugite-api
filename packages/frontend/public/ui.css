@@ -47,6 +47,8 @@
   --text-p8rem: .8rem;
   --weight-bold: 700;
   --weight-medium: 500;
+  --dialog-backdrop: rgb(0 0 0 / 55%);
+  --video-background: black;
   --auth-inset: clamp(var(--section-space), 3vw, 44px);
   --panel-heading: 1.125rem;
   --panel-text: .9375rem;

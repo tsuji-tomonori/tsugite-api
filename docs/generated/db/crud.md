@@ -60,6 +60,8 @@
 | 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える<br>[GET `/api/dashboard/active-entitlements`](../apis/get-api-dashboard-active-entitlements.md) | R | R | — | — | — | — | R | — | — | — | R | R | — | — | — | — | — | — | R | — | R | — | — | — |
 | 商品に掲載するOpenAPI定義を検証する<br>[POST `/api/definition-preview`](../apis/post-api-definition-preview.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — | — | — | — |
 | デモ利用者としてログインする<br>[POST `/api/demo/{persona}`](../apis/post-api-demo-persona.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | R | — | — | — | — | — |
+| 本人が見られる操作動画と再生位置を取得する<br>[GET `/api/guide-videos`](../apis/get-api-guide-videos.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — | — | — | — |
+| 配備済みの操作動画から本人の役割で視聴できる部分を取得する<br>[GET `/api/guide-videos/{edition}`](../apis/get-api-guide-videos-edition.md) | — | R | — | — | — | — | R | — | — | — | — | R | — | — | — | — | — | — | R | — | — | — | — | — |
 | サービスの稼働状態を確認する<br>[GET `/api/health`](../apis/get-api-health.md) | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | R | — | — | — | — | R | — | — | — | — | R | R | — | — | — | — | R | R | — | — | — | — | — |
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | R | — | — | — | — | R | — | — | — | — | R | C/R | — | — | — | — | — | R | — | — | — | — | — |
@@ -131,7 +133,7 @@
 
 列はAPIからAWS SDKを通じて操作するサービスです。
 
-| API（和名・メソッド・パス） | 利用者・グループの管理（Cognitoユーザープール）<br>`cognito-idp` | 接続先関数の実行（Lambda）<br>`lambda` | API仕様文書の保管（Amazon S3）<br>`s3` | 秘密情報の保管（Secrets Manager）<br>`secretsmanager` | 設定パラメータの保管（Systems Manager）<br>`ssm` |
+| API（和名・メソッド・パス） | 利用者・グループの管理（Cognitoユーザープール）<br>`cognito-idp` | 接続先関数の実行（Lambda）<br>`lambda` | オブジェクト保管（Amazon S3）<br>`s3` | 秘密情報の保管（Secrets Manager）<br>`secretsmanager` | 設定パラメータの保管（Systems Manager）<br>`ssm` |
 | --- | --- | --- | --- | --- | --- |
 | API呼び出し履歴を検索する<br>[GET `/api/access-logs`](../apis/get-api-access-logs.md) | — | — | — | — | R |
 | リクエスト識別子からAPI呼び出しの詳細を取得する<br>[GET `/api/access-logs/detail`](../apis/get-api-access-logs-detail.md) | — | — | — | — | R |
@@ -177,6 +179,8 @@
 | 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える<br>[GET `/api/dashboard/active-entitlements`](../apis/get-api-dashboard-active-entitlements.md) | — | — | — | — | R |
 | 商品に掲載するOpenAPI定義を検証する<br>[POST `/api/definition-preview`](../apis/post-api-definition-preview.md) | — | — | — | — | R |
 | デモ利用者としてログインする<br>[POST `/api/demo/{persona}`](../apis/post-api-demo-persona.md) | — | — | — | — | — |
+| 本人が見られる操作動画と再生位置を取得する<br>[GET `/api/guide-videos`](../apis/get-api-guide-videos.md) | — | — | R | — | R |
+| 配備済みの操作動画から本人の役割で視聴できる部分を取得する<br>[GET `/api/guide-videos/{edition}`](../apis/get-api-guide-videos-edition.md) | — | — | R | — | R |
 | サービスの稼働状態を確認する<br>[GET `/api/health`](../apis/get-api-health.md) | — | — | — | — | — |
 | 問い合わせ履歴を取得する<br>[GET `/api/inquiries`](../apis/get-api-inquiries.md) | — | — | — | — | R |
 | 運営への問い合わせを送信する<br>[POST `/api/inquiries`](../apis/post-api-inquiries.md) | — | — | — | — | R |

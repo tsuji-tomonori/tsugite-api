@@ -102,3 +102,22 @@
 .guide-workflows ol { max-width: 48rem; padding-inline-start: var(--space-1p7em); }
 .guide-workflows li { margin-block: var(--space-12px); overflow-wrap: anywhere; }
 .guide-workflows li a { display: block; width: fit-content; max-width: 100%; }
+
+/* 操作中の画面を保ち、字幕と手順の選択欄を映像のすぐ下に置く。 */
+#guide-video-dialog {
+  width: min(64rem, calc(100% - 1rem)); max-width: none; max-height: 95dvh;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--surface-radius); padding: var(--section-inset);
+}
+#guide-video-dialog::backdrop { background: var(--dialog-backdrop); }
+#guide-video-dialog [hidden] { display: none; }
+.guide-video-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--action-gap); }
+.guide-video-heading button { flex: none; }
+#guide-video-media { width: 100%; max-height: 55dvh; aspect-ratio: 16 / 9; margin-top: var(--action-gap); background: var(--video-background); }
+#guide-video-caption { margin-block: var(--space-12px); overflow-wrap: anywhere; }
+.guide-video-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--action-gap); }
+.guide-video-controls label, #guide-video-choice { min-width: 0; display: grid; gap: var(--space-6px); }
+#guide-video-dialog select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+@media (max-width: 30rem) {
+  .guide-video-controls { grid-template-columns: minmax(0, 1fr); }
+}

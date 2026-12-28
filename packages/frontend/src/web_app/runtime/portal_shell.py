@@ -7,6 +7,7 @@ from typing import Any
 
 from components.controls import btn
 from components.guide_preview import sync_preview_links
+from components.guide_video import player, video_dialog
 from components.header_search import header_search
 from components.list_return import list_return
 from components.page_heading import page_heading
@@ -143,6 +144,7 @@ def current_location(
 class Portal(Page):
     def populate(self) -> None:
         """ログイン状態に合わせて共通レイアウトを描画する。"""
+        player.close()
         user, page = ctx["me"], route()
         screen = resolve(page) if user else None
         title = "画面が見つかりません"
@@ -256,6 +258,8 @@ class Portal(Page):
             ),
             "",
         )
+        if destination("guide"):
+            video_dialog()
         with t.div(id="workspace", classes="workspace", data_nav="open" if nav_open else "closed"):
             with t.nav(
                 id="portal-nav",
@@ -263,7 +267,7 @@ class Portal(Page):
                 aria_label="ポータル",
                 on_keydown=close_navigation_on_escape,
             ):
-                shortcuts(user, active, current)
+                shortcuts(user, active, current, screen.path if screen else "")
                 with t.details(
                     classes="rail-directory", open=ctx.get("all_menu", False), on_toggle=remember_menu
                 ):

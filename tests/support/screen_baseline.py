@@ -27,9 +27,9 @@ class ScreenCase:
     body: str = ""
 
 
-def registered_routes(root: Path = ROOT) -> set[str]:
-    """登録ソースから検証対象の画面を独立に取り出す。"""
-    routes = []
+def route_sources(root: Path = ROOT) -> dict[str, str]:
+    """登録ソースから検証対象の画面とその定義ファイルを独立に取り出す。"""
+    routes = {}
     for file in (root / "packages/frontend/src/web_app/pages").rglob("*.py"):
         for node in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
             if (
@@ -40,9 +40,14 @@ def registered_routes(root: Path = ROOT) -> set[str]:
                 arg = next((item.value for item in node.keywords if item.arg == "path"), None)
                 path = ast.literal_eval(node.args[0] if arg is None else arg)
                 assert isinstance(path, str), file.name
-                routes.append(path)
-    assert len(routes) == len(set(routes)), "画面のルートが重複しています"
-    return set(routes)
+                assert path not in routes, "画面のルートが重複しています"
+                routes[path] = file.relative_to(root).as_posix()
+    return routes
+
+
+def registered_routes(root: Path = ROOT) -> set[str]:
+    """画面回帰の台帳で照合するルートを返す。"""
+    return set(route_sources(root))
 
 
 def require_registry(actual: set[str], expected: set[str]) -> None:

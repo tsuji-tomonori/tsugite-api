@@ -76,7 +76,7 @@
 | 部署一覧（`workspace`） | [GET `/api/workspace`](get-api-workspace.md) 組織の構成と利用者の所属を確認する<br>[GET `/api/workspace/unit-summaries`](get-api-workspace-unit-summaries.md) 一覧に表示中の組織の直接所属人数とリーダーを確認する（管理者） |
 | ポータル起動 | [POST `/api/auth/session`](post-api-auth-session.md) ログインしたブラウザーに画面用セッションを発行する<br>[GET `/api/config`](get-api-config.md) ポータルのログイン設定を取得する<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me/profile`](get-api-me-profile.md) 本人の利用者プロフィールを取得する |
 | ログイン | [POST `/api/auth/session`](post-api-auth-session.md) ログインしたブラウザーに画面用セッションを発行する<br>[POST `/api/demo/{persona}`](post-api-demo-persona.md) デモ利用者としてログインする<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する<br>[GET `/api/me/profile`](get-api-me-profile.md) 本人の利用者プロフィールを取得する |
-| ログイン後の共通操作 | [DELETE `/api/auth/session`](delete-api-auth-session.md) ブラウザーの画面用セッションを終了する<br>[GET `/api/catalog-page`](get-api-catalog-page.md) カタログのAPIをページ単位で取得する<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する<br>[GET `/api/notifications/count`](get-api-notifications-count.md) 未読の通知件数を取得する |
+| ログイン後の共通操作 | [DELETE `/api/auth/session`](delete-api-auth-session.md) ブラウザーの画面用セッションを終了する<br>[GET `/api/catalog-page`](get-api-catalog-page.md) カタログのAPIをページ単位で取得する<br>[GET `/api/guide-videos`](get-api-guide-videos.md) 本人が見られる操作動画と再生位置を取得する<br>[GET `/api/guide-videos/{edition}`](get-api-guide-videos-edition.md) 配備済みの操作動画から本人の役割で視聴できる部分を取得する<br>[GET `/api/me`](get-api-me.md) ログイン中の利用者の所属と権限を確認する<br>[GET `/api/notifications/count`](get-api-notifications-count.md) 未読の通知件数を取得する |
 
 ## API別
 
@@ -126,6 +126,8 @@
 | [GET `/api/dashboard/active-entitlements`](get-api-dashboard-active-entitlements.md) 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える | 利用状況（`dashboard`）<br>プロジェクト（`projects`）<br>プロジェクト詳細（`projects/`） |
 | [POST `/api/definition-preview`](post-api-definition-preview.md) 商品に掲載するOpenAPI定義を検証する | 掲載内容を編集（`edit/`）<br>APIを登録（`register`） |
 | [POST `/api/demo/{persona}`](post-api-demo-persona.md) デモ利用者としてログインする | ログイン |
+| [GET `/api/guide-videos`](get-api-guide-videos.md) 本人が見られる操作動画と再生位置を取得する | ログイン後の共通操作 |
+| [GET `/api/guide-videos/{edition}`](get-api-guide-videos-edition.md) 配備済みの操作動画から本人の役割で視聴できる部分を取得する | ログイン後の共通操作 |
 | [GET `/api/health`](get-api-health.md) サービスの稼働状態を確認する | 検出なし |
 | [GET `/api/inquiries`](get-api-inquiries.md) 問い合わせ履歴を取得する | 問い合わせ（`inquiries`）<br>タスクボード（`tasks`）<br>タスク詳細（`tasks/`） |
 | [POST `/api/inquiries`](post-api-inquiries.md) 運営への問い合わせを送信する | 監査履歴詳細（`audit-logs/`）<br>チャット（`chat`）<br>新しい問い合わせ（`inquiries/create`）<br>アクセスログ詳細（`logs/`） |

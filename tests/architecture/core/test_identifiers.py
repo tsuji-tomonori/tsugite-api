@@ -17,6 +17,7 @@ EXTERNAL_NAMES = {
     ("tests/e2e/aws/https_stock.py", "Stock", "do_POST"),
     ("tests/e2e/browser/test_api_docs.py", "Delivery", "do_HEAD"),
     # BaseHTTPRequestHandler がHTTPメソッド名で呼び出す外部規約。
+    ("tests/support/video/playback.py", "Origin", "do_GET"),
     ("tests/e2e/browser/test_api_docs.py", "Delivery", "do_GET"),
     ("tests/e2e/browser/test_api_docs.py", "Delivery", "do_POST"),
     # 公開OpenAPIで参照される入力スキーマの名称を維持する。

@@ -392,6 +392,18 @@ def test_frontend_build_serves_runtime_locally_and_reuses_verified_assets(tmp_pa
     monkeypatch.setattr(build_frontend, "DIST", second)
     build_frontend.build(offline=True)
     assert build_frontend.compare_distributions(dist, second) == []
+    put(tmp_path, "deploy/rollback.json", b"{}")
+    monkeypatch.setenv("TSUGITE_GUIDE_REVISION", "a" * 40)
+    build_frontend.build(offline=True)
+    assert json.loads((second / "entry.json").read_bytes())["guide_revision"] == "a" * 40
+    assert build_frontend.compare_distributions(dist, second) == ["entry.json: 内容差"]
+    put(tmp_path, "deploy/rollback.json", b'{"backend":"1"}')
+    build_frontend.build(offline=True)
+    assert build_frontend.compare_distributions(dist, second) == [], "[guide-rollback]"
+    monkeypatch.setenv("TSUGITE_GUIDE_REVISION", "unknown")
+    with pytest.raises(ValueError, match="配備コミット"):
+        build_frontend.build(offline=True)
+    monkeypatch.delenv("TSUGITE_GUIDE_REVISION")
     put(frontend, "public/index.html", b"updated")
     build_frontend.build(offline=True)
     (second / "ui.css").unlink()

@@ -2265,8 +2265,14 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-082",
-        "本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。",
-        ("tests/architecture/core/test_ci_scope.py::test_release_policy_workflows",),
+        "本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。動画は同じコミットの配備と配備後試験が成功したときだけ発行し、失敗や並行実行で新しい版を失わない。",
+        (
+            "tests/architecture/core/test_ci_scope.py::test_release_policy_workflows",
+            "tests/architecture/frontend/test_video_release.py::test_guide_publication_workflow",
+            "tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment",
+            "tests/architecture/frontend/test_video_release.py::test_guide_activation_order",
+            "tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation",
+        ),
     ),
     (
         "DEV-083",
@@ -2879,6 +2885,9 @@ DEVELOPMENT_RULES = (
             "tests/architecture/frontend/test_video_evidence.py::test_video_rejects_failed_skipped_and_mixed_results",
             "tests/architecture/frontend/test_video_evidence.py::test_video_rejects_live_configuration_and_secrets",
             "tests/architecture/frontend/test_video_evidence.py::test_video_distribution_rejects_corrupt_and_extra_files",
+            "tests/architecture/frontend/test_video_release.py::test_guide_preview_selection",
+            "tests/architecture/frontend/test_video_release.py::test_guide_edition_roles_and_offsets",
+            "tests/architecture/core/test_ci_scope.py::test_guide_preview_failure_blocks_the_aggregate_job",
         ),
     ),
 )

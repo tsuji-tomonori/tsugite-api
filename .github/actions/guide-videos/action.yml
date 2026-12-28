@@ -1,0 +1,48 @@
+name: Guide videos
+description: 合成DBで該当業務を追試し、日本語字幕・時刻索引と動画を非公開の一時領域で照合する
+inputs:
+  commit:
+    required: true
+    description: 撮影するアプリと試験のコミット
+  base:
+    required: false
+    description: PRで影響する業務を選ぶ比較元。指定がなければ全編を検査
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      with:
+        enable-cache: false
+    - name: 撮影先と試験の版を照合し、業務を選択
+      id: select
+      shell: bash
+      env:
+        COMMIT: ${{ inputs.commit }}
+        BASE_SHA: ${{ inputs.base }}
+      run: |
+        test "$(git rev-parse HEAD)" = "$COMMIT"
+        git diff --quiet HEAD
+        test -z "$(git ls-files --others --exclude-standard -- packages tests deploy)"
+        uv sync --locked --all-packages
+        .venv/bin/python -m tests.support.video.preview
+    - name: ブラウザー、編集用コマンドと日本語フォントを用意
+      if: steps.select.outputs.chapters != ''
+      shell: bash
+      run: |
+        bash packages/tools/ci/retry_microsoft_apt.sh .venv/bin/playwright install --with-deps chromium --only-shell
+        sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+    - name: 隔離撮影、字幕・再生位置・デコードと版の照合
+      if: steps.select.outputs.chapters != ''
+      shell: bash
+      env:
+        COMMIT: ${{ inputs.commit }}
+        TSUGITE_GUIDE_REVISION: ${{ inputs.commit }}
+        CHAPTERS: ${{ steps.select.outputs.chapters }}
+      run: |
+        umask 077
+        read -r -a chapters <<< "$CHAPTERS"
+        .venv/bin/python packages/tools/packaging/build_frontend.py
+        .venv/bin/python -m tests.support.video.generate --name ci --jobs 3 --commit "$COMMIT" --chapters "${chapters[@]}"
+        git diff --quiet HEAD
+        jq -r '"検査済みの操作動画　\(.videos|length) 本、\(.elapsed_seconds) 秒、\([.files[].bytes]|add) バイト（索引を除く）"' build/guide-videos/ci/index.json >> "$GITHUB_STEP_SUMMARY"

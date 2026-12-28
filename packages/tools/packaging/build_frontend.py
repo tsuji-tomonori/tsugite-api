@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -243,6 +244,11 @@ def build(*, offline: bool = False) -> None:
         json.dumps({"interpreter": "/vendor/pyodide/pyodide.mjs", "files": files})
     )
     cfg = tomllib.loads((ROOT / "deploy/config/http.toml").read_text())
+    if revision := os.getenv("TSUGITE_GUIDE_REVISION"):
+        if len(revision) != 40 or set(revision) - set("0123456789abcdef"):
+            raise ValueError("操作動画の照合には配備コミットを指定してください")
+        if not json.loads((ROOT / "deploy/rollback.json").read_bytes()):
+            cfg["guide_revision"] = revision
     (DIST / "entry.json").write_text(json.dumps(cfg))
 
 

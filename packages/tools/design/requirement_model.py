@@ -1377,8 +1377,34 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-07",
+                r"""主ブランチへの配備と既存の定期検査が完了したときは、別ジョブで同一コミットの全編を生成し、生成失敗を明示する。配備と配備後試験がともに成功した同じ実行を確認し、主ブランチ先端、配備先の画面、撮影元、全映像の版が一致した場合だけ、非公開保管先で参照を切り替える。発行前に三役の代表手順を隔離環境で確認し、発行後に配備先で利用者の再生と権限外の拒否を確認する。切り戻し指定中は動画を無効にする。再実行や並行発行で古い結果に戻さない。動画は45日、アクセスログは7日で期限を迎える。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_guide_publication_workflow",
+                            "test_guide_requires_matching_deployment",
+                            "test_guide_activation_order",
+                            "test_guide_upload_before_activation",
+                            "test_private_guide_storage",
+                            "test_guide_video_storage",
+                            "test_frontend_build_serves_runtime_locally_and_reuses_verified_assets",
+                        ),
+                        r"""開発工程：配備の成功条件、取得と書込みの権限、条件付き更新、保存失敗と切り戻し時の結果を確認する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
+        acceptance=r"""- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_publication_workflow`
+- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment`
+- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_activation_order`
+- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation`
+- 受入テスト `packages/infra/tests/test_guide_videos.py::test_private_guide_storage`
+- 受入テスト `tests/e2e/aws/test_guide_videos.py::test_guide_video_storage`
+- 受入テスト `packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets`
+- 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_release_evidence`
 - 受入テスト `tests/architecture/core/test_recovery_contracts.py::test_previous_deployment`
 - 受入テスト `packages/infra/tests/test_cdk_regression.py::test_rollback_alias_selects_one_published_version`
 - 受入テスト `packages/infra/tests/test_scope_compatibility.py::test_scoped_floor_and_live_alias_from_real_cdk_synthesis`
@@ -1404,6 +1430,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-07 配備後の実画面と映像の版違いを防ぎ、同じ配備の成功と編集済みの全編を確認してから発行する。
 - 2026-12-26 AC-03 規則変更なし：配備後の専用利用者がサイドバーのカタログから検索する手順に合わせ、固定サンプルの商品ID・名称と詳細リンクの照合を維持した。
 
 - 2026-12-24 AC-06 規則変更なし：互換版 f1cec92498ba36530664a7a194860815119e0f91 のCloudFormation管理出力で互換下限が空、プロトコルが scoped-write-v1、backend 90・api-auth 51 が同じ公開元コミットの稼働版であることを観測した。同じ先行版の正式Verify・主線品質検証・配備と配備後E2E全5件の成功（Deploy 51433229733）を確認したため、その実測値だけを次の配備で使う互換下限に登録する。
@@ -1838,8 +1865,24 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-12",
+                r"""PRでは変更した画面または撮影元に対応する業務を試写する。申請・審査・実行の引き継ぎは合わせて確認し、共通部または判定できない変更は全編を対象とする。通常のブラウザー試験と証跡の集約を維持し、試写の検査結果もPRの合否に含める。素材は実行者専用の一時領域で処理し、公開の成果物に映像を残さない。生成時間と保管量を記録する。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_guide_preview_selection",
+                            "test_guide_publication_workflow",
+                        ),
+                        r"""開発工程：画面定義と撮影元から影響範囲を確かめ、全件への切り替えと試写の合否を検査する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_proof_replay`
+        acceptance=r"""- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_preview_selection`
+- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_publication_workflow`
+- 受入テスト `tests/architecture/core/test_proof_contracts.py::test_proof_replay`
 - 受入テスト `tests/architecture/core/test_decision_witness.py::test_shortened_case_keeps_approval`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_acceptance_targets_link_to_exact_results`
 - 受入テスト `packages/tools/tests/test_requirement_evidence.py::test_evidence_masks_credentials`
@@ -1881,6 +1924,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-12 試写で変更した業務と引き継ぎを検査し、配備後の全編は別途照合する。AC-07では今回の追加を含む98要件・308受入条件を確認する。
 - 2026-12-28 AC-11 撮影した順序に依存せずに20業務を再現するため、編集後の動画・字幕と要件への対応を検査する。AC-07ではこの追加を含む98要件・304受入条件を照合する。
 
 - 2026-12-27 AC-10 条件ごとの検証義務を実行した検査式から逆引きし、対象の削除や古い結果の混入による見かけ上の成功を防ぐ。
@@ -2730,6 +2774,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-01 規則変更なし：動画に関する受入条件と guidevideos.permittedEditionsTest を含む有限状態モデル108条件・実装適合性200条件を照合する。
 - 2026-12-28 AC-01 規則変更なし：REQ-082 AC-11の動画と時刻索引の検証を含め、有限状態モデル107条件・実装適合性197条件を照合する。
 - 2026-12-27 規則変更なし：受入条件から検査式までの逆引きを加えたため、全件の検証区分と形式領域の集計を照合する。
 
@@ -5186,8 +5231,58 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                     ),
                 ),
             ),
+            Policy(
+                "AC-05",
+                r"""ログイン中の本人は利用者の操作動画を閲覧できる。提供先のある提供者、リーダー、監査担当、管理者の業務は該当する役割に限る。映像に登場する役割のすべてを満たすことを索引と映像の分割取得ごとに確認する。提供者が管理者を兼ねないときは、公開審査から管理者の場面を外した版と再計算した時刻だけを返す。全20編の通し版は全役割を持つ本人に限る。""",
+                (
+                    Observation(
+                        "Quint",
+                        ("guidevideos.permittedEditionsTest",),
+                        r"""兼務の付与と解除に応じ、役割をまたぐ映像や管理者の場面を含む版を区別する。""",
+                    ),
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_guide_video_roles_and_ranges",
+                            "test_guide_video_rejects_stale_or_missing_media",
+                            "test_guide_edition_roles_and_offsets",
+                            "test_guide_video_playback",
+                        ),
+                        r"""認証済みのAPIで、索引の絞り込み、権限外の直接取得拒否、未発行・世代交代後の取得拒否を確認する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-06",
+                r"""業務画面またはガイドの手順から対応する動画を、開始位置で停止して開く。複数の業務が同じ画面を使うときは業務を選べる。日本語字幕、手順と再生速度の選択、シーク、キーボード操作と狭幅表示を提供し、閉じると入力を残して起点へフォーカスを戻す。配備版と一致しない、未生成、取得・検証失敗の場合も文章と画面例で操作を続けられる。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_guide_video_entries_and_position",
+                            "test_guide_video_download_requires_each_part_and_digest",
+                            "test_guide_video_focus_caption_and_cleanup",
+                            "test_guide_video_discard_delayed_or_failed_requests",
+                            "test_guide_video_playback",
+                        ),
+                        r"""表示のみ：役割ごとの操作位置を索引と照合し、再生前後の入力、フォーカス、字幕、手順移動、失敗時の案内をブラウザーで確認する。""",
+                    ),
+                ),
+            ),
         ),
-        acceptance=r"""- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
+        acceptance=r"""- 受入テスト `packages/frontend/tests/test_guide_video_menu.py::test_guide_video_entries_and_position`
+- 受入テスト `packages/frontend/tests/test_guide_video_player.py::test_guide_video_download_requires_each_part_and_digest`
+- 受入テスト `packages/frontend/tests/test_guide_video_player.py::test_guide_video_focus_caption_and_cleanup`
+- 受入テスト `packages/frontend/tests/test_guide_video_player.py::test_guide_video_discard_delayed_or_failed_requests`
+- 受入テスト `tests/e2e/browser/test_guide_video_playback.py::test_guide_video_playback` / `video-fallback.png`
+- 配備後テスト `tests/e2e/deployed/test_portal.py::test_deployed_guide_video`
+- 受入テスト `packages/backend/tests/test_quint_guide_videos.py::test_permitted_guide_editions`
+- 受入テスト `packages/backend/tests/test_guide_videos.py::test_guide_video_roles_and_ranges`
+- 受入テスト `packages/backend/tests/test_guide_videos.py::test_guide_video_rejects_stale_or_missing_media`
+- 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_edition_roles_and_offsets`
+- 公開操作 `portal/guideVideos` → `packages/backend/tests/test_guide_videos.py::test_guide_video_roles_and_ranges`
+- 公開操作 `portal/guideVideoPart` → `packages/backend/tests/test_guide_videos.py::test_guide_video_roles_and_ranges`
+- 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `review-progress.png`
 - 受入テスト `tests/e2e/browser/test_monthly_latency.py::test_monthly_latency_view` / `monthly-latency.png`
 - 受入テスト `packages/frontend/tests/test_components.py::test_guide_indexes_authorized_screens`
 - 受入テスト `packages/frontend/tests/test_required_guide.py::test_every_guide_has_an_inert_example_and_ordered_steps`
@@ -5203,6 +5298,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-05・AC-06 本人の役割と配備版に合う動画をガイド・業務画面から開き、利用できない場合も文章と画面例で続けられるようにする。
 - 2026-12-28 AC-01・AC-02・AC-03・AC-04 規則変更なし：刷新後のホーム、タブと一覧に合わせ、業務ごとの手順と記事を結ぶ。初見の模擬試験で迷った申請条件、承認範囲、招待結果の照合箇所を明記する。
 
 - 2026-12-27 AC-03 規則変更なし：ガイドの操作名と手順を、チャットの質問例と商品ごとの各ページに合わせる。
@@ -5612,6 +5708,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-05 規則変更なし：動画を開いた後の業務・手順・再生速度の三つは任意選択なので、必須記号を付けない入力としてモデルに加える。
 - 2026-12-28 規則変更なし：商品ページから本番を申請する共通試験で、撮影時に自動承認後の対象と「利用中」の行を対応付ける。
 - 2026-12-27 AC-03 規則変更なし：関連ページのタブを見出しとともに表示し、読み込み中も位置と順序を保ち、最後に選んだタブにフォーカスを戻す。
 - 2026-12-26 AC-04 規則変更なし：権限別の近道と全メニューを左ナビにまとめ、個人メニューは開いた状態でも独立した操作間隔を保つ。
@@ -5838,6 +5935,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-03 認証済み利用者に共通の操作動画の索引・分割取得を portalaccess.memberTest に加え、映像ごとの確認はREQ-022 AC-05で行う。
 - 2026-12-28 規則変更なし：共通の受入試験で動画生成を指定した場合に限り、専用の架空DBを要求し、素材を通常の画面証跡から分離する。
 - 2026-12-26 AC-01 規則変更なし：認証の進行状況と入力欄を広い画面では左右に、狭い画面では上下に表示する。
 

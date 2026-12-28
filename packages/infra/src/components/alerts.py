@@ -61,7 +61,7 @@ class LambdaAlerts(Construct):
         super().__init__(stack, key)
         self.group = logs.LogGroup(self, "FunctionLogs", retention=logs.RetentionDays.ONE_MONTH)
 
-    def subscribe(self):
+    def subscribe(self) -> s3.Bucket:
         stack = Stack.of(self)
         email = CfnParameter(
             self,
@@ -178,6 +178,7 @@ class LambdaAlerts(Construct):
                 ],
                 apply_to_children=True,
             )
+        return bucket
 
     def forward(self, bucket, topic):
         runner = service_role(self, "Publisher", "lambda")

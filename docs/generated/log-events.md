@@ -58,6 +58,8 @@ APIに到達するとミドルウェアが応答を記録します。商品転�
 | GET `/api/dashboard/active-entitlements` | 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/definition-preview` | 商品に掲載するOpenAPI定義を検証する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/demo/{persona}` | デモ利用者としてログインする | デモ限定 | [`http.access`](#event-http-access) | — |
+| GET `/api/guide-videos` | 本人が見られる操作動画と再生位置を取得する | 本番 | [`http.access`](#event-http-access) | — |
+| GET `/api/guide-videos/{edition}` | 配備済みの操作動画から本人の役割で視聴できる部分を取得する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/health` | サービスの稼働状態を確認する | 本番 | [`http.access`](#event-http-access) | — |
 | GET `/api/inquiries` | 問い合わせ履歴を取得する | 本番 | [`http.access`](#event-http-access) | — |
 | POST `/api/inquiries` | 運営への問い合わせを送信する | 本番 | [`http.access`](#event-http-access) | — |
@@ -349,7 +351,7 @@ Lambda経由の呼び出しでは、商品をマウントしたアプリのミ�
 
 | 出力箇所 | ログ項目に渡す値（Python式） |
 | --- | --- |
-| [__init__.py:142](../../packages/logging/src/tsugite_logging/__init__.py#L142) | `source='dependency'` |
+| [__init__.py:145](../../packages/logging/src/tsugite_logging/__init__.py#L145) | `source='dependency'` |
 
 <a id="event-http-access"></a>
 

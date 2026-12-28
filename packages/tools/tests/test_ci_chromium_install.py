@@ -142,6 +142,8 @@ def test_all_hosted_chromium_system_dependency_installs_use_the_retry_wrapper():
         "Taskfile.yml",
         ".github/workflows/check.yml",
         ".github/workflows/main-quality.yml",
+        ".github/workflows/guide-videos.yml",
+        ".github/actions/guide-videos/action.yml",
         ".github/actions/cloudfront-portal-e2e/action.yml",
     }
     mutation = (ROOT / ".github/workflows/mutation.yml").read_text()

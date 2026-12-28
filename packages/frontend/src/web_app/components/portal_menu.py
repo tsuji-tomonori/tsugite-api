@@ -6,6 +6,8 @@ from puepy import t
 from routing.portal_navigation import go
 from runtime.portal_ui import action, ctx, route, route_params
 
+from components.guide_video import video_button
+
 SECTIONS = (
     (
         "利用する",
@@ -57,7 +59,7 @@ async def open_section_link(path: str) -> None:
     await go(path, focus_heading=True)
 
 
-def shortcuts(user: dict[str, Any], active: str, group: str) -> None:
+def shortcuts(user: dict[str, Any], active: str, group: str, screen: str = "") -> None:
     """業務の先頭と関連画面で同じ選択状態を示し、未許可の入口は作らない。"""
     permitted = set(user.get("allowed_screens", ()))
     provider = user.get("targets") or set(user.get("owners", ())) - set(user.get("projects", ()))
@@ -99,3 +101,5 @@ def shortcuts(user: dict[str, Any], active: str, group: str) -> None:
                         if path == "tasks":
                             count = ctx.get("actionable", 0)
                             t.strong(str(count) if count else "", id="task-count", aria_hidden="true")
+                    if path == "guide" and screen and not screen.startswith("guide"):
+                        video_button("この画面の動画", user=user, route=screen)

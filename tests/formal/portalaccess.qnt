@@ -69,6 +69,8 @@ module portalaccess {
         "GET /api/credentials/options",
         "GET /api/dashboard",
         "GET /api/dashboard/active-entitlements",
+        "GET /api/guide-videos",
+        "GET /api/guide-videos/{edition}",
         "GET /api/inquiries",
         "GET /api/inquiry-board",
         "GET /api/key-assets",

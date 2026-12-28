@@ -9,6 +9,7 @@ from apis import client
 from apis import messages as messages_api
 from apis import session as session_api
 from apis.invocation import fetch
+from components.guide_video import player
 from js import document, window
 from pyodide.ffi.wrappers import add_event_listener
 from routing.portal_navigation import before_unload, history_changed
@@ -58,7 +59,9 @@ async def start() -> None:
     document.documentElement.setAttribute(
         "data-mode", window.localStorage.getItem("visual-mode") or "auto"
     )
-    client.prefix = (await (await fetch("/entry.json")).json())["api_prefix"]
+    entry = await (await fetch("/entry.json")).json()
+    client.prefix = entry["api_prefix"]
+    client.guide_revision = str(entry.get("guide_revision", ""))
     ctx["config"] = await session_api.config()
     await client.callback(ctx["config"])
     if client.store.getItem("access"):
@@ -67,6 +70,7 @@ async def start() -> None:
 
 def discard_hidden_comparison(event: Any) -> None:
     """復元可能なタブを閉じる前に、現在の共有利用権の確認画面を破棄する。"""
+    player.close()
     if discard_grant_comparison():
         ctx["managed_grants_restore"] = True
 
@@ -79,6 +83,7 @@ def restore_hidden_comparison(event: Any) -> None:
 
 def grant_history_departure(event: Any) -> None:
     """共通の非同期履歴処理を待つ前に、開いている比較の世代を終了する。"""
+    player.close()
     discard_grant_comparison()
 
 
