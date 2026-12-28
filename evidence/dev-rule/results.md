@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`304142b496d038f50d35d8bd84b718657cab94a3`
+検証コミット　`3e9a7ec16f4ed61e637545d2070ee7128081d2fc`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -387,6 +387,9 @@
 - `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_activation_order` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_registry.py::test_guide_package_private` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_registry.py::test_guide_package_archive` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_registry.py::test_guide_package_expiry` → 合格 1 件
 
 ## DEV-083　Pythonの冒頭に日本語でモジュールの役割を一度だけ書く
 
