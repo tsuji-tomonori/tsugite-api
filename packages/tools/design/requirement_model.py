@@ -621,6 +621,7 @@ REQUIREMENTS = (
                         "実装検証",
                         (
                             "test_catalogue_diff_selects_only_affected_layers",
+                            "test_mutation_targets_match_current_sources",
                             "test_parallel_groups_cover_each_selected_case_once",
                             "test_parallel_groups_separates_slow_browser_work",
                             "test_mutation_work_argument_keeps_exact_baselines",
@@ -653,6 +654,7 @@ REQUIREMENTS = (
 - 受入テスト `tests/architecture/database/test_relational_design.py::test_tables_preserve_relational_keys`
 - 受入テスト `tests/architecture/core/test_dependencies.py::test_io_adapters_stay_in_their_layer`
 
+- 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_mutation_targets_match_current_sources`
 - 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_parallel_groups_cover_each_selected_case_once`
 - 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_parallel_groups_separates_slow_browser_work`
 - 受入テスト `packages/tools/tests/test_required_ci_mutation.py::test_mutation_work_argument_keeps_exact_baselines`
@@ -672,6 +674,7 @@ REQUIREMENTS = (
 
 ### 変更履歴
 
+- 2026-12-28 AC-04 規則変更なし：ガイドの書き換えで変異を適用できなくなったため、test_mutation_targets_match_current_sources で全定義の置換元が一意かを検査する。新版への移行の変異は「関連するAPIを開く」の操作名だけを置き換える。
 - 2026-12-28 AC-04 規則変更なし：Verify 52245723359・52257651121 の実測で時間を過小に見積もっていた8層の重みを補正する。全件の割り当て、上限8組と各組の合否条件は変えず、test_parallel_groups_separates_slow_browser_work で長い単体試験と通常の試験を区別する。
 - 2026-12-16 AC-05 規則変更なし：既存の生成設計書の一致検査に、新設した運用計測と復旧演習の計画を含める。
 
@@ -5331,6 +5334,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-01・AC-02・AC-06 規則変更なし：届いた申請の確認手順では利用目的を強調し、表の左右への移動を案内する。test_guide_walkthrough で幅320pxの別タブでも「利用目的」「承認」「権限を取り消す」の赤枠を表の内側に表示できることを確認する。
 - 2026-12-28 AC-01・AC-02・AC-03・AC-04・AC-06 規則変更なし：利用者のアクセスログから画面例を採取する。認証方式と申請対象のタブと選択欄を実画面と同じ幅で切り替え、test_guide_walkthrough で記事・画面例と字幕の名称を照合する。
 - 2026-12-28 AC-05・AC-06 本人の役割と配備版に合う動画をガイド・業務画面から開き、利用できない場合も文章と画面例で続けられるようにする。
 - 2026-12-28 AC-01・AC-02・AC-04 規則変更なし：別ページの操作条件から記事へ戻るときにポータルの再起動を待つ。記事と実画面を往復しても動画・索引を先読みしないことを確認する。
@@ -9014,6 +9018,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
+- 2026-12-28 AC-01 規則変更なし：test_ordered_review で審査前に照合する利用目的を画面例と第09編に記録する。各段階の担当と最終承認まで利用できない条件は変えない。
 - 2026-12-28 AC-01 規則変更なし：並行撮影時の起動待ちに対応し、共通の試験用ポータルは30秒を上限に正常応答を待つ。起動前にプロセスが終了した場合は直ちに失敗とする。
 - 2026-12-28 規則変更なし：共通の受入試験で動画生成を指定した場合に限り、専用の架空DBを要求し、素材を通常の画面証跡から分離する。
 - 2026-12-26 AC-01 規則変更なし：保存した経路から承認の進み具合を示し、複数の担当がいる場合にも順番と担当を確認できるようにした。

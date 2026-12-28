@@ -499,7 +499,7 @@
 
 **関連する操作例**
 
-- ［届いた申請］を開き、［承認待ち］の行で申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。 届いた申請を承認・却下する・手順1（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
+- ［届いた申請］の「利用申請」で、承認待ちの行の申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。画面が狭いときは表を左右にスクロールして「申請内容」と「操作」を確認します。 届いた申請を承認・却下する・手順1（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
 - ［承認・却下理由］を入力します。［承認］を押し、対象のAPI・段階・理由を確認して確定します。最終承認で利用が始まります。［却下］を押した場合は、確認画面で対象のAPIを確かめて却下します。 届いた申請を承認・却下する・手順2（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
 - ［利用中］の行で［取消理由］を入力し、［権限を取り消す］を押します。確認画面で対象のAPIを確かめて取り消します。 届いた申請を承認・却下する・手順3（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
 

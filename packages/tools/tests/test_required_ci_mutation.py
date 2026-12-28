@@ -78,6 +78,13 @@ def test_catalogue_diff_selects_only_affected_layers():
             assert layers == selected | mutation_test.changed_layers({"packages/model/src/inference.py"})
 
 
+def test_mutation_targets_match_current_sources():
+    """手順名などの変更後も、各変異の置換元が対象ファイルに一つだけ存在する。"""
+    for case in mutation_test.MUTATIONS:
+        source = (mutation_test.ROOT / case.source).read_text(encoding="utf-8")
+        assert source.count(case.before) == 1, f"{case.source}: {case.name}"
+
+
 def test_parallel_groups_cover_each_selected_case_once():
     """選んだ論理層の全ケースを、重複・欠落なしで既定の最大8組へ割り当てる。"""
     from collections import Counter

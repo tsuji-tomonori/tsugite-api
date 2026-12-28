@@ -343,7 +343,7 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     assert api.get(path, headers=call).status_code == 403
     open_portal(api, page, "提供チーム")
     navigate(page, "届いた申請")
-    guide_page(page.get_by_label("承認・却下理由"), "review-1")
+    guide_page(page.get_by_text("利用目的　棚卸", exact=True), "review-1")
     page.get_by_label("承認・却下理由").fill("本番前確認")
     guide_page(page.get_by_role("button", name="承認", exact=True), "review-2")
     page.once("dialog", lambda dialog: dialog.accept())

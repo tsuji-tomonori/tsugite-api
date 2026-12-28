@@ -41,7 +41,13 @@
 }
 
 .guide-article figure > a { display: inline-block; margin-block-start: var(--space-p5rem); }
-.guide-whole [data-guide-target] { outline: var(--guide-mark-stroke) solid var(--guide-mark-color); outline-offset: var(--guide-mark-gap); }
+.guide-whole [data-guide-target] {
+  outline: var(--guide-mark-stroke) solid var(--guide-mark-color);
+  outline-offset: var(--guide-mark-gap);
+  scroll-margin: var(--space-12px);
+}
+.guide-whole .result-table:has(#guide-target) { scroll-snap-type: x proximity; }
+.guide-whole .result-table #guide-target { scroll-snap-align: none center; }
 
 
 /* 役割別の目次と、選んだ操作の見本を並べる。 */

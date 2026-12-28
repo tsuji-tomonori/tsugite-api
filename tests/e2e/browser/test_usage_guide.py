@@ -245,6 +245,22 @@ def check_guide_popup(context: BrowserContext, link: Locator, url: str, path: st
         identity = path.removeprefix("/guide-pages/").removesuffix(".html#guide-target")
         if identity in CHOICE_STEPS:
             check_responsive_choices(region, identity)
+        if identity.startswith("review-"):
+            # 狭い画面で表の途中を開いたときも、赤枠ごと操作箇所が見える。
+            whole.set_viewport_size({"width": 320, "height": 840})
+            whole.goto(destination)
+            whole.goto(url + path)
+            expect(target).to_be_in_viewport(ratio=1)
+            if identity == "review-1":
+                expect(target).to_have_text("利用目的　棚卸")
+            else:
+                expect(region.get_by_role("textbox", name=re.compile("理由"))).to_be_in_viewport(ratio=1)
+            assert target.evaluate("""node => {
+                const box = node.getBoundingClientRect(), style = getComputedStyle(node);
+                const frame = node.closest('.result-table').getBoundingClientRect();
+                const gap = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                return box.left - gap >= frame.left && box.right + gap <= frame.right;
+            }""")
         if path == "/guide-pages/logs-2.html#guide-target":
             expect(region.locator('[data-screen="logs"]')).to_be_visible()
             expect(region.get_by_role("button", name="条件を適用", exact=True)).to_be_visible()

@@ -1848,8 +1848,8 @@
 | 狭幅の明暗で既存の名称エラーと識別子エラーを区別し、修正時だけ保存する。 | 部署作成で識別子を修正する<br>プロジェクト作成で識別子を修正する | [test_unit_input_recovery](../../../tests/e2e/browser/test_unit_input_recovery.py#L32) |
 | 属性値を作成する管理者は不正な識別子を該当欄で修正し、保持された上位の値に一度だけ保存できる。 | — | [test_attribute_value_recovers_from_invalid_identifier](../../../tests/e2e/browser/test_unit_input_recovery.py#L107) |
 | 役割と検索語で使い方を絞り込み、手順から対象画面を開ける | — | [test_usage_guide](../../../tests/e2e/browser/test_usage_guide.py#L37) |
-| 端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L270) |
-| 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L387) |
+| 端末とポータルの明暗に従う見本に同じ赤枠を示し、通信や業務操作を行わない。 | — | [test_guide_whole_view_modes](../../../tests/e2e/browser/test_usage_guide.py#L286) |
+| 担当する役割で記事を開き、各手順の説明・赤枠・確認結果を読み、案内された業務画面に移れる。 | — | [test_guide_walkthrough](../../../tests/e2e/browser/test_usage_guide.py#L403) |
 | 提供者が検証の自動承認と本番の二段階の承認順を保存し、両環境の申請結果が分かれる。 | — | [test_provider_keeps_distinct_review_routes](../../../tests/e2e/browser/test_usage_review_policy.py#L18) |
 | 提供者が検証の承認順を未保存で確認し、保存後に部署リーダーから提供者へ順に審査する。 | — | [test_provider_previews_department_then_provider](../../../tests/e2e/browser/test_usage_review_policy.py#L179) |
 | 利用者は通知から新版に申請し、390pxの明色表示で期限後も承認済みの新版を利用できる。 | — | [test_migrate_to_new_version](../../../tests/e2e/browser/test_version_migration.py#L21) |
@@ -1878,7 +1878,7 @@
 | 320pxでも確認と確定のボタンが接触せず、キーボードで確認に移動できる。 | 320pxで部署の事前確認と確定を分離する。<br>320pxでプロジェクトの事前確認と確定を分離する。 | [test_workspace_preview_actions_stay_separated](../../../tests/e2e/browser/test_workspace_preflight.py#L265) |
 | 対象は表示中の一ページだけで、子・別組織の所属や旧ページの応答を集計しない。 | — | [test_workspace_summary_pages](../../../tests/e2e/browser/test_workspace_summary.py#L125) |
 
-### 開発ツール（345項目）
+### 開発ツール（346項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -2125,13 +2125,14 @@
 | 差分の実行予定とJUnit結果を照合し、要件ページと機械判定用XMLの両方を生成する。 | 成功した対象ケースを合格にする<br>失敗を要件ページとJUnitに記録する<br>テストエラーを不合格として記録する<br>対象テストのスキップで未完了とする<br>実行計画にない層は対象外とする | [test_requirement_evidence_command](../../../packages/tools/tests/test_required_ci_documents.py#L126) |
 | 同じ単体テストが元の実装で成功し変異で失敗した場合だけ検出に数える。 | 値の変化で対象のテストが失敗すれば検出する<br>変更後も成功するテストを検出に含めない<br>元の実装で失敗するテストを検出に含めない<br>スキップを変異の検出に含めない | [test_local_mutation_compares_target_before_and_after](../../../packages/tools/tests/test_required_ci_mutation.py#L39) |
 | 定義だけの差分を層単位で合算し、共通処理や動的定義の変更は全層に戻す。 | — | [test_catalogue_diff_selects_only_affected_layers](../../../packages/tools/tests/test_required_ci_mutation.py#L56) |
-| 選んだ論理層の全ケースを、重複・欠落なしで既定の最大8組へ割り当てる。 | — | [test_parallel_groups_cover_each_selected_case_once](../../../packages/tools/tests/test_required_ci_mutation.py#L81) |
-| ワークフローの分割指定を使い、その範囲の正例と変異だけを実行する。 | — | [test_mutation_work_argument_keeps_exact_baselines](../../../packages/tools/tests/test_required_ci_mutation.py#L109) |
-| 一つの分割が失敗しても残りを実行し、全体を失敗にする。空の割当も成功にしない。 | — | [test_mutation_workflow_fails_if_any_part_fails](../../../packages/tools/tests/test_required_ci_mutation.py#L140) |
-| 変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。 | — | [test_mutation_layer_selection_tracks_package_and_runner_changes](../../../packages/tools/tests/test_required_ci_mutation.py#L175) |
-| 対象別の定義ファイルをすべて実行器に登録し、共通処理の変更では全層を検査する。 | — | [test_every_mutation_catalog_is_selected](../../../packages/tools/tests/test_required_ci_mutation.py#L185) |
-| 複数の定義ファイルの変更を合算し、新規ファイルや動的な変更は全層で検証する。 | — | [test_changed_catalog_layers_combines_files](../../../packages/tools/tests/test_required_ci_mutation.py#L198) |
-| 実測の長いブラウザー・単体試験を先に配置し、未知の試験にも正の重みを付ける。 | — | [test_parallel_groups_separates_slow_browser_work](../../../packages/tools/tests/test_required_ci_mutation.py#L223) |
+| 手順名などの変更後も、各変異の置換元が対象ファイルに一つだけ存在する。 | — | [test_mutation_targets_match_current_sources](../../../packages/tools/tests/test_required_ci_mutation.py#L81) |
+| 選んだ論理層の全ケースを、重複・欠落なしで既定の最大8組へ割り当てる。 | — | [test_parallel_groups_cover_each_selected_case_once](../../../packages/tools/tests/test_required_ci_mutation.py#L88) |
+| ワークフローの分割指定を使い、その範囲の正例と変異だけを実行する。 | — | [test_mutation_work_argument_keeps_exact_baselines](../../../packages/tools/tests/test_required_ci_mutation.py#L116) |
+| 一つの分割が失敗しても残りを実行し、全体を失敗にする。空の割当も成功にしない。 | — | [test_mutation_workflow_fails_if_any_part_fails](../../../packages/tools/tests/test_required_ci_mutation.py#L147) |
+| 変異の対象外のファイルでも同じ配布単位を検査し、実行器を変更した場合は全層を選ぶ。 | — | [test_mutation_layer_selection_tracks_package_and_runner_changes](../../../packages/tools/tests/test_required_ci_mutation.py#L182) |
+| 対象別の定義ファイルをすべて実行器に登録し、共通処理の変更では全層を検査する。 | — | [test_every_mutation_catalog_is_selected](../../../packages/tools/tests/test_required_ci_mutation.py#L192) |
+| 複数の定義ファイルの変更を合算し、新規ファイルや動的な変更は全層で検証する。 | — | [test_changed_catalog_layers_combines_files](../../../packages/tools/tests/test_required_ci_mutation.py#L205) |
+| 実測の長いブラウザー・単体試験を先に配置し、未知の試験にも正の重みを付ける。 | — | [test_parallel_groups_separates_slow_browser_work](../../../packages/tools/tests/test_required_ci_mutation.py#L230) |
 | PR用の実行計画と比較元で補完する計測を分けてGitHubの出力に記録する。 | PRテンプレートのみでも要件に指定した受入層を実行する<br>画面の単体テストの追加ではフロントのスイートだけを選択する | [test_plan_records_changed_suites_and_baseline_gaps](../../../packages/tools/tests/test_required_ci_plan.py#L89) |
 | パッケージ別ジョブと集約ジョブのJUnitを残し、合算したXMLに両方の実行行を反映する。 | — | [test_selected_suites_retain_separate_measurements_and_combined_result](../../../packages/tools/tests/test_required_ci_plan.py#L108) |
 | テストが失敗したスイート名を示して不合格にし、そのJUnitを保存する。 | — | [test_suite_failure_reports_which_run_failed](../../../packages/tools/tests/test_required_ci_plan.py#L133) |
