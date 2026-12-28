@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import traceback
 from collections.abc import Callable
+from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 from time import monotonic
@@ -203,6 +204,7 @@ def package_request(
         return {**request, "mode": "expire"}
     if os.environ["GUIDE_SOURCE_EVENT"] != "push":
         raise ValueError(REFUSED)
+    index = replay / "index.json"
     return {
         **request,
         "mode": "archive",
@@ -210,7 +212,8 @@ def package_request(
         "bucket": outputs["GuideVideoBucket"],
         "role": outputs.get("GuidePackageRole", ""),
         "region": os.environ["AWS_REGION"],
-        "index_sha256": sha256((replay / "index.json").read_bytes()).hexdigest(),
+        "index_sha256": sha256(index.read_bytes()).hexdigest(),
+        "created": datetime.fromtimestamp(index.stat().st_mtime, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
 

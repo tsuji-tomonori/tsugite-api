@@ -112,6 +112,7 @@ def test_guide_package_archive(tmp_path, monkeypatch):
         "commit": COMMIT,
         "execution": [123, 2],
         "index_sha256": sha256(raw).hexdigest(),
+        "created": "2026-01-01T00:00:00Z",
     }
     pointer = {
         "commit": COMMIT,
@@ -173,6 +174,9 @@ def test_guide_package_archive(tmp_path, monkeypatch):
                 "04.mp4:video/mp4",
             ]
             assert "org.opencontainers.image.revision=" + COMMIT in args
+            assert "org.opencontainers.image.created=" + request["created"] in args, (
+                "[guide-package-created]"
+            )
             Path(args[args.index("--export-manifest") + 1]).write_bytes(manifest)
         elif args[1] == "pull":
             assert args[4] == f"{target}@{reference}"

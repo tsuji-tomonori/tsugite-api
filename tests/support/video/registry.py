@@ -153,6 +153,9 @@ class Registry:
                 "org.opencontainers.image.source=" + self.source,
                 "--annotation",
                 "org.opencontainers.image.revision=" + commit,
+                # 再試行で現在時刻だけが異なるマニフェストや、タグを失った旧版を作らない。
+                "--annotation",
+                "org.opencontainers.image.created=" + request["created"],
                 "--export-manifest",
                 str(manifest),
                 f"{target}:{tag}",

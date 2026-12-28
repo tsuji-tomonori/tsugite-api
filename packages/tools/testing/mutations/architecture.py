@@ -77,6 +77,15 @@ MUTATIONS = (
     ),
     Mutation(
         "guide-release",
+        "再送で異なるパッケージの作成時刻を使う",
+        "tests/support/video/registry.py",
+        '"org.opencontainers.image.created=" + request["created"]',
+        '"org.opencontainers.image.created=" + datetime.now(UTC).isoformat()',
+        "tests/architecture/frontend/test_video_registry.py::test_guide_package_archive",
+        "guide-package-created",
+    ),
+    Mutation(
+        "guide-release",
         "パッケージから読み戻した映像と字幕の照合を省く",
         "tests/support/video/registry.py",
         'verify_files(restored, data["files"], set(data["videos"]))',

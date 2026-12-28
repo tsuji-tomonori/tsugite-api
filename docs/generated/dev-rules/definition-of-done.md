@@ -618,14 +618,14 @@
 | 欠落、改変、別画面への付け替え、ディレクトリ付き画像名を検出する。 | — | [test_scene_baseline_checks_image_identity](../../../tests/architecture/frontend/test_scene_coverage.py#L437) |
 | 同じ場面の写真でも失敗・古い版・別役割・別画面・差替え・不足を拒否する。 | — | [test_scene_captures_reject_invalid_runs](../../../tests/architecture/frontend/test_scene_coverage.py#L479) |
 | 登録実ファイルのコピーで画面追加と削除を一つずつ検出する。 | — | [test_registry_detects_route_changes](../../../tests/architecture/frontend/test_ui_baseline_registry.py#L17) |
-| マージ時の保存と定期整理を区別し、該当する依頼で成功した場合だけ完了を表示する。 | — | [test_guide_package_dispatch](../../../tests/architecture/frontend/test_video_dispatch.py#L9) |
+| マージ時の保存と定期整理を区別し、該当する依頼で成功した場合だけ完了を表示する。 | — | [test_guide_package_dispatch](../../../tests/architecture/frontend/test_video_dispatch.py#L14) |
 | 試験・手順の欠落や重複、失敗、別コミットと別実行の画像を編集対象にしない。 | — | [test_video_rejects_failed_skipped_and_mixed_results](../../../tests/architecture/frontend/test_video_evidence.py#L19) |
 | 新規の隔離DB以外と、タグ分割や符号化で表示される認証情報を撮影前に拒否する。 | — | [test_video_rejects_live_configuration_and_secrets](../../../tests/architecture/frontend/test_video_evidence.py#L95) |
 | 更新前に表示された操作名や属性だけに残る名前を、結果画面の操作として案内できない。 | — | [test_caption_controls_belong_to_the_current_shot](../../../tests/architecture/frontend/test_video_evidence.py#L133) |
 | 動画の同寸差し替え、字幕の欠落、未加工画像の混入を配布前に検出する。 | — | [test_video_distribution_rejects_corrupt_and_extra_files](../../../tests/architecture/frontend/test_video_evidence.py#L148) |
 | 未作成時は空の印だけを登録し、公開・別の連携先・匿名取得可能・照合失敗時には動画を送らない。 | — | [test_guide_package_private](../../../tests/architecture/frontend/test_video_registry.py#L30) |
 | 配備の索引と全編だけを版固有のタグへ保存し、読み戻した字幕・索引・タグの取り違えを拒否する。 | — | [test_guide_package_archive](../../../tests/architecture/frontend/test_video_registry.py#L99) |
-| 45日経過後も別の発行元や種類、タグ変更、初期設定用の版を削除せず、複数ページを処理する。 | — | [test_guide_package_expiry](../../../tests/architecture/frontend/test_video_registry.py#L222) |
+| 45日経過後も別の発行元や種類、タグ変更、初期設定用の版を削除せず、複数ページを処理する。 | — | [test_guide_package_expiry](../../../tests/architecture/frontend/test_video_registry.py#L226) |
 | PRの画面と撮影元の差分を業務に結び、引き継ぎと共有部・不明な変更を漏らさない。 | — | [test_guide_preview_selection](../../../tests/architecture/frontend/test_video_release.py#L23) |
 | 提供者専用の短編と通し版は管理者の操作を含まず、取り除いた時間だけ後続手順が早く始まる。 | — | [test_guide_edition_roles_and_offsets](../../../tests/architecture/frontend/test_video_release.py#L35) |
 | 別の版や失敗した配備・配備後試験、別の実行の合格を発行の根拠にしない。 | — | [test_guide_requires_matching_deployment](../../../tests/architecture/frontend/test_video_release.py#L60) |

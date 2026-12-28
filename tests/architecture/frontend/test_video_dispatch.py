@@ -26,6 +26,7 @@ def test_guide_package_dispatch(tmp_path, monkeypatch):
     replay = tmp_path / "replay"
     replay.mkdir()
     (replay / "index.json").write_bytes(b"verified")
+    os.utime(replay / "index.json", (1767225600, 1767225600))
     monkeypatch.setenv("AWS_REGION", "ap-northeast-1")
     monkeypatch.setenv("GUIDE_SOURCE_EVENT", "pull_request")
     with pytest.raises(ValueError, match="発行順序"):
@@ -44,6 +45,7 @@ def test_guide_package_dispatch(tmp_path, monkeypatch):
         "region": "ap-northeast-1",
         "deployment": 21,
         "index_sha256": sha256(b"verified").hexdigest(),
+        "created": "2026-01-01T00:00:00Z",
     }
     env = {
         "HOME": str(tmp_path),
