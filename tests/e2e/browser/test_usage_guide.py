@@ -22,16 +22,15 @@ from tests.support.portal_server import ROOT, serve_portal
 from tests.support.screenshots import capture_image, source_sha
 
 
-def check_guide_targets(preview: Locator, targets: tuple[str, ...]) -> None:
-    """同名の行も含め全ての操作対象を赤枠で囲み、同じ入力欄は画面幅に合う片方だけを表示する。"""
+def guide_targets(preview: Locator, targets: tuple[str, ...]) -> Iterator[Locator]:
+    """各操作名に対応する全行を返す。幅で切り替える入力欄は一方だけを表示する。"""
     for target in targets:
         controls = preview.locator(f'[data-guide-target="{target}"]:visible')
-        expect(controls.first).to_be_visible()
         if target.startswith("#"):
             expect(controls).to_have_count(1)
-        for control in controls.all():
-            expect(control).to_have_css("outline-style", "solid")
-            expect(control).to_have_css("outline-color", "rgb(214, 50, 50)")
+        else:
+            expect(controls).not_to_have_count(0)
+        yield from controls.all()
 
 
 def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -119,7 +118,10 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             for step, instruction in zip(steps.all(), BY_ID[article].walkthrough, strict=True):
                 sample = step.locator("figure .guide-preview")
                 assert sample.evaluate("el => el.inert")
-                check_guide_targets(sample, instruction.targets)
+                for marker in guide_targets(sample, instruction.targets):
+                    expect(marker).to_be_visible()
+                    expect(marker).to_have_css("outline-style", "solid")
+                    expect(marker).to_have_css("outline-color", "rgb(214, 50, 50)")
             control = preview.locator("input:not([type=hidden]), select").first
             control.evaluate("el => el.focus()")
             expect(control).not_to_be_focused()
@@ -243,15 +245,26 @@ def check_guide_popup(context: BrowserContext, link: Locator, url: str, path: st
         expect(target).to_have_count(1)
         expect(target).to_be_visible()
         identity = path.removeprefix("/guide-pages/").removesuffix(".html#guide-target")
+        if identity in ("publish-1", "edit-2"):
+            article, number = identity.split("-")
+            action = BY_ID[article].walkthrough[int(number) - 1].targets[0]
+            expect(region.get_by_role("button", name=action, exact=True)).to_have_id("guide-target")
+        if identity in ("apply-2", "logs-3"):
+            expect(region.locator("a#guide-target")).to_be_visible()
+            expect(target).to_have_text("在庫" if identity == "apply-2" else re.compile(r"\S+"))
         if identity in CHOICE_STEPS:
             check_responsive_choices(region, identity)
-        if identity.startswith("review-"):
+        if identity.startswith("review-") or identity == "logs-3":
             # 狭い画面で表の途中を開いたときも、赤枠ごと操作箇所が見える。
             whole.set_viewport_size({"width": 320, "height": 840})
             whole.goto(destination)
             whole.goto(url + path)
             expect(target).to_be_in_viewport(ratio=1)
-            if identity == "review-1":
+            if identity == "logs-3":
+                assert target.evaluate("node => node.getClientRects().length") == 1, (
+                    "[guide-log-target] リクエストID全体を一つの赤枠で示す"
+                )
+            elif identity == "review-1":
                 expect(target).to_have_text("利用目的　棚卸")
             else:
                 expect(region.get_by_role("textbox", name=re.compile("理由"))).to_be_in_viewport(ratio=1)
@@ -448,7 +461,12 @@ def test_guide_walkthrough(
             identity = f"{guide.id}-{number}"
             if identity in CHOICE_STEPS:
                 check_responsive_choices(preview, identity)
-            check_guide_targets(preview, step.targets)
+            for marker in guide_targets(preview, step.targets):
+                expect(marker).to_be_visible()
+                expect(marker).to_have_css("outline-style", "solid")
+                expect(marker).to_have_css("outline-color", "rgb(214, 50, 50)")
+                expect(marker).to_have_css("outline-width", "3px")
+                expect(marker).to_have_css("outline-offset", "2px")
         expect(article.get_by_text(guide.result, exact=True)).to_be_visible()
         for feature in FEATURES.values():
             if feature.article == guide.id:

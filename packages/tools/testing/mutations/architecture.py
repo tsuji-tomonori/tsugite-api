@@ -77,6 +77,15 @@ MUTATIONS = (
     ),
     Mutation(
         "guide-video",
+        "全体表示で見本の操作箇所があれば異なる画面も許す",
+        "tests/architecture/frontend/test_guide_coverage.py",
+        "assert screens == [route], (step, route, screens)",
+        "assert screens, (step, route, screens)",
+        "tests/architecture/frontend/test_guide_coverage.py::test_guide_example_requires_the_operated_screen",
+        "guide-page-screen",
+    ),
+    Mutation(
+        "guide-video",
         "字幕の操作名が一つでも表示されると他の画面の操作も許す",
         "tests/support/video/capture.py",
         "return all(label in screen or label in controls",

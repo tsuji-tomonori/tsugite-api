@@ -236,10 +236,11 @@ def test_release_history(portal_session: PortalSession) -> None:
     editor.get_by_role("link", name="在庫", exact=True).click()
     guide_page(editor.get_by_role("button", name="内容を編集"), "edit-1")
     editor.get_by_role("button", name="内容を編集").click()
-    guide_page(editor.locator("#spec"), "edit-2")
     editor.locator("#spec").fill(json.dumps(update["spec"]))
+    check_changes = editor.get_by_role("button", name="変更の影響を確認", exact=True)
+    guide_page(check_changes, "edit-2")
     with editor.expect_response(lambda response: "/change-preview?" in response.url) as preview:
-        editor.get_by_role("button", name="変更の影響を確認").click()
+        check_changes.click()
     warnings = preview.value.json()["warnings"]
     assert warnings == ["GET /items の成功応答削除：204"]
     expect(editor.locator("#listing-impact")).to_contain_text("既存呼び出しへの注意：" + warnings[0])
@@ -458,7 +459,9 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
     capture(page, "log-list", "検索条件を閉じたスマートフォンのアクセスログ一覧")
     page.get_by_role("button", name="次へ", exact=True).click()
     expect(listing.get_by_role("link")).to_have_count(1)
-    listing.get_by_role("link", name=ids[0], exact=True).press("Enter")
+    request_link = listing.get_by_role("link", name=ids[0], exact=True)
+    guide_page(request_link, "logs-3")
+    request_link.press("Enter")
     detail = page.get_by_role("table", name="呼び出しの詳細")
     expect(detail).to_contain_text(ids[0])
     expect(detail).not_to_contain_text(ids[1])
@@ -777,7 +780,6 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     page.get_by_role("button", name="IDで検索").click()
     row = page.get_by_role("row").filter(has_text=trace)
     expect(row).to_contain_text("200")
-    guide_page(row, "logs-3")
     with page.expect_download() as access_file:
         page.get_by_role("button", name="アクセスログをダウンロード").click()
     access = [

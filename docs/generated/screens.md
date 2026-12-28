@@ -440,7 +440,7 @@
 
 - ［アクセスログ］の［検索条件］を開き、期間やHTTPステータスを選びます。［日時指定（UTC）］を選ぶ場合はUTCで入力します。 エラーになった呼び出しをログから調べる・手順1（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)
 - 自分の実行結果にリクエストIDがあれば、［検索条件］の［照合するリクエストID］に入力して［条件を適用］を押します。［監査履歴］で担当範囲を調べるときは、IDを入力して［IDで検索］を押します。 エラーになった呼び出しをログから調べる・手順2（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)
-- 一覧の記録時刻は端末時刻です。該当行を開くと、開始・応答時刻（端末時刻とUTC）、処理時間、結果、識別子を確認できます。 エラーになった呼び出しをログから調べる・手順3（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py)
+- 一覧の記録時刻は端末時刻です。該当する行のリクエストIDを開くと、開始・応答時刻（端末時刻とUTC）、処理時間、結果、識別子を確認できます。 エラーになった呼び出しをログから調べる・手順3（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-logs/"></a>
 

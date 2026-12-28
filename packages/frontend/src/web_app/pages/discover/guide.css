@@ -48,6 +48,8 @@
 }
 .guide-whole .result-table:has(#guide-target) { scroll-snap-type: x proximity; }
 .guide-whole .result-table #guide-target { scroll-snap-align: none center; }
+/* 折り返したリクエストIDも一つの枠で囲む。 */
+.guide-whole .log-table a[data-guide-target] { display: inline-block; }
 
 
 /* 役割別の目次と、選んだ操作の見本を並べる。 */

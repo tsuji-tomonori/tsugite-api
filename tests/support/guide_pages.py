@@ -16,6 +16,7 @@ MARKUP = r"""(targets, film = null) => {
     const root = document.querySelector("#app");
     const target = targets[0];
     if (targets.length !== 1 || !root || !root.contains(target) ||
+        (!film && target.closest('[inert], .guide-preview, [data-screen^="guide"]')) ||
         root.getAttribute("aria-busy") === "true" || !target.checkVisibility()) return null;
     const tags = new Set((
         "a article aside b br button caption code dd details div dl dt em fieldset figcaption figure " +
