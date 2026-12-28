@@ -124,6 +124,19 @@ def safe_text(text: str) -> bool:
     return True
 
 
+def caption_matches_screen(caption: str, body: str) -> bool:
+    """字幕の操作名を、この場面の表示要素だけで作った写しの本文・ラベルと照合する。"""
+    labels = ["".join(label.split()) for label in re.findall("［([^］]+)］", caption)]
+    if not labels:
+        return True
+    # タグで分かれた表示名は連結する。別の画面の名前がIDやクラスに含まれても数えない。
+    text = re.sub(r"<[^>]+>", "", body)
+    names = re.findall(r' (?:aria-label|placeholder)="([^"]*)"', body)
+    screen = "".join(unescape(text).split())
+    controls = {"".join(unescape(name).split()) for name in names}
+    return all(label in screen or label in controls for label in labels)
+
+
 def session(page: Page, shot: Shot) -> tuple[str, str | None]:
     """発行元のデモサーバーに本人の役割と画面権限を照会し、認証情報は書き出さない。"""
     url = urlsplit(page.url)
@@ -188,6 +201,8 @@ def snapshot(target: Locator, shot: Shot) -> tuple:
         raise ValueError("表示中の画面が異なります")
     if theme not in ("light", "dark", "auto") or not safe_text(body):
         raise ValueError("写しを安全に作成できません")
+    if not caption_matches_screen(shot.text, body):
+        raise ValueError("字幕の操作名が撮影した画面にありません")
     return theme, body, viewport, source, at
 
 
@@ -271,6 +286,7 @@ def pytest_runtest_protocol(item):
                     "ログイン画面の状態が異なります",
                     "表示中の画面が異なります",
                     "写しを安全に作成できません",
+                    "字幕の操作名が撮影した画面にありません",
                     "対象が表示範囲から外れました",
                 )
                 else type(error).__name__

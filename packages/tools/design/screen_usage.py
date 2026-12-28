@@ -607,6 +607,8 @@ def screen_usage(routes, root=WEB, *, screen_roles=None):
                 "app.poll_badge",
                 "runtime.portal_session.logout",
                 "components.header_search.header_search",
+                "components.guide_video.Player.find",
+                "components.guide_video.Player.load",
             ),
         ),
         ("ポータル起動", ("app.start",)),

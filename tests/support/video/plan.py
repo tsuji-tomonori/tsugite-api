@@ -196,6 +196,9 @@ SUBSTITUTIONS = {
 }
 LINKED = "test_request_workflow_link.py::test_manual_request_links_submission_review_and_invocation[wide-light]"
 INVITE = "test_member_profile_console.py::test_admin_invites_member_from_directory[wide-light]"
+SUCCESSOR = (
+    "test_chapter13_no_overwrite.py::test_chapter13_prepares_successor_without_overwrite[wide-light]"
+)
 # 既存の業務試験にある操作と結果を補う。同じ申請を追う箇所はすべて同じ試験の同じ実行。
 DETAILS = {
     "catalog-start": (LINKED, "home", "consumer"),
@@ -221,7 +224,24 @@ DETAILS = {
     "run-stock": (LINKED, "api/", "consumer"),
     "stock-result": (LINKED, "api/", "consumer"),
     "trial-result": ("test_portal.py::test_user_flow", "api/", "consumer"),
-    "logs-2": ("test_requirement_flows.py::test_access_log_calendar_period", "logs", "consumer"),
+    "open-client": (
+        "test_chapter07_console_path_handoff.py::test_console_hands_off_path_without_sending[wide-light]",
+        "api/",
+        "consumer",
+    ),
+    "start-successor": (SUCCESSOR, "api/", "provider"),
+    "successor-form": (SUCCESSOR, "register", "provider"),
+    "close-intake": (
+        "test_version_migration.py::test_provider_edits_description_and_schedules_successor[wide-light]",
+        "api/",
+        "provider",
+    ),
+    "open-flow": ("test_review_flow.py::test_design_review_flow[wide-light]", "tasks", "admin"),
+    "open-membership": (
+        "test_workspace_console.py::test_workspace_key_console",
+        "departments/",
+        "admin",
+    ),
     "member-2": (INVITE, "members/create", "admin"),
     "invited": (INVITE, "members", "admin"),
     "member-3": (INVITE, "members", "admin"),
@@ -245,6 +265,7 @@ GUIDE_ROUTES = {
     "invoke-5": "api/",
     "metrics-1": "metrics",
     "metrics-2": "metrics",
+    "logs-2": "logs",
     "review-1": "inbox",
     "review-2": "inbox",
     "review-3": "inbox",

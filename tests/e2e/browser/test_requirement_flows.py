@@ -30,7 +30,6 @@ from tests.support.guide_pages import guide_page
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_scene
-from tests.support.video import detail as video_detail
 
 PortalSession = tuple[httpx.Client, Page, Callable[[Page | Locator, str, str], None]]
 
@@ -237,10 +236,11 @@ def test_release_history(portal_session: PortalSession) -> None:
     editor.get_by_role("link", name="在庫", exact=True).click()
     guide_page(editor.get_by_role("button", name="内容を編集"), "edit-1")
     editor.get_by_role("button", name="内容を編集").click()
-    guide_page(editor.locator("#spec"), "edit-2")
     editor.locator("#spec").fill(json.dumps(update["spec"]))
+    check_changes = editor.get_by_role("button", name="変更の影響を確認", exact=True)
+    guide_page(check_changes, "edit-2")
     with editor.expect_response(lambda response: "/change-preview?" in response.url) as preview:
-        editor.get_by_role("button", name="変更の影響を確認").click()
+        check_changes.click()
     warnings = preview.value.json()["warnings"]
     assert warnings == ["GET /items の成功応答削除：204"]
     expect(editor.locator("#listing-impact")).to_contain_text("既存呼び出しへの注意：" + warnings[0])
@@ -344,7 +344,7 @@ def test_ordered_review(portal_session: PortalSession) -> None:
     assert api.get(path, headers=call).status_code == 403
     open_portal(api, page, "提供チーム")
     navigate(page, "届いた申請")
-    guide_page(page.get_by_label("承認・却下理由"), "review-1")
+    guide_page(page.get_by_text("利用目的　棚卸", exact=True), "review-1")
     page.get_by_label("承認・却下理由").fill("本番前確認")
     guide_page(page.get_by_role("button", name="承認", exact=True), "review-2")
     page.once("dialog", lambda dialog: dialog.accept())
@@ -459,7 +459,9 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
     capture(page, "log-list", "検索条件を閉じたスマートフォンのアクセスログ一覧")
     page.get_by_role("button", name="次へ", exact=True).click()
     expect(listing.get_by_role("link")).to_have_count(1)
-    listing.get_by_role("link", name=ids[0], exact=True).press("Enter")
+    request_link = listing.get_by_role("link", name=ids[0], exact=True)
+    guide_page(request_link, "logs-3")
+    request_link.press("Enter")
     detail = page.get_by_role("table", name="呼び出しの詳細")
     expect(detail).to_contain_text(ids[0])
     expect(detail).not_to_contain_text(ids[1])
@@ -494,7 +496,7 @@ def test_access_log_calendar_period(portal_session: PortalSession) -> None:
     toggle.click()
     period = page.get_by_label("期間", exact=True)
     guide_page(period, "logs-1")
-    video_detail("logs-2", page.get_by_label("照合するリクエストID"))
+    guide_page(page.get_by_label("照合するリクエストID"), "logs-2")
     period.select_option("custom")
     page.set_viewport_size({"width": 320, "height": 640})
     bounds = page.locator(".absolute-period").bounding_box()
@@ -774,12 +776,10 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     trace = api.get(path, headers=call).raise_for_status().headers["x-request-id"]
     open_portal(api, page, "監査担当")
     navigate(page, "監査履歴")
-    guide_page(page.get_by_label("照合するリクエストID"), "logs-2")
     page.get_by_label("照合するリクエストID").fill(trace)
     page.get_by_role("button", name="IDで検索").click()
     row = page.get_by_role("row").filter(has_text=trace)
     expect(row).to_contain_text("200")
-    guide_page(row, "logs-3")
     with page.expect_download() as access_file:
         page.get_by_role("button", name="アクセスログをダウンロード").click()
     access = [

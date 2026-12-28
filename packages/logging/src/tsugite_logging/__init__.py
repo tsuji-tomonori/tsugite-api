@@ -38,9 +38,12 @@ CHOICES = {
     "environment": {"sandbox", "staging", "production"},
     "kind": {"api", "organization", "unit", "access", "publication"},
 }
-PRIVATE = frozenset(
+MASKED_PARAMETERS = frozenset(
     {
         "q",
+        "edition",
+        "generation",
+        "part",
         "prefix",
         "subject_id",
         "username",
@@ -54,7 +57,7 @@ PRIVATE = frozenset(
         "action",
     }
 )
-REVIEWED = {"month"} | RESOURCE_IDS | NUMBERS | FLAGS | DATES | CHOICES.keys() | PRIVATE
+REVIEWED = {"month"} | RESOURCE_IDS | NUMBERS | FLAGS | DATES | CHOICES.keys() | MASKED_PARAMETERS
 
 
 def resource_id(value):

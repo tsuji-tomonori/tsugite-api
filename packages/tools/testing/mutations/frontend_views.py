@@ -440,7 +440,7 @@ MUTATIONS = (
         "事前確認の申請対象を選択前の表示のまま残す",
         "packages/frontend/src/web_app/components/application.py",
         'document.getElementById("application-summary-" + key).textContent = text',
-        'if key != "target":\n                    document.getElementById("application-summary-" + key).textContent = text',
+        'if key != "target":\n                document.getElementById("application-summary-" + key).textContent = text',
         "tests/e2e/browser/test_application_summary.py::test_application_summary_tracks_choices",
         "apply-summary-current-target",
     ),

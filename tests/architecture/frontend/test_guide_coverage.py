@@ -1,6 +1,7 @@
 """マニュアルの全手順に業務画面のE2Eを割り当て、ブラウザーでの追試結果と照合する。"""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -126,8 +127,50 @@ def test_incomplete_guide_evidence_is_rejected(tmp_path):
     assert {f"{BROWSER}{ARTICLE}[{guide.id}]" for guide in GUIDES} <= missing
 
 
+def check_page(step: str, page: str, route: str) -> None:
+    """操作対象を一つだけ含み、手順に対応する業務画面を表示する静的な見本だけを採用する。"""
+    assert '<html lang="ja">' in page and '<body class="guide-whole">' in page, step
+    assert page.count('id="guide-target" data-guide-target=""') == 1, step
+    assert "<script" not in page and page.endswith("</body></html>\n"), step
+    screens = re.findall(r' data-screen="([^"]+)"', page)
+    assert screens == [route], (step, route, screens)
+
+
+def test_guide_example_requires_the_operated_screen():
+    """同じボタンを含む記事への逆戻りや、別の権限の画面を混ぜた見本を配布前に拒む。"""
+    page = (
+        '<html lang="ja"><body class="guide-whole"><main data-screen="inventory">'
+        '<button id="guide-target" data-guide-target="">APIを登録</button></main></body></html>\n'
+    )
+    check_page("publish-1", page, "inventory")
+    for key, route, wrong in (
+        ("publish-1", "inventory", "guide/"),
+        ("publish-1", "inventory", 'guide/"><article data-screen="inventory'),
+        ("logs-3", "logs", "audit-logs"),
+    ):
+        try:
+            check_page(key, page.replace("inventory", wrong), route)
+        except AssertionError as error:
+            assert key in str(error)
+        else:
+            raise AssertionError(f"[guide-page-screen] {key} に別画面を採用しました")
+
+
 def check_pages(folder: Path) -> None:
     """全手順の三つの表示版が、操作箇所と本文を変えない閲覧専用HTMLであることを確認する。"""
+    from tests.support.video.plan import program
+
+    routes = {shot.key: shot.route for shot in program()}
+    # 全体表示は発行・詳細の遷移前を示し、停止と再開では記事内のプロジェクトと併せて部署の例も示す。
+    routes.update(
+        {
+            "credential-4": "keys/create",
+            "logs-3": "logs",
+            "suspend-1": "departments/",
+            "suspend-2": "departments/",
+            "suspend-3": "departments/",
+        }
+    )
     steps = {
         f"{guide.id}-{number}" for guide in GUIDES for number in range(1, len(guide.walkthrough) + 1)
     }
@@ -135,9 +178,7 @@ def check_pages(folder: Path) -> None:
     assert {path.name for path in folder.iterdir()} == expected
     for step in sorted(steps):
         auto = (folder / page_filename(step, "auto")).read_text(encoding="utf-8")
-        assert '<html lang="ja">' in auto and '<body class="guide-whole">' in auto, step
-        assert 'id="guide-target" data-guide-target=""' in auto, step
-        assert "<script" not in auto and auto.endswith("</body></html>\n"), step
+        check_page(step, auto, routes[step])
         for mode in ("light", "dark"):
             page = (folder / page_filename(step, mode)).read_text(encoding="utf-8")
             assert page == auto.replace('<html lang="ja">', f'<html lang="ja" data-mode="{mode}">', 1), (

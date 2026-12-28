@@ -219,8 +219,13 @@ def test_editing_declaration_comments_changes_openapi_and_design_pages(tmp_path,
         ("packages/database/src/tsugite_db/models/assets.py", "APIカタログ", "試験用カタログ"),
         (
             "packages/backend/src/app/integrations/spec_archive.py",
-            "API仕様文書の保管（Amazon S3） / API仕様文書を保存",
+            "オブジェクト保管（Amazon S3） / API仕様文書を保存",
             "試験用保管サービス / 試験用仕様の保存",
+        ),
+        (
+            "packages/backend/src/app/integrations/guide_videos.py",
+            "オブジェクト保管（Amazon S3） / 配備情報・操作動画を取得",
+            "試験用保管サービス / 試験用動画の取得",
         ),
     )
     copies = {}
@@ -256,6 +261,7 @@ def test_editing_declaration_comments_changes_openapi_and_design_pages(tmp_path,
             )
             assert "試験用カタログ" in (output / "db/database.md").read_text(encoding="utf-8")
             assert "試験用保管サービス" in (output / "db/crud.md").read_text(encoding="utf-8")
+            assert "試験用動画の取得" in (output / "apis/get-api-guide-videos.md").read_text()
     finally:
         api_names.declarations.cache_clear()
         api_names.model_fields.cache_clear()

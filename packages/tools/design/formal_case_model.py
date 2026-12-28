@@ -4,6 +4,18 @@ from typing import Any, Final
 
 CaseState = dict[str, Any]
 CASES: Final[dict[str, list[CaseState]]] = {
+    "guidevideos.permittedEditionsTest": [
+        {"duties": {"#set": []}, "files": {"#set": ["04"]}},
+        {"duties": {"#set": ["provider"]}, "files": {"#set": ["04", "09", "12-provider"]}},
+        {"duties": {"#set": ["admin"]}, "files": {"#set": ["04", "17"]}},
+        {"duties": {"#set": ["auditor", "leader"]}, "files": {"#set": ["04", "15", "16"]}},
+        {"duties": {"#set": ["admin", "provider"]}, "files": {"#set": ["04", "09", "12", "17"]}},
+        {
+            "duties": {"#set": ["admin", "auditor", "leader", "provider"]},
+            "files": {"#set": ["04", "09", "12", "15", "16", "17", "all"]},
+        },
+        {"duties": {"#set": []}, "files": {"#set": ["04"]}},
+    ],
     "providerinquiries.assignmentTest": [
         {"operation": "init", "shared": False, "assigned": False, "viewer": "", "outcome": "idle"},
         {"operation": "submit", "shared": False, "assigned": False, "viewer": "", "outcome": "invalid"},
@@ -3236,6 +3248,8 @@ CASES: Final[dict[str, list[CaseState]]] = {
                     "GET /api/credentials/options",
                     "GET /api/dashboard",
                     "GET /api/dashboard/active-entitlements",
+                    "GET /api/guide-videos",
+                    "GET /api/guide-videos/{edition}",
                     "GET /api/inquiries",
                     "GET /api/inquiry-board",
                     "GET /api/key-assets",

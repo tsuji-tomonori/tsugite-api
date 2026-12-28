@@ -2,7 +2,7 @@
 
 # API実装設計書
 
-108操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
+110操作。[画面との呼び出し対応表](screen-usage.md) · [Cedarの権限セット](authorization.md) · [SQL・AWS CRUD一覧](../db/crud.md) · [入出力スキーマ](../db/schemas.md) · [テーブル・レコード・カラム定義](../db/database.md)
 
 FastAPIに登録された業務ルートをメソッド別に掲載します。認証条件・入力・応答・呼び出し先は各操作を開いて確認できます。
 
@@ -52,6 +52,8 @@ FastAPIに登録された業務ルートをメソッド別に掲載します。�
 | 選んだ所属プロジェクトで本人の利用条件を満たすAPI版・環境を数える | [GET `/api/dashboard/active-entitlements`](get-api-dashboard-active-entitlements.md) | 共通 | dashboardActiveEntitlements | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 商品に掲載するOpenAPI定義を検証する | [POST `/api/definition-preview`](post-api-definition-preview.md) | 共通 | previewDefinition | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | デモ利用者としてログインする | [POST `/api/demo/{persona}`](post-api-demo-persona.md) | デモ限定 | local_login_api_demo__persona__post | 認証不要 |
+| 本人が見られる操作動画と再生位置を取得する | [GET `/api/guide-videos`](get-api-guide-videos.md) | 共通 | guideVideos | 認証ヘッダー（Authorization: Bearer <資格情報>） |
+| 配備済みの操作動画から本人の役割で視聴できる部分を取得する | [GET `/api/guide-videos/{edition}`](get-api-guide-videos-edition.md) | 共通 | guideVideoPart | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | サービスの稼働状態を確認する | [GET `/api/health`](get-api-health.md) | 共通 | health_api_health_get | 認証不要 |
 | 問い合わせ履歴を取得する | [GET `/api/inquiries`](get-api-inquiries.md) | 共通 | get_inquiries_api_inquiries_get | 認証ヘッダー（Authorization: Bearer <資格情報>） |
 | 運営への問い合わせを送信する | [POST `/api/inquiries`](post-api-inquiries.md) | 共通 | submit_inquiry_api_inquiries_post | 認証ヘッダー（Authorization: Bearer <資格情報>） |

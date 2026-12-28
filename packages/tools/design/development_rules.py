@@ -2265,8 +2265,14 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-082",
-        "本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。",
-        ("tests/architecture/core/test_ci_scope.py::test_release_policy_workflows",),
+        "本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。動画は同じコミットの配備と配備後試験が成功したときだけ発行し、失敗や並行実行で新しい版を失わない。",
+        (
+            "tests/architecture/core/test_ci_scope.py::test_release_policy_workflows",
+            "tests/architecture/frontend/test_video_release.py::test_guide_publication_workflow",
+            "tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment",
+            "tests/architecture/frontend/test_video_release.py::test_guide_activation_order",
+            "tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation",
+        ),
     ),
     (
         "DEV-083",
@@ -2379,11 +2385,14 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-097",
-        "記事や手順の追加、実操作テストの削除、手順番号の過不足を検出する。",
+        "記事や手順の追加、実操作テストの削除、手順番号の過不足を検出する。"
+        "別タブで開く画面例は、各手順で操作する画面と照合する。"
+        "記事内の見本や別の役割で使う画面が混ざった場合は配布を止める。",
         (
             "tests/architecture/frontend/test_guide_coverage.py::test_every_guide_step_has_an_operation_test",
             "tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected",
             "tests/architecture/frontend/test_guide_coverage.py::test_feature_guides_cover_their_acceptance_cases",
+            "tests/architecture/frontend/test_guide_coverage.py::test_guide_example_requires_the_operated_screen",
         ),
     ),
     (
@@ -2878,7 +2887,11 @@ DEVELOPMENT_RULES = (
             "tests/architecture/frontend/test_guide_coverage.py::test_video_timeline_requires_every_frame_and_caption",
             "tests/architecture/frontend/test_video_evidence.py::test_video_rejects_failed_skipped_and_mixed_results",
             "tests/architecture/frontend/test_video_evidence.py::test_video_rejects_live_configuration_and_secrets",
+            "tests/architecture/frontend/test_video_evidence.py::test_caption_controls_belong_to_the_current_shot",
             "tests/architecture/frontend/test_video_evidence.py::test_video_distribution_rejects_corrupt_and_extra_files",
+            "tests/architecture/frontend/test_video_release.py::test_guide_preview_selection",
+            "tests/architecture/frontend/test_video_release.py::test_guide_edition_roles_and_offsets",
+            "tests/architecture/core/test_ci_scope.py::test_guide_preview_failure_blocks_the_aggregate_job",
         ),
     ),
 )

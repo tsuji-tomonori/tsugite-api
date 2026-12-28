@@ -13,6 +13,7 @@ from tsugite_logging.record import SCREENS, log_record, write_browser_event
 
 store = window.portalSession
 prefix = "/api"
+guide_revision = ""
 
 
 def invocation_path(asset: dict[str, Any], environment: str, project: str) -> str:

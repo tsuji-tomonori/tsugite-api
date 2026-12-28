@@ -184,3 +184,35 @@ def test_deployed_monthly_latency(signed_in_consumer) -> None:
     assert (p95 is None) if calls == 0 else isinstance(p95, int) and p95 >= 0
     measured = "該当なし" if p95 is None else f"{p95} ms"
     expect(section).to_contain_text(f"月間p95 {measured}　対象 {calls}件")
+
+
+def test_deployed_guide_video(signed_in_consumer) -> None:
+    """配備した利用者画面の動画と字幕を途中から再生し、他の役割の映像は直接取得も拒否する。"""
+    from tests.support.video.browser import verify_denied, verify_start
+
+    page, _ = signed_in_consumer
+    revision = os.environ["TSUGITE_GUIDE_REVISION"]
+    origin = portal_origin(os.environ["E2E_PORTAL_URL"])
+    entry = page.request.get(origin + "/entry.json")
+    assert entry.status == 200 and entry.json().get("guide_revision") == revision
+    page.goto(origin + "/#/guide/apply")
+    trigger = page.locator('.guide-article [data-video-step="apply-3"]')
+    with page.expect_response(origin + "/api/guide-videos?revision=" + revision) as library:
+        trigger.press("Enter")
+    response = library.value
+    assert response.status == 200 and response.header_value("x-amz-cf-id")
+    assert "no-store" in response.header_value("cache-control")
+    data = response.json()
+    assert data["revision"] == revision
+    movies = {v["edition"]: v for v in data["movies"]}
+    assert set(movies) == {*(f"{n:02}" for n in range(1, 9)), "consumer"}
+    cue = next(c for c in movies["04"]["cues"] if c["step"] == "apply-3")
+    assert cue["start_ms"] > 0 and cue["caption"]
+    media = verify_start(page, "04", cue["start_ms"], cue["caption"])
+    media.press("Space")
+    page.wait_for_function(
+        "() => !document.querySelector('#guide-video-media').paused && document.querySelector('#guide-video-media').played.length > 0"
+    )
+    media.press("Escape")
+    expect(trigger).to_be_focused()
+    verify_denied(page, revision, data["generation"])

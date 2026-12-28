@@ -184,7 +184,9 @@ def choice_tabs(
             document.getElementById(identifier + "-tab-" + key).ariaPressed = str(key == value).lower()
         change(event)
 
-    with t.div(classes="work-tabs choice-tabs", role="group", aria_label=title):
+    with t.div(
+        classes="work-tabs choice-tabs", role="group", aria_label=title, data_choice_for=identifier
+    ):
         for key, label in choices:
             t.button(
                 label,

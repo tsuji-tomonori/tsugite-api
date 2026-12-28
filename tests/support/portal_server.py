@@ -42,13 +42,18 @@ def serve_portal(env, *, log=None, root=ROOT, python=sys.executable, migrate=Tru
         stderr=subprocess.STDOUT,
     )
     try:
-        for _ in range(100):
+        # 全編の並行撮影中も、起動に失敗した子プロセスと準備中のサーバーを区別する。
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            if proc.poll() is not None:
+                raise RuntimeError("ポータルが起動前に終了しました")
             try:
                 with urlopen(url + "/api/health", timeout=0.5) as r:
                     if r.status == 200:
                         break
             except OSError:
-                time.sleep(0.1)
+                pass
+            time.sleep(0.1)
         else:
             raise RuntimeError("ポータルが起動しませんでした")
         if recording:

@@ -120,6 +120,7 @@ def test_workflow_runs_expensive_steps_only_for_selected_outputs():
         "http-contract",
         "emulator",
         "browser",
+        "guide-preview",
         "static-types",
         "mutation",
     } == set(jobs["test"]["needs"])
@@ -161,6 +162,7 @@ def require_aggregate_job_success(job_name, variable, observation):
         env = {
             **os.environ,
             "FORMAL_RESULT": "success",
+            "GUIDE_RESULT": "success",
             "PLAN_RESULT": "success",
             "BROWSER_RESULT": "skipped",
             "BROWSER_SELECTED": "false",
@@ -176,6 +178,11 @@ def require_aggregate_job_success(job_name, variable, observation):
         }
         outcome = subprocess.run(["bash", "-e", "-c", gate["run"]], env={**env, variable: result})
         assert (outcome.returncode == 0) == (result == "success"), f"{message}: {result}"
+
+
+def test_guide_preview_failure_blocks_the_aggregate_job():
+    """試写が失敗、未実行、取り消しのいずれかなら、PRの検証成功にしない。"""
+    require_aggregate_job_success("guide-preview", "GUIDE_RESULT", "guide-preview-required")
 
 
 def test_http_contract_failure_blocks_the_aggregate_job():

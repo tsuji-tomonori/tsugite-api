@@ -17,6 +17,9 @@ def excerpt(node: Any, targets: tuple[str, ...], context: tuple[str, ...] = ()) 
     matched = identifier if identifier in targets else label
     if node.attrs.get("aria_label") in targets:
         matched = node.attrs["aria_label"]
+    # 同じ選択欄が広い画面ではタブになる。両方を残し、実画面と共通のCSSで切り替える。
+    if (choice := node.attrs.get("data_choice_for")) and "#" + choice in targets:
+        matched = "#" + choice
     if matched in targets:
         node.attrs["data-guide-target"] = matched
         return True

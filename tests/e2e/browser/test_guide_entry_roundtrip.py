@@ -22,10 +22,13 @@ def test_guide_entry_roundtrip(portal_session: PortalSession) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     open_portal(api, page, "利用チーム")
     writes: list[str] = []
+    videos: list[str] = []
 
     def remember_write(request: Request) -> None:
         """業務APIへの書き込みを区別する。"""
         path = urlsplit(request.url).path
+        if path.startswith("/api/guide-videos"):
+            videos.append(path)
         if path.startswith("/api/") and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
             writes.append(f"{request.method} {path}")
 
@@ -48,8 +51,11 @@ def test_guide_entry_roundtrip(portal_session: PortalSession) -> None:
     capture(duration, "article-operation-condition", "生成した操作条件に有効期間と更新開始を表示する")
     back = page.get_by_role("link", name="操作ガイドに戻る", exact=True)
     tab_to(page, back)
-    page.keyboard.press("Enter")
-    expect(page, "[guide-reference-return-to-article]").to_have_url(article)
+    # 操作条件は独立したHTMLのため、戻るとポータルが再起動し、利用者情報を再取得する。
+    with page.expect_response(base + "/api/me") as restored:
+        page.keyboard.press("Enter")
+        expect(page, "[guide-reference-return-to-article]").to_have_url(article)
+    assert restored.value.ok
     expect(heading).to_be_visible()
     capture(heading, "article-back-from-reference", "操作条件の戻るリンクで元の記事へ戻る")
 
@@ -77,3 +83,4 @@ def test_guide_entry_roundtrip(portal_session: PortalSession) -> None:
     expect(page).to_have_url(article)
     expect(heading).to_be_visible()
     assert writes == []
+    assert videos == [], "記事の往復では動画や索引を先読みしません"

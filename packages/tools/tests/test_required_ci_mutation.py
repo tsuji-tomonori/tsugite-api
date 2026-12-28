@@ -78,6 +78,13 @@ def test_catalogue_diff_selects_only_affected_layers():
             assert layers == selected | mutation_test.changed_layers({"packages/model/src/inference.py"})
 
 
+def test_mutation_targets_match_current_sources():
+    """手順名などの変更後も、各変異の置換元が対象ファイルに一つだけ存在する。"""
+    for case in mutation_test.MUTATIONS:
+        source = (mutation_test.ROOT / case.source).read_text(encoding="utf-8")
+        assert source.count(case.before) == 1, f"{case.source}: {case.name}"
+
+
 def test_parallel_groups_cover_each_selected_case_once():
     """選んだ論理層の全ケースを、重複・欠落なしで既定の最大8組へ割り当てる。"""
     from collections import Counter
@@ -221,7 +228,7 @@ def test_changed_catalog_layers_combines_files(tmp_path, monkeypatch):
 
 
 def test_parallel_groups_separates_slow_browser_work(monkeypatch):
-    """同じ1件でも長い実画面試験を先に配置し、未知の試験にも正の重みを付ける。"""
+    """実測の長いブラウザー・単体試験を先に配置し、未知の試験にも正の重みを付ける。"""
     from collections import Counter
 
     browser = "tests/e2e/browser/"
@@ -242,8 +249,14 @@ def test_parallel_groups_separates_slow_browser_work(monkeypatch):
     assert all([layer] in groups for layer in long_tests), "[mutation-measured-work-balance]"
 
     ordinary = mutation_test.Mutation("future", "単体例", "logic.py", "True", "False", "test_unit.py")
+    expensive = mutation_test.Mutation(
+        "operation-crud", "操作契約", "logic.py", "True", "False", "test_unit.py"
+    )
     unknown_browser = cases[0]
     assert 0 < mutation_test.estimated_work_seconds([ordinary])
+    assert mutation_test.estimated_work_seconds([expensive]) > mutation_test.estimated_work_seconds(
+        [ordinary]
+    ), "[mutation-measured-unit-cost] 実測の長い層が通常の単体試験と同じ見積もりになっています"
     assert mutation_test.estimated_work_seconds([ordinary]) < mutation_test.estimated_work_seconds(
         [unknown_browser]
     )

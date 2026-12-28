@@ -87,6 +87,7 @@ jobs:
         with:
           node-version: "22"
       - run: bash packages/tools/ci/retry_microsoft_apt.sh uv run --locked --all-packages playwright install --with-deps chromium --only-shell
+      - run: command -v ffmpeg || sudo apt-get install -y --no-install-recommends ffmpeg
       - run: uv run --locked --all-packages python packages/tools/packaging/build_frontend.py
       - env:
           SHARD: ${{ matrix.shard }}

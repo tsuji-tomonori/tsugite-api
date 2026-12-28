@@ -18,6 +18,7 @@ from puepy import t
 
 from components.guide_preview import step_preview
 from components.guide_start import quick_start
+from components.guide_video import video_button
 from components.list_layout import disclosure, result_table
 
 ROLES = ("すべて", "利用者", "提供者", "管理者")
@@ -58,21 +59,25 @@ def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
         panel.open = False
         panel.querySelector("summary").focus()
 
-    quick_start(ctx.get("me") or {}, routes)
+    user = ctx.get("me") or {}
+    quick_start(user, routes)
     mode = str(document.documentElement.getAttribute("data-mode")) if document else "auto"
     with t.details(classes="box guide-workflows"):
         t.summary("業務の流れを役割別に確認する")
         t.p(
             "担当を切り替える場面では、確認する人と結果を示しています。例にある商品名や所属は自分の対象に置き換えてください。"
         )
+        video_button("全20編を続けて見る", user=user, edition="all")
         for actor, label in WORKFLOW_ROLES.items():
             with t.section():
                 t.h2(label)
-                for workflow in WORKFLOWS:
+                video_button(label + "の動画を続けて見る", user=user, edition=actor)
+                for chapter, workflow in enumerate(WORKFLOWS, 1):
                     if workflow.role != actor:
                         continue
                     with t.details():
                         t.summary(workflow.title)
+                        video_button(f"第{chapter:02}編を動画で見る", user=user, edition=f"{chapter:02}")
                         with t.ol():
                             for identity, text in workflow.points:
                                 with t.li(id="workflow-" + identity):
@@ -197,6 +202,7 @@ def article(
             for number, step in enumerate(g.walkthrough, 1):
                 with t.li():
                     t.p(step.instruction)
+                    video_button(f"手順{number}から動画を見る", user=user, step=f"{key}-{number}")
                     step_preview(step, number, g.id, examples[step.example])
         t.h2("操作後の確認")
         t.p(g.result)

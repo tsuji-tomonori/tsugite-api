@@ -12,6 +12,7 @@ from tests.support.catalog import FORM, headers, invocation_headers
 from tests.support.catalog_journey import navigate
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
+from tests.support.video import detail as video_detail
 
 __all__ = ["portal_session"]
 
@@ -146,9 +147,13 @@ def test_chapter13_prepares_successor_without_overwrite(
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/api/" + old)
     expect(page.get_by_role("heading", name="在庫", exact=True)).to_be_visible()
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
-    page.get_by_role("link", name="同じ商品の新版を登録", exact=True).press("Enter")
+    successor = page.get_by_role("link", name="同じ商品の新版を登録", exact=True)
+    video_detail("start-successor", successor)
+    successor.press("Enter")
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/register?version_of=" + old)
-    expect(page.get_by_text("新版は公開後に個別の利用申請が必要です。", exact=False)).to_be_visible()
+    notice = page.get_by_text("新版は公開後に個別の利用申請が必要です。", exact=False)
+    expect(notice).to_be_visible()
+    video_detail("successor-form", notice)
     capture_image(
         request.node,
         f"version-preview/{width}-{theme}",

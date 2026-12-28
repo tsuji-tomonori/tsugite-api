@@ -198,6 +198,18 @@ SLOW_BROWSER_SECONDS = {
     "tests/e2e/browser/test_portal.py::test_catalog_interest_screen": 84,
     "tests/e2e/browser/test_product_registration_cancel.py::test_product_registration_cancel_restores_inventory": 145,
 }
+# Verify 52245723359・52257651121 で、6件以上の非ブラウザー層のうち両回とも
+# 見積もりを20秒以上超えた層。2回の平均から起動分を除き、1件あたりの秒数を丸めた。
+SLOW_UNIT_SECONDS = {
+    "backend": 10,
+    "cedar": 14,
+    "generated-docs": 16,
+    "infra": 15,
+    "operation-crud": 13,
+    "racing-operations": 14,
+    "read-sets": 15,
+    "refinement": 16,
+}
 
 
 def estimated_work_seconds(cases: list[Mutation]) -> int:
@@ -207,7 +219,7 @@ def estimated_work_seconds(cases: list[Mutation]) -> int:
     return 7 + sum(
         SLOW_BROWSER_SECONDS.get(case.test, 50 if case.layer == "manual-e2e" else 41)
         if browser_case(case)
-        else 7
+        else SLOW_UNIT_SECONDS.get(case.layer, 7)
         for case in cases
     )
 

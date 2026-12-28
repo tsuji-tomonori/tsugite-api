@@ -48,8 +48,11 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         owner.goto(url)
         owner.get_by_role("button", name="提供チーム", exact=True).click()
         open_guide_action(owner, "APIを下書き登録して公開する", "提供するAPI")
-        guide_page(owner.get_by_role("button", name="APIを登録", exact=True), "publish-1")
-        owner.get_by_role("button", name="APIを登録", exact=True).click()
+        register = owner.locator('[data-screen="inventory"]').get_by_role(
+            "button", name="APIを登録", exact=True
+        )
+        guide_page(register, "publish-1")
+        register.click()
         owner.get_by_label("API識別名（必須）", exact=True).fill("stock-and-orders")
         owner.locator("#name").fill("在庫")
         guide_page(owner.locator("#name"), "publish-2")
@@ -143,10 +146,12 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
         tags = user.get_by_role("row").filter(has_text="在庫").locator(".catalog-tags .tag-label")
         expect(tags).to_contain_text(["物流", "棚卸"])
         capture_image(request.node, "publication", user, "tag-filter", "棚卸タグで絞り込んだAPI一覧")
-        user.get_by_role("link", name="在庫", exact=True).click()
+        product = user.get_by_role("link", name="在庫", exact=True)
+        guide_page(product, "apply-2")
+        product.click()
         orders = inspect_operation(user, "POST /orders")
         assert user.locator("button").filter(has_text="POST /orders").count() == 0
-        guide_page(orders.get_by_role("heading", name="レスポンス"), "apply-2")
+        expect(orders.get_by_role("heading", name="レスポンス")).to_be_visible()
         capture_image(request.node, "publication", user, "operations", "選んだ操作の入力と応答仕様")
         guide_page(user.get_by_role("link", name="利用申請へ進む"), "apply-3")
         capture_screen(request.node, user, "consumer", "開始", "利用申請")

@@ -14,6 +14,7 @@ from tests.support.catalog_journey import browser_evidence, navigate
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
+from tests.support.video import detail as video_detail
 
 __all__ = ["portal_session"]
 
@@ -124,7 +125,10 @@ def test_workspace_key_console(tmp_path: Path, request: pytest.FixtureRequest) -
                     admin.set_viewport_size({"width": 1440, "height": 960})
                     membership.get_by_role("link", name="所属を編集").click()
                 else:
-                    admin.get_by_role("link", name="メンバーを追加").click()
+                    add_member = admin.get_by_role("link", name="メンバーを追加", exact=True)
+                    if unit == "business":
+                        video_detail("open-membership", add_member)
+                    add_member.click()
                     if unit == "business":
                         guide_page(admin.get_by_label("ユーザー", exact=True), "organization-3")
                     admin.get_by_label("ユーザー", exact=True).select_option("consumer")

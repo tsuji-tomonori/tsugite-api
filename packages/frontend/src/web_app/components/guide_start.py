@@ -9,6 +9,7 @@ from puepy import t
 
 from components.catalog import search_fields
 from components.guide_preview import example_controls
+from components.guide_video import video_button
 from components.work_tabs import panel_switch, panel_tabs
 
 TOPICS = {
@@ -42,7 +43,7 @@ def quick_start(user: dict[str, Any], routes: dict[str, Any]) -> None:
                         hidden=panel != panels[0][0],
                         aria_labelledby=panel + "-button",
                     ):
-                        lesson(key, path[key], examples, screen if screen.visible(user) else None)
+                        lesson(key, path[key], examples, screen if screen.visible(user) else None, user)
 
 
 def topic_list(role: str, panels: list[tuple[str, str]]) -> None:
@@ -79,7 +80,13 @@ def inventory_filter() -> None:
         )
 
 
-def lesson(key: str, instruction: str, examples: dict[str, Callable[[], None]], screen: Any) -> None:
+def lesson(
+    key: str,
+    instruction: str,
+    examples: dict[str, Callable[[], None]],
+    screen: Any,
+    user: dict[str, Any],
+) -> None:
     """詳細記事と同じ操作例から、最初の操作と次の一手を示す。"""
     guide = BY_ID[key]
     title, _, icon = TOPICS[key]
@@ -110,6 +117,7 @@ def lesson(key: str, instruction: str, examples: dict[str, Callable[[], None]], 
         )
     with t.div(classes="lesson-actions"):
         t.a(guide.title, href="#/guide/" + key)
+        video_button("動画で手順を見る", user=user, step=key + "-1")
         if screen:
             label = "カタログ" if key == "apply" else screen.page_title()
             t.a(label + "を開く", href="#/" + guide.start, classes=button_classes("view"))

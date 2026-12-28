@@ -16,7 +16,7 @@ from tests.support.screenshots import source_sha
 from tests.support.video.capture import safe_text
 from tests.support.video.collect import collect
 from tests.support.video.evidence import verified
-from tests.support.video.index import digest, programs, references, timeline, timing, vtt
+from tests.support.video.index import digest, editions, references, timeline, vtt
 from tests.support.video.layout import plates
 from tests.support.video.media import animate, assemble
 from tests.support.video.plan import Shot, program
@@ -33,9 +33,9 @@ def render(
     with ThreadPoolExecutor(jobs) as pool:
         pending = {plate.key: pool.submit(animate, root, plate) for plate in plates(root, shots, rows)}
         cuts = timeline(shots, {key: f.result() for key, f in pending.items()})
-    editions = programs(cuts, full)
+    versions = editions(cuts, full)
     index = {
-        "schema": 1,
+        "schema": 2,
         "commit": commit,
         "run": root.name,
         "full": full,
@@ -46,21 +46,14 @@ def render(
     }
 
     def edit(edition: str) -> tuple[str, dict]:
-        selection = editions[edition]
-        captions, chapters = timing(cuts, selection, edition in cuts)
-        keys = [point["id"] for key in selection for point in cuts[key]]
-        duration = assemble(root, output / (edition + ".mp4"), keys, chapters)
-        for suffix, cues in ((".ja.vtt", captions), (".chapters.vtt", chapters)):
+        video = versions[edition]
+        duration = assemble(root, output / (edition + ".mp4"), video.keys, video.chapters)
+        for suffix, cues in ((".ja.vtt", video.captions), (".chapters.vtt", video.chapters)):
             (output / (edition + suffix)).write_bytes(vtt(cues, duration))
-        starts = (
-            {edition: 0}
-            if edition in cuts
-            else {key: cue[0] for key, cue in zip(selection, chapters, strict=True)}
-        )
-        return edition, {"duration_ms": duration, "starts": starts}
+        return edition, video.info
 
     with ThreadPoolExecutor(jobs) as pool:
-        index["videos"] = dict(pool.map(edit, editions))
+        index["videos"] = dict(pool.map(edit, versions))
     index["files"] = {
         p.name: {"bytes": p.stat().st_size, "sha256": digest(p)} for p in sorted(output.iterdir())
     }

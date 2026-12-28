@@ -13,12 +13,24 @@ from playwright.sync_api import Browser, BrowserContext, Locator, expect, sync_p
 
 from packages.frontend.src.web_app.content.guide_content import BY_ID, GUIDES, QUICK_STARTS, Guide
 from packages.frontend.src.web_app.content.guide_features import FEATURES
+from packages.frontend.src.web_app.content.guide_workflows import WORKFLOWS
 from tests.architecture.frontend.test_guide_coverage import check_pages
 from tests.support.catalog_journey import navigate
 from tests.support.guide_page_modes import write_mode_variants
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import ROOT, serve_portal
 from tests.support.screenshots import capture_image, source_sha
+
+
+def guide_targets(preview: Locator, targets: tuple[str, ...]) -> Iterator[Locator]:
+    """各操作名に対応する全行を返す。幅で切り替える入力欄は一方だけを表示する。"""
+    for target in targets:
+        controls = preview.locator(f'[data-guide-target="{target}"]:visible')
+        if target.startswith("#"):
+            expect(controls).to_have_count(1)
+        else:
+            expect(controls).not_to_have_count(0)
+        yield from controls.all()
 
 
 def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
@@ -103,12 +115,13 @@ def test_usage_guide(tmp_path: Path, request: pytest.FixtureRequest) -> None:
             steps = page.locator(".guide-article > ol > li")
             expect(steps.first).to_be_visible()
             assert steps.count() > 1 and steps.count() == preview.count()
-            for step in steps.all():
+            for step, instruction in zip(steps.all(), BY_ID[article].walkthrough, strict=True):
                 sample = step.locator("figure .guide-preview")
                 assert sample.evaluate("el => el.inert")
-                for target_node in sample.locator("[data-guide-target]").all():
-                    expect(target_node).to_be_visible()
-                    expect(target_node).to_have_css("outline-style", "solid")
+                for marker in guide_targets(sample, instruction.targets):
+                    expect(marker).to_be_visible()
+                    expect(marker).to_have_css("outline-style", "solid")
+                    expect(marker).to_have_css("outline-color", "rgb(214, 50, 50)")
             control = preview.locator("input:not([type=hidden]), select").first
             control.evaluate("el => el.focus()")
             expect(control).not_to_be_focused()
@@ -175,6 +188,37 @@ def guide_portal(tmp_path_factory: pytest.TempPathFactory) -> Iterator[tuple[str
         browser.close()
 
 
+CHOICE_STEPS = {
+    "credential-2": ("credential-2", "app-key", "system"),
+    "apply-4": ("apply-4", "apply-team"),
+}
+
+
+def check_responsive_choices(region: Locator, identity: str) -> None:
+    """申請対象と認証方式を画面幅ごとに記事・動画と照合し、タブと選択欄を同時に表示しない。"""
+    page = region.page
+    original = page.viewport_size
+    assert original
+    tabs = region.locator(".choice-tabs")
+    menu = region.locator(".choice-tabs + .field select, .choice-tabs + select")
+    article, number = identity.split("-")
+    instruction = BY_ID[article].walkthrough[int(number) - 1].instruction
+    captions = {key: text for workflow in WORKFLOWS for key, text in workflow.points}
+    page.set_viewport_size({"width": 481, "height": 844})
+    expect(tabs).to_be_visible()
+    expect(menu).to_be_hidden()
+    names = tabs.locator("button").all_text_contents()
+    for name, key in zip(names, CHOICE_STEPS[identity], strict=True):
+        assert f"［{name}］" in instruction
+        assert f"［{name}］" in captions[key], f"[guide-mode-name] {key} と表示中のタブ名が異なります"
+    page.set_viewport_size({"width": 480, "height": 844})
+    expect(tabs).to_be_hidden()
+    expect(menu).to_be_visible()
+    choices = menu.locator("option").all_text_contents()
+    assert len(choices) == len(names) and all(f"［{choice}］" in instruction for choice in choices)
+    page.set_viewport_size(original)
+
+
 def check_guide_popup(context: BrowserContext, link: Locator, url: str, path: str) -> None:
     """記事中のリンクをクリックし、同じ手順の閲覧専用HTMLが別タブで開くことを確かめる。"""
     destination = url + path.partition("#")[0]
@@ -200,6 +244,39 @@ def check_guide_popup(context: BrowserContext, link: Locator, url: str, path: st
         target = region.locator("#guide-target[data-guide-target]")
         expect(target).to_have_count(1)
         expect(target).to_be_visible()
+        identity = path.removeprefix("/guide-pages/").removesuffix(".html#guide-target")
+        if identity in ("publish-1", "edit-2"):
+            article, number = identity.split("-")
+            action = BY_ID[article].walkthrough[int(number) - 1].targets[0]
+            expect(region.get_by_role("button", name=action, exact=True)).to_have_id("guide-target")
+        if identity in ("apply-2", "logs-3"):
+            expect(region.locator("a#guide-target")).to_be_visible()
+            expect(target).to_have_text("在庫" if identity == "apply-2" else re.compile(r"\S+"))
+        if identity in CHOICE_STEPS:
+            check_responsive_choices(region, identity)
+        if identity.startswith("review-") or identity == "logs-3":
+            # 狭い画面で表の途中を開いたときも、赤枠ごと操作箇所が見える。
+            whole.set_viewport_size({"width": 320, "height": 840})
+            whole.goto(destination)
+            whole.goto(url + path)
+            expect(target).to_be_in_viewport(ratio=1)
+            if identity == "logs-3":
+                assert target.evaluate("node => node.getClientRects().length") == 1, (
+                    "[guide-log-target] リクエストID全体を一つの赤枠で示す"
+                )
+            elif identity == "review-1":
+                expect(target).to_have_text("利用目的　棚卸")
+            else:
+                expect(region.get_by_role("textbox", name=re.compile("理由"))).to_be_in_viewport(ratio=1)
+            assert target.evaluate("""node => {
+                const box = node.getBoundingClientRect(), style = getComputedStyle(node);
+                const frame = node.closest('.result-table').getBoundingClientRect();
+                const gap = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+                return box.left - gap >= frame.left && box.right + gap <= frame.right;
+            }""")
+        if path == "/guide-pages/logs-2.html#guide-target":
+            expect(region.locator('[data-screen="logs"]')).to_be_visible()
+            expect(region.get_by_role("button", name="条件を適用", exact=True)).to_be_visible()
         expect(
             whole.locator(
                 "script, iframe, object, form[action], a[href], :is(input, button, select, textarea):enabled"
@@ -381,11 +458,15 @@ def test_guide_walkthrough(
                 )
             preview = item.locator("figure .guide-preview")
             assert preview.evaluate("el => el.inert")
-            for target in step.targets:
-                control = preview.locator(f'[data-guide-target="{target}"]').first
-                expect(control).to_be_visible()
-                expect(control).to_have_css("outline-style", "solid")
-                expect(control).to_have_css("outline-color", "rgb(214, 50, 50)")
+            identity = f"{guide.id}-{number}"
+            if identity in CHOICE_STEPS:
+                check_responsive_choices(preview, identity)
+            for marker in guide_targets(preview, step.targets):
+                expect(marker).to_be_visible()
+                expect(marker).to_have_css("outline-style", "solid")
+                expect(marker).to_have_css("outline-color", "rgb(214, 50, 50)")
+                expect(marker).to_have_css("outline-width", "3px")
+                expect(marker).to_have_css("outline-offset", "2px")
         expect(article.get_by_text(guide.result, exact=True)).to_be_visible()
         for feature in FEATURES.values():
             if feature.article == guide.id:

@@ -1,0 +1,140 @@
+name: Guide videos
+on:
+  workflow_run:
+    workflows: [Deploy to AWS, Main quality]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha &&
+      ((github.event.workflow_run.name == 'Deploy to AWS' && github.event.workflow_run.event == 'push') ||
+      (github.event.workflow_run.name == 'Main quality' && github.event.workflow_run.event == 'schedule'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: main
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    concurrency:
+      group: guide-videos-${{ github.sha }}
+      queue: max
+    outputs:
+      published: ${{ steps.release.outputs.published }}
+      portal: ${{ steps.release.outputs.portal }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      #: 全業務を再撮影し、全体版・役割別・短編の実尺と索引を照合する。
+      - uses: ./.github/actions/guide-videos
+        with:
+          commit: ${{ github.sha }}
+      - name: 配備結果と切り戻し指定を確認
+        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.workflow_run.event }}
+          SOURCE_ID: ${{ github.event.workflow_run.id }}
+          RESULT: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          set -euo pipefail
+          if ! jq -e '. == {}' deploy/rollback.json > /dev/null; then
+            echo "切り戻し中のため、動画は発行しません。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$RESULT" != success ]]; then
+            echo "先行する検査または配備が未成功のため、動画は発行しません。" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "main が更新されたため、新しい配備を優先します。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$SOURCE" == schedule ]]; then
+            SOURCE_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push&status=success&per_page=30" --jq '.workflow_runs | max_by(.id) | .id')
+          fi
+          [[ "$SOURCE_ID" =~ ^[1-9][0-9]*$ ]]
+          echo "run=$SOURCE_ID" >> "$GITHUB_OUTPUT"
+      #: 非公開の実映像を使い、配備と同じ画面で三役の操作位置・字幕・再生を検査する。
+      - name: 利用者・提供者・管理者の再生確認（隔離環境）
+        if: steps.deployment.outputs.run != ''
+        env:
+          TSUGITE_GUIDE_PLAYBACK: build/guide-videos/ci
+          TSUGITE_GUIDE_REVISION: ${{ github.sha }}
+        run: |
+          .venv/bin/python -m pytest -q -rN --tb=no --show-capture=no tests/e2e/browser/test_guide_video_playback.py
+          echo "隔離環境で第04・09・17編の該当画面とガイドから、実映像の開始位置と日本語字幕を確認しました。" >> "$GITHUB_STEP_SUMMARY"
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+        if: steps.deployment.outputs.run != ''
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: gha-tsugite-${{ github.run_id }}-${{ github.run_attempt }}
+      #: 同じ版のスタックと配備後E2Eを照合し、全ファイルの保存後にだけ参照を更新する。
+      - name: 配備済みの画面との一致を確認し、検査済み全編を非公開で発行
+        id: release
+        if: steps.deployment.outputs.run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GUIDE_DEPLOY_RUN: ${{ steps.deployment.outputs.run }}
+        run: |
+          umask 077
+          bash packages/tools/ci/check_scoped_release.sh
+          .venv/bin/python -m tests.support.video.publish
+      - name: 配備先から読み戻した画面・索引・動画で三役の再生を確認
+        if: steps.release.outputs.published == 'true'
+        run: |
+          env -i HOME="$HOME" PATH="$PATH" LANG=C.UTF-8 \
+            TSUGITE_GUIDE_PLAYBACK=build/guide-videos/replay TSUGITE_GUIDE_REVISION="$GITHUB_SHA" \
+            .venv/bin/python -m pytest -q -rN --tb=no --show-capture=no tests/e2e/browser/test_guide_video_playback.py
+          echo "CloudFront と非公開保存先から読み戻した画面・索引・映像で、隔離環境の利用者・提供者・管理者の再生位置と字幕が一致しました。" >> "$GITHUB_STEP_SUMMARY"
+      - name: 生成・検証・発行の失敗を明示
+        if: failure()
+        run: echo "::error::操作動画の処理が失敗しました。失敗した段階と配備版を確認してください。"
+
+  playback:
+    needs: publish
+    if: needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    environment: cloudfront-e2e
+    concurrency:
+      group: tsugite-cloudfront-e2e
+      queue: max
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          enable-cache: false
+      - name: 専用アカウントの接続先と発行先を照合
+        env:
+          DEPLOYED_PORTAL: ${{ needs.publish.outputs.portal }}
+          EXPECTED_PORTAL: ${{ vars.E2E_PORTAL_URL }}
+        run: |
+          test -n "$DEPLOYED_PORTAL"
+          test "${DEPLOYED_PORTAL%/}" = "${EXPECTED_PORTAL%/}"
+          uv sync --locked --package tsugite-e2e
+          bash packages/tools/ci/retry_microsoft_apt.sh .venv/bin/playwright install --with-deps chromium --only-shell
+      #: 実配信で利用者の字幕と開始位置を確認し、権限外の直接取得が拒否されることを検査する。
+      - name: 配備先で第04編を確認（撮影なし）
+        env:
+          E2E_PORTAL_URL: ${{ vars.E2E_PORTAL_URL }}
+          E2E_SUBJECT: ${{ vars.E2E_SUBJECT }}
+          E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+          E2E_TOTP_SEED: ${{ secrets.E2E_TOTP_SEED }}
+          TSUGITE_GUIDE_REVISION: ${{ github.sha }}
+        run: |
+          .venv/bin/python -m pytest -q -rN --tb=no --show-capture=no tests/e2e/deployed/test_portal.py::test_deployed_guide_video
+          echo "CloudFront で第04編の再生と字幕、利用者による第09・17編の取得拒否を確認しました。" >> "$GITHUB_STEP_SUMMARY"

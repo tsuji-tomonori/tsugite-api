@@ -16,6 +16,7 @@ from tests.support.catalog import FORM, SPEC, headers
 from tests.support.catalog_journey import navigate
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_scene
+from tests.support.video import detail as video_detail
 
 VIEWPORTS = (
     pytest.param(
@@ -175,6 +176,7 @@ def test_design_review_flow(tmp_path, request, width, mode):
         expect(page.get_by_role("heading", name="タスクボード", exact=True)).to_be_visible()
         entry = page.get_by_role("link", name="公開条件・承認経路を編集", exact=True)
         expect(entry).to_be_visible()
+        video_detail("open-flow", entry)
         if width == 390:
             page.set_viewport_size({"width": 320, "height": 940})
             scope = page.get_by_label("審査タスクの表示")

@@ -119,7 +119,11 @@ def test_every_guide_has_an_inert_example_and_ordered_steps(portal_module: Porta
         _, dom = render(
             article,
             guide.id,
-            profile(admin=True, owner=True, auditor=True),
+            {
+                **profile(admin=True, owner=True, auditor=True),
+                "targets": {"sample": {}},
+                "leads": ["reader-project"],
+            },
             titles,
             go,
             button,
@@ -131,7 +135,12 @@ def test_every_guide_has_an_inert_example_and_ordered_steps(portal_module: Porta
         ids = [el.getAttribute("id") for el in dom.getElementsByTagName("*") if el.hasAttribute("id")]
         assert len(ids) == len(set(ids)), guide.id
         for number, (step, item) in enumerate(zip(guide.walkthrough, items, strict=True), 1):
-            instruction, figure = item.childNodes
+            instruction, video, figure = item.childNodes
+            assert (
+                video.nodeName == "button"
+                and video.getAttribute("data-video-step") == f"{guide.id}-{number}"
+            )
+            assert visible_text(video) == f"手順{number}から動画を見る"
             assert visible_text(instruction) == step.instruction
             assert figure.nodeName == "figure"
             caption, preview, link = figure.childNodes

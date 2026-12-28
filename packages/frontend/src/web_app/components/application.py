@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from contextlib import nullcontext
 from typing import Any
 
 from actions.application import apply
@@ -45,9 +44,7 @@ def application_page() -> None:
     if previous == {}:
         t.p("申請状態または利用条件が変わったため、この申請を再開できません。")
         return
-    application_panel(
-        a, ctx["me"], ctx.get("application_env", ""), previous, ctx["rights"], show_summary=True
-    )
+    application_panel(a, ctx["me"], ctx.get("application_env", ""), previous, ctx["rights"])
 
 
 def summary_values(
@@ -79,8 +76,6 @@ def application_panel(
     environment: str = "",
     previous: dict[str, Any] | None = None,
     rights: list[dict[str, Any]] | None = None,
-    *,
-    show_summary: bool = False,
 ) -> None:
     """対象と利用条件を入力する欄を組み立てる。"""
 
@@ -88,9 +83,7 @@ def application_panel(
     projects = [p for p in me["projects"] if p != me["personal_project"]]
 
     rejection = (
-        "前回の却下理由　" + (previous.get("decision_reason") or "理由の記録なし")
-        if show_summary and previous
-        else ""
+        "前回の却下理由　" + (previous.get("decision_reason") or "理由の記録なし") if previous else ""
     )
     active = active_applications(a, rights or [], me["subject"])
     if not any(target not in active for target in application_targets(a, me)):
@@ -119,12 +112,11 @@ def application_panel(
         )
         status = active.get((selected_project, one, selected_env))
         document.getElementById("application-submit").hidden = bool(status)
-        if show_summary:
-            document.getElementById("application-purpose").hidden = bool(status)
-            for key, _, text in summary_values(
-                a, selected_project, one, selected_env, me["personal_project"]
-            ):
-                document.getElementById("application-summary-" + key).textContent = text
+        document.getElementById("application-purpose").hidden = bool(status)
+        for key, _, text in summary_values(
+            a, selected_project, one, selected_env, me["personal_project"]
+        ):
+            document.getElementById("application-summary-" + key).textContent = text
         document.getElementById("application-existing").hidden = not status
         document.getElementById("application-status").textContent = LABEL[status] if status else ""
 
@@ -134,29 +126,19 @@ def application_panel(
         control.disabled = personal
         if personal:
             control.value = "personal"
-        if show_summary:
-            for target in ("personal", "project"):
-                option = document.getElementById("grant-kind-tab-" + target)
-                option.disabled = personal
-                option.ariaPressed = str(control.value == target).lower()
-
-    def purpose() -> None:
-        field(
-            "利用目的",
-            "reason",
-            text=previous.get("reason", ""),
-            textarea=True,
-            required=input_rule("reason"),
-        )
+        for target in ("personal", "project"):
+            option = document.getElementById("grant-kind-tab-" + target)
+            option.disabled = personal
+            option.ariaPressed = str(control.value == target).lower()
 
     status = active.get((project, personal, env))
     with t.section(
-        classes="paired-layout application-layout" if show_summary else "box",
+        classes="paired-layout application-layout",
         on_change=selection_changed,
     ):
         if rejection:
             t.p(rejection, classes="decision application-rejection")
-        with t.div(classes="box application-fields") if show_summary else nullcontext():
+        with t.div(classes="box application-fields"):
             field(
                 "利用プロジェクト",
                 "project",
@@ -168,18 +150,16 @@ def application_panel(
             targets = [("project", "プロジェクト全員"), ("personal", "自分だけ")]
             selected = "personal" if personal else "project"
             fixed = project == me["personal_project"]
-            with t.div(classes="application-target") if show_summary else nullcontext():
-                switch = None
-                if show_summary:
-                    t.strong("申請対象", classes="target-caption")
-                    switch = choice_tabs(
-                        "grant-kind",
-                        "申請対象",
-                        targets[::-1],
-                        selected,
-                        selection_changed,
-                        disabled=fixed,
-                    )
+            with t.div(classes="application-target"):
+                t.strong("申請対象", classes="target-caption")
+                switch = choice_tabs(
+                    "grant-kind",
+                    "申請対象",
+                    targets[::-1],
+                    selected,
+                    selection_changed,
+                    disabled=fixed,
+                )
                 field(
                     "申請対象",
                     "grant-kind",
@@ -190,34 +170,35 @@ def application_panel(
                     on_change=switch,
                 )
             product_views.application_form(a, field, env)
-            if show_summary:
-                with t.div(id="application-purpose", hidden=bool(status)):
-                    purpose()
-        if show_summary:
-            with t.aside(
-                id="application-summary",
-                classes="box application-summary",
-                aria_labelledby="application-summary-heading",
-            ):
-                t.h2(
-                    "申請内容の確認",
-                    id="application-summary-heading",
-                    classes="panel-heading",
-                    data_icon="clipboard",
+            with t.div(id="application-purpose", hidden=bool(status)):
+                field(
+                    "利用目的",
+                    "reason",
+                    text=previous.get("reason", ""),
+                    textarea=True,
+                    required=input_rule("reason"),
                 )
-                with t.dl(aria_live="polite", aria_atomic="true"):
-                    for key, label, text in summary_values(
-                        a, project, personal, env, me["personal_project"]
-                    ):
-                        t.dt(label)
-                        t.dd(text, id="application-summary-" + key)
-        with t.div(classes="application-actions") if show_summary else nullcontext():
+        with t.aside(
+            id="application-summary",
+            classes="box application-summary",
+            aria_labelledby="application-summary-heading",
+        ):
+            t.h2(
+                "申請内容の確認",
+                id="application-summary-heading",
+                classes="panel-heading",
+                data_icon="clipboard",
+            )
+            with t.dl(aria_live="polite", aria_atomic="true"):
+                for key, label, text in summary_values(
+                    a, project, personal, env, me["personal_project"]
+                ):
+                    t.dt(label)
+                    t.dd(text, id="application-summary-" + key)
+        with t.div(classes="application-actions"):
             with t.div(id="application-existing", hidden=not status, aria_live="polite"):
                 t.p(LABEL[status] if status else "", id="application-status")
                 t.a("申請の状況を確認する", href="#/mine")
             with t.div(id="application-submit", hidden=bool(status)):
-                if not show_summary:
-                    purpose()
-                if show_summary:
-                    t.a("キャンセル", href="#/api/" + a["id"], classes=button_classes("view"))
+                t.a("キャンセル", href="#/api/" + a["id"], classes=button_classes("view"))
                 btn("申請する", apply, a, intent="execute")

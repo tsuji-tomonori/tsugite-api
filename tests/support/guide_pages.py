@@ -16,12 +16,27 @@ MARKUP = r"""(targets, film = null) => {
     const root = document.querySelector("#app");
     const target = targets[0];
     if (targets.length !== 1 || !root || !root.contains(target) ||
+        (!film && target.closest('[inert], .guide-preview, [data-screen^="guide"]')) ||
         root.getAttribute("aria-busy") === "true" || !target.checkVisibility()) return null;
     const tags = new Set((
         "a article aside b br button caption code dd details div dl dt em fieldset figcaption figure " +
         "footer form h1 h2 h3 h4 header hr i input kbd label legend li main nav ol option p pre section " +
         "select small span strong summary table tbody td textarea th thead tr ul time progress mark dialog"
     ).split(" "));
+    // 閲覧用HTMLでは画面幅を変えられるよう、同じ選択肢を表すタブと選択欄を組で残す。
+    // 映像と非表示のままの項目には適用しない。
+    const responsive = new Set();
+    if (!film) {
+        for (const tabs of root.querySelectorAll(".choice-tabs")) {
+            const field = tabs.nextElementSibling;
+            const select = field?.matches("select") ? field : field?.querySelector(":scope > select");
+            if (!select || tabs.dataset.choiceFor !== select.id ||
+                !["cred-mode", "grant-kind", "inquiry-scope"].includes(select.id) ||
+                !(tabs.checkVisibility() || select.checkVisibility())) continue;
+            for (const part of [tabs, field, select, ...tabs.querySelectorAll(":scope > button"),
+                                 ...field.querySelectorAll(":scope > span")]) responsive.add(part);
+        }
+    }
     function copy(node) {
         if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.data);
         if (node.nodeType !== Node.ELEMENT_NODE || node.hidden ||
@@ -29,7 +44,8 @@ MARKUP = r"""(targets, film = null) => {
         if (film && node.matches(film.sensitive) && node.localName !== "input") return null;
         const name = node.localName;
         if (film && name === "option" && !node.selected) return null;
-        if (name !== "option" && !node.checkVisibility() && getComputedStyle(node).display !== "contents") return null;
+        if (name !== "option" && !responsive.has(node) && !node.checkVisibility() &&
+            getComputedStyle(node).display !== "contents") return null;
         const diagram = film && node.matches("img#publication-diagram") &&
             node.closest("#publication-flow") && node.src.startsWith("data:image/svg+xml,");
         const element = document.createElement(diagram || tags.has(name) ? name : "span");

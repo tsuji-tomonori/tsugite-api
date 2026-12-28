@@ -18,6 +18,11 @@
         ]
       }
     },
+    "GuideVideoBucket": {
+      "Value": {
+        "Ref": "PortalGuideVideos713777D9"
+      }
+    },
     "LambdaLiveVersions": {
       "Value": {
         "Fn::Join": [
@@ -33,7 +38,7 @@
             "\",\"backend\":\"",
             {
               "Fn::GetAtt": [
-                "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695",
+                "RuntimeApiCurrentVersion898CCA4B5d661d7622667e540298dc0e407aea67",
                 "Version"
               ]
             },
@@ -116,12 +121,12 @@
             },
             "\"},\"backend\":{\"commit\":\"",
             {
-              "Ref": "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695Commit"
+              "Ref": "RuntimeApiCurrentVersion898CCA4B5d661d7622667e540298dc0e407aea67Commit"
             },
             "\",\"version\":\"",
             {
               "Fn::GetAtt": [
-                "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695",
+                "RuntimeApiCurrentVersion898CCA4B5d661d7622667e540298dc0e407aea67",
                 "Version"
               ]
             },
@@ -355,11 +360,13 @@
     "OriginKey10CF34FB": "AWS::SecretsManager::Secret",
     "PortalAdmins": "AWS::Cognito::UserPoolGroup",
     "PortalDF61C365": "AWS::CloudFront::Distribution",
+    "PortalGuideVideos713777D9": "AWS::S3::Bucket",
+    "PortalGuideVideosPolicyF1B38A36": "AWS::S3::BucketPolicy",
     "PortalOrigin1S3OriginAccessControl8908121C": "AWS::CloudFront::OriginAccessControl",
     "PortalSettings3D69E125": "AWS::SSM::Parameter",
     "RuntimeAccessCurrentVersionBE034E2A7716f53167b0f63afef71ded05a505e2": "AWS::Lambda::Version",
     "RuntimeAccessapiauthB5993954": "AWS::Lambda::Alias",
-    "RuntimeApiCurrentVersion898CCA4B3f94417ac84f282faf2efd14036b4695": "AWS::Lambda::Version",
+    "RuntimeApiCurrentVersion898CCA4B5d661d7622667e540298dc0e407aea67": "AWS::Lambda::Version",
     "RuntimeApibackendB75BF9B8": "AWS::Lambda::Alias",
     "RuntimeDependencies72FC0EEE": "AWS::Lambda::LayerVersion",
     "RuntimeLogging8545714B": "AWS::Lambda::LayerVersion",

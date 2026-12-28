@@ -30,6 +30,7 @@ class CatalogStack(Stack):
         super().__init__(scope, key, synthesizer=CatalogSynthesizer(), **kwargs)
         self.node.set_context("@aws-cdk/aws-lambda:recognizeVersionProps", True)
         self.node.set_context("@aws-cdk/aws-lambda:recognizeLayerVersion", True)
+        self.node.set_context("@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy", True)
         self.tags.set_tag("Name", self.node.path.replace("/", "-"))
         self.tags.set_tag("Component", "Stack")
         self.tags.set_tag("Application", "TsugiteAPI")
@@ -118,10 +119,12 @@ class CatalogStack(Stack):
             param,
             runtime.logging_layer,
         )
-        alerts.subscribe()
+        access_logs = alerts.subscribe()
+        videos = delivery.enable_guide_videos(runtime, access_logs)
         preserve_logical_ids(self)
         record_releases(self)
         CfnOutput(self, "GatewayEndpoint", value=gateway.api.api_endpoint)
         CfnOutput(self, "PortalUrl", value=delivery.url)
+        CfnOutput(self, "GuideVideoBucket", value=videos.bucket_name)
         CfnOutput(self, "UserPoolId", value=identity.pool.user_pool_id)
         CfnOutput(self, "TokenEndpoint", value=identity.domain.base_url() + "/oauth2/token")
