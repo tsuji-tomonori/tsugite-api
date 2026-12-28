@@ -11,10 +11,11 @@ from playwright.sync_api import Request, expect, sync_playwright
 from tests.e2e.browser.test_requirement_flows import PortalSession, open_portal, portal_session
 from tests.e2e.browser.test_workspace_console import menu
 from tests.support.catalog import headers
-from tests.support.catalog_journey import browser_evidence, navigate, open_guide_action
+from tests.support.catalog_journey import browser_evidence, open_guide_action
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
+from tests.support.video import detail as video_detail
 
 __all__ = ["portal_session"]
 
@@ -440,7 +441,9 @@ def test_admin_invites_member_from_directory(
     open_portal(api, page, "管理者")
     page.get_by_label("表示モード", exact=True).select_option(theme)
     expect(page.locator("html")).to_have_attribute("data-mode", theme)
-    navigate(page, "ユーザー管理")
+    members = page.locator(".home-groups").get_by_role("link", name="ユーザー管理", exact=True)
+    video_detail("members-start", members)
+    members.press("Enter")
     table = page.get_by_role("table", name="登録ユーザー", exact=True)
     add = page.get_by_role("link", name="ユーザーを追加", exact=True)
     expect(table.get_by_role("rowheader", name="provider", exact=True)).to_be_visible()
@@ -480,6 +483,7 @@ def test_admin_invites_member_from_directory(
         return [row for row in data["items"] if row["email"] == address]
 
     assert matching() == []
+    video_detail("member-2", page.get_by_role("button", name="追加する", exact=True))
     with page.expect_response(
         lambda response: (
             response.request.method == "POST" and urlsplit(response.url).path == "/api/members"
@@ -495,7 +499,9 @@ def test_admin_invites_member_from_directory(
         "display_name": None,
     }
     expect(page.get_by_text("ユーザーを追加しました", exact=True)).to_be_visible()
+    video_detail("invited", page.get_by_text("ユーザーを追加しました", exact=True))
     page.reload()
+    expect(table).to_be_visible(timeout=30_000)
     row = table.get_by_role("row").filter(has=page.get_by_role("rowheader", name=address, exact=True))
     expect(row).to_have_count(1)
     expect(row).to_contain_text(name)
@@ -504,6 +510,8 @@ def test_admin_invites_member_from_directory(
     committed = matching()
     assert len(committed) == 1 and committed[0]["subject"] == invited_subject
     assert committed[0]["full_name"] == name and not committed[0]["admin"]
+    expect(row.get_by_role("cell", name="なし", exact=True)).to_be_visible()
+    video_detail("member-3", row)
 
 
 @pytest.mark.parametrize(("width", "theme"), VIEWS)

@@ -88,7 +88,7 @@ def lesson(key: str, instruction: str, examples: dict[str, Callable[[], None]], 
     with t.ol():
         with t.li():
             t.p(
-                "カタログで「在庫」と入力し、「タグ」を開きます。"
+                "APIカタログで「在庫」と入力します。タグが見えないときは「詳細な検索条件」を開きます。"
                 if key == "apply"
                 else step.instruction
             )
@@ -104,7 +104,7 @@ def lesson(key: str, instruction: str, examples: dict[str, Callable[[], None]], 
                 else:
                     example_controls(step.targets, "lesson-" + key + "-", examples[step.example])
         t.li(
-            "「在庫管理」を選んで検索すると、該当する商品だけが残ります。"
+            "タグで「在庫管理」を選んで検索すると、キーワードとタグの両方に合う商品が残ります。"
             if key == "apply"
             else instruction
         )

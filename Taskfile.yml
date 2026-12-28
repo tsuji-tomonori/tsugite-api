@@ -114,6 +114,11 @@ tasks:
   demo:
     desc: ローカルポータルを起動
     cmds: ['{{.MANAGE}} demo {{.CLI_ARGS}}']
+  guide:videos:
+    desc: 隔離環境で操作ガイドを検証して動画・時刻索引・日本語字幕を作成
+    cmds:
+      - '{{.RUN}} python packages/tools/packaging/build_frontend.py {{.BUILD_OPTIONS}}'
+      - '{{.RUN}} python -m tests.support.video.generate {{.CLI_ARGS}}'
   seed:
     desc: デモのAPIを登録
     cmds: ['{{.RUN}} python packages/tools/demo/seed_marketplace.py {{.CLI_ARGS}}']

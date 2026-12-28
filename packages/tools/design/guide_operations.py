@@ -8,7 +8,7 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
     },
     "test_portal.py::test_user_flow": {
         "status": (3,),
-        "invoke": (1, 2, 5),
+        "invoke": (1, 2, 3, 5),
         "publish": (5, 6),
         "review": (1, 2),
     },
@@ -25,12 +25,16 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
         "visibility": (1, 2, 3),
         "publish": (6,),
     },
-    "test_requirement_flows.py::test_ordered_review": {"review": (2, 3)},
-    "test_operation_console.py::test_person_operation_console": {"operations": (1, 2, 3)},
+    "test_requirement_flows.py::test_ordered_review": {"review": (1, 2, 3)},
+    "test_operation_console.py::test_person_operation_console": {
+        "operations": (1, 2, 3),
+        "invoke": (4,),
+    },
     "test_portal.py::test_governance_console": {
         "member": (1, 2, 3),
         "notice": (1, 2),
         "metrics": (1, 2),
+        "audit": (1, 2),
         "alerts": (1, 2, 3),
     },
     "test_admin_roles.py::test_manage_admin_role": {"member": (4,)},
@@ -38,9 +42,9 @@ OPERATIONS: dict[str, dict[str, tuple[int, ...]]] = {
         "organization": (1, 2, 3, 4),
         "suspend": (1, 2, 3),
     },
-    "test_requirement_flows.py::test_access_log_calendar_period": {"logs": (1,)},
+    "test_requirement_flows.py::test_access_log_calendar_period": {"logs": (1, 2)},
     "test_requirement_flows.py::test_access_log_detail_and_support": {"logs": (3,)},
-    "test_requirement_flows.py::test_release_history": {"edit": (1, 2, 3)},
+    "test_requirement_flows.py::test_release_history": {"edit": (1, 2, 3), "publish": (6,)},
     "test_requirement_flows.py::test_auditor_cross_checks_exports": {"logs": (2,), "audit": (1, 2, 3)},
 }
 

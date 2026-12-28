@@ -151,6 +151,98 @@ def install_pages(source: Path) -> None:
     shutil.copytree(source, ROOT / "packages/frontend/dist/guide-pages")
 
 
+def test_video_workflows_cover_current_guide_and_scenes(monkeypatch):
+    """全記事の手順・20業務・基準場面と要件の分類を照合し、無関係な試験や追加要件を混ぜない。"""
+    import pytest
+
+    from tests.support.demo_metadata import STEPS
+    from tests.support.ui_scenes import JOURNEYS
+    from tests.support.video import index
+    from tests.support.video.plan import LINKED, SUBSTITUTIONS, program
+
+    shots = program()
+    points = {s.key: s for s in shots}
+    assert len(points) == len(shots)
+    assert STEPS.keys() <= points.keys()
+    assert [(s.chapter, s.seconds) for s in shots if s.seconds is not None] == [
+        (i, s.seconds) for i, j in enumerate(JOURNEYS, 1) for s in j.scenes
+    ]
+    assert len(JOURNEYS) == 20 and sum(len(j.scenes) for j in JOURNEYS) == 146
+    assert len(set().union(*(j.requirements for j in JOURNEYS))) == 76
+    assert points["publication-recovered"].node.endswith(SUBSTITUTIONS["publication-recovered"][0])
+    assert {
+        points[k].node
+        for k in ("pending", "review-stock", "approve-stock", "reviewed-stock", "stock-result")
+    } == {BROWSER + LINKED}
+    assert [
+        (points[k].chapter, points[k].role) for k in ("pending", "reviewed-stock", "stock-result")
+    ] == [(4, "consumer"), (9, "provider"), (7, "consumer")]
+    assert list(points).index("invoke-3") < list(points).index("invoke-5")
+    assert points["invoke-3"].node == points["invoke-5"].node != points["invoke-4"].node
+    assert {points[k].theme for k in ("mobile-search", "withdraw")} == {"dark"}
+    assert points["mobile-search"].width == 390
+    cuts = index.timeline(shots, {s.key: 4200 for s in reversed(shots)})
+    refs = index.references(cuts)
+    assert refs.keys() == {f"{r.identifier}/{ac.key}" for r in REQUIREMENTS for ac in r.conditions}
+    for key, item in refs.items():
+        if "outside" in item:
+            assert item["outside"]
+            continue
+        assert item["tests"] and item["links"]
+        for link in item["links"]:
+            (point,) = (p for p in cuts[link["clip"]] if p["id"] == link["step"])
+            assert point["start_ms"] == link["start_ms"]
+            assert link["relation"] in ("同じ業務試験", "関連記事", "関連業務")
+    entry = next(row for row in guide_conditions(GUIDES) if row[2])
+    monkeypatch.setattr(
+        index, "guide_conditions", lambda _: [(replace(entry[0], identifier="REQ-999"), *entry[1:])]
+    )
+    with pytest.raises(ValueError, match="未分類"):
+        index.references(cuts)
+
+
+def test_video_timeline_requires_every_frame_and_caption():
+    """欠番・重複・実尺外の字幕を拒否し、通し版の開始位置を各編の実尺から求める。"""
+    import pytest
+
+    from tests.support.video.index import programs, timeline, timing, vtt
+    from tests.support.video.plan import program
+
+    shots = program()
+    durations = {s.key: 4000 + n * 100 for n, s in enumerate(shots)}
+    cuts = timeline(shots, durations)
+    editions = programs(cuts, True)
+    assert len(editions) == 26 and len(editions["all"]) == 20
+    assert editions["all"][3:6] == ["04", "09", "07"] and set(editions["all"]) == cuts.keys()
+    assert [len(editions[key]) for key in ("consumer", "provider", "leader", "auditor", "admin")] == [
+        8,
+        6,
+        1,
+        1,
+        4,
+    ]
+    captions, chapters = timing(cuts, editions["all"], False)
+    assert len(captions) == len(shots)
+    assert chapters[1][0] == sum(durations[s.key] for s in shots if s.chapter == 1)
+    assert captions[-1][1] == chapters[-1][1] == sum(durations.values())
+    assert "00:00:04.000 --> 00:00:08.100" in vtt(captions, chapters[-1][1]).decode()
+    with pytest.raises(ValueError, match="業務・字幕"):
+        programs({"01": cuts["01"]}, True)
+    for variant in (shots[1:], (*shots, shots[-1]), shots[::-1]):
+        with pytest.raises(ValueError, match="業務・字幕"):
+            timeline(variant, durations)
+    with pytest.raises(ValueError, match="業務・字幕"):
+        vtt(captions, chapters[-1][1] - 1)
+    with pytest.raises(ValueError, match="業務・字幕"):
+        vtt(captions[1:], chapters[-1][1])
+    cuts["01"][1]["start_ms"] += 1
+    try:
+        timing(cuts, editions["all"], False)
+    except ValueError:
+        return
+    raise AssertionError("[video-time] 映像内の空白を見落としました")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "--install":
         if source := os.environ.get("TSUGITE_VERIFIED_GUIDE_PAGES"):

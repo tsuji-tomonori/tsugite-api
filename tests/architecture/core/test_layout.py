@@ -42,7 +42,7 @@ tests/__init__.py tests/architecture/__init__.py tests/architecture/frontend/jav
 tests/e2e/__init__.py tests/e2e/pyproject.toml tests/formal/**/*.qnt tests/formal/**/*.py
 tests/formal/check.sh tests/formal/tables/check.sh tests/formal/proofs/*.lean tests/formal/proofs/check.sh
 tests/recovery/*.py tests/recovery/check.sh tests/recovery/rollback.sh
-tests/support/*.py tests/support/reviewed_index_scans.json
+tests/support/*.py tests/support/video/*.py tests/support/reviewed_index_scans.json
 """.split()
 PATTERNS += [
     f"packages/{p}/{pattern}" for p in PACKAGE_MODULES for pattern in ("pyproject.toml", "tests/**/*.py")

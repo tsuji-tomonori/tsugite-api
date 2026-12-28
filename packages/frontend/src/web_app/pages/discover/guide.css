@@ -96,3 +96,9 @@
   .lesson-topics .product-symbol { width: 2rem; height: 2rem; }
   .lesson { min-height: 0; }
 }
+
+.guide-workflows > section { margin-block-start: var(--section-space); }
+.guide-workflows section details { border-top: 1px solid var(--line); padding-block: var(--space-12px); }
+.guide-workflows ol { max-width: 48rem; padding-inline-start: var(--space-1p7em); }
+.guide-workflows li { margin-block: var(--space-12px); overflow-wrap: anywhere; }
+.guide-workflows li a { display: block; width: fit-content; max-width: 100%; }

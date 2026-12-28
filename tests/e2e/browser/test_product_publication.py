@@ -23,6 +23,7 @@ from tests.support.catalog_journey import (
 from tests.support.guide_pages import guide_page
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_scene, capture_screen
+from tests.support.video import detail as video_detail
 
 __all__ = ["portal_session"]
 
@@ -164,6 +165,10 @@ def test_publish_and_apply_from_product_page(tmp_path: Path, request: pytest.Fix
             user.get_by_role("row").filter(has_text="finance · 本番").get_by_text("利用中", exact=True)
         ).to_be_visible()
         expect(user.get_by_text("テスト実施ID　QA-882", exact=True)).to_be_visible()
+        video_detail(
+            "auto-approved",
+            user.get_by_role("row").filter(has_text="finance · 本番").get_by_text("利用中", exact=True),
+        )
         capture_image(request.node, "publication", user, "terms", "本番の利用条件と受理された申請内容")
         capture_screen(request.node, user, "consumer", "完了", "利用申請")
         browser.close()

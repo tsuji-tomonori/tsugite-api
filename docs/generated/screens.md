@@ -113,8 +113,8 @@
 
 **関連する操作例**
 
-- ［APIカタログ］の［キーワードで検索］に用途や操作名を入力します。［提供環境］や［タグ］を選び、［検索］を押します。狭い画面では［詳細な検索条件］を開いて選びます。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
-- 一覧のAPI名を開き、［API仕様］の操作一覧で目的の操作があることを確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- ［キーワードで検索］に用途や操作名を入力して［検索］を押します。［タグ］は選んだ語と完全に一致する商品に絞ります。［提供環境］や［タグ］が見えないときは［詳細な検索条件］を開きます。 APIを探して利用を申請する・手順1（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- 一覧では商品名と用途を見て、提供元・環境・利用状態を比べます。API名を開き、［API操作］の［API仕様］で目的のメソッドとパスを選んで［レスポンス］を確認します。 APIを探して利用を申請する・手順2（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/catalog.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
 
 <a name="screen-api/"></a>
 
@@ -155,12 +155,12 @@
 
 **関連する操作例**
 
-- APIの詳細で［利用申請へ進む］を押します。 APIを探して利用を申請する・手順3（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
-- ［API仕様］の［API操作一覧］で使いたいメソッドとパスを選び、必須パラメータとレスポンスを確認します。 API仕様からリクエストを送る・手順2（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
-- 右側の欄で利用環境を確認し、SKUなどの必須項目を入力します。 API仕様からリクエストを送る・手順3（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
-- 利用できる認証情報がある場合は［認証して実行］を押します。 API仕様からリクエストを送る・手順4（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
-- 認証情報がまだない場合は、同じ欄の［短期認証で呼び出す］を押します。個人APIキーが発行され、そのまま実行されます。 API仕様からリクエストを送る・手順5（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
-- 公開範囲を限定するときは下書きで保存し、詳細の［公開範囲］で［公開範囲と承認ルール］を保存し、［API操作］に戻って［公開申請する］を押します。 APIを下書き登録して公開する・手順6（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
+- 商品詳細に［利用条件］がある場合は対象環境の承認方法を確認し、［利用申請へ進む］を押します。 APIを探して利用を申請する・手順3（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- ［API操作］の［API仕様］で［API操作一覧］からメソッドとパスを開き、必須パラメータとレスポンスを確認します。 API仕様からリクエストを送る・手順2（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
+- ［利用する認証情報と環境］または［プロジェクトと利用環境］を確認し、SKUなどの必須項目を入力します。 API仕様からリクエストを送る・手順3（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)
+- 利用できる認証情報がある場合は、送信先と入力内容を確認して［認証して実行］を押します。 API仕様からリクエストを送る・手順4（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_openapi_key_console`](../../tests/e2e/browser/test_api_docs.py)、[`test_person_operation_console`](../../tests/e2e/browser/test_operation_console.py)
+- 認証情報がない場合は、前の手順の代わりに［短期認証で呼び出す］を押します。初回は商品専用の個人認証情報が発行され、そのまま実行されます。 API仕様からリクエストを送る・手順5（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
+- 公開範囲を限定するときは下書きで保存し、詳細の［公開範囲］で［公開範囲と承認ルール］を保存し、［API操作］に戻って［公開申請する］を押します。 APIを下書き登録して公開する・手順6（`#/guide/publish`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)、[`test_release_history`](../../tests/e2e/browser/test_requirement_flows.py)
 - ［公開範囲］で［公開範囲と承認ルール］を確認します。限定公開には［選択した所属だけ］を選び、公開先にチェックを入れます。 公開先を絞る・承認を自動化する・手順1（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
 - 自動承認は申請者の部署または役職を指定します。人に判断を任せる場合は委任先の部署を選びます。部署の指定には子孫部署も含まれます。 公開先を絞る・承認を自動化する・手順2（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
 - ［公開・承認条件を保存］を押します。 公開先を絞る・承認を自動化する・手順3（`#/guide/visibility`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/api_detail.py) · [`test_provider_policy_console`](../../tests/e2e/browser/test_delegation_console.py)
@@ -193,7 +193,7 @@
 
 **関連する操作例**
 
-- 申請画面でプロジェクト、申請対象、環境を選びます。個人で使う場合は［自分だけ］を選びます。 APIを探して利用を申請する・手順4（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
+- ［利用プロジェクト］を選び、［申請対象］を［自分だけ］か［プロジェクト全員］にします。環境を選び、［申請内容の確認］で商品・利用先・対象・承認経路を照合します。 APIを探して利用を申請する・手順4（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
 - 利用説明を読み、規約がある場合は同意します。テスト実施IDなど指定された項目と利用目的を入力し、［申請する］を押します。 APIを探して利用を申請する・手順5（`#/guide/apply`） · [画面定義](../../packages/frontend/src/web_app/pages/discover/application.py) · [`test_publish_and_apply_from_product_page`](../../tests/e2e/browser/test_product_publication.py)
 
 <a name="screen-chat"></a>
@@ -222,9 +222,9 @@
 
 | 入力・API応答・代入式（更新箇所） | ctx のキー | 表示先のコンポーネント |
 | --- | --- | --- |
-| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L30) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L65) |
-| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L31) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L65) |
-| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L161)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L169)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L21) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L133)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L231)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L135) |
+| `入力 guide-query` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L33) | `guide_query` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L96) |
+| `入力 guide-role` [代入](../../packages/frontend/src/web_app/components/guide_views.py#L34) | `guide_role` | [components.guide_views.index](../../packages/frontend/src/web_app/components/guide_views.py#L96) |
+| `状態 me` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L161)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/routing/portal_navigation.py#L169)<br>`応答 apis.session.me()` [代入](../../packages/frontend/src/web_app/runtime/portal_session.py#L21) | `me` | [components.guide_views.screen_index](../../packages/frontend/src/web_app/components/guide_views.py#L164)<br>[runtime.portal_shell.Portal.populate](../../packages/frontend/src/web_app/runtime/portal_shell.py#L231)<br>[runtime.portal_shell.current_location](../../packages/frontend/src/web_app/runtime/portal_shell.py#L135) |
 
 <a name="screen-guide/"></a>
 
@@ -439,7 +439,7 @@
 **関連する操作例**
 
 - ［アクセスログ］の［検索条件］を開き、期間やHTTPステータスを選びます。［日時指定（UTC）］を選ぶ場合はUTCで入力します。 エラーになった呼び出しをログから調べる・手順1（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)
-- 実行結果にリクエストIDがあれば［照合するリクエストID］に入力します。［条件を適用］を押すと一覧が更新されます。 エラーになった呼び出しをログから調べる・手順2（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
+- 実行結果にリクエストIDがあれば［照合するリクエストID］に入力します。［条件を適用］を押すと一覧が更新されます。 エラーになった呼び出しをログから調べる・手順2（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_calendar_period`](../../tests/e2e/browser/test_requirement_flows.py)、[`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
 - 一覧の記録時刻は端末時刻です。該当行を開くと、開始・応答時刻（端末時刻とUTC）、処理時間、結果、識別子を確認できます。 エラーになった呼び出しをログから調べる・手順3（`#/guide/logs`） · [画面定義](../../packages/frontend/src/web_app/pages/consumer/access_logs.py) · [`test_access_log_detail_and_support`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-logs/"></a>
@@ -499,7 +499,7 @@
 
 **関連する操作例**
 
-- ［届いた申請］を開き、［承認待ち］の行で申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。 届いた申請を承認・却下する・手順1（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
+- ［届いた申請］を開き、［承認待ち］の行で申請者、プロジェクト、環境、利用目的・規約への同意・入力された許可IDを確認します。 届いた申請を承認・却下する・手順1（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
 - ［承認・却下理由］を入力します。［承認］を押し、対象のAPI・段階・理由を確認して確定します。最終承認で利用が始まります。［却下］を押した場合は、確認画面で対象のAPIを確かめて却下します。 届いた申請を承認・却下する・手順2（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)、[`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
 - ［利用中］の行で［取消理由］を入力し、［権限を取り消す］を押します。確認画面で対象のAPIを確かめて取り消します。 届いた申請を承認・却下する・手順3（`#/guide/review`） · [画面定義](../../packages/frontend/src/web_app/pages/provider/incoming_requests.py) · [`test_ordered_review`](../../tests/e2e/browser/test_requirement_flows.py)
 
@@ -674,9 +674,9 @@
 
 **関連する操作例**
 
-- 対象のAPIと環境を探し、ステータス欄で現在の段階と担当を確認します。 申請の結果を確認する・取り下げる・手順1（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_applicant_tracks_review`](../../tests/e2e/browser/test_requirement_flows.py)
+- ［タスク］の［自分の申請］でAPIと利用先・環境を照合し、［申請状況］で現在の段階と担当を確認します。 申請の結果を確認する・取り下げる・手順1（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_applicant_tracks_review`](../../tests/e2e/browser/test_requirement_flows.py)
 - ［承認経路］を開くと、申請時の順番に沿って、各段階の担当・状態・判断理由を確認できます。 申請の結果を確認する・取り下げる・手順2（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_applicant_tracks_review`](../../tests/e2e/browser/test_requirement_flows.py)
-- ［利用中］なら［APIを開く］で詳細に移ります。［却下］なら判断理由を確認します。 申請の結果を確認する・取り下げる・手順3（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
+- ［利用中］なら［APIを開く］で詳細に移ります。［却下］なら判断理由を読み、［内容を修正して再申請］から引き継いだ内容を確認します。必要な修正と同意を済ませて再度申請します。 申請の結果を確認する・取り下げる・手順3（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
 - 承認待ちの行で［申請を取り下げる］を押します。確認画面で商品・利用先・環境・対象を確かめ、理由を入力して［取り下げる］を押します。行の［取下げ理由］に入力した内容も引き継がれます。 申請の結果を確認する・取り下げる・手順4（`#/guide/status`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_withdraw_pending`](../../tests/e2e/browser/test_requirement_flows.py)
 - ［自分の申請］の［利用中］の行から［APIを開く］を押します。 API仕様からリクエストを送る・手順1（`#/guide/invoke`） · [画面定義](../../packages/frontend/src/web_app/pages/tasks/my_requests.py) · [`test_user_flow`](../../tests/e2e/browser/test_portal.py)
 
@@ -905,8 +905,8 @@
 
 **関連する操作例**
 
-- ［業務操作履歴］の［検索条件］を開き、［操作］で［承認］や［掲載内容変更］などを選んで［絞り込む］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順1（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
-- 特定の呼び出しを追う場合は、実行結果のリクエストIDも入力します。 誰が承認・変更したかを業務操作履歴で確認する・手順2（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
+- ［業務操作履歴］の［検索条件］を開き、［操作］で［承認］や［掲載内容変更］などを選んで［絞り込む］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順1（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
+- 特定の呼び出しを追う場合は、実行結果のリクエストIDも入力します。 誰が承認・変更したかを業務操作履歴で確認する・手順2（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)、[`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
 - 一覧の記録時刻（端末時刻）、操作した人、対象のAPIと環境を確認します。検索条件に合う履歴を保存するには［ダウンロード］を押します。 誰が承認・変更したかを業務操作履歴で確認する・手順3（`#/guide/audit`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/operation_history.py) · [`test_auditor_cross_checks_exports`](../../tests/e2e/browser/test_requirement_flows.py)
 
 <a name="screen-audit-logs"></a>
@@ -1219,9 +1219,9 @@
 
 **関連する操作例**
 
-- ［ユーザー管理］で［ユーザーを追加］を開き、ユーザー名として使うメールアドレスと氏名を入力します。 ユーザーを招待してログインできるようにする・手順1（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
-- 所属プロジェクトを選び、［追加する］を押します。 ユーザーを招待してログインできるようにする・手順2（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
-- ［登録ユーザー］で追加したアドレスと所属を確認します。 ユーザーを招待してログインできるようにする・手順3（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- ［ユーザー管理］の［ユーザー］で［ユーザーを追加］を開きます。［招待する利用者］でユーザー名として使うメールアドレスと氏名を入力します。表示名は任意です。 ユーザーを招待してログインできるようにする・手順1（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- ［登録先］でプロジェクトを選び、［所属プロジェクト］と招待先を確かめて［追加する］を押します。 ユーザーを招待してログインできるようにする・手順2（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
+- ［ユーザーを追加しました］と表示されたら、一覧の「ユーザー名」列で招待先のメールアドレスを探します。氏名・所属と管理者権限「なし」を確認すれば一般メンバーの招待は完了です。 ユーザーを招待してログインできるようにする・手順3（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/members.py) · [`test_governance_console`](../../tests/e2e/browser/test_portal.py)
 
 <a name="screen-member-profile/"></a>
 
@@ -1283,7 +1283,7 @@
 
 **関連する操作例**
 
-- 対象の［権限・アカウントの詳細］を開き、［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 ユーザーを招待してログインできるようにする・手順4（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py) · [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py)
+- 管理者にする場合だけ、対象の［権限・アカウントの詳細］を開き、［管理者権限を付与］を押します。担当を外すときは［管理者権限を剥奪］を押します。 ユーザーを招待してログインできるようにする・手順4（`#/guide/member`） · [画面定義](../../packages/frontend/src/web_app/pages/organization/member_management.py) · [`test_manage_admin_role`](../../tests/e2e/browser/test_admin_roles.py)
 
 <a name="screen-metadata"></a>
 
@@ -1768,6 +1768,7 @@
 | REQ-082/AC-08 | 開発工程・配備 | 直接の参照なし |
 | REQ-082/AC-09 | 開発工程・配備 | 直接の参照なし |
 | REQ-082/AC-10 | 開発工程・配備 | 直接の参照なし |
+| REQ-082/AC-11 | 開発工程・配備 | 直接の参照なし |
 | REQ-083/AC-01 | 開発工程・配備 | 直接の参照なし |
 | REQ-084/AC-01 | 開発工程・配備 | 直接の参照なし |
 | REQ-084/AC-02 | 開発工程・配備 | 直接の参照なし |

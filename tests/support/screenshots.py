@@ -12,6 +12,7 @@ from playwright.sync_api import BrowserContext, Locator, Page
 
 from tests.support.portal_server import ROOT
 from tests.support.ui_scenes import CAPTURE_THEMES, CAPTURE_WIDTHS, scene_image
+from tests.support.video import RECORDER
 
 PRIVATE_CONTEXTS: WeakSet[BrowserContext] = WeakSet()
 SENSITIVE = (
@@ -21,6 +22,8 @@ SENSITIVE = (
 
 
 def capture_image(case: pytest.Item, mode: str, view: Page | Locator, name: str, caption: str) -> None:
+    if RECORDER.get():
+        return
     page = view if isinstance(view, Page) else view.page
     url = urlsplit(page.url)
     if page.context in PRIVATE_CONTEXTS or not (
@@ -56,6 +59,9 @@ def capture_scene(
     case: pytest.Item, page: Page, issue: int, seconds: float, role: str, target: Locator
 ) -> None:
     """隔離ブラウザーの場面と撮影条件を同じJUnitケースに結び付ける。"""
+    if recorder := RECORDER.get():
+        recorder("scene", target, issue, seconds, role)
+        return
     # 変異試験の一時コピーにはGitの版がないため、実画面の判定だけを残す。
     if not (ROOT / ".git").exists():
         return
@@ -106,6 +112,8 @@ def capture_scene(
 
 def capture_screen(case: pytest.Item, page: Page, role: str, phase: str, name: str) -> None:
     """合成データの業務画面と、撮影条件を同じ名前で保存する。"""
+    if RECORDER.get():
+        return
     if page.context in PRIVATE_CONTEXTS or urlsplit(page.url).hostname != "127.0.0.1":
         return
     width = (page.viewport_size or {})["width"]
