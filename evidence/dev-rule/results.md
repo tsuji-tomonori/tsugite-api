@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`ac11aa11591930a3b7d30e0fbff9734169bcd2ed`
+検証コミット　`304142b496d038f50d35d8bd84b718657cab94a3`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -383,6 +383,10 @@
 ## DEV-082　PR本文・定期検証・配備で対象コミットの成功証跡を使う
 
 - `python -m pytest tests/architecture/core/test_ci_scope.py::test_release_policy_workflows` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_publication_workflow` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_activation_order` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation` → 合格 1 件
 
 ## DEV-083　Pythonの冒頭に日本語でモジュールの役割を一度だけ書く
 
@@ -460,6 +464,7 @@
 - `python -m pytest tests/architecture/frontend/test_guide_coverage.py::test_every_guide_step_has_an_operation_test` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_guide_coverage.py::test_feature_guides_cover_their_acceptance_cases` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_guide_coverage.py::test_guide_example_requires_the_operated_screen` → 合格 1 件
 
 ## DEV-098　画面の入力・必須表示・形式ケースを相互に一致させる
 
@@ -795,4 +800,8 @@
 - `python -m pytest tests/architecture/frontend/test_guide_coverage.py::test_video_timeline_requires_every_frame_and_caption` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_video_evidence.py::test_video_rejects_failed_skipped_and_mixed_results` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_video_evidence.py::test_video_rejects_live_configuration_and_secrets` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_evidence.py::test_caption_controls_belong_to_the_current_shot` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_video_evidence.py::test_video_distribution_rejects_corrupt_and_extra_files` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_preview_selection` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_edition_roles_and_offsets` → 合格 1 件
+- `python -m pytest tests/architecture/core/test_ci_scope.py::test_guide_preview_failure_blocks_the_aggregate_job` → 合格 1 件

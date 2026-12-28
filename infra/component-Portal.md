@@ -12,6 +12,8 @@
 | [`TsugiteApi-CDKBucketDeployment512MiB-ServiceRole`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroleba21dbc1) | `AWS::IAM::Role` |
 | [`TsugiteApi-CDKBucketDeployment512MiB-ServiceRole-DefaultPolicy`](#r-customcdkbucketdeployment8693bb64968944b69aafb0cc9eb8756c512mibserviceroledefaultpolicy96c3e726) | `AWS::IAM::Policy` |
 | [`TsugiteApi-Portal`](#r-portaldf61c365) | `AWS::CloudFront::Distribution` |
+| [`TsugiteApi-Portal-GuideVideos`](#r-portalguidevideos713777d9) | `AWS::S3::Bucket` |
+| [`TsugiteApi-Portal-GuideVideos-Policy`](#r-portalguidevideospolicyf1b38a36) | `AWS::S3::BucketPolicy` |
 | [`TsugiteApi-Portal-Origin1-S3OriginAccessControl`](#r-portalorigin1s3originaccesscontrol8908121c) | `AWS::CloudFront::OriginAccessControl` |
 | [`TsugiteApi-Portal-Web`](#r-web3c8945db) | `AWS::S3::Bucket` |
 | [`TsugiteApi-Portal-Web-Policy`](#r-webpolicy83abeb90) | `AWS::S3::BucketPolicy` |
@@ -191,6 +193,72 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Portal` |
 
+<a id="r-portalguidevideos713777d9"></a>
+
+## `TsugiteApi-Portal-GuideVideos`
+
+リソースタイプ　`AWS::S3::Bucket`
+
+用途　配備後試験に合格した操作動画と字幕・索引を非公開で保管する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `DeletionPolicy` | スタック削除時の扱い | `Retain` |
+| `BucketEncryption.ServerSideEncryptionConfiguration[0].ServerSideEncryptionByDefault.SSEAlgorithm` | デフォルトの暗号化に使用するサーバー側の暗号化アルゴリズム。 | `AES256` |
+| `LifecycleConfiguration.Rules[0].AbortIncompleteMultipartUpload.DaysAfterInitiation` | Amazon S3が不完全なマルチパートアップロードを停止する日数を指定します。 | `1` |
+| `LifecycleConfiguration.Rules[0].ExpirationInDays` | Amazon S3とAmazon S3 Gracierからオブジェクトが削除されると、作成後の日数を示します。 | `45` |
+| `LifecycleConfiguration.Rules[0].Prefix` | このルールが適用されるオブジェクトを1つ以上識別するオブジェクトキープレフィックス。 | `guide/` |
+| `LifecycleConfiguration.Rules[0].Status` | 有効にすると、現在規則が適用されます。 | `Enabled` |
+| `LoggingConfiguration.DestinationBucketName` | Amazon S3 がサーバーアクセスログファイルを保存すべき Bucket の名前です。 | `${Ref:TsugiteApi-Ops-Buffer}` |
+| `LoggingConfiguration.LogFilePrefix` | すべてのログオブジェクトキーの接頭辞。 | `access/GuideVideos/` |
+| `PublicAccessBlockConfiguration.BlockPublicAcls` | Amazon S3 がこの Bucket のパブリックアクセス制御リスト (ACLs) をブロックし、この Bucket 内のオブジェクトをブロックするかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.BlockPublicPolicy` | Amazon S3 がこの Bucket のパブリック Bucket ポリシーをブロックすべきかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.IgnorePublicAcls` | Amazon S3 が、この Bucket の Bucket と object のパブリック ACL を無視すべきかどうかを指定します。 | `true` |
+| `PublicAccessBlockConfiguration.RestrictPublicBuckets` | Amazon S3 がこの Bucket の公開 Bucket ポリシーを制限するかどうかを指定します。 | `true` |
+| `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| `Application` | `TsugiteAPI` |
+| `Component` | `Portal` |
+| `ManagedBy` | `AWS-CDK` |
+| `Name` | `TsugiteApi-Portal-GuideVideos` |
+
+<a id="r-portalguidevideospolicyf1b38a36"></a>
+
+## `TsugiteApi-Portal-GuideVideos-Policy`
+
+リソースタイプ　`AWS::S3::BucketPolicy`
+
+用途　配備後試験に合格した操作動画と字幕・索引を非公開で保管するためのバケットへのアクセス条件を強制する。
+
+### 設定値
+
+| 設定項目 | 定義 | 設定値 |
+| --- | --- | --- |
+| `Bucket` | 本ポリシーが適用されるAmazon S3 Bucket の名前。 | `${Ref:TsugiteApi-Portal-GuideVideos}` |
+| `PolicyDocument.Statement[0].Action` | 指定した Bucket に追加する権限を含むポリシー文書。 | `s3:*` |
+| `PolicyDocument.Statement[0].Condition.Bool.aws:SecureTransport` | 指定した Bucket に追加する権限を含むポリシー文書。 | `false` |
+| `PolicyDocument.Statement[0].Effect` | 指定した Bucket に追加する権限を含むポリシー文書。 | `Deny` |
+| `PolicyDocument.Statement[0].Principal.AWS` | 指定した Bucket に追加する権限を含むポリシー文書。 | `*` |
+| `PolicyDocument.Statement[0].Resource[0]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Portal-GuideVideos.Arn}` |
+| `PolicyDocument.Statement[0].Resource[1]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Portal-GuideVideos.Arn}/*` |
+| `PolicyDocument.Statement[1].Action` | 指定した Bucket に追加する権限を含むポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[1].Effect` | 指定した Bucket に追加する権限を含むポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Principal.AWS` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Runtime-RuntimeRole.Arn}` |
+| `PolicyDocument.Statement[1].Resource` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Portal-GuideVideos.Arn}/guide/*` |
+| `PolicyDocument.Version` | 指定した Bucket に追加する権限を含むポリシー文書。 | `2012-10-17` |
+
+### タグ
+
+| キー | 値 |
+| --- | --- |
+| — | タグなし |
+
 <a id="r-portalorigin1s3originaccesscontrol8908121c"></a>
 
 ## `TsugiteApi-Portal-Origin1-S3OriginAccessControl`
@@ -318,7 +386,7 @@
 | `Prune` | 配布物に含まれないファイルを同期時に配備先から削除するかどうか。 | `true` |
 | `ServiceToken` | CloudFormationの作成・更新・削除要求を処理する配備用LambdaのARN。 | `${GetAtt:TsugiteApi-CDKBucketDeployment512MiB.Arn}` |
 | `SourceBucketNames[0].Fn::Sub` | 配布用アーカイブを格納するS3バケットの名前。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `f33f741755329659afe13aa7615c14547916e8225a02e0718f2022a2f55beec3.zip` |
+| `SourceObjectKeys[0]` | 配布用アーカイブを指定するS3オブジェクトキー。 | `fdb2230f1f600b44f5d48f0f0ce1d97096280ed23c61b7a4758ff1b3bb2e9358.zip` |
 | `WaitForDistributionInvalidation` | CloudFrontのキャッシュ無効化が完了するまで配備処理を待機させるかどうか。 | `true` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Delete` |
 

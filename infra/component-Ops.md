@@ -218,6 +218,12 @@
 | `PolicyDocument.Statement[0].Principal.AWS` | 指定した Bucket に追加する権限を含むポリシー文書。 | `*` |
 | `PolicyDocument.Statement[0].Resource[0]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}` |
 | `PolicyDocument.Statement[0].Resource[1]` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}/*` |
+| `PolicyDocument.Statement[1].Action` | 指定した Bucket に追加する権限を含むポリシー文書。 | `s3:PutObject` |
+| `PolicyDocument.Statement[1].Condition.ArnLike.aws:SourceArn` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Portal-GuideVideos.Arn}` |
+| `PolicyDocument.Statement[1].Condition.StringEquals.aws:SourceAccount` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${Ref:AWS::AccountId}` |
+| `PolicyDocument.Statement[1].Effect` | 指定した Bucket に追加する権限を含むポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[1].Principal.Service` | 指定した Bucket に追加する権限を含むポリシー文書。 | `logging.s3.amazonaws.com` |
+| `PolicyDocument.Statement[1].Resource` | 指定した Bucket に追加する権限を含むポリシー文書。 | `${GetAtt:TsugiteApi-Ops-Buffer.Arn}/access/GuideVideos/*` |
 | `PolicyDocument.Version` | 指定した Bucket に追加する権限を含むポリシー文書。 | `2012-10-17` |
 
 ### タグ

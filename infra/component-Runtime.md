@@ -9,10 +9,10 @@
 | リソース名 | リソースタイプ |
 | --- | --- |
 | [`TsugiteApi-Runtime-Access`](#r-access9901b1ff) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2a2729b3d1ecf5a4fb91602bf4a5220bb8) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Access-CurrentVersion`](#r-runtimeaccesscurrentversionbe034e2afe694ae9689b5e90e9cbb57408be9eb2) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Access-api-auth`](#r-runtimeaccessapiauthb5993954) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Api`](#r-apif70053cd) | `AWS::Lambda::Function` |
-| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4b613ce18132c8d779575b159ab5bac6d5) | `AWS::Lambda::Version` |
+| [`TsugiteApi-Runtime-Api-CurrentVersion`](#r-runtimeapicurrentversion898cca4b43609f08eeabe443ee62e098d0f0d259) | `AWS::Lambda::Version` |
 | [`TsugiteApi-Runtime-Api-backend`](#r-runtimeapibackendb75bf9b8) | `AWS::Lambda::Alias` |
 | [`TsugiteApi-Runtime-Dependencies`](#r-runtimedependencies72fc0eee) | `AWS::Lambda::LayerVersion` |
 | [`TsugiteApi-Runtime-Logging`](#r-runtimelogging8545714b) | `AWS::Lambda::LayerVersion` |
@@ -40,7 +40,7 @@
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `c9862feb75996848a6703d76a7e0201137b90bf945de0a9b51d328de7d9642d6.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `8a0fd23187d41062a3d48ceab98e4f69af79636830eee7e435e423f7eb25f4ca.zip` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_app` |
 | `Environment.Variables.HUB_SETTINGS_PARAMETER` | 環境変数キー値のペア。 | `/TsugiteApi/portal` |
@@ -67,7 +67,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Access` |
 
-<a id="r-runtimeaccesscurrentversionbe034e2a2729b3d1ecf5a4fb91602bf4a5220bb8"></a>
+<a id="r-runtimeaccesscurrentversionbe034e2afe694ae9689b5e90e9cbb57408be9eb2"></a>
 
 ## `TsugiteApi-Runtime-Access-CurrentVersion`
 
@@ -81,7 +81,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2A2729b3d1ecf5a4fb91602bf4a5220bb8Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeAccessCurrentVersionBE034E2Afe694ae9689b5e90e9cbb57408be9eb2Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Access}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -131,11 +131,13 @@
 | `DependsOn[2]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole-DefaultPolicy` |
 | `DependsOn[3]` | 先に作成するリソース | `TsugiteApi-Runtime-RuntimeRole` |
 | `Code.S3Bucket.Fn::Sub` | AWS-Region と同じ AWS-Region の Amazon S3 バケットです。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `e3c510c4e952d20fb494ea1e8876b91e307c059934803704de0e1be86b5ace20.zip` |
+| `Code.S3Key` | 展開パッケージのAmazon S3キー。 | `5aa043ff6d640d3bcc5b4a9ca48c313d943a58b14f881c4458afb4dd35540a67.zip` |
 | `Environment.Variables.CHAT_TABLE` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Jobs}` |
 | `Environment.Variables.CHAT_WORKER` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Chat-Worker-chat-worker}` |
 | `Environment.Variables.DSQL_HOST` | 環境変数キー値のペア。 | `${GetAtt:TsugiteApi-Database.Endpoint}` |
 | `Environment.Variables.DSQL_USER` | 環境変数キー値のペア。 | `tsugite_app` |
+| `Environment.Variables.GUIDE_PORTAL_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Portal-Web}` |
+| `Environment.Variables.GUIDE_VIDEO_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Portal-GuideVideos}` |
 | `Environment.Variables.HUB_SETTINGS_PARAMETER` | 環境変数キー値のペア。 | `/TsugiteApi/portal` |
 | `Environment.Variables.ORIGIN_SECRET` | 環境変数キー値のペア。 | `{{resolve:secretsmanager:${Ref:TsugiteApi-Runtime-OriginKey}:SecretString:::}}` |
 | `Environment.Variables.SPEC_BUCKET` | 環境変数キー値のペア。 | `${Ref:TsugiteApi-Runtime-Specifications}` |
@@ -162,7 +164,7 @@
 | `ManagedBy` | `AWS-CDK` |
 | `Name` | `TsugiteApi-Runtime-Api` |
 
-<a id="r-runtimeapicurrentversion898cca4b613ce18132c8d779575b159ab5bac6d5"></a>
+<a id="r-runtimeapicurrentversion898cca4b43609f08eeabe443ee62e098d0f0d259"></a>
 
 ## `TsugiteApi-Runtime-Api-CurrentVersion`
 
@@ -176,7 +178,7 @@
 | --- | --- | --- |
 | `DeletionPolicy` | スタック削除時の扱い | `Retain` |
 | `DependsOn[0]` | 先に作成するリソース | `TsugiteApi-Database-Schema` |
-| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4B613ce18132c8d779575b159ab5bac6d5Commit}` |
+| `Description` | 関数の設定で説明をオーバーライドするバージョンの説明です。 | `${Ref:RuntimeApiCurrentVersion898CCA4B43609f08eeabe443ee62e098d0f0d259Commit}` |
 | `FunctionName` | ラムダ関数の名前。 | `${Ref:TsugiteApi-Runtime-Api}` |
 | `UpdateReplacePolicy` | 置き換え後の旧リソースの扱い | `Retain` |
 
@@ -247,7 +249,7 @@
 | `CompatibleRuntimes[0]` | 互換性のある関数のランタイムのリスト。 | `python3.14` |
 | `CompatibleRuntimes[1]` | 互換性のある関数のランタイムのリスト。 | `python3.15` |
 | `Content.S3Bucket.Fn::Sub` | レイヤーアーカイブのAmazon S3バケット。 | `cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}` |
-| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `03033d996efe18745b2970ad2788c53e008cd074ef26e5c2d49be883905e6517.zip` |
+| `Content.S3Key` | レイヤーアーカイブのAmazon S3キー。 | `3c6ea73ff87e2783ebd5538a9d4ef9df01188fd2f355af4ceda5782b919ac8a1.zip` |
 
 ### タグ
 
@@ -350,6 +352,9 @@
 | `PolicyDocument.Statement[7].Action[5]` | ポリシー文書。 | `cognito-idp:ListUsersInGroup` |
 | `PolicyDocument.Statement[7].Effect` | ポリシー文書。 | `Allow` |
 | `PolicyDocument.Statement[7].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Identities.Arn}` |
+| `PolicyDocument.Statement[8].Action` | ポリシー文書。 | `s3:GetObject` |
+| `PolicyDocument.Statement[8].Effect` | ポリシー文書。 | `Allow` |
+| `PolicyDocument.Statement[8].Resource` | ポリシー文書。 | `${GetAtt:TsugiteApi-Portal-Web.Arn}/entry.json` |
 | `PolicyDocument.Version` | ポリシー文書。 | `2012-10-17` |
 | `PolicyName` | ポリシー文書の名前。 | `RuntimeRoleDefaultPolicy31263C89` |
 | `Roles[0]` | ポリシーを関連付ける役割の名前。 | `${Ref:TsugiteApi-Runtime-RuntimeRole}` |

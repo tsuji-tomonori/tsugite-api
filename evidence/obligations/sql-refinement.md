@@ -1,6 +1,6 @@
 # 発行SQLから行集合への対応
 
-実装 `ac11aa11591930a3b7d30e0fbff9734169bcd2ed`　[SQL・引数位置・DDL・変換器・公理と実測](sql-refinement.json)　[生成した命題と証明](SqlBuild.lean)
+実装 `304142b496d038f50d35d8bd84b718657cab94a3`　[SQL・引数位置・DDL・変換器・公理と実測](sql-refinement.json)　[生成した命題と証明](SqlBuild.lean)
 
 任意の有限な行の列について再検査した命題 5 件。業務仕様と変換後の式、実DBを比較した合成入力は各DBで 11 件。実行時の値を保存せず、引数はコンパイル時の名前・位置・型のみ記録する。
 
@@ -16,7 +16,7 @@ SQLAlchemyから採取したSQLiteの文を使用する。PostgreSQLでは位置
 
 ## [REQ-027/AC-01/grants.handoffTest](REQ-027.md)　lookup
 
-`GET /api/invoke/{key}/{environment}/{project}/{tail:path}`　`test_grant_history[grants.handoffTest]`　[実行番号/文番号](operations.json)　5334/9、5334/21、5334/23
+`GET /api/invoke/{key}/{environment}/{project}/{tail:path}`　`test_grant_history[grants.handoffTest]`　[実行番号/文番号](operations.json)　5382/9、5382/21、5382/23
 
 ```sql
 SELECT access_rights.id, access_rights.asset_id, access_rights.project, access_rights.environment, access_rights.applicant, access_rights.subject, access_rights.decision_note, access_rights.submission, access_rights.stage, access_rights.reason, access_rights.status, access_rights.revision, access_rights.approval_basis, access_rights.approval_request_id, access_rights.approval_revision FROM access_rights WHERE access_rights.id = ?
@@ -42,7 +42,7 @@ SELECT access_rights.project, access_rights.subject FROM access_rights WHERE acc
 
 ## [REQ-027/AC-01/grants.handoffTest](REQ-027.md)　rules
 
-`GET /api/apis/{key}`　`test_grant_history[grants.handoffTest]`　[実行番号/文番号](operations.json)　5330/11、5333/11、5336/11
+`GET /api/apis/{key}`　`test_grant_history[grants.handoffTest]`　[実行番号/文番号](operations.json)　5378/11、5381/11、5384/11
 
 ```sql
 SELECT scoped_operation_rules.asset_id, scoped_operation_rules.environment, scoped_operation_rules.project, scoped_operation_rules.subject, scoped_operation_rules.ops, scoped_operation_rules.revision FROM scoped_operation_rules JOIN access_rights ON access_rights.asset_id = scoped_operation_rules.asset_id AND access_rights.project = scoped_operation_rules.project AND access_rights.environment = scoped_operation_rules.environment WHERE scoped_operation_rules.asset_id = ? AND scoped_operation_rules.subject = ? AND scoped_operation_rules.project IN (?) AND access_rights.status = ? AND access_rights.subject IS NULL ORDER BY scoped_operation_rules.project, scoped_operation_rules.environment
@@ -57,7 +57,7 @@ SELECT scoped_operation_rules.asset_id, scoped_operation_rules.environment, scop
 
 ## [REQ-047/AC-02/grants.reapplyTest](REQ-047.md)　revoke
 
-`POST /api/requests/{key}/{project}/{environment}`　`test_grant_history[grants.reapplyTest]`　[実行番号/文番号](operations.json)　5407/9
+`POST /api/requests/{key}/{project}/{environment}`　`test_grant_history[grants.reapplyTest]`　[実行番号/文番号](operations.json)　5455/9
 
 ```sql
 UPDATE access_rights SET status=?, revision=? WHERE access_rights.id = ? AND access_rights.revision = ?
@@ -72,7 +72,7 @@ UPDATE access_rights SET status=?, revision=? WHERE access_rights.id = ? AND acc
 
 ## [REQ-066/AC-01/administrators.handoverTest](REQ-066.md)　admins
 
-`PUT /api/members/{subject}/admin-role`　`test_admin_role_handover[administrators.handoverTest]`　[実行番号/文番号](operations.json)　2479/8
+`PUT /api/members/{subject}/admin-role`　`test_admin_role_handover[administrators.handoverTest]`　[実行番号/文番号](operations.json)　2527/8
 
 ```sql
 UPDATE directory_tree SET units=?, revision=? WHERE directory_tree.id = ? AND directory_tree.revision = ?
@@ -145,6 +145,8 @@ uv run --locked --all-packages python -m tests.formal.proofs.sql_check /tmp/oper
 - `GET /api/credentials/options`　0112776a4efd34cab19c, 0a77b887b1c1a774cbc0, 0be3a68bdcfb578443de, 0e97356306ba414d6af0, 175f0c2fc842aadf1d96, 3a10b8b68d8f033a32c2, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 5525ec8957cb012c8dcd, 9259aa2c6a438ee342c1, adddce3c9f932fbc99e5, b4d0b0751f7ac549c86c, bca8f90dd6ac2691e978, d2e984a8036535be3149, d9452b12b9011408c81f, e3bde17a0f88606252c8, e4341ee73fdca3ffeb21, f3c27537947e1827bb1b
 - `GET /api/dashboard`　175f0c2fc842aadf1d96, 27d63d55cc8d1da9291f, 2d4d259f84528073fd14, 479162de993b496830f0, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 7d17ded2e409ee6ffe1c, 853750d5f75a53fa36a6, 9fa57573fef5947614a7, ad8df2b988893d357cb0, baefa55d63d201d747be, c4b8860032058f4bb99e, c9f5a5038f345931a32e, db59b2508429460c0e48
 - `GET /api/dashboard/active-entitlements`　0391bdc6f7e75372e0bc, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 422a9a2bb64f165fb00e, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, b2a184dd04255aebfa4d, d5ca253a2b9872eeb187
+- `GET /api/guide-videos`　175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de
+- `GET /api/guide-videos/{edition}`　175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de
 - `GET /api/inquiries`　0e97356306ba414d6af0, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 5645584c9903681c394b, b37cdfef65148e90164f, beb7db5cd8da35fa8d78, c4878c6e74c1e75583c7, e3bde17a0f88606252c8
 - `GET /api/inquiry-board`　175f0c2fc842aadf1d96, 344f3e49750ed9b60094, 47c4e4a43d6067b0ccb4, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 9b05d2d4eaad4ed67a99, eaea97db685fd3526176
 - `GET /api/invoke/{key}/{environment}/{project}/{tail:path}`　026cccb9c5a1a80efd82, 0391bdc6f7e75372e0bc, 049354f025b532dcf0e4, 04d5bb6ae6bb9995611c, 0687f6a06eacb1d287bd, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 3744812174a1ecb9354e, 441c26aa37cc28f44f8f, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 67f7b2a1b301f695a6ec, 6a2a2296dfa741ad2ce2, 82b742b9276a1ac5aa7f, 8d44d2c5920f7fbf55a5, 8d8852613ec4ebbe93b4, 9009fae78c156e1ced90, b03a002d0076403b82bb, b86c3db33f09667a0473, b9a1c947743e383b30d4, c3489f89a175d0bf19f0, cd17c97e8ceee37d266a
@@ -181,7 +183,7 @@ uv run --locked --all-packages python -m tests.formal.proofs.sql_check /tmp/oper
 - `POST /api/apis/{key}/change-preview`　175f0c2fc842aadf1d96, 2b9ef808217c89743dbf, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, b86c3db33f09667a0473
 - `POST /api/apis/{key}/publication-decisions`　026cccb9c5a1a80efd82, 175f0c2fc842aadf1d96, 42a27c992dc5d77e9311, 4c0ff97cf29521ee1af7, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 66b65c490167ff42ca51, 98a2cb91762660f16e66, b86c3db33f09667a0473, c47097430b74e68dec5f, d75a1008fd0e6815bbdf
 - `POST /api/apis/{key}/requests`　026cccb9c5a1a80efd82, 175f0c2fc842aadf1d96, 3ab16635f3980924ddfc, 4148405629f4635c76bf, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 664326d27a78ed7b41a0, 8d44d2c5920f7fbf55a5, a07b68ce4c7d84e5d4cd, b86c3db33f09667a0473, d9a05d97626e0de5d68c, deaa0a07589808eaf3ed, e3e51c94fbcaea011e09
-- `POST /api/auth/token`　0112776a4efd34cab19c, 026cccb9c5a1a80efd82, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 8100ad72138fb6106d7d, 82b742b9276a1ac5aa7f, 876302de13f0b0534c36, 940a4d218a56665d76a3, aff9cf08c3ae3b841d88, b86c3db33f09667a0473
+- `POST /api/auth/token`　0112776a4efd34cab19c, 026cccb9c5a1a80efd82, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 82b742b9276a1ac5aa7f, 876302de13f0b0534c36, 940a4d218a56665d76a3, aff9cf08c3ae3b841d88, b86c3db33f09667a0473
 - `POST /api/chat`　175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 581bc3fd32bd68a125f8
 - `POST /api/credentials`　0112776a4efd34cab19c, 026cccb9c5a1a80efd82, 0a77b887b1c1a774cbc0, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 5525ec8957cb012c8dcd, 876302de13f0b0534c36, 9259aa2c6a438ee342c1, 940a4d218a56665d76a3, adddce3c9f932fbc99e5, bca8f90dd6ac2691e978, d2e984a8036535be3149, e3bde17a0f88606252c8, f277e18599c88136ddba, f3c27537947e1827bb1b
 - `POST /api/credentials/{key_id}/rotate`　026cccb9c5a1a80efd82, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 82b742b9276a1ac5aa7f, 924675feaf9d4af7f1ee

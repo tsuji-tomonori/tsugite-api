@@ -1,8 +1,8 @@
 # 切り戻しとDBの互換性
 
-変更版 `ac11aa11591930a3b7d30e0fbff9734169bcd2ed`　旧画面の比較元 `5a80ae39be25a2d9df824471657aa65838a189e5`
+変更版 `304142b496d038f50d35d8bd84b718657cab94a3`　旧画面の比較元 `a15e9e6d4279cee39505cd710cd01dacef1ef700`
 
-配備元 `5a80ae39be25a2d9df824471657aa65838a189e5`　[配備と配備後E2E](https://github.com/tsuji-tomonori/tsugite-api/actions/runs/52153978587)
+配備元 `a15e9e6d4279cee39505cd710cd01dacef1ef700`　[配備と配備後E2E](https://github.com/tsuji-tomonori/tsugite-api/actions/runs/52254658466)
 
 旧画面と新API、新画面と旧APIで同一の公開承認を再送。いずれも200の後に409、確定した監査は1件。
 実サーバーとSQLiteを使用。適用前のDB版が異なる場合は移行Lambdaの公開前検査で新版を止める。
@@ -13,11 +13,11 @@
 
 |公開元|DB版|旧アプリ／旧DB|新アプリ／旧DB|旧アプリ／新DB|新アプリ／新DB|承認・旧版再送・新版再送|
 |---|---|---|---|---|---|---|
-|lambda/backend/v94 `2d2172265f47ffad3a1304c77f37c1758c683ac2`|029→029|起動・書込み|起動・書込み|起動・書込み|起動・書込み|200・409・409|
+|lambda/backend/v95 `a15e9e6d4279cee39505cd710cd01dacef1ef700`|029→029|起動・書込み|起動・書込み|起動・書込み|起動・書込み|200・409・409|
 |lambda/backend/v89 `9ef1505492acca166b5e4bf1fa6b493e211b5857`|027→029|起動・書込み|配備拒否・書込みなし|起動・書込み|起動・書込み|200・409・409|
 
 旧列の廃止は一時DBでの模擬。列追加、移送、全行照合、読取切替と退避検証の間は旧列を保持する。切替直前の旧版更新も再照合する。旧列廃止後は旧版の起動を禁止し、別DBへの復元後に旧列で読み書きできることを確かめる。
 
 ```sh
-RECOVERY_BASE_SHA=5a80ae39be25a2d9df824471657aa65838a189e5 bash tests/recovery/check.sh
+RECOVERY_BASE_SHA=a15e9e6d4279cee39505cd710cd01dacef1ef700 bash tests/recovery/check.sh
 ```

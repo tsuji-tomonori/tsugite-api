@@ -19,7 +19,7 @@
 
 ## CloudFormation
 
-構成上の根拠　AWS::CloudFormation::CustomResource、スタック全体（135リソース）
+構成上の根拠　AWS::CloudFormation::CustomResource、スタック全体（137リソース）
 
 | 考慮する場面 | 公式Quota名 | 既定値 | 引き上げ |
 | --- | --- | --- | --- |
