@@ -30,7 +30,6 @@ from tests.support.guide_pages import guide_page
 from tests.support.list_layout import assert_table_fits_page, visible_table_ratio
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_scene
-from tests.support.video import detail as video_detail
 
 PortalSession = tuple[httpx.Client, Page, Callable[[Page | Locator, str, str], None]]
 
@@ -494,7 +493,7 @@ def test_access_log_calendar_period(portal_session: PortalSession) -> None:
     toggle.click()
     period = page.get_by_label("期間", exact=True)
     guide_page(period, "logs-1")
-    video_detail("logs-2", page.get_by_label("照合するリクエストID"))
+    guide_page(page.get_by_label("照合するリクエストID"), "logs-2")
     period.select_option("custom")
     page.set_viewport_size({"width": 320, "height": 640})
     bounds = page.locator(".absolute-period").bounding_box()
@@ -774,7 +773,6 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     trace = api.get(path, headers=call).raise_for_status().headers["x-request-id"]
     open_portal(api, page, "監査担当")
     navigate(page, "監査履歴")
-    guide_page(page.get_by_label("照合するリクエストID"), "logs-2")
     page.get_by_label("照合するリクエストID").fill(trace)
     page.get_by_role("button", name="IDで検索").click()
     row = page.get_by_role("row").filter(has_text=trace)

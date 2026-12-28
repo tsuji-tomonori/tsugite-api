@@ -10,6 +10,7 @@ from tests.support.catalog import FORM, headers
 from tests.support.catalog_journey import navigate
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
+from tests.support.video import detail as video_detail
 
 __all__ = ["portal_session"]
 
@@ -102,7 +103,7 @@ def test_console_hands_off_path_without_sending(
     notice = page.get_by_text("商品・環境・操作とパスの入力を引き継ぎました。", exact=True)
     result = page.locator("#console-call-response")
 
-    def from_specification() -> None:
+    def from_specification(*, first: bool = False) -> None:
         """公開仕様の同じGET操作にSKUを入力し、既存の導線を開く。"""
         navigate(page, "APIカタログ")
         page.get_by_role("link", name=title, exact=True).click()
@@ -116,7 +117,10 @@ def test_console_hands_off_path_without_sending(
             label="合成棚卸し照会（個人） · finance · 本番 · 短期Bearer"
         )
         source.fill(sku)
-        operation.get_by_role("button", name="この操作をAPIクライアントで試す").press("Enter")
+        transfer = operation.get_by_role("button", name="この操作をAPIクライアントで試す", exact=True)
+        if first:
+            video_detail("open-client", transfer)
+        transfer.press("Enter")
         expect(page.get_by_label("API商品", exact=True)).to_have_value(asset["id"])
         expect(page.get_by_label("OpenAPIの操作")).to_have_value("GET /items/{sku}")
         expect(page.get_by_text("対象環境　本番 · finance", exact=True)).to_be_visible()
@@ -139,7 +143,7 @@ def test_console_hands_off_path_without_sending(
         "承認済みの仕様から操作を選ぶ前、未実行",
     )
     capture_scene(request.node, page, 441, 0, "consumer", summary)
-    from_specification()
+    from_specification(first=True)
     location = page.url
     route, _, query = urlsplit(location).fragment.partition("?")
     assert route == "/console/" + asset["id"]

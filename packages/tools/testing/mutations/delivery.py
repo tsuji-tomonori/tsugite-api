@@ -111,6 +111,15 @@ MUTATIONS = (
     ),
     Mutation(
         "mutation-scope",
+        "実測の長い非ブラウザー層の見積もりを一律に戻す",
+        "packages/tools/testing/mutation_test.py",
+        "SLOW_UNIT_SECONDS.get(case.layer, 7)",
+        "7",
+        "packages/tools/tests/test_required_ci_mutation.py::test_parallel_groups_separates_slow_browser_work",
+        "mutation-measured-unit-cost",
+    ),
+    Mutation(
+        "mutation-scope",
         "ワークフローで分割の失敗を合格にする",
         ".github/workflows/mutation.yml",
         'tee "mutation-results/$part.log" || result=1',

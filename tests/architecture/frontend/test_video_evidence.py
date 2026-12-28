@@ -8,7 +8,7 @@ from xml.etree import ElementTree
 import pytest
 
 from tests.support.demo_metadata import DemoFrame, DemoRun
-from tests.support.video.capture import check_demo, safe_text
+from tests.support.video.capture import caption_matches_screen, check_demo, safe_text
 from tests.support.video.evidence import verified
 from tests.support.video.plan import program
 from tests.support.video.verify import SUFFIXES, verify_files
@@ -128,6 +128,21 @@ def test_video_rejects_live_configuration_and_secrets(tmp_path):
         "<p>tsc_" + ("d" * 15) + "</p><p>" + ("d" * 49) + "</p>",
     ):
         assert not safe_text(text), "[video-secret] 認証情報を検出できません"
+
+
+def test_caption_controls_belong_to_the_current_shot():
+    """更新前に表示された操作名や属性だけに残る名前を、結果画面の操作として案内できない。"""
+    before = '<button>既読に<span>する</span></button><input aria-label="通知の検索">'
+    after = '<p class="既読にする">既読</p><input aria-label="通知の検索">'
+    action = "［通知の検索］で探し、［既読にする］を押します。"
+    assert caption_matches_screen(action, before)
+    assert caption_matches_screen("「既読」を確認します。", after)
+    assert caption_matches_screen(
+        "［API 名］と［A&B］", '<label>API名</label><input placeholder="A&amp;B">'
+    )
+    assert not caption_matches_screen(action, after), (
+        "[video-scene-label] 結果画面にない操作を見逃しました"
+    )
 
 
 def test_video_distribution_rejects_corrupt_and_extra_files(tmp_path):

@@ -51,10 +51,12 @@ def test_guide_entry_roundtrip(portal_session: PortalSession) -> None:
     capture(duration, "article-operation-condition", "生成した操作条件に有効期間と更新開始を表示する")
     back = page.get_by_role("link", name="操作ガイドに戻る", exact=True)
     tab_to(page, back)
-    page.keyboard.press("Enter")
-    expect(page, "[guide-reference-return-to-article]").to_have_url(article)
-    # 操作条件は独立したHTMLのため、ここだけは戻る際にPyodideを起動し直す。
-    expect(heading).to_be_visible(timeout=15_000)
+    # 操作条件は独立したHTMLのため、戻るとポータルが再起動し、利用者情報を再取得する。
+    with page.expect_response(base + "/api/me") as restored:
+        page.keyboard.press("Enter")
+        expect(page, "[guide-reference-return-to-article]").to_have_url(article)
+    assert restored.value.ok
+    expect(heading).to_be_visible()
     capture(heading, "article-back-from-reference", "操作条件の戻るリンクで元の記事へ戻る")
 
     entry = page.get_by_role("button", name="「APIキー」を開く", exact=True)

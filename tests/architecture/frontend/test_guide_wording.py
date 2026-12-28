@@ -602,6 +602,7 @@ FEATURE_SCREENS = {
     "REQ-032/AC-02": (
         ("components/listing_detail", "components/version_retirement", "components/notifications"),
         (
+            "同じ商品の新版を登録",
             "旧版の提供終了を予約",
             "終了する環境",
             "移行先のAPI識別名",

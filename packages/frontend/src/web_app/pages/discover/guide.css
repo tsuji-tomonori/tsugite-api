@@ -75,7 +75,7 @@
 .lesson .guide-preview { background: var(--rail-surface); }
 .lesson-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--action-gap); margin-top: auto; }
 .lesson-actions a { font-size: var(--panel-text); }
-.lesson-actions .btn {
+.lesson-actions a.btn {
   margin-inline-start: auto; background: var(--primary); color: var(--primary-ink); border-color: var(--primary);
 }
 .lesson-actions .btn::before { content: "→ " / ""; }
@@ -99,6 +99,7 @@
 
 .guide-workflows > section { margin-block-start: var(--section-space); }
 .guide-workflows section details { border-top: 1px solid var(--line); padding-block: var(--space-12px); }
+.guide-workflows section summary + .btn { margin-block-start: var(--action-gap); }
 .guide-workflows ol { max-width: 48rem; padding-inline-start: var(--space-1p7em); }
 .guide-workflows li { margin-block: var(--space-12px); overflow-wrap: anywhere; }
 .guide-workflows li a { display: block; width: fit-content; max-width: 100%; }

@@ -15,6 +15,7 @@ from tests.support.catalog_journey import approve_in_browser, choose_view
 from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image, capture_scene
 from tests.support.ui_scenes import DEFAULT_CAPTURE_CASES
+from tests.support.video import detail as video_detail
 
 
 def test_migrate_to_new_version(tmp_path, request):
@@ -248,9 +249,11 @@ def migrate_to_new_version(tmp_path, request, *, width, mode, suffix, scene_only
             assert notice == (1,)
             expect(provider.get_by_text("旧版の提供終了を予約しました", exact=True)).to_be_visible()
             capture_scene(request.node, provider, 447, 18, "provider", status)
+        unlist = provider.get_by_role("button", name="掲載を取り下げる", exact=True)
+        video_detail("close-intake", unlist)
         with provider.expect_event("dialog") as removal:
             provider.once("dialog", lambda dialog: dialog.accept())
-            provider.get_by_role("button", name="掲載を取り下げる", exact=True).click()
+            unlist.click()
         assert "新しい利用申請の受付を止めます" in removal.value.message
         assert "既存の利用権は継続します" in removal.value.message
         expect(provider.get_by_role("button", name="公開申請する", exact=True)).to_be_visible()

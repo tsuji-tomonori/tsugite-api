@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "guide-release",
+        "動画で広い画面の認証タブを狭幅の選択肢名で案内する",
+        "packages/frontend/src/web_app/content/guide_workflows.py",
+        "［アプリ認証］を選びます。",
+        "［アプリ（ユーザー委任）］を選びます。",
+        "tests/e2e/browser/test_usage_guide.py::test_guide_walkthrough[credential]",
+        "guide-mode-name",
+    ),
+    Mutation(
+        "guide-release",
         "申請画面の変更で審査の試写を省く",
         "tests/support/video/preview.py",
         "HANDOFF = {4, 9, 7}",
@@ -65,6 +74,15 @@ MUTATIONS = (
         "False",
         "packages/frontend/tests/test_guide_video_menu.py::test_guide_video_entries_and_position",
         "guide-position",
+    ),
+    Mutation(
+        "guide-video",
+        "字幕の操作名が一つでも表示されると他の画面の操作も許す",
+        "tests/support/video/capture.py",
+        "return all(label in screen or label in controls",
+        "return any(label in screen or label in controls",
+        "tests/architecture/frontend/test_video_evidence.py::test_caption_controls_belong_to_the_current_shot",
+        "video-scene-label",
     ),
     Mutation(
         "guide-video",

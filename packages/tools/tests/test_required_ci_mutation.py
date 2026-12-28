@@ -221,7 +221,7 @@ def test_changed_catalog_layers_combines_files(tmp_path, monkeypatch):
 
 
 def test_parallel_groups_separates_slow_browser_work(monkeypatch):
-    """同じ1件でも長い実画面試験を先に配置し、未知の試験にも正の重みを付ける。"""
+    """実測の長いブラウザー・単体試験を先に配置し、未知の試験にも正の重みを付ける。"""
     from collections import Counter
 
     browser = "tests/e2e/browser/"
@@ -242,8 +242,14 @@ def test_parallel_groups_separates_slow_browser_work(monkeypatch):
     assert all([layer] in groups for layer in long_tests), "[mutation-measured-work-balance]"
 
     ordinary = mutation_test.Mutation("future", "単体例", "logic.py", "True", "False", "test_unit.py")
+    expensive = mutation_test.Mutation(
+        "operation-crud", "操作契約", "logic.py", "True", "False", "test_unit.py"
+    )
     unknown_browser = cases[0]
     assert 0 < mutation_test.estimated_work_seconds([ordinary])
+    assert mutation_test.estimated_work_seconds([expensive]) > mutation_test.estimated_work_seconds(
+        [ordinary]
+    ), "[mutation-measured-unit-cost] 実測の長い層が通常の単体試験と同じ見積もりになっています"
     assert mutation_test.estimated_work_seconds([ordinary]) < mutation_test.estimated_work_seconds(
         [unknown_browser]
     )
