@@ -625,7 +625,7 @@
 | 別の版や失敗した配備・配備後試験、別の実行の合格を発行の根拠にしない。 | — | [test_guide_requires_matching_deployment](../../../tests/architecture/frontend/test_video_release.py#L60) |
 | 再実行・並行発行・切り戻しが重なっても古い実行が最新の参照を置換しない。 | — | [test_guide_activation_order](../../../tests/architecture/frontend/test_video_release.py#L129) |
 | 欠落・改ざん・保存後の破損・発行直前の配備変更時に最新参照を作らない。 | — | [test_guide_upload_before_activation](../../../tests/architecture/frontend/test_video_release.py#L154) |
-| 試写をPR合否に含め、既存の配備と定期実行の完了後にのみ別ジョブで全編を生成・検査する。 | — | [test_guide_publication_workflow](../../../tests/architecture/frontend/test_video_release.py#L189) |
+| 試写をPR合否に含め、既存の配備と定期実行の完了後にのみ別ジョブで全編を生成・検査する。 | — | [test_guide_publication_workflow](../../../tests/architecture/frontend/test_video_release.py#L206) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
 | 合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L40) |
