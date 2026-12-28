@@ -246,7 +246,19 @@ def test_guide_publication_workflow():
     assert order == sorted(order)
     assert "env -i" in process[order[-1]]
     assert "base" not in steps[order[0]]["with"]
+    assert "packages" not in preview.get("permissions", {}) and job["permissions"]["packages"] == "write"
+    assert "tests.support.video.registry" not in str([preview, action])
+    install = next(i for i, step in enumerate(process) if "oras.tar.gz" in step)
+    assert order[-1] < install and "sha256sum --check" in process[install]
+    for command, event in (("archive", "push"), ("expire", "schedule")):
+        (i,) = (i for i, step in enumerate(process) if f"tests.support.video.registry {command}" in step)
+        assert i > install
+        assert steps[i]["if"] == (
+            f"steps.release.outputs.published == 'true' && github.event.workflow_run.event == '{event}'"
+        )
+        assert steps[i]["env"]["GH_TOKEN"] == "${{ github.token }}"
     player = release["jobs"]["playback"]
     assert player["needs"] == "publish" and "published == 'true'" in player["if"]
+    assert "!cancelled()" in player["if"]
     assert player["environment"] == "cloudfront-e2e" and player["permissions"] == {"contents": "read"}
     assert "test_deployed_guide_video" in str(player)

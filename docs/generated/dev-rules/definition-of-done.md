@@ -405,7 +405,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（251項目）
+### アーキテクチャ（254項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -622,6 +622,9 @@
 | 新規の隔離DB以外と、タグ分割や符号化で表示される認証情報を撮影前に拒否する。 | — | [test_video_rejects_live_configuration_and_secrets](../../../tests/architecture/frontend/test_video_evidence.py#L95) |
 | 更新前に表示された操作名や属性だけに残る名前を、結果画面の操作として案内できない。 | — | [test_caption_controls_belong_to_the_current_shot](../../../tests/architecture/frontend/test_video_evidence.py#L133) |
 | 動画の同寸差し替え、字幕の欠落、未加工画像の混入を配布前に検出する。 | — | [test_video_distribution_rejects_corrupt_and_extra_files](../../../tests/architecture/frontend/test_video_evidence.py#L148) |
+| 未作成時は空の印だけを登録し、公開・別の連携先・匿名取得可能・照合失敗時には動画を送らない。 | — | [test_guide_package_private](../../../tests/architecture/frontend/test_video_registry.py#L29) |
+| 配備の索引と全編だけを版固有のタグへ保存し、読み戻した字幕・索引・タグの取り違えを拒否する。 | — | [test_guide_package_archive](../../../tests/architecture/frontend/test_video_registry.py#L85) |
+| 45日経過後も別の発行元や種類、タグ変更、初期設定用の版を削除せず、複数ページを処理する。 | — | [test_guide_package_expiry](../../../tests/architecture/frontend/test_video_registry.py#L166) |
 | PRの画面と撮影元の差分を業務に結び、引き継ぎと共有部・不明な変更を漏らさない。 | — | [test_guide_preview_selection](../../../tests/architecture/frontend/test_video_release.py#L23) |
 | 提供者専用の短編と通し版は管理者の操作を含まず、取り除いた時間だけ後続手順が早く始まる。 | — | [test_guide_edition_roles_and_offsets](../../../tests/architecture/frontend/test_video_release.py#L35) |
 | 別の版や失敗した配備・配備後試験、別の実行の合格を発行の根拠にしない。 | — | [test_guide_requires_matching_deployment](../../../tests/architecture/frontend/test_video_release.py#L60) |

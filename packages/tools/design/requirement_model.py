@@ -1386,7 +1386,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-07",
-                r"""主ブランチへの配備と既存の定期検査が完了したときは、別ジョブで同一コミットの全編を生成し、生成失敗を明示する。配備と配備後試験がともに成功した同じ実行を確認し、主ブランチ先端、配備先の画面、撮影元、全映像の版が一致した場合だけ、非公開保管先で参照を切り替える。発行前に三役の代表手順を隔離環境で確認し、発行後に配備先で利用者の再生と権限外の拒否を確認する。切り戻し指定中は動画を無効にする。再実行や並行発行で古い結果に戻さない。動画は45日、アクセスログは7日で期限を迎える。""",
+                r"""主ブランチへの配備と既存の定期検査が完了したときは、別ジョブで同一コミットの全編を生成し、生成失敗を明示する。配備と配備後試験がともに成功した同じ実行を確認し、主ブランチ先端、配備先の画面、撮影元、全映像の版が一致した場合だけ、非公開保管先で参照を切り替える。発行前に三役の代表手順を隔離環境で確認し、発行後に配備先で利用者の再生と権限外の拒否を確認する。切り戻し指定中は動画を無効にする。再実行や並行発行で古い結果に戻さない。主ブランチへのマージ後は、GitHub Packages の連携先・非公開設定と匿名取得の拒否を確認し、発行済みの全映像・字幕・チャプター・索引をコミットと実行ごとに保存して全件を読み戻す。動画は45日、アクセスログは7日で期限を迎える。定期検査ではパッケージに動画を追加せず、このリポジトリが発行した期限切れの動画版だけを削除する。""",
                 (
                     Observation(
                         "実装検証",
@@ -1395,6 +1395,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_guide_requires_matching_deployment",
                             "test_guide_activation_order",
                             "test_guide_upload_before_activation",
+                            "test_guide_package_private",
+                            "test_guide_package_archive",
+                            "test_guide_package_expiry",
                             "test_private_guide_storage",
                             "test_guide_video_storage",
                             "test_frontend_build_serves_runtime_locally_and_reuses_verified_assets",
@@ -1408,6 +1411,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment`
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_activation_order`
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation`
+- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_private`
+- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_archive`
+- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_expiry`
 - 受入テスト `packages/infra/tests/test_guide_videos.py::test_private_guide_storage`
 - 受入テスト `tests/e2e/aws/test_guide_videos.py::test_guide_video_storage`
 - 受入テスト `packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets`
@@ -1437,6 +1443,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-28 AC-07 マージ時に配備した操作動画を後から一式で取得できるよう、非公開の GitHub Packages に実行ごとに保存し、読み戻しと保存期限を検査する。
 - 2026-12-28 AC-07 配備後の実画面と映像の版違いを防ぎ、同じ配備の成功と編集済みの全編を確認してから発行する。
 - 2026-12-26 AC-03 規則変更なし：配備後の専用利用者がサイドバーのカタログから検索する手順に合わせ、固定サンプルの商品ID・名称と詳細リンクの照合を維持した。
 
