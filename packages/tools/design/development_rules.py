@@ -2385,11 +2385,14 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-097",
-        "記事や手順の追加、実操作テストの削除、手順番号の過不足を検出する。",
+        "記事や手順の追加、実操作テストの削除、手順番号の過不足を検出する。"
+        "別タブで開く画面例は、各手順で操作する画面と照合する。"
+        "記事内の見本や別の役割で使う画面が混ざった場合は配布を止める。",
         (
             "tests/architecture/frontend/test_guide_coverage.py::test_every_guide_step_has_an_operation_test",
             "tests/architecture/frontend/test_guide_coverage.py::test_incomplete_guide_evidence_is_rejected",
             "tests/architecture/frontend/test_guide_coverage.py::test_feature_guides_cover_their_acceptance_cases",
+            "tests/architecture/frontend/test_guide_coverage.py::test_guide_example_requires_the_operated_screen",
         ),
     ),
     (
