@@ -4,7 +4,7 @@ import os
 import re
 from typing import cast
 
-from aws_cdk import Duration, Stack
+from aws_cdk import CfnOutput, Duration, Stack
 from aws_cdk import aws_cloudfront as cf
 from aws_cdk import aws_cloudfront_origins as origins
 from aws_cdk import aws_iam as iam
@@ -83,6 +83,43 @@ class PortalDelivery(Construct):
                     resources=[videos.arn_for_objects("guide/*")],
                 )
             )
+
+        if repository := os.getenv("TSUGITE_GUIDE_PACKAGE_REPOSITORY_ID"):
+            if not re.fullmatch(r"[1-9][0-9]*", repository):
+                raise ValueError("操作動画の保存用リポジトリの数値IDを指定してください")
+            stack = Stack.of(self)
+            issuer = "token.actions.githubusercontent.com"
+            subject = f"tsuji-tomonori@39981658/tsugite-api-videos@{repository}"
+            reader = iam.Role(
+                self,
+                "GuidePackageReader",
+                assumed_by=cast(
+                    iam.IPrincipal,
+                    iam.FederatedPrincipal(
+                        f"arn:{stack.partition}:iam::{stack.account}:oidc-provider/{issuer}",
+                        {
+                            "StringEquals": {
+                                f"{issuer}:aud": "sts.amazonaws.com",
+                                f"{issuer}:sub": f"repo:{subject}:ref:refs/heads/main",
+                                f"{issuer}:ref": "refs/heads/main",
+                                f"{issuer}:workflow": "Archive guide videos",
+                            }
+                        },
+                        "sts:AssumeRoleWithWebIdentity",
+                    ),
+                ),
+                inline_policies={
+                    "ReadPublishedGuides": iam.PolicyDocument(
+                        statements=[
+                            iam.PolicyStatement(
+                                actions=["s3:GetObject"],
+                                resources=[videos.arn_for_objects("guide/*")],
+                            )
+                        ]
+                    )
+                },
+            )
+            CfnOutput(stack, "GuidePackageRole", value=reader.role_arn)
 
         videos.add_to_resource_policy(
             iam.PolicyStatement(

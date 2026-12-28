@@ -19,13 +19,13 @@ jobs:
       contents: read
       actions: read
       id-token: write
-      packages: write
     concurrency:
       group: guide-videos-${{ github.sha }}
       queue: max
     outputs:
       published: ${{ steps.release.outputs.published }}
       portal: ${{ steps.release.outputs.portal }}
+      request: ${{ steps.release.outputs.request }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -84,6 +84,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GUIDE_DEPLOY_RUN: ${{ steps.deployment.outputs.run }}
+          GUIDE_SOURCE_EVENT: ${{ github.event.workflow_run.event }}
         run: |
           umask 077
           bash packages/tools/ci/check_scoped_release.sh
@@ -95,36 +96,32 @@ jobs:
             TSUGITE_GUIDE_PLAYBACK=build/guide-videos/replay TSUGITE_GUIDE_REVISION="$GITHUB_SHA" \
             .venv/bin/python -m pytest -q -rN --tb=no --show-capture=no tests/e2e/browser/test_guide_video_playback.py
           echo "CloudFront と非公開保存先から読み戻した画面・索引・映像で、隔離環境の利用者・提供者・管理者の再生位置と字幕が一致しました。" >> "$GITHUB_STEP_SUMMARY"
-      - name: ORAS の配布物を照合
-        if: steps.release.outputs.published == 'true'
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          curl --fail --silent --show-error --location --retry 3 \
-            https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_amd64.tar.gz -o oras.tar.gz
-          echo "a3f9600ede822fa0eacc1160cb27243c1253f62cf2ddada7bebe203c551e6bb6  oras.tar.gz" | sha256sum --check
-          mkdir -m 700 guide-tools
-          tar -xzf oras.tar.gz -C guide-tools oras
-          echo "$RUNNER_TEMP/guide-tools" >> "$GITHUB_PATH"
-      - name: マージ版を GitHub Packages に非公開で保存し、全ファイルを照合
-        if: steps.release.outputs.published == 'true' && github.event.workflow_run.event == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GUIDE_DEPLOY_RUN: ${{ steps.deployment.outputs.run }}
-        run: |
-          umask 077
-          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-          .venv/bin/python -m tests.support.video.registry archive
-      - name: GitHub Packages で保存期限を過ぎた動画版を整理
-        if: steps.release.outputs.published == 'true' && github.event.workflow_run.event == 'schedule'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-          .venv/bin/python -m tests.support.video.registry expire
       - name: 生成・検証・発行の失敗を明示
         if: failure()
         run: echo "::error::操作動画の処理が失敗しました。失敗した段階と配備版を確認してください。"
+
+  package:
+    needs: publish
+    if: needs.publish.result == 'success' && needs.publish.outputs.published == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: guide-packages
+    permissions:
+      contents: read
+    concurrency:
+      group: guide-packages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: 非公開の保存処理にマージ版の保存または定期整理を依頼し、完了を確認
+        env:
+          GUIDE_PACKAGE_DISPATCH_KEY: ${{ secrets.GUIDE_PACKAGE_DISPATCH_KEY }}
+          REQUEST: ${{ needs.publish.outputs.request }}
+          SOURCE: ${{ github.event.workflow_run.event }}
+        run: bash packages/tools/ci/request_guide_package.sh
 
   playback:
     needs: publish

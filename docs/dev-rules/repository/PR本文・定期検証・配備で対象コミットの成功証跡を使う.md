@@ -20,5 +20,6 @@ PR本文編集ではPR Gate、main更新・定期実行ではmain品質、配備
 - `tests/architecture/frontend/test_video_release.py::test_guide_activation_order`
 - `tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation`
 - `tests/architecture/frontend/test_video_registry.py::test_guide_package_private`
+- `tests/architecture/frontend/test_video_dispatch.py::test_guide_package_dispatch`
 - `tests/architecture/frontend/test_video_registry.py::test_guide_package_archive`
 - `tests/architecture/frontend/test_video_registry.py::test_guide_package_expiry`

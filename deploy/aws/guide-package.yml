@@ -1,0 +1,108 @@
+# 同じ所有者の非公開リポジトリの .github/workflows/package.yml に設置する。
+name: Archive guide videos
+on:
+  push:
+    branches: [main]
+    paths: [request.json]
+permissions: {}
+jobs:
+  store:
+    if: github.event.repository.private == true && github.repository == 'tsuji-tomonori/tsugite-api-videos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    env:
+      GUIDE_REQUEST: ${{ github.workspace }}/request.json
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: 主ブランチの配備版と依頼内容を照合
+        id: request
+        run: |
+          set -euo pipefail
+          git clone -q --depth=1 --single-branch --branch main https://github.com/tsuji-tomonori/tsugite-api.git app
+          cmp .github/workflows/package.yml app/deploy/aws/guide-package.yml
+          test "$(git -C app rev-parse HEAD)" = "$(jq -er .commit request.json)"
+          jq -e '. == {}' app/deploy/rollback.json > /dev/null
+          mode=$(jq -er '.mode | select(. == "archive" or . == "expire")' request.json)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [[ "$mode" == archive ]]; then
+            jq -er '
+              select((.role | test("^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+$")) and
+                     (.bucket | test("^[a-z0-9-]{3,63}$")) and (.region | test("^[a-z0-9-]+$")))
+              | "role=\(.role)\nregion=\(.region)\nresource=arn:aws:s3:::\(.bucket)/guide/\(.commit)/*"
+            ' request.json >> "$GITHUB_OUTPUT"
+          fi
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          enable-cache: false
+          working-directory: app
+      - name: 保存・照合用のコマンドを用意し、ORAS の配布物を確認
+        working-directory: app
+        run: |
+          set -euo pipefail
+          uv sync --locked --all-packages
+          if ! command -v ffprobe >/dev/null; then
+            bash packages/tools/ci/retry_microsoft_apt.sh sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_amd64.tar.gz -o oras.tar.gz
+          echo "a3f9600ede822fa0eacc1160cb27243c1253f62cf2ddada7bebe203c551e6bb6  oras.tar.gz" | sha256sum --check
+          mkdir -m 700 guide-tools
+          tar -xzf oras.tar.gz -C guide-tools oras
+          echo "$RUNNER_TEMP/guide-tools" >> "$GITHUB_PATH"
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+        if: steps.request.outputs.mode == 'archive'
+        with:
+          role-to-assume: ${{ steps.request.outputs.role }}
+          aws-region: ${{ steps.request.outputs.region }}
+          role-duration-seconds: 900
+          role-session-name: guide-${{ github.run_id }}-${{ github.run_attempt }}
+          inline-session-policy: >-
+            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:GetObject","Resource":"${{ steps.request.outputs.resource }}"}]}
+      - name: 同じ配備で再生した索引と全映像のみ取得
+        if: steps.request.outputs.mode == 'archive'
+        working-directory: app
+        run: |
+          umask 077
+          .venv/bin/python -m tests.support.video.registry download
+      - name: 非公開パッケージへ保存し全ファイルを読み戻す
+        if: steps.request.outputs.mode == 'archive'
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+          .venv/bin/python -m tests.support.video.registry archive
+      - name: 保存から45日を過ぎた動画版を整理
+        if: steps.request.outputs.mode == 'expire'
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .venv/bin/python -m tests.support.video.registry expire
+
+  receipt:
+    needs: store
+    if: >-
+      !cancelled() && github.event.repository.private == true &&
+      github.repository == 'tsuji-tomonori/tsugite-api-videos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - name: 同じ依頼のコミットに処理結果だけを記録
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.store.result }}
+        run: |
+          if [[ "$RESULT" != success ]]; then RESULT=failure; fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" --method POST --silent \
+            -f ref="refs/tags/$RESULT-$GITHUB_SHA" -f sha="$GITHUB_SHA"

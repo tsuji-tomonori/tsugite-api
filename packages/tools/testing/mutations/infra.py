@@ -5,6 +5,15 @@ from ._case import Mutation
 MUTATIONS = (
     Mutation(
         "infra",
+        "動画の保存担当に発行済み映像の上書きを許す",
+        "packages/infra/src/components/delivery.py",
+        'actions=["s3:GetObject"],\n                                resources=[videos.arn_for_objects("guide/*")]',
+        'actions=["s3:GetObject", "s3:PutObject"],\n                                resources=[videos.arn_for_objects("guide/*")]',
+        "packages/infra/tests/test_guide_videos.py::test_private_guide_storage",
+        "guide-package-reader",
+    ),
+    Mutation(
+        "infra",
         "仕様保存バケットだけ共通の公開防止設定を外す",
         "packages/infra/src/components/runtime.py",
         'archive = private_bucket(self, "Specifications", versioned=True)',

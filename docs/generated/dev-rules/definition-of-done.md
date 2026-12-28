@@ -405,7 +405,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（254項目）
+### アーキテクチャ（255項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -618,19 +618,20 @@
 | 欠落、改変、別画面への付け替え、ディレクトリ付き画像名を検出する。 | — | [test_scene_baseline_checks_image_identity](../../../tests/architecture/frontend/test_scene_coverage.py#L437) |
 | 同じ場面の写真でも失敗・古い版・別役割・別画面・差替え・不足を拒否する。 | — | [test_scene_captures_reject_invalid_runs](../../../tests/architecture/frontend/test_scene_coverage.py#L479) |
 | 登録実ファイルのコピーで画面追加と削除を一つずつ検出する。 | — | [test_registry_detects_route_changes](../../../tests/architecture/frontend/test_ui_baseline_registry.py#L17) |
+| マージ時の保存と定期整理を区別し、該当する依頼で成功した場合だけ完了を表示する。 | — | [test_guide_package_dispatch](../../../tests/architecture/frontend/test_video_dispatch.py#L9) |
 | 試験・手順の欠落や重複、失敗、別コミットと別実行の画像を編集対象にしない。 | — | [test_video_rejects_failed_skipped_and_mixed_results](../../../tests/architecture/frontend/test_video_evidence.py#L19) |
 | 新規の隔離DB以外と、タグ分割や符号化で表示される認証情報を撮影前に拒否する。 | — | [test_video_rejects_live_configuration_and_secrets](../../../tests/architecture/frontend/test_video_evidence.py#L95) |
 | 更新前に表示された操作名や属性だけに残る名前を、結果画面の操作として案内できない。 | — | [test_caption_controls_belong_to_the_current_shot](../../../tests/architecture/frontend/test_video_evidence.py#L133) |
 | 動画の同寸差し替え、字幕の欠落、未加工画像の混入を配布前に検出する。 | — | [test_video_distribution_rejects_corrupt_and_extra_files](../../../tests/architecture/frontend/test_video_evidence.py#L148) |
-| 未作成時は空の印だけを登録し、公開・別の連携先・匿名取得可能・照合失敗時には動画を送らない。 | — | [test_guide_package_private](../../../tests/architecture/frontend/test_video_registry.py#L29) |
-| 配備の索引と全編だけを版固有のタグへ保存し、読み戻した字幕・索引・タグの取り違えを拒否する。 | — | [test_guide_package_archive](../../../tests/architecture/frontend/test_video_registry.py#L85) |
-| 45日経過後も別の発行元や種類、タグ変更、初期設定用の版を削除せず、複数ページを処理する。 | — | [test_guide_package_expiry](../../../tests/architecture/frontend/test_video_registry.py#L166) |
+| 未作成時は空の印だけを登録し、公開・別の連携先・匿名取得可能・照合失敗時には動画を送らない。 | — | [test_guide_package_private](../../../tests/architecture/frontend/test_video_registry.py#L30) |
+| 配備の索引と全編だけを版固有のタグへ保存し、読み戻した字幕・索引・タグの取り違えを拒否する。 | — | [test_guide_package_archive](../../../tests/architecture/frontend/test_video_registry.py#L99) |
+| 45日経過後も別の発行元や種類、タグ変更、初期設定用の版を削除せず、複数ページを処理する。 | — | [test_guide_package_expiry](../../../tests/architecture/frontend/test_video_registry.py#L222) |
 | PRの画面と撮影元の差分を業務に結び、引き継ぎと共有部・不明な変更を漏らさない。 | — | [test_guide_preview_selection](../../../tests/architecture/frontend/test_video_release.py#L23) |
 | 提供者専用の短編と通し版は管理者の操作を含まず、取り除いた時間だけ後続手順が早く始まる。 | — | [test_guide_edition_roles_and_offsets](../../../tests/architecture/frontend/test_video_release.py#L35) |
 | 別の版や失敗した配備・配備後試験、別の実行の合格を発行の根拠にしない。 | — | [test_guide_requires_matching_deployment](../../../tests/architecture/frontend/test_video_release.py#L60) |
-| 再実行・並行発行・切り戻しが重なっても古い実行が最新の参照を置換しない。 | — | [test_guide_activation_order](../../../tests/architecture/frontend/test_video_release.py#L129) |
-| 欠落・改ざん・保存後の破損・発行直前の配備変更時に最新参照を作らない。 | — | [test_guide_upload_before_activation](../../../tests/architecture/frontend/test_video_release.py#L154) |
-| 試写をPR合否に含め、既存の配備と定期実行の完了後にのみ別ジョブで全編を生成・検査する。 | — | [test_guide_publication_workflow](../../../tests/architecture/frontend/test_video_release.py#L206) |
+| 再実行・並行発行・切り戻しが重なっても古い実行が最新の参照を置換しない。 | — | [test_guide_activation_order](../../../tests/architecture/frontend/test_video_release.py#L135) |
+| 欠落・改ざん・保存後の破損・発行直前の配備変更時に最新参照を作らない。 | — | [test_guide_upload_before_activation](../../../tests/architecture/frontend/test_video_release.py#L160) |
+| 試写をPR合否に含め、既存の配備と定期実行の完了後にのみ別ジョブで全編を生成・検査する。 | — | [test_guide_publication_workflow](../../../tests/architecture/frontend/test_video_release.py#L212) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
 | 合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L40) |
@@ -2238,7 +2239,7 @@
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
 | AWS EmulatorのCognito利用者とシステムのトークンを発行し、HTTPS到達・拒否・秘密更新を確認する | — | [test_client_tokens_reach_https](../../../tests/e2e/aws/test_credential_tokens.py#L40) |
-| 合成テンプレートの専用バケットと画面配信元を分け、発行後にだけ一致する映像の範囲を読める。 | — | [test_guide_video_storage](../../../tests/e2e/aws/test_guide_videos.py#L12) |
+| 合成テンプレートの専用バケットと画面配信元を分け、発行後にだけ一致する映像の範囲を読める。 | — | [test_guide_video_storage](../../../tests/e2e/aws/test_guide_videos.py#L14) |
 | HTTP境界値とLambdaの実行ログから、5xx・例外・タイムアウトだけを抽出する。 | — | [test_lambda_error_filter](../../../tests/e2e/aws/test_lambda_alerts.py#L12) |
 | 5種類の障害の実ログをフィルタからSNS購読先まで照合し、識別子と原因を追跡する。 | — | [test_sns_error_delivery](../../../tests/e2e/aws/test_lambda_alerts.py#L39) |
 | 合成したテンプレートから移行 Lambda を構築し、関数 ZIP と依存 Layer を登録できる | — | [test_deploy_migration_lambda](../../../tests/e2e/aws/test_migration_deployment.py#L29) |

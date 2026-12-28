@@ -1,6 +1,7 @@
 """合成時にリソースの用途を記録する。補助リソースには親の処理と担当する役割を記す。"""
 
 PURPOSES = {
+    "Portal-GuidePackageReader": "非公開パッケージの保存処理に発行済みの操作動画の読み取りだけを許可する",
     "Portal-GuideVideos": "配備後試験に合格した操作動画と字幕・索引を非公開で保管する",
     "Ops-Topic": "運用担当者へLambda障害を配信する",
     "Ops-Topic-Policy": "通知通信にTLSを必須とする",

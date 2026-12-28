@@ -22,18 +22,20 @@ REFUSED = "動画の版・配備結果・発行順序を確認できません"
 CORRUPT = "保存した動画の照合に失敗しました"
 
 
-def github(resource: str) -> dict:
-    response = subprocess.check_output(
-        ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/{resource}"]
-    )
-    return json.loads(response)
+def github(repository: str, resource: str) -> dict:
+    """別リポジトリから配備を照合するときは、公開情報だけを認証情報なしで取得する。"""
+    headers = {}
+    if repository == os.environ["GITHUB_REPOSITORY"]:
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    url = f"https://api.github.com/repos/{repository}/{resource}"
+    return httpx.get(url, headers=headers, timeout=30).raise_for_status().json()
 
 
-def confirmed(commit: str, deployment: int) -> bool:
+def confirmed(commit: str, deployment: int, repository: str) -> bool:
     """同じ主ブランチ、配備実行、コミットに属する成功だけを使う。"""
-    if github("git/ref/heads/main")["object"]["sha"] != commit:
+    if github(repository, "git/ref/heads/main")["object"]["sha"] != commit:
         return False
-    run = github(f"actions/runs/{deployment}")
+    run = github(repository, f"actions/runs/{deployment}")
     if (
         run["id"] != deployment
         or run["conclusion"] != "success"
@@ -41,10 +43,10 @@ def confirmed(commit: str, deployment: int) -> bool:
         or run["head_branch"] != "main"
         or run["path"] != ".github/workflows/deploy.yml"
         or run["event"] != "push"
-        or run["repository"]["full_name"] != os.environ["GITHUB_REPOSITORY"]
+        or run["repository"]["full_name"] != repository
     ):
         raise ValueError(REFUSED)
-    jobs = github(f"actions/runs/{deployment}/jobs?per_page=100&filter=latest")["jobs"]
+    jobs = github(repository, f"actions/runs/{deployment}/jobs?per_page=100&filter=latest")["jobs"]
     passed = {
         job["name"]
         for job in jobs
@@ -192,6 +194,26 @@ def publish(
     return activate(client, bucket, commit, execution, run, sha256(index).hexdigest(), ready)
 
 
+def package_request(
+    outputs: dict[str, str], execution: tuple[int, int], deployment: int, replay: Path
+) -> dict:
+    """依頼に映像や取得用URLを含めず、定期整理では保存先の情報も渡さない。"""
+    request = {"commit": outputs["ScopeCompatibilitySource"], "execution": execution}
+    if os.environ["GUIDE_SOURCE_EVENT"] == "schedule":
+        return {**request, "mode": "expire"}
+    if os.environ["GUIDE_SOURCE_EVENT"] != "push":
+        raise ValueError(REFUSED)
+    return {
+        **request,
+        "mode": "archive",
+        "deployment": deployment,
+        "bucket": outputs["GuideVideoBucket"],
+        "role": outputs.get("GuidePackageRole", ""),
+        "region": os.environ["AWS_REGION"],
+        "index_sha256": sha256((replay / "index.json").read_bytes()).hexdigest(),
+    }
+
+
 def main() -> None:
     import boto3
 
@@ -211,7 +233,7 @@ def main() -> None:
         raise ValueError(REFUSED)
 
     def ready():
-        if not confirmed(commit, deployment):
+        if not confirmed(commit, deployment, os.environ["GITHUB_REPOSITORY"]):
             return False
         check_frontend(outputs["PortalUrl"], commit)
         return True
@@ -229,6 +251,8 @@ def main() -> None:
         print(f"published={str(published).lower()}", file=output)
         if published:
             print(f"portal={portal_origin(outputs['PortalUrl'])}", file=output)
+            request = package_request(outputs, execution, deployment, replay)
+            print("request=" + json.dumps(request, separators=(",", ":")), file=output)
     if published:
         size = sum(path.stat().st_size for path in folder.iterdir())
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:

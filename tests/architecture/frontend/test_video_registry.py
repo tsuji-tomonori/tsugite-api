@@ -4,6 +4,7 @@ import json
 import shutil
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from subprocess import CompletedProcess
 
@@ -13,14 +14,14 @@ import pytest
 from tests.support.video import registry
 from tests.support.video.verify import SUFFIXES
 
-REPO = "example/portal"
+REPO = "example/portal-guide-videos"
 COMMIT = "c" * 40
 TAG = f"sha-{COMMIT}-123-2"
 PACKAGE = {
     "name": "portal-guide-videos",
     "package_type": "container",
     "owner": {"login": "example"},
-    "repository": {"full_name": REPO},
+    "repository": {"full_name": REPO, "id": 11},
     "visibility": "private",
 }
 RESOURCE = "/users/example/packages/container/portal-guide-videos"
@@ -31,8 +32,11 @@ def test_guide_package_private(monkeypatch):
     statuses = iter((404, 404, 200))
     package = PACKAGE.copy()
     sent = []
+    source = {**package["repository"], "private": False}
 
     def metadata(request):
+        if request.url.path == "/repos/" + REPO:
+            return httpx.Response(200, json=source)
         assert request.url.path == RESOURCE and request.method == "GET"
         return httpx.Response(next(statuses, 200), json=package)
 
@@ -47,6 +51,15 @@ def test_guide_package_private(monkeypatch):
     status = 403
     with httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(metadata)) as api:
         store = registry.Registry(api, REPO)
+        for name, private in ((REPO, False), ("example/other", True)):
+            source.update(full_name=name, private=private)
+            try:
+                store.private(create=True)
+            except ValueError:
+                assert not sent
+                continue
+            raise AssertionError("[guide-package-source] 発行元が公開または別のリポジトリです")
+        source.update(full_name=REPO, private=True)
         store.private(create=True)
         assert sent == [
             (
@@ -64,6 +77,7 @@ def test_guide_package_private(monkeypatch):
             ("owner", {"login": "other"}),
             ("name", "other"),
             ("repository", {"full_name": "example/other"}),
+            ("repository", {"full_name": REPO, "id": 12}),
         ):
             package[field] = other
             try:
@@ -85,18 +99,55 @@ def test_guide_package_private(monkeypatch):
 def test_guide_package_archive(tmp_path, monkeypatch):
     """配備の索引と全編だけを版固有のタグへ保存し、読み戻した字幕・索引・タグの取り違えを拒否する。"""
     folder = tmp_path / "ci"
-    folder.mkdir()
-    replay = tmp_path / "replay"
-    replay.mkdir()
     payload = b"verified"
     files = {}
     for suffix in SUFFIXES:
         name = "04" + suffix
-        (folder / name).write_bytes(payload)
         files[name] = {"bytes": len(payload), "sha256": sha256(payload).hexdigest()}
-    data = {"files": files, "videos": {"04": {}}}
-    for path in (folder, replay):
-        (path / "index.json").write_text(json.dumps(data))
+    data = {"commit": COMMIT, "run": "a" * 32, "files": files, "videos": {"04": {}}, "full": True}
+    raw = json.dumps(data).encode()
+    request = {
+        "bucket": "private-guide",
+        "deployment": 21,
+        "commit": COMMIT,
+        "execution": [123, 2],
+        "index_sha256": sha256(raw).hexdigest(),
+    }
+    pointer = {
+        "commit": COMMIT,
+        "run": data["run"],
+        "execution": [123, 2],
+        "index_sha256": request["index_sha256"],
+    }
+    reads = []
+
+    class Storage:
+        def get_object(self, *, Bucket, Key):
+            assert Bucket == "private-guide"
+            reads.append(Key)
+            if Key == f"guide/{COMMIT}/current.json":
+                return {"Body": BytesIO(json.dumps(pointer).encode())}
+            assert Key.startswith(f"guide/{COMMIT}/" + data["run"] + "/")
+            return {"Body": BytesIO(raw if Key.endswith("index.json") else payload)}
+
+    client = Storage()
+    for execution in ([122, 2], [123, 1]):
+        try:
+            registry.download(client, {**request, "execution": execution}, folder)
+        except ValueError:
+            assert reads.pop() == f"guide/{COMMIT}/current.json" and not reads
+            continue
+        raise AssertionError("[guide-package-execution] 別の実行の動画を保存しようとしました")
+    with pytest.raises(ValueError, match="発行順序"):
+        registry.download(client, {**request, "index_sha256": "d" * 64}, folder)
+    original = raw
+    raw = b"other"
+    with pytest.raises(ValueError, match="照合"):
+        registry.download(client, request, folder)
+    raw = original
+    registry.download(client, request, folder)
+    assert {p.name for p in folder.iterdir()} == {"index.json", *files}
+    assert all((folder / name).read_bytes() == payload for name in files)
     manifest = b"manifest"
     reference = "sha256:" + sha256(manifest).hexdigest()
     target = "ghcr.io/example/portal-guide-videos"
@@ -134,32 +185,37 @@ def test_guide_package_archive(tmp_path, monkeypatch):
         return CompletedProcess(args, 0, b"other" if corrupt == "tag" else reference.encode())
 
     monkeypatch.setattr(registry, "verify_bundle", verify)
-    monkeypatch.setattr(registry, "confirmed", lambda commit, run: (commit, run) == (COMMIT, 21))
+    monkeypatch.setattr(
+        registry,
+        "confirmed",
+        lambda commit, run, repo: (commit, run, repo) == (COMMIT, 21, registry.APPLICATION),
+    )
     monkeypatch.setattr(registry.subprocess, "run", execute)
     monkeypatch.setenv("GITHUB_ACTOR", "tester")
     monkeypatch.setenv("GH_TOKEN", "example-credential")
-    monkeypatch.setenv("GITHUB_RUN_ID", "123")
-    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    monkeypatch.setenv("GITHUB_RUN_ID", "999")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "8")
     with httpx.Client() as api:
         store = registry.Registry(api, REPO)
         monkeypatch.setattr(store, "private", lambda create=False: events.append(("private", create)))
         corrupt = ""
-        assert TAG in store.archive(folder, COMMIT, 21)
+        assert TAG in store.archive(folder, request)
         assert events == ["verify", ("private", True), "push", ("private", False), "pull", "resolve"]
         events.clear()
-        assert "見送り" in store.archive(folder, COMMIT, 22)
+        with pytest.raises(ValueError, match="発行順序"):
+            store.archive(folder, {**request, "deployment": 22})
         assert "push" not in events
         for corrupt in ("04.ja.vtt", "index.json", "tag"):
             try:
-                store.archive(folder, COMMIT, 21)
+                store.archive(folder, request)
             except ValueError as error:
                 assert "照合" in str(error) or "業務・字幕" in str(error)
                 continue
             raise AssertionError("[guide-package-files] 保存後の差し替えを見逃しました")
         events.clear()
-        (replay / "index.json").write_bytes(b"other")
+        (folder / "index.json").write_bytes(b"other")
         with pytest.raises(ValueError, match="照合"):
-            store.archive(folder, COMMIT, 21)
+            store.archive(folder, request)
         assert "push" not in events
 
 
@@ -197,6 +253,8 @@ def test_guide_package_expiry(monkeypatch):
 
     def handle(request):
         path = request.url.path
+        if path == "/repos/" + REPO:
+            return httpx.Response(200, json={**PACKAGE["repository"], "private": True})
         if path == RESOURCE:
             return httpx.Response(200, json=PACKAGE)
         if path == RESOURCE + "/versions":

@@ -79,13 +79,19 @@ def test_guide_requires_matching_deployment(monkeypatch):
         "actions/runs/21": run,
         "actions/runs/21/jobs?per_page=100&filter=latest": {"jobs": jobs},
     }
-    monkeypatch.setattr(publish, "github", responses.__getitem__)
-    assert publish.confirmed(REVISION, 21)
-    assert not publish.confirmed("d" * 40, 21)
+
+    def lookup(repository, resource):
+        assert repository == repo
+        return responses[resource]
+
+    monkeypatch.setattr(publish, "github", lookup)
+    assert publish.confirmed(REVISION, 21, repo)
+    assert not publish.confirmed("d" * 40, 21, repo)
     for target, field, value in (
         (run, "head_sha", "d" * 40),
         (run, "conclusion", "failure"),
         (run, "event", "pull_request"),
+        (run, "repository", {"full_name": "example/other"}),
         (jobs[1], "conclusion", "skipped"),
         (jobs[2], "run_id", 20),
         (jobs[2], "head_sha", "d" * 40),
@@ -93,7 +99,7 @@ def test_guide_requires_matching_deployment(monkeypatch):
     ):
         old, target[field] = target[field], value
         try:
-            publish.confirmed(REVISION, 21)
+            publish.confirmed(REVISION, 21, repo)
         except ValueError:
             target[field] = old
             continue
@@ -246,17 +252,49 @@ def test_guide_publication_workflow():
     assert order == sorted(order)
     assert "env -i" in process[order[-1]]
     assert "base" not in steps[order[0]]["with"]
-    assert "packages" not in preview.get("permissions", {}) and job["permissions"]["packages"] == "write"
-    assert "tests.support.video.registry" not in str([preview, action])
+    assert "packages" not in preview.get("permissions", {})
+    assert all("packages" not in j["permissions"] for j in release["jobs"].values())
+    assert "tests.support.video.registry" not in str([preview, action, release])
+    package = release["jobs"]["package"]
+    assert package["needs"] == "publish" and "published == 'true'" in package["if"]
+    assert "needs.publish.result == 'success'" in package["if"] and "refs/heads/main" in package["if"]
+    assert package["permissions"] == {"contents": "read"} and package["environment"] == "guide-packages"
+    assert job["outputs"]["request"] == "${{ steps.release.outputs.request }}"
+    dispatch = package["steps"][-1]
+    assert dispatch["run"] == "bash packages/tools/ci/request_guide_package.sh"
+    assert dispatch["env"] == {
+        "GUIDE_PACKAGE_DISPATCH_KEY": "${{ secrets.GUIDE_PACKAGE_DISPATCH_KEY }}",
+        "REQUEST": "${{ needs.publish.outputs.request }}",
+        "SOURCE": "${{ github.event.workflow_run.event }}",
+    }
+    receiver = yaml.safe_load(Path("deploy/aws/guide-package.yml").read_bytes())
+    assert receiver[True] == {"push": {"branches": ["main"], "paths": ["request.json"]}}
+    assert "upload-artifact" not in str(receiver) and "secrets." not in str(receiver)
+    assert receiver["name"] == "Archive guide videos"
+    store = receiver["jobs"]["store"]
+    assert "github.event.repository.private == true" in store["if"]
+    assert "github.repository == 'tsuji-tomonori/tsugite-api-videos'" in store["if"]
+    assert store["permissions"] == {"contents": "read", "packages": "write", "id-token": "write"}
+    steps = store["steps"]
+    process = list(map(str, steps))
     install = next(i for i, step in enumerate(process) if "oras.tar.gz" in step)
-    assert order[-1] < install and "sha256sum --check" in process[install]
-    for command, event in (("archive", "push"), ("expire", "schedule")):
+    assert "sha256sum --check" in process[install]
+    role = next(i for i, step in enumerate(process) if "configure-aws-credentials" in step)
+    assert "s3:GetObject" in process[role] and "s3:PutObject" not in process[role]
+    assert steps[role]["if"] == "steps.request.outputs.mode == 'archive'"
+    download = next(
+        i for i, step in enumerate(process) if "tests.support.video.registry download" in step
+    )
+    assert install < role < download and steps[download]["if"] == steps[role]["if"]
+    assert "github.token" not in process[download]
+    for command in ("archive", "expire"):
         (i,) = (i for i, step in enumerate(process) if f"tests.support.video.registry {command}" in step)
-        assert i > install
-        assert steps[i]["if"] == (
-            f"steps.release.outputs.published == 'true' && github.event.workflow_run.event == '{event}'"
-        )
+        assert i > download
+        assert steps[i]["if"] == f"steps.request.outputs.mode == '{command}'"
         assert steps[i]["env"]["GH_TOKEN"] == "${{ github.token }}"
+    receipt = receiver["jobs"]["receipt"]
+    assert receipt["needs"] == "store" and receipt["permissions"] == {"contents": "write"}
+    assert "needs.store.result" in str(receipt) and "refs/tags/$RESULT-$GITHUB_SHA" in str(receipt)
     player = release["jobs"]["playback"]
     assert player["needs"] == "publish" and "published == 'true'" in player["if"]
     assert "!cancelled()" in player["if"]

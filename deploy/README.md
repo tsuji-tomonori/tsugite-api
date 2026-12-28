@@ -11,10 +11,18 @@
 | --- | --- | --- | --- |
 | `cloudfront-e2e` | `E2E_GATEWAY_ENDPOINT`、`E2E_PORTAL_URL`、`E2E_SUBJECT` | `E2E_PASSWORD`、`E2E_TOTP_SEED`、`E2E_USERNAME` | [CloudFront portal E2E](../.github/workflows/deployed-e2e.yml)、[Deploy to AWS](../.github/workflows/deploy.yml)、[Guide videos](../.github/workflows/guide-videos.yml) |
 | `evidence-publish` | `EVIDENCE_APP_CLIENT_ID` | `EVIDENCE_APP_PRIVATE_KEY` | [Publish requirement evidence](../.github/workflows/evidence.yml) |
-| `main` | `AWS_DEPLOY_ROLE_ARN`、`AWS_REGION` | `BOOTSTRAP_ADMIN_EMAIL` | [Create initial administrator](../.github/workflows/bootstrap-admin.yml)、[Deploy to AWS](../.github/workflows/deploy.yml)、[Guide videos](../.github/workflows/guide-videos.yml) |
+| `guide-packages` | — | `GUIDE_PACKAGE_DISPATCH_KEY` | [Guide videos](../.github/workflows/guide-videos.yml) |
+| `main` | `AWS_DEPLOY_ROLE_ARN`、`AWS_REGION`、`GUIDE_PACKAGE_REPOSITORY_ID` | `BOOTSTRAP_ADMIN_EMAIL` | [Create initial administrator](../.github/workflows/bootstrap-admin.yml)、[Deploy to AWS](../.github/workflows/deploy.yml)、[Guide videos](../.github/workflows/guide-videos.yml) |
 | `recovery-drill` | `RECOVERY_DRILL_ACCOUNT_ID`、`RECOVERY_DRILL_ALIAS_ARN`、`RECOVERY_DRILL_BACKUP_VAULT`、`RECOVERY_DRILL_RESTORE_ROLE_ARN`、`RECOVERY_DRILL_ROLE_ARN`、`RECOVERY_DRILL_SOURCE_CLUSTER_ARN`、`RECOVERY_PRODUCTION_ACCOUNT_ID` | — | [復旧演習](../.github/workflows/recovery-drill.yml) |
 
 [運用計測と復旧演習の計画](../docs/generated/operation-verification-plan.md)で、試行の条件、中止と撤収の基準を確認します。
+
+## 操作動画の保存先
+
+1. 同じ所有者の非公開リポジトリ `tsugite-api-videos` に、[保存用の定義](aws/guide-package.yml)を `main` の `.github/workflows/package.yml` として置きます。発行元を公開すると保存を拒否します。閲覧者は全役割の映像を取得できる人に限定します。
+2. 保存先の数値リポジトリ ID を配備側の `main` 環境の `GUIDE_PACKAGE_REPOSITORY_ID` に設定します。CDK が保存側の main と指定ワークフローだけを信頼する読み取り専用のロールを作成し、取得時には対象コミットに絞った15分のセッションを使います。
+3. 保存先に専用の書き込み可能なデプロイキーを登録します。秘密鍵は配備側の main ブランチ限定の環境 `guide-packages` の `GUIDE_PACKAGE_DISPATCH_KEY` に登録します。鍵を交換するときは新しい鍵での往復を確認してから旧鍵を削除します。
+4. `Guide videos` の `package` で保存依頼と同じコミットを指す完了通知を確認します。依頼には動画・署名付きURL・認証情報を含めません。保存定義の変更時は両方のファイルを一致させてください。失敗時には両方の実行記録を確認し、主ブランチと発行版が変わっていなければ失敗したジョブを再実行します。
 
 ## 範囲別設定の段階配備
 

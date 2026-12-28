@@ -154,6 +154,7 @@ jobs:
           TSUGITE_VERIFIED_GUIDE_PAGES: artifacts/guide-pages
           TSUGITE_GUIDE_REVISION: ${{ github.sha }}
           TSUGITE_GUIDE_PUBLISH_ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          TSUGITE_GUIDE_PACKAGE_REPOSITORY_ID: ${{ vars.GUIDE_PACKAGE_REPOSITORY_ID }}
         run: uv run --locked --all-packages python -m packages.tools.operations.manage deploy --require-approval never --outputs-file "$RUNNER_TEMP/stack-outputs.json"
 
       - name: 関数ごとの公開番号とコミットを読み取る
