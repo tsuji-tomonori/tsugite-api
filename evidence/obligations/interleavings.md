@@ -1,6 +1,6 @@
 # 異なる操作の競合と再試行
 
-対象 `d9138a4afd495f754efe84a480ab8790948e36b5`　[接続別の応答、確定前後・再送後の行と列](interleavings.json)
+対象 `ac11aa11591930a3b7d30e0fbff9734169bcd2ed`　[接続別の応答、確定前後・再送後の行と列](interleavings.json)
 
 ## 許容する結果と前提
 

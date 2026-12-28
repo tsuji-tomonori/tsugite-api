@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`d9138a4afd495f754efe84a480ab8790948e36b5`
+検証コミット　`ac11aa11591930a3b7d30e0fbff9734169bcd2ed`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -791,3 +791,8 @@
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_disabled_demo_ignores_source` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_series_links_synthetic_request` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_demo_metadata.py::test_demo_series_refuses_mixed_cases` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_guide_coverage.py::test_video_workflows_cover_current_guide_and_scenes` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_guide_coverage.py::test_video_timeline_requires_every_frame_and_caption` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_evidence.py::test_video_rejects_failed_skipped_and_mixed_results` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_evidence.py::test_video_rejects_live_configuration_and_secrets` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_evidence.py::test_video_distribution_rejects_corrupt_and_extra_files` → 合格 1 件

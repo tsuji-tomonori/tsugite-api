@@ -1,6 +1,6 @@
 # 発行SQLから行集合への対応
 
-実装 `d9138a4afd495f754efe84a480ab8790948e36b5`　[SQL・引数位置・DDL・変換器・公理と実測](sql-refinement.json)　[生成した命題と証明](SqlBuild.lean)
+実装 `ac11aa11591930a3b7d30e0fbff9734169bcd2ed`　[SQL・引数位置・DDL・変換器・公理と実測](sql-refinement.json)　[生成した命題と証明](SqlBuild.lean)
 
 任意の有限な行の列について再検査した命題 5 件。業務仕様と変換後の式、実DBを比較した合成入力は各DBで 11 件。実行時の値を保存せず、引数はコンパイル時の名前・位置・型のみ記録する。
 
@@ -181,7 +181,7 @@ uv run --locked --all-packages python -m tests.formal.proofs.sql_check /tmp/oper
 - `POST /api/apis/{key}/change-preview`　175f0c2fc842aadf1d96, 2b9ef808217c89743dbf, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, b86c3db33f09667a0473
 - `POST /api/apis/{key}/publication-decisions`　026cccb9c5a1a80efd82, 175f0c2fc842aadf1d96, 42a27c992dc5d77e9311, 4c0ff97cf29521ee1af7, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 66b65c490167ff42ca51, 98a2cb91762660f16e66, b86c3db33f09667a0473, c47097430b74e68dec5f, d75a1008fd0e6815bbdf
 - `POST /api/apis/{key}/requests`　026cccb9c5a1a80efd82, 175f0c2fc842aadf1d96, 3ab16635f3980924ddfc, 4148405629f4635c76bf, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 664326d27a78ed7b41a0, 8d44d2c5920f7fbf55a5, a07b68ce4c7d84e5d4cd, b86c3db33f09667a0473, d9a05d97626e0de5d68c, deaa0a07589808eaf3ed, e3e51c94fbcaea011e09
-- `POST /api/auth/token`　0112776a4efd34cab19c, 026cccb9c5a1a80efd82, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 82b742b9276a1ac5aa7f, 876302de13f0b0534c36, 940a4d218a56665d76a3, aff9cf08c3ae3b841d88, b86c3db33f09667a0473
+- `POST /api/auth/token`　0112776a4efd34cab19c, 026cccb9c5a1a80efd82, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 8100ad72138fb6106d7d, 82b742b9276a1ac5aa7f, 876302de13f0b0534c36, 940a4d218a56665d76a3, aff9cf08c3ae3b841d88, b86c3db33f09667a0473
 - `POST /api/chat`　175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 581bc3fd32bd68a125f8
 - `POST /api/credentials`　0112776a4efd34cab19c, 026cccb9c5a1a80efd82, 0a77b887b1c1a774cbc0, 0be3a68bdcfb578443de, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 5525ec8957cb012c8dcd, 876302de13f0b0534c36, 9259aa2c6a438ee342c1, 940a4d218a56665d76a3, adddce3c9f932fbc99e5, bca8f90dd6ac2691e978, d2e984a8036535be3149, e3bde17a0f88606252c8, f277e18599c88136ddba, f3c27537947e1827bb1b
 - `POST /api/credentials/{key_id}/rotate`　026cccb9c5a1a80efd82, 175f0c2fc842aadf1d96, 4f1b59ed7c81cb90bcc9, 4f3b953799fb1153d8de, 82b742b9276a1ac5aa7f, 924675feaf9d4af7f1ee

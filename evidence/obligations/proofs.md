@@ -1,6 +1,6 @@
 # 命題と独立再検査
 
-実装 `d9138a4afd495f754efe84a480ab8790948e36b5`　比較元 `7caf2186b8aac47c961502de77c61a4ce6a36bb6`　基準一致
+実装 `ac11aa11591930a3b7d30e0fbff9734169bcd2ed`　比較元 `5a80ae39be25a2d9df824471657aa65838a189e5`　基準一致
 固定した具体例を確認。任意長の有限操作列について証明した一般定理は 3 件。
 公開定理の型は基準の命題と同じ定数を参照する。Lean 4.30.0 の leanchecker を通し、別のプロセスでビルド結果から依存先をたどり、Lean4Lean の空の環境から再検査した。依存版、各命題と証明のハッシュ、宣言一覧は[検査記録](proofs.json)を参照。
 
@@ -31,7 +31,7 @@
 Ubuntu x86_64、Git、curl、zstd、Pythonを使う。
 
 ```sh
-BASE_SHA=7caf2186b8aac47c961502de77c61a4ce6a36bb6 bash tests/formal/proofs/check.sh
+BASE_SHA=5a80ae39be25a2d9df824471657aa65838a189e5 bash tests/formal/proofs/check.sh
 ```
 
 仕様を変える場合は証明から分けて定義を提出し、影響する各要件と命題名をPRに「命題更新：REQ-066/AC-01 lastAdmin 理由」の書式で記す。共通ファイルを変更する場合は全命題を照合する。
