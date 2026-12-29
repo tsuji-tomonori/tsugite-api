@@ -5776,7 +5776,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
         ),
         acceptance=r"""- 受入テスト `tests/e2e/browser/test_long_product_labels.py::test_long_product_labels_with_enlarged_text` / `enlarged-product-name.png` / `enlarged-operation-path.png` / `enlarged-spec-example.png` / `enlarged-required-label.png`
-- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png` / `catalog-environment-only.png`
 
 - 受入テスト `tests/e2e/browser/test_product_publication.py::test_publish_and_apply_from_product_page` / `terms.png`
 
@@ -5821,7 +5821,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
-- 2026-12-29 AC-01 規則変更なし：検索欄を常に表示するため、スマートフォンでは入力欄と結果表を実測し、先頭2列を最後まで表示する。幅481〜1024pxでも右端の列見出しが欠けないことを確かめる。
+- 2026-12-29 AC-01 規則変更なし：検索欄を常に表示するため、スマートフォンでは入力欄と結果表を実測し、先頭2列を最後まで表示する。幅481〜1024pxでも右端の列見出しが欠けないこと、環境だけを選んだときも検索の案内文が収まることを確かめる。
 - 2026-12-29 AC-03 規則変更なし：操作履歴のタブは見出しの横に揃えて、検索欄を常に操作できる高さを確保する。
 - 2026-12-28 AC-10 規則変更なし：test_publish_and_apply_from_product_page で、［提供するAPI］で［APIを登録］を待ち、利用申請の例は一覧のAPI名を選ぶ前に採取する。詳細でのレスポンス表示も引き続き照合する。
 - 2026-12-28 AC-05 規則変更なし：動画を開いた後の業務・手順・再生速度の三つは任意選択なので、必須記号を付けない入力としてモデルに加える。
@@ -7773,7 +7773,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
                             "test_inventory_table_visible_in_short_desktop",
                             "test_catalog_exact_tag_with_keyword_and_environment",
                         ),
-                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。中間幅では表の右端で列見出しが途切れないことを確認する。提供一覧では通常は見出し、件数、登録を同じ行に並べ、320×640のような小さく低い画面では登録を現在地の横に置く。検索欄の幅を狭幅時の画面幅の半分以上に保ち、検索前後の結果表に320×640pxで画面高の55%以上、390×844pxで62%以上を使う。高さ572px、幅1250px以上の提供一覧ではラベル・登録・検索条件を一行に並べ、結果表に70%以上を使う。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。該当商品がある状態で条件を一括解除し、入力欄とURLに条件が残らず全商品の先頭ページに戻ることを確認する。表示件数を変えたときも入力中の3条件とURL、結果の件数と商品を照合する。""",
+                        r"""表示のみ：狭幅のカタログと提供一覧で、絞り込み前後に入力した検索語と操作を確認する。中間幅では表の右端で列見出しが途切れず、環境だけで絞り込んだときもキーワード欄の案内文を末尾まで読めることを確認する。提供一覧では通常は見出し、件数、登録を同じ行に並べ、320×640のような小さく低い画面では登録を現在地の横に置く。検索欄の幅を狭幅時の画面幅の半分以上に保ち、検索前後の結果表に320×640pxで画面高の55%以上、390×844pxで62%以上を使う。高さ572px、幅1250px以上の提供一覧ではラベル・登録・検索条件を一行に並べ、結果表に70%以上を使う。完全一致タグ・環境・検索語を組み合わせると、条件を保って先頭ページの該当商品を表示する。該当商品がある状態で条件を一括解除し、入力欄とURLに条件が残らず全商品の先頭ページに戻ることを確認する。表示件数を変えたときも入力中の3条件とURL、結果の件数と商品を照合する。""",
                     ),
                 ),
             ),
@@ -7823,8 +7823,8 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 - 受入テスト `tests/e2e/browser/test_catalog_offer_preview.py::test_catalog_offer_preview_keeps_comparison` / `catalog-offer-preview.png` / `catalog-offer-consent.png` / `catalog-direct-light.png` / `catalog-direct-dark.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `tests/e2e/browser/test_catalog_use_status.py::test_catalog_distinguishes_current_use` / `catalog-use-none.png` / `catalog-use-mixed.png`　必須条件 `mobile-dark` `desktop-light`
 - 受入テスト `packages/frontend/tests/test_required_product_views.py::test_catalog_status_is_not_guessed`
-- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png`
-- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_catalog_search_width_after_filter` / `catalog-search-width-320.png` / `catalog-search-width-390.png` / `catalog-environment-only.png`
+- 受入テスト `tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter` / `inventory-search-width-320.png` / `inventory-search-width-390.png` / `inventory-environment-only.png`
 - 受入テスト `tests/e2e/browser/test_inventory_short_desktop.py::test_inventory_table_visible_in_short_desktop` / `inventory-short-desktop.png`　必須条件 `minimum-wide` `short-desktop`
 - 受入テスト `packages/backend/tests/test_catalog_tags.py::test_catalog_page_transfer`
 - 受入テスト `tests/e2e/browser/test_catalog_filter_combination.py::test_catalog_exact_tag_with_keyword_and_environment` / `combined-filters.png` / `combined-result.png` / `combined-clear.png` / `resized-filters.png`　必須条件 `mobile-dark` `desktop-light`
@@ -7847,7 +7847,7 @@ DataZoneの提供プロジェクト、公開カタログ、購読に対応させ
 
 ### 変更履歴
 
-- 2026-12-29 AC-02 規則変更なし：商品を読んでいる間は検索結果を再取得せず、復帰時に条件、最新の掲載状態と位置を確認する。
+- 2026-12-29 AC-02 規則変更なし：商品を読んでいる間は検索結果を再取得せず、復帰時に条件、最新の掲載状態と位置を確認する。カタログと提供一覧で環境だけを選び、件数と検索欄を横に並べる幅でも検索の案内文が収まることを測る。
 - 2026-12-29 AC-05 規則変更なし：API操作一覧の見出しと操作内容の間隔を測定する。操作と申請の仕様は維持する。
 - 2026-12-28 AC-01・AC-02・AC-03・AC-04・AC-05 規則変更なし：並行撮影時の起動待ちに対応し、共通の試験用ポータルは30秒を上限に正常応答を待つ。起動前にプロセスが終了した場合は直ちに失敗とする。
 - 2026-12-28 規則変更なし：共通の受入試験で動画生成を指定した場合に限り、専用の架空DBを要求し、素材を通常の画面証跡から分離する。

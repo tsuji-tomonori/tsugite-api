@@ -86,7 +86,8 @@
 }
 /* キーワード・環境・タグは一覧の種類や結果の有無で位置を変えない。 */
 .catalog-search {
-  flex: 1 1 42rem; display: grid; align-items: end; min-width: 0;
+  /* 件数を横に並べるのは「条件をクリア」と検索の案内文まで収まるときだけ。 */
+  flex: 1 1 46rem; display: grid; align-items: end; min-width: 0;
   grid-template-columns: minmax(0, 1fr) minmax(21rem, 1fr) auto;
   gap: var(--action-gap);
 }

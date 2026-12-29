@@ -1459,6 +1459,15 @@ MUTATIONS = (
         "catalog-tablet-columns",
     ),
     Mutation(
+        "catalog-search-width",
+        "件数と検索条件を早く横並びにして、環境だけで絞り込むと検索の案内文が欠ける",
+        "packages/frontend/src/web_app/components/comparison.css",
+        "flex: 1 1 46rem;",
+        "flex: 1 1 42rem;",
+        "tests/e2e/browser/test_catalog_search_width.py::test_inventory_search_width_after_filter",
+        "catalog-search-hint",
+    ),
+    Mutation(
         "catalog-comparison",
         "狭幅の公開カタログで比較説明を保ったまま横スクロールを止める",
         "packages/frontend/src/web_app/pages/discover/catalog.css",

@@ -88,7 +88,7 @@ def test_inventory_search_width_after_filter(demo_url: str, request: pytest.Fixt
 def verify_search_width(
     demo_url: str, request: pytest.FixtureRequest, role: str, screen: str, route: str
 ) -> None:
-    """どちらの一覧も暗色320pxと明色390pxを実際の検索操作で測る。"""
+    """キーワードと環境の組み合わせ・環境だけの検索で、一覧と案内文が収まることを測る。"""
     with httpx.Client(base_url=demo_url + "/api/", trust_env=False) as api:
         seed(api, 1)
     with sync_playwright() as pw:
@@ -144,4 +144,40 @@ def verify_search_width(
                     cell.scrollWidth <= cell.clientWidth + 1
                 ) && document.documentElement.scrollWidth <= innerWidth
             }"""), f"[catalog-tablet-columns] {route} {width}px"
+        # 環境だけで絞り込むと、検索の案内文と「条件をクリア」が同時に表示される。
+        query = page.get_by_label("キーワードで検索")
+        page.get_by_label("提供環境").select_option("sandbox")
+        query.press("Enter")
+        expect(page.get_by_role("button", name="条件をクリア", exact=True)).to_be_visible()
+        expect(query).to_have_value("")
+        for width, height in (
+            (320, 640),
+            (1011, 844),
+            (1097, 844),
+            (1120, 844),
+            (1161, 844),
+            (1250, 572),
+        ):
+            page.set_viewport_size({"width": width, "height": height})
+            expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
+                "aria-expanded", "true" if width > 780 else "false"
+            )
+            assert query.evaluate("""el => {
+                const style = getComputedStyle(el)
+                const hint = getComputedStyle(el, '::placeholder')
+                const context = document.createElement('canvas').getContext('2d')
+                context.font = [hint.fontStyle, hint.fontWeight, hint.fontSize, hint.fontFamily].join(' ')
+                const space = el.getBoundingClientRect().width
+                    - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+                    - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth)
+                return el.placeholder && context.measureText(el.placeholder).width <= space
+            }"""), f"[catalog-search-hint] {route} {width}px"
+            if width == 1097:
+                capture_image(
+                    request.node,
+                    "catalog-search-width",
+                    page.locator(".list-tools"),
+                    f"{route}-environment-only",
+                    f"環境だけで絞り込んだ{screen}で検索の案内文を最後まで表示",
+                )
         browser.close()
