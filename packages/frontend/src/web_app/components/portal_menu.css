@@ -34,7 +34,7 @@
 .rail-directory[open] > summary { margin-bottom: 8px; }
 .rail:has(.rail-directory[open]) .rail-quick { display: none; }
 .rail-links a { color: var(--ink); padding-inline: 8px; text-wrap: balance; }
-.personal-menu { position: relative; }
+.personal-menu { position: relative; flex: none; }
 .personal-menu summary {
   display: flex; gap: 10px; align-items: center; list-style: none; padding: 4px 8px; min-height: 44px;
 }
@@ -52,9 +52,7 @@
 .personal-menu > :is(.membership, a) { display: block; margin: 0 0 14px; padding: 4px; overflow-wrap: anywhere; }
 .personal-menu > .btn { width: 100%; }
 .global-search kbd, .compact-prompt { display: none; }
-@media (max-width: 780px) {
-  .global-search { container: header-search / inline-size; }
-}
+.global-search { container: header-search / inline-size; }
 @container header-search (width < 13.5rem) {
   .global-search input::placeholder { color: transparent; }
   .global-search input:placeholder-shown + .compact-prompt {
@@ -62,20 +60,44 @@
     color: var(--secondary); pointer-events: none; white-space: nowrap; font-size: var(--portal-caption);
   }
 }
-.mode-control { position: relative; justify-content: center; }
-.mode-control select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.mode-control:focus-within { outline: 2px solid var(--focus); border-radius: var(--control-radius); }
-.mast .mode-control .mode-label { font-size: 0; display: grid; place-items: center; height: 44px; width: 44px; }
-.mode-label[data-icon]::before { font-size: 16px; }
-:root[data-mode="dark"] .mode-label::before { mask: var(--sun) center / contain no-repeat; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode="light"]) .mode-label::before { mask: var(--sun) center / contain no-repeat; }
+/* 表示モードと通知は同じ大きさの操作領域で、アイコンの中心をそろえる。 */
+.mode-control, .mast .bell-button {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  min-inline-size: var(--control-height); min-block-size: var(--control-height);
+  position: relative; color: var(--secondary); border: 0; border-radius: var(--control-radius);
 }
-.mast .bell-button {
-  display: inline-flex; justify-content: center; align-items: center; position: relative; gap: 4px;
-  border: 0; color: var(--secondary); border-radius: var(--control-radius);
+.mode-control { margin-inline-start: auto; }
+.mode-label, .mast .bell-icon { display: block; width: 20px; height: 20px; }
+.mode-label[data-icon]::before { display: block; width: 100%; height: 100%; }
+:root[data-mode="light"] .mode-label::before { mask: var(--sun) center / contain no-repeat; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-mode="dark"]) .mode-label::before { mask: var(--sun) center / contain no-repeat; }
 }
-.mast .bell-icon { width: 20px; height: 20px; }
+.mode-control select {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0;
+  opacity: 0; color: var(--ink); background: var(--surface);
+}
+.mode-control:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+@supports (appearance: base-select) {
+  .mode-control select, .mode-control select::picker(select) { appearance: base-select; }
+  .mode-control select { opacity: 1; color: transparent; background: transparent; outline: none; font-size: 0; }
+  .mode-control select::picker-icon { display: none; }
+  .mode-control select::picker(select) {
+    position-area: bottom span-left; justify-self: end; margin-block: 6px;
+    inline-size: max-content; min-inline-size: min(10rem, 95vw); max-inline-size: 95vw;
+    padding: 4px; background: var(--surface); color: var(--ink);
+    font-size: var(--portal-body); border: 1px solid var(--line); border-radius: var(--surface-radius);
+    box-shadow: 0 8px 24px #121a3521;
+  }
+  .mode-control option {
+    padding: 8px 12px; gap: 12px; white-space: nowrap;
+    min-height: var(--control-height); border-radius: var(--control-radius);
+  }
+  .mode-control option:checked { background: var(--selected); font-weight: var(--weight-bold); }
+  .mode-control option:is(:hover, :focus-visible) { background: var(--rollover); outline-offset: -2px; }
+}
+.mast .bell-button { gap: 4px; }
+.mast .bell-button > :empty:not(.bell-icon) { display: none; }
 .mast #unread-count:not(:empty) {
   font-size: .75rem; font-weight: 700; border-radius: 1rem; padding-inline: .35rem;
   background: var(--primary); color: var(--primary-ink); margin: 0;
@@ -99,18 +121,18 @@
     align-self: stretch; margin-block: -4px; gap: 12px;
   }
   .mast-portal .brand { font-size: 1.25rem; }
-  .mast-portal .console-tools { gap: 36px; order: unset; flex: 1 1 auto; }
+  .mast-portal .console-tools { gap: 36px; order: unset; flex: 1 0 auto; max-width: calc(100% - 36rem); }
   .mast-portal #nav-toggle { margin-inline: -12px 12px; }
   .mast-portal .menu-icon { width: 17px; height: 15px; border: 1.5px solid; color: var(--secondary); }
   .mast-portal .menu-icon::after { border: 0; border-left: 1.5px solid; height: 100%; margin-left: 4px; }
-  .mast-portal .global-search { flex: 0 1 25rem; margin: 0; }
+  .mast-portal .global-search { flex: 0 2 25rem; margin: 0; }
   .mast-portal .global-search input { border-color: var(--line); font-size: .925rem; padding-right: 72px; }
   .global-search:not(:focus-within) kbd {
     position: absolute; display: block; right: 12px; top: 9px; background: var(--surface);
     padding: 2px 8px; border: 1px solid var(--line); border-radius: 5px;
     font: 600 .8125rem/1.5 var(--portal-type); color: var(--secondary); pointer-events: none;
   }
-  .mast-portal .mode-control { margin-left: 0; }
+  .mast-portal .mode-control { margin-inline-start: 0; }
   .mast-portal .personal-menu { border-left: 1px solid var(--line); padding-left: 12px; }
   .mast-portal .crumb { font-size: var(--portal-caption); }
   .mast-portal .crumb a { text-decoration: none; }
@@ -119,10 +141,10 @@
 }
 @media (min-width: 781px) and (max-width: 1100px) {
   .mast-portal { flex-wrap: nowrap; padding-right: 10px; gap: 6px; }
-  .mast-portal .global-search { flex-basis: 12rem; }
+  .mast-portal .global-search { flex-basis: 14rem; }
   .mast-portal .global-search kbd { display: none; }
   .mast-portal .global-search input { padding-right: 8px; }
-  .mast-portal .console-tools { gap: 18px; }
+  .mast-portal .console-tools { gap: 18px; max-width: calc(100% - 29rem); }
 }
 @media (max-width: 1100px) {
   .personal-menu .account { display: none; }
@@ -134,4 +156,18 @@
   .rail-quick { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
   .rail-quick > strong { grid-column: 1 / -1; }
   .rail-quick a { font-size: .875rem; }
+}
+/* 件数が増えても通知と個人メニューを同じ行に保つ。 */
+@media (max-width: 360px) {
+  .mast .crumb { font-size: var(--portal-caption); gap: var(--space-6px); }
+  .mast .bell-button:has(#unread-count:not(:empty)):has(#actionable-count:not(:empty)) {
+    display: grid; grid-template-columns: 20px auto; grid-template-rows: 1fr 1fr;
+    gap: 0 4px; justify-items: center; padding: 0 4px;
+  }
+  .mast .bell-icon { grid-row: 1 / -1; }
+  .mast #actionable-count { font-size: .75rem; }
+}
+@container header-search (width < 16rem) {
+  .mast-portal .global-search:not(:focus-within) kbd { display: none; }
+  .mast-portal .global-search input { padding-right: 8px; }
 }

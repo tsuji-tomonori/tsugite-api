@@ -15,45 +15,42 @@ from routing.inventory_selection import choose_inventory_detail
 from runtime.portal_ui import action, ctx, route
 
 from components.controls import btn, field
-from components.list_layout import disclosure, result_table
+from components.list_layout import result_table
 from components.pagination import pagination
 from components.product_description import description_excerpt
 from components.product_views import publication_status
 
 
-def search_facets(ctx: dict[str, Any]) -> None:
-    """提供環境と現在参照できるタグで絞り込む。"""
-    field(
-        "提供環境",
-        "filter-env",
-        options=[
-            ("", "すべての環境"),
-            ("sandbox", "検証"),
-            ("staging", "準本番"),
-            ("production", "本番"),
-        ],
-        text=ctx["env"],
-    )
-    tags = sorted(set(ctx["available_tags"]) | ({ctx["tag"]} if ctx["tag"] else set()))
-    field(
-        "タグ",
-        "filter-tag",
-        options=[("", "すべてのタグ"), *((tag, tag) for tag in tags)],
-        text=ctx["tag"],
-    )
-
-
-def search_fields(ctx: dict[str, Any], *, comparison: bool) -> None:
-    """カタログと操作例で同じキーワード・環境・タグを描画する。"""
-    field(
-        "キーワードで検索",
-        "search",
-        text=ctx["query"],
-        placeholder="API名・用途などで検索",
-    )
-    if comparison:
-        with t.div(classes="catalog-facets"):
-            search_facets(ctx)
+def search_fields(ctx: dict[str, Any], *, screen: str = "") -> None:
+    """カタログと提供一覧では見本と同じ検索欄に表示件数を添える。"""
+    field("キーワードで検索", "search", text=ctx["query"], placeholder="API名・用途で検索")
+    with t.div(classes="catalog-facets"):
+        field(
+            "提供環境",
+            "filter-env",
+            options=[
+                ("", "すべて"),
+                ("sandbox", "検証"),
+                ("staging", "準本番"),
+                ("production", "本番"),
+            ],
+            text=ctx["env"],
+        )
+        tags = sorted(set(ctx["available_tags"]) | ({ctx["tag"]} if ctx["tag"] else set()))
+        field(
+            "タグ",
+            "filter-tag",
+            options=[("", "すべて"), *((tag, tag) for tag in tags)],
+            text=ctx["tag"],
+        )
+        if screen:
+            field(
+                "表示件数",
+                "catalog-size",
+                options=[(str(n), f"{n}件") for n in (12, 24, 48)],
+                text=str(ctx["size"]),
+                on_change=action(change_size, screen),
+            )
 
 
 def asset_icon(name: str) -> None:
@@ -107,7 +104,6 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
     count, page, size = ctx["total"], ctx["page"], ctx["size"]
     screen = "inventory" if inventory else "catalog"
     unavailable = ctx.get("catalog_load_failed") == screen
-    expanded = bool(ctx.pop("catalog_retry_filters", False))
     start = (page - 1) * size + 1 if count else 0
     pages = max(1, (count + size - 1) // size)
     with t.div(classes="list-tools inventory-tools" if inventory else "list-tools"):
@@ -122,27 +118,20 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
         filtered = ctx["query"] or ctx["env"] or ctx["tag"]
         with t.form(on_submit=action(search, screen), classes="catalog-search"):
             with t.div(classes="catalog-keyword"):
-                search_fields(ctx, comparison=comparison)
+                search_fields(ctx, screen=screen)
+            with t.div(classes="catalog-actions"):
                 t.button(
                     "検索", type="submit", classes=button_classes("execute" if comparison else "view")
                 )
-            with disclosure(
-                "詳細な検索条件",
-                status="絞り込み中" if filtered else "",
-                expanded=expanded,
-                resume=True,
-            ):
-                if inventory or not comparison:
-                    search_facets(ctx)
-                field(
-                    "表示件数",
-                    "catalog-size",
-                    options=[(str(n), f"{n}件") for n in (12, 24, 48)],
-                    text=str(size),
-                    on_change=action(change_size, screen),
-                )
-                if not inventory and filtered and count and not unavailable:
-                    btn("条件をクリア", clear_search, screen, intent="view")
+                if filtered:
+                    with t.button(
+                        type="button",
+                        aria_label="条件をクリア",
+                        classes=button_classes("view"),
+                        on_click=action(clear_search, screen),
+                    ):
+                        t.span("条件を")
+                        t("クリア")
     if unavailable:
         with t.div(classes="empty catalog-unavailable"):
             with t.div(role="alert"):
@@ -171,8 +160,6 @@ def catalog_results(ctx: dict[str, Any], *, inventory: bool, comparison: bool = 
             else:
                 t.h3("該当するAPIはありません。")
                 t.p("キーワード・提供環境・タグを変更して検索してください。")
-            if filtered:
-                btn("条件をクリア", clear_search, screen, intent="view")
         return
     statuses = ctx.get("catalog_status")
     headings = [

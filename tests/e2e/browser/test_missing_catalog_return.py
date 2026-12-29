@@ -32,8 +32,8 @@ def test_missing_catalog_row_returns_to_heading(portal_session: PortalSession, m
     page.set_viewport_size({"width": 390, "height": 844})
     open_portal(api, page, "利用チーム")
     navigate(page, "APIカタログ")
-    filters = page.locator(".catalog-search details[data-list-filters]")
-    filters.locator("summary").press("Enter")
+    filters = page.locator(".catalog-facets")
+    expect(filters).to_be_visible()
     env = page.get_by_label("提供環境", exact=True)
     env.select_option("sandbox")
     keyword = page.get_by_label("キーワードで検索")
@@ -43,8 +43,6 @@ def test_missing_catalog_row_returns_to_heading(portal_session: PortalSession, m
     assert result.value.ok
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(page.get_by_role("link", name=title, exact=True)).to_be_visible()
-    if not filters.evaluate("el => el.open"):
-        filters.locator("summary").press("Enter")
     expect(env).to_be_visible()
     origin = page.url
     page.get_by_role("link", name=title, exact=True).press("Enter")
@@ -78,7 +76,7 @@ def test_missing_catalog_row_returns_to_heading(portal_session: PortalSession, m
     expect(remaining).to_be_visible()
     heading = page.get_by_role("heading", name="APIカタログ", level=1, exact=True)
     expect(heading, "[list-return-missing-row] 一覧見出しに戻る").to_be_focused(timeout=3000)
-    expect(filters).to_have_js_property("open", True)
+    expect(filters).to_be_visible()
     expect(env).to_have_value("sandbox")
     expect(keyword).to_have_value(query)
     expect(remaining).not_to_be_focused()

@@ -7,6 +7,26 @@
 .log-table tbody tr { cursor: pointer; }
 .log-table tbody tr:hover, .log-table tbody tr:focus-within { background: var(--rollover); }
 .log-table td:first-child, .log-table td:nth-child(2) { min-width: 10rem; }
+/* 先頭の2列を読み切れる位置でそろえ、右側の列も表の中で比較できるようにする。 */
+@media (max-width: 480px) {
+    .content .log-table, .content[data-screen="audit"] > .result-table {
+        container-type: inline-size;
+        --first-column: calc(100cqw - 9rem);
+        & :is(th, td):first-child { min-width: var(--first-column); width: var(--first-column); }
+        & :is(th, td):nth-child(2) {
+            min-width: calc(100cqw - var(--first-column));
+            width: calc(100cqw - var(--first-column));
+        }
+    }
+    .content[data-screen="audit"] > .result-table { --first-column: 11rem; }
+    .content[data-screen="audit"] > .result-table th:nth-child(3) { min-width: 8rem; }
+    .content[data-screen="audit"] > .result-table th:nth-child(n+4) { min-width: 14rem; }
+    .log-table td:has(.mono) { min-width: 14rem; }
+    .log-table th:first-child::after,
+    .content[data-screen="audit"] > .result-table th:nth-child(2)::after {
+        content: "↔" / ""; margin-inline-start: var(--space-p25rem);
+    }
+}
 .log-detail table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .log-detail th, .log-detail td {
     text-align: start;
@@ -30,100 +50,107 @@
     .personal-log-inquiry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* 操作を同じ行に保ち、展開した検索条件には操作行全体の幅を使う。 */
-.log-tools {
-    container-type: inline-size;
+/* よく使う条件と実行・保存を並べ、追加の絞り込みだけをダイアログで扱う。 */
+.log-tools, .operation-history-tools, .metric-search {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+    gap: var(--action-gap);
+    align-items: end;
+    margin-block-end: var(--action-gap);
 }
-@media (max-width: 899px) {
-    .log-tools.audit-log-tools { row-gap: var(--action-gap); }
+.content > .page-heading:has(+ .log-tools) { margin-block-end: var(--action-gap); }
+.log-tools { grid-template-columns: minmax(0, 1fr) minmax(10rem, 13rem) auto auto auto; }
+.log-tools > form, .operation-history-tools > form { display: contents; }
+.operation-history-tools { grid-template-columns: minmax(0, 1fr) minmax(12rem, 1fr) auto auto; }
+.operation-history-tools > .btn + .btn { grid-column: 1 / -1; justify-self: start; }
+.metric-search { grid-template-columns: minmax(10rem, 1fr) minmax(7rem, .6fr) minmax(12rem, 1.4fr) auto auto; }
+.activity-search > .field, .operation-history-tools .field { min-width: 0; margin: 0; }
+.activity-search > .field > span, .operation-history-tools .field > span {
+    display: block; font-weight: 500; font-size: var(--portal-caption); margin-bottom: 6px;
 }
-.log-tools > .list-disclosure > .disclosure-body { width: 100cqi; }
-.log-tools > .audit-id-search { grid-column: 1 / -1; }
-
-.content:has(.log-table) > .page-heading { margin-bottom: 0; }
-
-/* 背の低いPCでは検索条件をダウンロードと同じ高さに収め、表に表示領域を戻す。 */
-@media (min-width: 781px) and (max-height: 800px) {
-    .log-tools > .list-disclosure > summary { padding-block: 8px; }
+.activity-search > .absolute-period { grid-area: 2 / 1 / auto / -1; margin: 0; }
+.active-filters {
+    order: 1; grid-column: 1 / -1; margin-block: 0 var(--action-gap); overflow-wrap: anywhere;
+    color: var(--secondary); font-size: var(--portal-caption);
 }
-
-/* ID照合を折りたたまず、ラベル・入力欄・実行ボタンを一行に収める。 */
-.log-tools > .audit-id-search {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-8px);
+.log-tools .active-filters { margin-block-end: 0; }
+.activity-dialog[open] {
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(42rem, 94vw); max-width: 94vw; max-height: 94dvh;
+    color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--surface-radius); padding: 0;
 }
-.audit-id-search .field:first-child { position: relative; grid-column: auto; }
-.audit-id-search .field > span {
-    position: absolute;
-    inset: 2px var(--space-8px) auto;
-    margin: 0;
-    font-size: .75rem;
-    line-height: 1.25;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    pointer-events: none;
+.activity-dialog::backdrop { background: var(--dialog-backdrop); }
+.activity-dialog h2 { margin: var(--action-gap) var(--section-space) 0; }
+.activity-dialog .condition-fields {
+    overflow: auto; padding: var(--action-gap) var(--section-space); overscroll-behavior: contain;
 }
-.audit-id-search .form-control {
-    padding: 16px var(--space-8px) 2px;
-    line-height: 1.4;
-    min-height: var(--control-height);
+.condition-fields > p { margin-block: 0 var(--action-gap); }
+.activity-dialog .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.activity-dialog .filter-grid .field:has(#f-unit) { grid-column: 1 / -1; }
+.activity-dialog .btn-grouping {
+    justify-content: end; padding: var(--action-gap) var(--section-space); border-top: 1px solid var(--line);
 }
-.audit-id-search > .btn { padding-inline: var(--space-8px); }
-.audit-id-search .search-short { display: none; }
-
-@media (min-width: 900px) {
-    .audit-log-tools { grid-template-columns: minmax(0, 1fr) auto auto; }
-    .log-tools.audit-log-tools > .audit-id-search { grid-area: 1 / 1; }
-    .audit-log-tools > .list-disclosure { display: contents; }
-    .audit-log-tools > .list-disclosure > summary { grid-area: 1 / 2; }
-    .audit-log-tools > .list-disclosure[open]::details-content { display: contents; }
-    .log-tools.audit-log-tools > .list-disclosure > .disclosure-body {
-        grid-area: 2 / 1 / auto / -1;
-        width: auto;
+.activity-dialog .btn-grouping > :first-child { margin-inline-end: auto; }
+@media (max-width: 1060px) {
+    .log-tools, .operation-history-tools, .metric-search {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
     }
-    .audit-log-tools > .btn { grid-area: 1 / 3; }
+    .activity-search > .field, .operation-history-tools .searchbar .field { grid-column: span 3; }
+    .metric-search > .field { grid-column: span 2; }
+    .log-tools > .btn, .activity-search > .btn, .operation-history-tools .btn {
+        grid-column: span 2; padding-inline: 8px;
+    }
+    .log-tools:not(:has(> .btn)) .activity-search > .btn, .operation-history-tools .btn,
+    .metric-search > .btn { grid-column: span 3; }
+    .operation-history-tools > .btn + .btn { grid-column: 1 / -1; }
 }
-/* 小さく低い画面では照合・検索条件・保存を一段に並べる。 */
-@media (max-width: 400px) and (max-height: 700px) {
-    .content:is([data-screen="audit"], [data-screen="audit-logs"]) { padding-inline: var(--space-8px); }
-    .log-tools.audit-log-tools {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        gap: 0 4px;
+@media (max-width: 620px) {
+    .metric-search > .field { grid-column: span 3; }
+    .metric-search > .field:has(#f-measure), .activity-search > .absolute-period { grid-column: 1 / -1; }
+    .metric-search > .absolute-period { grid-row: auto; }
+    .activity-dialog .filter-grid { grid-template-columns: minmax(0, 1fr); }
+    .activity-dialog { --section-space: var(--action-gap); }
+    .activity-dialog .btn-grouping .btn { padding-inline: 8px; }
+    .activity-dialog .btn-grouping > :first-child { flex-basis: 100%; }
+    .activity-dialog .btn-grouping > :not(:first-child) { flex: 1; }
+    .log-tools .download-short { display: inline; }
+    .log-tools .download-label { display: none; }
+}
+@media (max-width: 480px) {
+    .log-tools .activity-search > .btn, .log-tools > .btn {
+        padding-inline: 3px; font-size: var(--portal-caption);
     }
-    .log-tools.audit-log-tools > .audit-id-search { grid-area: 1 / 1; gap: 4px; }
-    .audit-log-tools .audit-id-search .field > span { inset-inline: 4px; }
-    .audit-log-tools > .list-disclosure { display: contents; }
-    .audit-log-tools > .list-disclosure > summary { grid-area: 1 / 2; }
-    .audit-log-tools > .list-disclosure[open]::details-content { display: contents; }
-    .log-tools.audit-log-tools > .list-disclosure > .disclosure-body { grid-column: 1 / -1; width: auto; }
-    .audit-log-tools > .btn { grid-area: 1 / 3; }
-    .log-tools.audit-log-tools :is(.btn, summary) {
-        min-width: var(--control-height); padding-inline: 4px; font-size: var(--portal-caption);
-    }
-    .audit-log-tools > .list-disclosure > summary {
-        display: grid; align-content: center; padding-block: 2px; line-height: 1.25; text-align: center;
-    }
-    .audit-log-tools > .list-disclosure > summary small { margin: 0; font-size: .75rem; }
-    .audit-id-search .search-short { display: inline; }
-    .audit-id-search .search-label { display: none; }
+    .log-tools .activity-search > .field > span, .log-tools .form-select { font-size: .8rem; }
+    .log-tools .activity-search > .field > .form-select { padding-inline: 3px; }
     .audit-log-tools ~ .log-table:focus-visible { outline-offset: -3px; }
 }
-/* 結果表を取得する間も配置を保つため、検索欄の有無に依存せず画面単位で余白を決める。 */
+@media (max-width: 400px) and (max-height: 700px) {
+    .content:is([data-screen="audit"], [data-screen="audit-logs"]) { padding-inline: var(--space-8px); }
+}
+/* 読み込み中も見出しとタブを同じ行に保つ。 */
+.content:is([data-screen="audit"], [data-screen="audit-logs"]) > .page-heading {
+    float: left; min-width: 10.5rem; margin: 0 var(--action-gap) 0 0;
+}
+.content:is([data-screen="audit"], [data-screen="audit-logs"]) > .work-tabs {
+    margin-bottom: var(--action-gap); border: none;
+}
+.content > :is(.audit-log-tools, .operation-history-tools) { clear: both; }
 @media (max-height: 850px) {
     .content:is([data-screen="audit"], [data-screen="audit-logs"]) { padding-block-start: var(--space-8px); }
     .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .page-heading:has(+ .work-tabs),
     .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .work-tabs > a {
         min-height: 36px; padding-block: 0;
     }
+    .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .work-tabs {
+        margin-bottom: var(--space-8px);
+    }
 }
-@media (max-width: 780px) and (min-height: 701px) and (max-height: 850px) {
-    .content:is([data-screen="audit"], [data-screen="audit-logs"]) { padding-top: 0; }
-    .content > .audit-log-tools > .list-disclosure > summary { padding-block: 6px; }
+@media (min-width: 1250px) and (max-height: 640px) {
+    .log-tools .activity-search > .field, .operation-history-tools .field {
+        display: grid; align-items: center; gap: var(--space-8px);
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .log-tools .activity-search > .field > span, .operation-history-tools .field > span { margin: 0; }
 }
 
 /* 二つのカードを同じ詳細表の行グループとして配置し、識別子は全幅で残す。 */
@@ -159,28 +186,6 @@
 .log-record .log-identifiers { gap: 12px; }
 .log-record .log-identifiers td { color: var(--secondary); }
 .log-detail:has(.log-record) + .btn-grouping { margin-top: var(--section-space); }
-@media (min-width: 781px) {
-    .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .work-tabs {
-        margin-bottom: var(--space-12px);
-    }
-}
-@media (max-height: 899px) {
-    .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .page-heading:has(+ .work-tabs) {
-        margin-bottom: 0;
-    }
-}
-@media (max-height: 700px) {
-    .content:is([data-screen="audit"], [data-screen="audit-logs"]) { padding-block-start: 0; }
-}
-@media (max-height: 899px), (max-width: 780px) {
-    .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .page-heading {
-        float: left; min-width: 10.5rem; margin: 0 var(--action-gap) 0 0;
-    }
-    .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .work-tabs {
-        margin-bottom: 4px; border: none;
-    }
-    .content > :is(.audit-log-tools, .operation-history-tools) { clear: both; }
-}
 @media (max-width: 480px) {
     .content:is([data-screen="audit"], [data-screen="audit-logs"]) > .page-heading {
         min-width: 0; width: 6em; margin-right: var(--space-8px);

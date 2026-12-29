@@ -189,34 +189,9 @@ async def load(*, restore_history: bool = False, console_path: ConsolePathHandof
         visible=bool(screen and screen.visible(user)),
         same_location=origin.partition("?")[0] == page,
     )
-    keep_catalog = (
-        screen
-        and screen.path in ("api/", "apply/")
-        and screen.visible(user)
-        and user.get("subject")
-        and previous.get("subject") == user.get("subject")
-        and "catalog" in user.get("allowed_screens", ())
-    )
-    if not keep_catalog:
-        ctx.pop("catalog_detail_origin", None)
-        ctx.pop("catalog_detail_rows", None)
-        ctx.pop("catalog_detail_panel", None)
     if screen and screen.path in ("api/", "apply/", "edit/") and target_hash != ctx.get("loaded_hash"):
         asset = page.split("/", 1)[1]
         previous_path = origin.partition("?")[0]
-        if keep_catalog and screen.path == "api/":
-            catalog_origin = ctx.pop("catalog_detail_origin", None)
-            if previous_path == "catalog":
-                ctx["catalog_detail_origin"] = origin
-            elif (
-                catalog_origin
-                and previous_path.startswith(("api/", "apply/"))
-                and (
-                    previous_path == page
-                    or any(row["id"] == asset for row in ctx.get("catalog_detail_rows", ()))
-                )
-            ):
-                ctx["catalog_detail_origin"] = origin = catalog_origin
         if previous_path in ("api/" + asset, "apply/" + asset, "edit/" + asset):
             origin_list = str(ctx.get("api_list_origin", ""))
             if origin_list.partition("?")[0] in ("catalog", "inventory") or previous_path == page:

@@ -18,13 +18,13 @@ __all__ = ["portal_session"]
             1440,
             "light",
             id="desktop-light",
-            marks=pytest.mark.case_detail("広い画面の明色で検索結果と商品を並べて確認する。"),
+            marks=pytest.mark.case_detail("広い画面の明色で一覧から開いた選択商品の詳細を確認する。"),
         ),
         pytest.param(
             1440,
             "dark",
             id="desktop-dark",
-            marks=pytest.mark.case_detail("広い画面の暗色で検索結果と商品を並べて確認する。"),
+            marks=pytest.mark.case_detail("広い画面の暗色で一覧から開いた選択商品の詳細を確認する。"),
         ),
         pytest.param(
             390,
@@ -91,10 +91,7 @@ def test_catalog_application_preserves_selection(
     catalog.get_by_role("link", name=name, exact=True).press("Enter")
     expect(page.get_by_role("heading", name=name, level=1, exact=True)).to_be_visible()
     comparison = page.get_by_role("navigation", name="検索結果", exact=True)
-    if width == 1440:
-        expect(comparison.get_by_role("link", name=other_name, exact=True)).to_be_visible()
-    else:
-        expect(comparison).to_be_hidden()
+    expect(comparison).to_have_count(0)
     expect(page.get_by_text("/items", exact=True)).to_be_visible()
     page.get_by_role("link", name="別の環境・申請対象を選ぶ", exact=True).press("Enter")
     expect(page.get_by_role("heading", name="利用申請", level=1, exact=True)).to_be_visible()

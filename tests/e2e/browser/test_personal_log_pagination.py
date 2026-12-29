@@ -78,7 +78,7 @@ def test_admin_pages_only_personal_logs(
     expect(table.get_by_role("link").first).to_have_text("own-ok-00")
     expect(table.get_by_role("link").last).to_have_text("own-ok-19")
     expect(table).not_to_contain_text("another-person")
-    expect(page.get_by_label("期間", exact=True)).to_be_hidden()
+    expect(page.get_by_label("期間", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="アクセスログをダウンロードして保存")).to_be_visible()
     capture(page, "personal-log-first-page", "管理者にも本人の20件だけを表示するアクセスログ一覧")
     page.get_by_role("button", name="次へ", exact=True).click()
@@ -129,8 +129,6 @@ def test_personal_log_rejects_more_than_31_days(
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "アクセスログ")
     expect(page.get_by_text("条件に一致するアクセスログはありません。", exact=True)).to_be_visible()
-    toggle = page.locator("summary").filter(has_text="検索条件")
-    toggle.click()
     page.get_by_label("期間", exact=True).select_option("custom")
     start_day = page.get_by_label("開始日", exact=True)
     end_day = page.get_by_label("終了日", exact=True)
@@ -175,6 +173,6 @@ def test_personal_log_rejects_more_than_31_days(
         ["2026-02-01T00:00:00Z"],
         ["personal"],
     )
-    expect(toggle).to_contain_text("日時指定")
+    expect(page.get_by_label("期間", exact=True)).to_have_value("custom")
     assert len(log_requests) == 1
     capture(page, "personal-log-31-day-boundary", "31日ちょうどのUTC期間を適用した本人アクセスログ")

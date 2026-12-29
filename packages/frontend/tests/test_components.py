@@ -144,7 +144,7 @@ def test_guide_reset_restores_role_and_keyboard_focus(
     page, dom = render(guide.index, ctx, routes)
     assert not elements(dom)["guide-empty"].hasAttribute("hidden")
     assert elements(dom)["guide-count"].firstChild.data == "0件"
-    query = SimpleNamespace(value=ctx["guide_query"], focus=Mock(), closest=Mock())
+    query = SimpleNamespace(value=ctx["guide_query"], focus=Mock())
     role = SimpleNamespace(value=ctx["guide_role"])
     nodes = {f"guide-card-{item.id}": SimpleNamespace(hidden=True) for item in guide.GUIDES}
     nodes.update(
@@ -364,24 +364,41 @@ def test_curl_reuses_request_without_exposing_token(portal_module: Callable[[str
     ]
 
 
-def test_log_search_starts_collapsed_and_shows_active_conditions(portal_module: Any) -> None:
-    """条件を適用しても入力欄は折りたたみ、閉じた見出しには期間と絞り込み状態を表示する。"""
+def test_log_search_separates_primary_and_optional_filters(portal_module: Any) -> None:
+    """IDと期間は常に表示し、追加条件の値はダイアログを開かず確認できる。"""
     logs = portal_module("components.logs")
     logs.ctx.update(me={"auditor": False}, log_rows=[], access_id="one-request")
+    logs.ctx["filters"].update(env="production", status="403")
     _, dom = render(logs.logs_view)
-    panel = dom.getElementsByTagName("details")[0]
-    assert not panel.hasAttribute("open"), (
-        "[list-filter-initially-collapsed] 検索条件は初期表示で閉じます"
-    )
-    assert "list-disclosure" in panel.getAttribute("class").split(), (
-        "[list-filter-disclosure-marker] 標準の三角を非表示にする一覧用クラスを使います"
-    )
-    summary = panel.getElementsByTagName("summary")[0].toxml()
-    assert "検索条件" in summary and "過去24時間" in summary and "絞り込み中" in summary
-    fields = elements(panel)
+    form = dom.getElementsByTagName("form")[0]
+    assert not form.getElementsByTagName("details"), "[log-primary-visible]"
+    fields = elements(form)
     assert fields["access-id"].getAttribute("value") == "one-request"
-    assert "f-status" in fields
-    assert "アクセスログをダウンロード" not in panel.toxml()
+    assert "過去24時間" in fields["f-hours"].toxml()
+    dialog = form.getElementsByTagName("dialog")[0]
+    assert not dialog.hasAttribute("open"), "[log-optional-dialog]"
+    secondary = elements(dialog)
+    assert not {"access-id", "f-hours"} & secondary.keys()
+    assert secondary["f-env"].tagName == secondary["f-status"].tagName == "select"
+    assert all(secondary[key].getAttribute("type") == "hidden" for key in ("f-asset", "f-project")), (
+        "[extra-omit-empty] 候補がない条件を一覧に出さない"
+    )
+    assert "絞り込み中　本番、HTTP 403" in dom.toxml()
+    assert "アクセスログをダウンロード" not in form.toxml()
+    logs.ctx["dims"] = [{"asset_id": "stock", "name": "在庫", "project": "finance"}]
+    _, available = render(logs.logs_view)
+    options = elements(available.getElementsByTagName("dialog")[0])
+    assert "在庫" in options["f-asset"].toxml() and "finance" in options["f-project"].toxml()
+    logs.ctx.update(dims=[])
+    logs.ctx["filters"].update(asset="stock", project="finance", status="499")
+    _, filtered = render(logs.logs_view)
+    applied = elements(filtered.getElementsByTagName("dialog")[0])
+    for key, value in (("asset", "stock"), ("project", "finance"), ("status", "499")):
+        choices = applied["f-" + key].getElementsByTagName("option")
+        assert [
+            option.getAttribute("value") for option in choices if option.hasAttribute("selected")
+        ] == [value]
+    assert "絞り込み中　stock、finance、本番、HTTP 499" in filtered.toxml()
 
 
 def test_schema_block_preserves_json_tokens(portal_module: Callable[[str], ModuleType]) -> None:

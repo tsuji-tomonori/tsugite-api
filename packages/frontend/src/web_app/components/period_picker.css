@@ -6,6 +6,22 @@
     margin: 16px 0;
     padding: 12px;
 }
+.absolute-period legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8px);
+}
+.calendar-toggle {
+    min-height: var(--control-height); padding: 0 var(--space-8px);
+    font-size: var(--portal-caption); color: var(--primary);
+    background: transparent; border: 0; text-decoration: underline; cursor: pointer;
+}
+.absolute-period:has(.calendar-toggle[aria-expanded="false"]) :is(.period-calendar, .period-endpoint > strong) {
+    display: none;
+}
+.absolute-period:has(.calendar-toggle[aria-expanded="false"]) .period-endpoint {
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: end; gap: var(--space-8px);
+}
+.period-endpoint > * { min-inline-size: 0; }
 .period-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
@@ -15,6 +31,14 @@
 .period-endpoint { min-width: 0; }
 .period-endpoint .field { margin: 8px 0 0; }
 .period-endpoint .field input { min-width: 0; width: 100%; }
+@media (max-width: 480px) {
+    .absolute-period { padding: 8px; }
+    .period-columns { gap: var(--action-gap); }
+    .absolute-period legend,
+    .period-endpoint .field > span { font-size: .8rem; }
+    .period-endpoint .field input { font-size: var(--portal-caption); padding-inline: 4px; }
+    .period-endpoint .field { margin-top: 0; }
+}
 .calendar-heading, .calendar-days {
     display: grid;
     align-items: center;

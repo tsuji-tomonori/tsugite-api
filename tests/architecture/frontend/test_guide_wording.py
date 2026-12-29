@@ -639,7 +639,7 @@ FEATURE_SCREENS = {
     ),
     "REQ-038/AC-02": (
         ("pages/discover/catalog", "components/catalog"),
-        ("APIカタログ", "キーワードで検索", "詳細な検索条件", "タグ", "検索", "提供元", "環境"),
+        ("APIカタログ", "キーワードで検索", "提供環境", "タグ", "検索", "提供元", "環境"),
     ),
     "REQ-033/AC-01": (
         ("pages/discover/chat", "components/chat_views"),

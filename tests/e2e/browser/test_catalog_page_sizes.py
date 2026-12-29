@@ -50,9 +50,7 @@ def test_catalog_selects_48_and_resets_page(
             table = page.get_by_role("table", name="API一覧")
             rows = table.locator("tbody tr")
             expect(rows).to_have_count(12)
-            filters = page.locator(".catalog-search summary")
             size = page.get_by_label("表示件数", exact=True)
-            filters.press("Enter")
             size.select_option("24")
             expect(rows).to_have_count(24)
             page.get_by_role("button", name="次へ", exact=True).press("Enter")
@@ -60,7 +58,6 @@ def test_catalog_selects_48_and_resets_page(
             proof = f"catalog-page-sizes/{request.node.callspec.id}"
             capture_image(request.node, proof, page, "catalog-size-before", "24件ずつの2ページ目")
 
-            filters.press("Enter")
             with page.expect_response(
                 lambda response: (
                     urlsplit(response.url).path == "/api/catalog-page"

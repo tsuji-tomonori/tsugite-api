@@ -21,21 +21,32 @@ def check_controls(page: Page, width: int, route: str) -> str:
     """狭幅で検索語を読み直せ、表の表示領域を押し下げないことを確認する。"""
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth && scrollX === 0")
     query = page.get_by_label("キーワードで検索")
-    filters = page.locator(".catalog-search summary")
     search = page.get_by_role("button", name="検索", exact=True)
-    field, submit, disclosure = query.bounding_box(), search.bounding_box(), filters.bounding_box()
-    assert field is not None and submit is not None and disclosure is not None
-    assert field["width"] >= 120 + (width - 320) * 0.5, f"[catalog-keyword-width] {route} {width}px"
-    assert all(abs(box["y"] - field["y"]) <= 8 for box in (submit, disclosure))
-    assert all(box["height"] >= 44 for box in (field, submit, disclosure))
-    assert (
-        field["x"] + field["width"] <= submit["x"] and submit["x"] + submit["width"] <= disclosure["x"]
-    )
+    field, submit = query.bounding_box(), search.bounding_box()
+    assert field is not None and submit is not None
+    assert field["width"] >= width / 2, f"[catalog-keyword-width] {route} {width}px"
+    assert field["height"] >= 44 and submit["height"] >= 44
+    assert abs(submit["y"] - field["y"]) <= 1
+    assert field["x"] + field["width"] + 4 <= submit["x"]
+    last = field["x"] - 4
+    for label in ("提供環境", "タグ", "表示件数"):
+        control = page.get_by_label(label, exact=True)
+        expect(control, "[catalog-conditions-visible]").to_be_visible()
+        box = control.bounding_box()
+        assert box and box["height"] >= 44 and box["y"] >= field["y"] + field["height"] + 4
+        assert last + 4 <= box["x"] and box["x"] + box["width"] <= width
+        last = box["x"] + box["width"]
     table = page.get_by_role("table", name="API一覧")
     expect(table.locator("tbody tr")).to_have_count(12)
-    expect(page.get_by_label("提供環境")).to_be_hidden()
+    assert table.evaluate("""el => {
+        const viewport = el.closest('.result-table').getBoundingClientRect()
+        const [name, tag] = el.tHead.rows[0].cells
+        return name.getBoundingClientRect().left >= viewport.left &&
+            Math.abs(tag.getBoundingClientRect().right - viewport.right) <= 2
+    }"""), f"[catalog-whole-columns] {route} {width}px"
     ratio = visible_table_ratio(table)
-    assert ratio >= 0.70, f"[catalog-compact-results] {route} {width}px: {ratio:.3f}"
+    minimum = 0.55 if width == 320 else 0.62
+    assert ratio >= minimum, f"[catalog-compact-results] {route} {width}px: {ratio:.3f}"
     if route == "inventory":
         heading = page.get_by_role("heading", name="提供するAPI", exact=True)
         count = page.locator(".list-count h2")
@@ -53,6 +64,7 @@ def check_controls(page: Page, width: int, route: str) -> str:
             )
             assert_action_spacing(page)
             assert_header_row(page)
+            assert page.locator(".crumb strong").evaluate("el => el.scrollWidth <= el.clientWidth")
         else:
             assert total["x"] + total["width"] <= start["x"], (
                 "[inventory-title-controls] 見出し、件数と登録を重ねず左から表示する"
@@ -64,19 +76,19 @@ def check_controls(page: Page, width: int, route: str) -> str:
 
 
 def test_catalog_search_width_after_filter(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """公開カタログで検索語・操作を読み直せ、結果表が画面高の70%を保つ。"""
+    """公開カタログで検索語・環境・タグ・件数と結果表を最初から一緒に確認できる。"""
     verify_search_width(demo_url, request, "利用チーム", "APIカタログ", "catalog")
 
 
 def test_inventory_search_width_after_filter(demo_url: str, request: pytest.FixtureRequest) -> None:
-    """提供一覧は320pxと390pxで検索・登録・70%以上の結果表を表示し、操作間隔も狭めない。"""
+    """提供一覧の検索・登録と結果表を狭幅でも操作でき、中間幅で見出しが欠けない。"""
     verify_search_width(demo_url, request, "提供チーム", "提供するAPI", "inventory")
 
 
 def verify_search_width(
     demo_url: str, request: pytest.FixtureRequest, role: str, screen: str, route: str
 ) -> None:
-    """どちらの一覧も暗色320pxと明色390pxを実際の検索操作で測る。"""
+    """キーワードと環境の組み合わせ・環境だけの検索で、一覧と案内文が収まることを測る。"""
     with httpx.Client(base_url=demo_url + "/api/", trust_env=False) as api:
         seed(api, 1)
     with sync_playwright() as pw:
@@ -92,9 +104,7 @@ def verify_search_width(
             request.node.user_properties.append(("finding", check_controls(page, width, route)))
             query = page.get_by_label("キーワードで検索")
             query.fill("札幌")
-            details = page.locator(".catalog-search summary")
-            details.press("Enter")
-            panel = page.locator(".catalog-search .disclosure-body")
+            panel = page.locator(".catalog-facets")
             expect(panel).to_be_visible()
             bounds = panel.bounding_box()
             assert bounds is not None and bounds["width"] >= width - 36
@@ -104,8 +114,8 @@ def verify_search_width(
             query.press("Enter")
             expect(page).to_have_url(re.compile(r"environment=sandbox"))
             expect(page.get_by_role("heading", name="API一覧（18件）")).to_be_visible()
-            expect(details.get_by_text("絞り込み中", exact=True)).to_be_visible()
-            expect(page.get_by_label("提供環境")).to_be_hidden()
+            expect(page.get_by_role("button", name="条件をクリア", exact=True)).to_be_visible()
+            expect(page.get_by_label("提供環境")).to_have_value("sandbox")
             expect(query).to_have_value("札幌")
             request.node.user_properties.append(("finding", check_controls(page, width, route)))
             capture_image(
@@ -116,4 +126,58 @@ def verify_search_width(
                 f"{width}pxの{screen}で入力済み検索語と条件、一覧の表示領域を確認",
             )
             page.goto(f"{demo_url.rstrip('/')}/#/{route}")
+        table = page.get_by_role("table", name="API一覧")
+        expect(table.locator("tbody tr")).to_have_count(12)
+        for width in (481, 768, 790, 940, 1024):
+            page.set_viewport_size({"width": width, "height": 844})
+            expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
+                "aria-expanded", "true" if width > 780 else "false"
+            )
+            assert table.evaluate("""el => {
+                const area = el.closest('.result-table').getBoundingClientRect()
+                const headers = [...el.tHead.rows[0].cells].filter(cell => {
+                    const box = cell.getBoundingClientRect()
+                    return box.width && box.left < area.right - 2
+                })
+                return headers.length >= 4 && headers.every(cell =>
+                    cell.getBoundingClientRect().right <= area.right + 1 &&
+                    cell.scrollWidth <= cell.clientWidth + 1
+                ) && document.documentElement.scrollWidth <= innerWidth
+            }"""), f"[catalog-tablet-columns] {route} {width}px"
+        # 環境だけで絞り込むと、検索の案内文と「条件をクリア」が同時に表示される。
+        query = page.get_by_label("キーワードで検索")
+        page.get_by_label("提供環境").select_option("sandbox")
+        query.press("Enter")
+        expect(page.get_by_role("button", name="条件をクリア", exact=True)).to_be_visible()
+        expect(query).to_have_value("")
+        for width, height in (
+            (320, 640),
+            (1011, 844),
+            (1097, 844),
+            (1120, 844),
+            (1161, 844),
+            (1250, 572),
+        ):
+            page.set_viewport_size({"width": width, "height": height})
+            expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
+                "aria-expanded", "true" if width > 780 else "false"
+            )
+            assert query.evaluate("""el => {
+                const style = getComputedStyle(el)
+                const hint = getComputedStyle(el, '::placeholder')
+                const context = document.createElement('canvas').getContext('2d')
+                context.font = [hint.fontStyle, hint.fontWeight, hint.fontSize, hint.fontFamily].join(' ')
+                const space = el.getBoundingClientRect().width
+                    - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+                    - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth)
+                return el.placeholder && context.measureText(el.placeholder).width <= space
+            }"""), f"[catalog-search-hint] {route} {width}px"
+            if width == 1097:
+                capture_image(
+                    request.node,
+                    "catalog-search-width",
+                    page.locator(".list-tools"),
+                    f"{route}-environment-only",
+                    f"環境だけで絞り込んだ{screen}で検索の案内文を最後まで表示",
+                )
         browser.close()

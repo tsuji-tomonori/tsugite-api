@@ -77,10 +77,7 @@ def test_catalog_offer_preview_keeps_comparison(
     expect(heading).to_be_visible()
     current = page.url
     comparison = page.get_by_role("navigation", name="検索結果", exact=True)
-    if width == 1440:
-        expect(comparison.get_by_role("link", name=other["name"], exact=True)).to_be_visible()
-    else:
-        expect(comparison).to_be_hidden()
+    expect(comparison).to_have_count(0)
 
     conditions = page.locator(".usage-conditions")
     expect(conditions).to_have_count(0)
@@ -107,8 +104,7 @@ def test_catalog_offer_preview_keeps_comparison(
     expect(page).to_have_url(current + "?view=conditions")
     expect(page.get_by_role("heading", name="API操作一覧")).to_have_count(0)
     expect(page.get_by_text("公開版の変更履歴", exact=True)).to_have_count(0)
-    if width == 1440:
-        expect(comparison.get_by_role("link", name=other["name"], exact=True)).to_be_visible()
+    expect(comparison).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     capture_image(
         request.node, f"catalog-offer/{theme}", page, "catalog-offer-preview", "利用条件の事前確認"

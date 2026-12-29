@@ -69,15 +69,11 @@ def _apply(page: Page, capture: DemoCapture, automatic: bool) -> list[str]:
     navigate(page, "APIカタログ")
     search = page.locator("#search")
     if automatic:
-        toggle = page.locator(".list-disclosure summary").first
-        with capture.operation("apply-1", "click", toggle):
-            toggle.click()
-            expect(page.get_by_label("タグ", exact=True)).to_be_visible()
         tag = page.get_by_label("タグ", exact=True)
         with capture.operation("apply-1", "select", tag):
             tag.select_option("棚卸")
             expect(tag).to_have_value("棚卸")
-        frame(1, "検索", tag, "詳細な検索条件で「棚卸」を選択。\nタグは完全一致で探します。")
+        frame(1, "検索", tag, "「タグ」で「棚卸」を選択。\nタグは完全一致で探します。")
     else:
         with capture.operation("apply-1", "input", search):
             search.fill("棚卸し")
@@ -87,7 +83,7 @@ def _apply(page: Page, capture: DemoCapture, automatic: bool) -> list[str]:
     product = page.get_by_role("link", name="在庫照会", exact=True)
     with capture.operation("apply-1", "keyboard", submit):
         submit.press("Enter")
-        expect(page.get_by_text("絞り込み中", exact=True)).to_be_visible()
+        expect(page.get_by_role("button", name="条件をクリア", exact=True)).to_be_visible()
         expect(product).to_have_attribute("href", "#/api/" + path.split("/")[-1])
     with capture.operation("apply-2", "click", product):
         product.click()

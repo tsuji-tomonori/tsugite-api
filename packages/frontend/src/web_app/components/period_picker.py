@@ -57,24 +57,25 @@ class PeriodCalendar(Component):
                 disabled=disabled,
             )
 
-        with t.div(classes="calendar-heading"):
-            month_button("前月", -1, month == date.min)
-            t.strong(f"{month.year}年{month.month}月", aria_live="polite")
-            month_button("翌月", 1, month == date.max.replace(day=1))
-        with t.div(classes="calendar-days", on_click=self._pick_day):
-            for heading in "月火水木金土日":
-                t.small(heading)
-            for _ in range(weekday):
-                t.span()
-            for number in range(1, days + 1):
-                day = month.replace(day=number).isoformat()
-                t.button(
-                    str(number),
-                    type="button",
-                    aria_label=f"{self.label} {day}",
-                    aria_pressed=str(day == self.state["day"]).lower(),
-                    data_date=day,
-                )
+        with t.div(classes="period-calendar", id=self.prefix + "-calendar"):
+            with t.div(classes="calendar-heading"):
+                month_button("前月", -1, month == date.min)
+                t.strong(f"{month.year}年{month.month}月", aria_live="polite")
+                month_button("翌月", 1, month == date.max.replace(day=1))
+            with t.div(classes="calendar-days", on_click=self._pick_day):
+                for heading in "月火水木金土日":
+                    t.small(heading)
+                for _ in range(weekday):
+                    t.span()
+                for number in range(1, days + 1):
+                    day = month.replace(day=number).isoformat()
+                    t.button(
+                        str(number),
+                        type="button",
+                        aria_label=f"{self.label} {day}",
+                        aria_pressed=str(day == self.state["day"]).lower(),
+                        data_date=day,
+                    )
         with t.label(classes="field"):
             t.span(self.label + "日")
             t.input(
@@ -90,6 +91,13 @@ class PeriodCalendar(Component):
                     else None
                 ),
             )
+
+
+def _toggle_calendars(event: Any) -> None:
+    button = event.currentTarget
+    visible = button.getAttribute("aria-expanded") == "true"
+    button.setAttribute("aria-expanded", str(not visible).lower())
+    button.textContent = "カレンダーを表示" if visible else "カレンダーを隠す"
 
 
 def _switch_period(event: Any) -> None:
@@ -119,7 +127,16 @@ def absolute_period(filters: dict[str, str]) -> None:
     end = datetime.now(UTC).replace(second=0, microsecond=0)
     start = end - timedelta(hours=int(filters["hours"]))
     with t.fieldset(classes="absolute-period", hidden=not custom, disabled=not custom):
-        t.legend(ABSOLUTE_PERIOD)
+        with t.legend():
+            t.span(ABSOLUTE_PERIOD)
+            t.button(
+                "カレンダーを表示" if custom else "カレンダーを隠す",
+                type="button",
+                classes="calendar-toggle",
+                aria_controls="f-start-calendar f-end-calendar",
+                aria_expanded=str(not custom).lower(),
+                on_click=_toggle_calendars,
+            )
         with t.div(classes="period-columns"):
             for key, label, default in (("start", "開始", start), ("end", "終了", end)):
                 instant = (

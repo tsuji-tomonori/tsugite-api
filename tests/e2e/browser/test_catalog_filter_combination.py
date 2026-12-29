@@ -78,9 +78,7 @@ def test_catalog_exact_tag_with_keyword_and_environment(
             assert parse_qs(urlsplit(page.url).fragment.partition("?")[2]).get("page") == ["2"]
 
             keyword = page.get_by_role("textbox", name="キーワードで検索")
-            filters = page.locator(".catalog-search .list-disclosure")
-            details = filters.locator("summary")
-            details.press("Enter")
+            filters = page.locator(".catalog-search")
             environment = page.get_by_label("提供環境", exact=True)
             tag = page.get_by_label("タグ", exact=True)
             tag.select_option("共同物流")
@@ -93,8 +91,7 @@ def test_catalog_exact_tag_with_keyword_and_environment(
                 "combined-filters",
                 "二ページ目で検索語・環境・タグを指定",
             )
-            details.press("Enter")
-            expect(filters).to_have_js_property("open", False)
+            expect(filters.locator(".catalog-facets")).to_be_visible()
             expect(keyword).to_have_value(QUERY)
             expect(tag).to_have_value("共同物流")
             expect(environment).to_have_value("sandbox")
@@ -115,7 +112,8 @@ def test_catalog_exact_tag_with_keyword_and_environment(
             rows = page.get_by_role("table", name="API一覧").locator("tbody tr")
             expect(rows).to_have_count(1)
             expect(rows.first.get_by_role("link", name=MATCH, exact=True)).to_be_visible()
-            expect(details.get_by_text("絞り込み中", exact=True)).to_be_visible()
+            expect(tag).to_be_visible()
+            expect(tag).to_have_value("共同物流")
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             capture_image(
                 request.node,
@@ -124,7 +122,6 @@ def test_catalog_exact_tag_with_keyword_and_environment(
                 "combined-result",
                 "完全一致タグ・環境・検索語で該当する一件のみ表示",
             )
-            details.press("Enter")
             clear = filters.get_by_role("button", name="条件をクリア", exact=True)
             assert clear.count() == 1, "[catalog-clear-matches]"
             expect(clear).to_be_visible()
@@ -137,7 +134,6 @@ def test_catalog_exact_tag_with_keyword_and_environment(
             expect(tag).to_have_value("")
             expect(environment).to_have_value("")
             expect(clear).to_have_count(0)
-            expect(details.get_by_text("絞り込み中", exact=True)).to_have_count(0)
             assert (
                 not {"q", "tag", "environment"}
                 & parse_qs(urlsplit(page.url).fragment.partition("?")[2]).keys()
@@ -152,7 +148,6 @@ def test_catalog_exact_tag_with_keyword_and_environment(
 
             page.get_by_role("button", name="次へ", exact=True).press("Enter")
             expect(rows).to_have_count(2)
-            details.press("Enter")
             keyword.fill(QUERY)
             tag.select_option("共同物流")
             environment.select_option("sandbox")
@@ -180,7 +175,6 @@ def test_catalog_exact_tag_with_keyword_and_environment(
                 "environment": ["sandbox"],
                 "size": ["24"],
             }
-            details.press("Enter")
             expect(page.get_by_label("表示件数", exact=True)).to_be_visible()
             capture_image(
                 request.node,

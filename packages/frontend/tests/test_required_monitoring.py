@@ -344,7 +344,10 @@ def test_audit_result_table_shows_context_and_pagination(
     )
     _, dom = render(audit.audit_view)
     text = content(dom)
-    assert ("絞り込み中" in text) == filtered
+    search = dom.getElementsByTagName("form")[0]
+    assert not search.getElementsByTagName("details")
+    assert search.getElementsByTagName("input")[0].getAttribute("value") == audit.ctx["audit_id"]
+    assert ("照合中のリクエストID：trace-0" in text) == filtered
     assert ("新しい記録" in text) == bool(offset)
     assert ("以前の記録" in text) == (count == 50)
     if rows:

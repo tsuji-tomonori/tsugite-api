@@ -189,9 +189,8 @@
       && target.closest?.(".log-table tbody tr")?.querySelector("[data-list-row]"));
     if (!link) return;
     const table = link.closest(".result-table");
-    const filters = link.closest(".content")?.querySelector("details[data-list-filters]");
     listReturn = {origin: location.hash, detail: destination(link), top: link.getBoundingClientRect().top,
-      left: table?.scrollLeft || 0, expanded: filters?.open, opened: false};
+      left: table?.scrollLeft || 0, opened: false};
   }, true);
 
   // 復帰時に表が狭くなり、以前の横位置では選択したリンクを読めない場合だけ補正する。
@@ -228,8 +227,6 @@
       .find(row => destination(row) === saved.detail && !row.closest("[hidden]"));
     requestAnimationFrame(() => {
       if (listReturn !== saved || location.hash !== saved.origin || !content.isConnected) return;
-      const filters = content.querySelector("details[data-list-filters]");
-      if (filters && saved.expanded != null) filters.open = saved.expanded;
       if (!link) {
         if (!retryPending) listReturn = undefined;
         if (document.activeElement === document.body) {

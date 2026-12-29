@@ -13,7 +13,7 @@ from runtime.portal_download import download_notice
 from runtime.portal_ui import action, ctx
 
 from components.controls import field
-from components.list_layout import disclosure, download_button, result_table
+from components.list_layout import download_button, result_table
 from components.pagination import page_limit, pagination
 from components.stop_reason import stop_reason_reference
 
@@ -21,7 +21,7 @@ from components.stop_reason import stop_reason_reference
 def audit_search(request_id: str, selected_action: str) -> None:
     """照合条件とダウンロード操作を表示する。"""
     with t.form(classes="searchbar", on_submit=action(audit_filter)):
-        field("リクエストID", "audit-id", text=request_id, placeholder="実行結果に表示されたID")
+        field("リクエストID", "audit-id", text=request_id, placeholder="実行時のID")
         field(
             "操作",
             "audit-action",
@@ -39,10 +39,7 @@ def audit_download_button() -> None:
 def audit_view() -> None:
     """検索結果とページ移動を表示する。"""
     with t.div(classes="list-tools operation-history-tools"):
-        with disclosure(
-            "検索条件", status="絞り込み中" if ctx["audit_id"] or ctx["audit_action"] else ""
-        ):
-            audit_search(ctx["audit_id"], ctx["audit_action"])
+        audit_search(ctx["audit_id"], ctx["audit_action"])
         audit_download_button()
         if audit_return_selection() is not None:
             t.button(

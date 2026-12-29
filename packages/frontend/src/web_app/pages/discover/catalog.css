@@ -1,8 +1,7 @@
 /* 公開カタログの比較表に限り、狭幅でもAPI名を見ながら横に比較する。 */
 @media (max-width: 780px) {
   .catalog-comparison {
-    /* 320px幅でも、先頭列を除いて提供情報の文字を表示できる幅を残す。 */
-    --catalog-name-width: 8rem;
+    --catalog-name-width: 14rem;
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-x: auto;
@@ -14,13 +13,6 @@
     border-spacing: 0;
   }
   .catalog-comparison thead th:first-child { inline-size: var(--catalog-name-width); }
-  .catalog-comparison thead th:first-child::after {
-    content: "↔" / "";
-    margin-inline-start: var(--space-p25rem);
-    color: var(--secondary);
-  }
-  .catalog-comparison thead th:nth-child(2) { inline-size: 14rem; }
-  .catalog-comparison thead th:nth-child(3) { inline-size: 10rem; }
   .catalog-comparison :is(thead, tbody) tr > th:first-child {
     position: sticky;
     inset-inline-start: 0;
@@ -34,19 +26,4 @@
     scroll-margin-inline-start: var(--catalog-name-width);
   }
   .catalog-comparison [scope="row"] small { display: block; }
-}
-
-/* 取得できない間は表の高さを確保する必要がないため、狭幅でも条件を読める幅で示す。 */
-@media (max-width: 480px) {
-  .content:has(> .catalog-unavailable) { display: block; }
-  .content:has(> .catalog-unavailable) .catalog-search {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    margin-block: var(--space-8px);
-  }
-  .catalog-unavailable { margin-block-start: var(--space-8px); }
-  .content:has(> .catalog-unavailable) .catalog-search :is(.catalog-keyword, summary, .disclosure-body) {
-    grid-column: 1;
-    grid-row: auto;
-  }
 }

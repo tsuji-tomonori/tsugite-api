@@ -76,7 +76,6 @@ def inventory_filter() -> None:
     with t.div(classes="catalog-keyword"):
         search_fields(
             {"query": "在庫", "env": "", "tag": "", "available_tags": ["在庫管理"]},
-            comparison=True,
         )
 
 
@@ -95,7 +94,7 @@ def lesson(
     with t.ol():
         with t.li():
             t.p(
-                "APIカタログで「在庫」と入力します。タグが見えないときは「詳細な検索条件」を開きます。"
+                "APIカタログで「在庫」と入力します。「タグ」で「在庫管理」を選びます。"
                 if key == "apply"
                 else step.instruction
             )

@@ -25,7 +25,7 @@ from runtime.portal_download import download_notice
 from runtime.portal_ui import action, ctx, render, route
 
 from components import chat_views
-from components.activity_filters import filters_view
+from components.activity_filters import filter_form
 from components.controls import btn
 from components.list_layout import download_button
 from components.pagination import page_limit, pagination
@@ -68,7 +68,14 @@ def logs_view(scope: str = "personal") -> None:
         return
     classes = "list-tools log-tools audit-log-tools" if scope == "audit" else "list-tools log-tools"
     with t.div(classes=classes):
-        filters_view(False, scope=scope)
+        filter_form(
+            False,
+            ctx["filters"],
+            ctx.get("dims", []),
+            ctx.get("workspace", {}),
+            scope=scope,
+            request_id=ctx.get("access_id", ""),
+        )
         if ctx["log_rows"]:
             download_button("アクセスログをダウンロード", action(download_logs))
     if scope == "audit" and (

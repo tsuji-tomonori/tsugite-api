@@ -61,19 +61,17 @@ def test_catalog_detail_restores_list_position(tmp_path: Path, request: pytest.F
             page.get_by_role("button", name=role, exact=True).click(timeout=30000)
             navigate(page, screen)
             query = page.get_by_label("キーワードで検索")
-            filters = page.locator(".catalog-search summary")
             query.fill("札幌")
-            filters.click()
             page.get_by_label("提供環境").select_option("sandbox")
             query.press("Enter")
             expect(page.get_by_role("heading", name="API一覧（18件）")).to_be_visible()
             page.get_by_role("button", name="次へ", exact=True).click()
             expect(page.get_by_text("2 / 2 ページ")).to_be_visible()
-            filters.click()
             row = page.get_by_role("table", name="API一覧").get_by_role("row").nth(5)
             name = row.get_by_role("link").inner_text()
             link = page.get_by_role("link", name=name, exact=True)
-            link.scroll_into_view_if_needed()
+            # 常時表示の条件が一行に収まる場合でも、スクロール済みの位置を復元させる。
+            link.evaluate("el => el.scrollIntoView({block: 'center'})")
             link.focus()
             origin, detail = page.url, link.get_attribute("href")
             assert detail is not None and detail.startswith("#/api/")
@@ -96,6 +94,11 @@ def test_catalog_detail_restores_list_position(tmp_path: Path, request: pytest.F
                     f"{path} {width}×720px: scrollY {scroll}→{page.evaluate('scrollY')}、同じ行にfocus",
                 )
             )
+            link.press("Enter")
+            expect(back).to_be_visible()
+            page.go_back()
+            expect_restored(page, link, origin, scroll, top)
+            # 全画面の撮影は一時的に表示高を変えるので、両方の復帰位置を測った後に行う。
             capture_image(
                 request.node,
                 "catalog-return",
@@ -103,10 +106,6 @@ def test_catalog_detail_restores_list_position(tmp_path: Path, request: pytest.F
                 f"{path}-return-{width}",
                 f"{width}pxの{screen}で2ページ目の元の行と検索条件に復帰",
             )
-            link.press("Enter")
-            expect(back).to_be_visible()
-            page.go_back()
-            expect_restored(page, link, origin, scroll, top)
             if path == "inventory":
                 link.press("Enter")
                 expect(back).to_be_visible()
@@ -119,7 +118,7 @@ def test_catalog_detail_restores_list_position(tmp_path: Path, request: pytest.F
                     "() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))"
                 )
                 expect(link, "[catalog-other-list-focus]").not_to_be_focused()
-                expect(page.get_by_label("提供環境")).to_be_hidden()
+                expect(page.get_by_label("提供環境")).to_be_visible()
             if width == 1440:
                 direct = browser.new_page()
                 try:

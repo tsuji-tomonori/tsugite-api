@@ -20,71 +20,132 @@
 .tag-label { color: var(--secondary); margin-inline-end: var(--space-8px); }
 .pinned-status { display: none; }
 .catalog-update { color: var(--secondary); font-variant-numeric: tabular-nums; }
-.content .resource-table:has(.product-cell) table { table-layout: fixed; min-width: 48rem; }
+.content .resource-table:has(.product-cell) table { table-layout: fixed; min-width: 45rem; }
 .content .resource-table:has(.product-cell) tbody :is(td, th) { vertical-align: middle; padding: 12px; }
 .content .resource-table:has(.product-cell) td { font-size: var(--portal-caption); }
 @media (min-width: 781px) {
   .content .resource-table:has(.product-cell) th:first-child { width: 41%; }
   .content .resource-table:has(.product-cell) th:nth-child(4) { width: 10%; }
   .content .resource-table:has(.product-cell) th:nth-child(6) { width: 9.2rem; }
-  .content[data-screen="catalog"] > .list-tools { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  .content[data-screen="catalog"] .list-count { order: 2; }
-  .content[data-screen="catalog"] .list-count h2 { font-size: 1rem; }
-  .content[data-screen="catalog"]:has(.catalog-keyword) > .page-heading { margin-bottom: 20px; }
-  .catalog-search:has(.catalog-facets), .catalog-keyword:has(.catalog-facets) { min-width: 0; gap: 14px; }
-  .catalog-facets { display: flex; gap: 14px; flex: 0 1 33%; min-width: 16rem; }
-  .catalog-keyword:has(.catalog-facets) .field > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
-  .catalog-keyword:has(.catalog-facets) .field:first-child { position: relative; }
-  .catalog-keyword:has(.catalog-facets) input { padding-inline-start: 42px; }
-  .catalog-keyword:has(.catalog-facets) > .field::before {
-    content: ""; position: absolute; top: 13px; left: 14px; width: 11px; height: 11px;
-    border-radius: 50%; border: 1.75px solid var(--secondary); pointer-events: none;
-  }
-  .catalog-keyword:has(.catalog-facets) > .field::after {
-    content: ""; position: absolute; top: 28px; left: 26px; width: 7px;
-    border-top: 1.75px solid var(--secondary); transform: rotate(45deg); pointer-events: none;
-  }
-  .catalog-search:has(.catalog-facets) .list-disclosure > summary {
-    padding-block: 8px; color: var(--secondary); border-radius: var(--control-radius); font-size: var(--portal-caption);
-  }
-  .catalog-search:has(.catalog-facets) .list-disclosure[open]::details-content { display: contents; }
-  .catalog-search:has(.catalog-facets) .disclosure-body { display: flex; gap: var(--action-gap); align-items: end; }
-  .catalog-search:has(.catalog-facets) .disclosure-body .field { margin: 0; min-width: 10rem; }
 }
+@media (min-width: 781px) and (max-width: 1160px) {
+  .content .resource-table:has(.product-cell) th:first-child { width: 34%; }
+  .content .resource-table:has(.product-cell) th:nth-child(5) { width: 6rem; }
+}
+
 @media (max-width: 780px) {
-  .catalog-facets { display: none; }
-  .catalog-search:has(.catalog-facets) .catalog-keyword { display: contents; }
-  .catalog-search:has(.catalog-facets) { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .catalog-search:has(.catalog-facets) .list-disclosure > summary { grid-column: 3; padding-inline: 5px; }
-  .catalog-search:has(.list-disclosure[open]) .catalog-facets {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-row: 2; grid-column: 1 / -1;
-    gap: 8px; margin-top: 8px;
-  }
-  .catalog-search .catalog-facets .field > span { position: static; clip-path: none; width: auto; height: auto; }
-  .content:has(> .catalog-unavailable) .catalog-search:has(.catalog-facets) .catalog-keyword { display: flex; flex-wrap: wrap; }
-  .content:has(> .catalog-unavailable) .catalog-facets { flex: 1 1 100%; order: 2; }
   .catalog-comparison .product-cell :is(.product-symbol, .sample-label) { display: none; }
   .catalog-comparison .product-cell .description { font-size: .78rem; margin-bottom: 6px; }
   .catalog-comparison .product-cell { display: block; }
   .catalog-comparison .pinned-status { display: block; }
   .catalog-comparison :is(.catalog-state, thead th:nth-child(5)) { display: none; }
   .catalog-comparison .pinned-status small { width: fit-content; }
-  .content .catalog-comparison:has(.product-cell) table { min-width: 41rem; }
-  .content .catalog-comparison:has(.product-cell) th:nth-child(2) { inline-size: 8rem; }
-  .content .catalog-comparison:has(.product-cell) th:nth-child(3) { inline-size: 8rem; }
-  .content .catalog-comparison:has(.product-cell) th:nth-child(4) { inline-size: 7rem; }
   .content .catalog-comparison:has(.product-cell) th:first-child { padding-inline: 8px; }
 }
-@media (min-width: 781px) and (max-height: 800px) {
-  .content[data-screen="catalog"] > .list-tools { gap: 4px; }
-  .content[data-screen="catalog"] > .page-heading { margin-bottom: 8px; }
+/* 表の幅に応じて、更新日から先を横スクロールで表示する。 */
+.content .resource-table:has(.product-cell) { container: api-list / inline-size; }
+@container api-list (width < 45rem) {
+  .resource-table thead th:first-child::after {
+    content: "↔" / "";
+    margin-inline-start: var(--space-p25rem);
+  }
+  @media (min-width: 481px) {
+    .content .resource-table:has(.product-cell) {
+      & table {
+        --short-column: clamp(5rem, 15cqw, 7rem);
+        --catalog-name-width: calc(100cqw - 2 * var(--short-column) - 4.5rem);
+        min-width: calc(100% + 9rem);
+      }
+      & thead th:first-child { inline-size: auto; padding-inline: 8px; }
+      & thead :is(th:nth-child(2), th:nth-child(3)) { inline-size: var(--short-column); }
+      & thead th:nth-child(4) { inline-size: 4.5rem; }
+      & thead th:nth-child(5) { inline-size: 6rem; }
+      & thead th:nth-child(6) { inline-size: 9rem; }
+      & .product-symbol { display: none; }
+    }
+  }
 }
-
+/* 利用状態を商品名の下に移したカタログでは、全列が収まるときに横移動を省く。 */
+@media (max-width: 780px) {
+  @container api-list (width >= 36rem) {
+    .content .catalog-comparison:has(.product-cell) table { min-width: 100%; }
+    .catalog-comparison thead th:first-child::after { content: none; }
+  }
+}
+/* スマートフォンの初期位置では「商品・用途」と「タグ」で表幅を使い切る。 */
 @media (max-width: 480px) {
-  .content[data-screen="catalog"] > .list-tools .list-count h2 { font-size: var(--portal-caption); }
+  .content .catalog-comparison { --catalog-name-width: clamp(8rem, 100vw - 11.5rem, 14rem); }
+  .content .resource-table:has(.product-cell) table { min-width: calc(100% + 24rem); }
+  .content .resource-table:has(.product-cell) th:nth-child(2) { inline-size: auto; }
+  .content .resource-table:has(.product-cell) th:nth-child(3) { inline-size: 8rem; }
+  .content .resource-table:has(.product-cell) th:nth-child(4) { inline-size: 7rem; }
+  .content .resource-table:has(.product-cell) th:nth-child(6) { inline-size: 9rem; }
+  .content .inventory-tools ~ .resource-table:has(.product-cell) table { min-width: calc(100% + 32rem); }
+  .content .inventory-tools ~ .resource-table th:first-child { inline-size: min(58vw, 14rem); }
+  .content .inventory-tools ~ .resource-table th:nth-child(5) { inline-size: 8rem; }
+}
+/* キーワード・環境・タグは一覧の種類や結果の有無で位置を変えない。 */
+.catalog-search {
+  /* 件数を横に並べるのは「条件をクリア」と検索の案内文まで収まるときだけ。 */
+  flex: 1 1 46rem; display: grid; align-items: end; min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(21rem, 1fr) auto;
+  gap: var(--action-gap);
+}
+.catalog-keyword { display: contents; }
+.catalog-facets {
+  display: grid; gap: 12px; align-items: end;
+  grid-template-columns: minmax(6rem, 1fr) minmax(7rem, 1.5fr) 6rem;
+}
+.catalog-keyword .field { margin: 0; min-width: 0; }
+.catalog-keyword .field > span {
+  display: block; margin-bottom: 6px; font-size: var(--portal-caption); font-weight: 600;
+}
+.catalog-actions { display: flex; gap: var(--action-gap); align-items: center; }
+.catalog-actions .btn { white-space: nowrap; }
+.catalog-actions .btn + .btn {
+  color: var(--secondary); padding-inline: 4px; font-size: var(--portal-caption);
+  border-color: transparent;
+}
+.catalog-actions .btn + .btn:hover { text-decoration: underline; background: var(--rollover); }
+.content > .list-tools:has(.catalog-keyword) { gap: var(--action-gap); }
+.content > .list-tools:has(.catalog-keyword) .list-count h2 { font-size: var(--portal-body); }
+@media (min-width: 781px) {
+  .content[data-screen="catalog"] > .list-tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .content[data-screen="catalog"] .list-count { order: 2; }
+}
+@media (max-width: 1010px) {
+  .catalog-search { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
+  .catalog-facets { grid-area: 2 / 1 / auto / -1; }
+  .catalog-actions { grid-area: 1 / 2; }
+  .catalog-actions .btn { padding-inline: 12px; }
+  .catalog-actions .btn + .btn span { display: none; }
+}
+@media (max-width: 780px) {
+  .content:has(> .list-tools .catalog-keyword) { column-gap: 8px; row-gap: 12px; }
+  .content:has(> .list-tools .catalog-keyword) > .page-heading { margin-block-end: 0; }
+  .catalog-search { grid-column: 1 / -1; grid-row: 2; }
+  .catalog-keyword > .field > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .catalog-facets { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 5rem; gap: 8px; }
+  .catalog-facets .form-select { padding-inline: 6px; font-size: var(--portal-caption); }
+  .catalog-keyword .field > span { margin-bottom: 4px; }
+  .content:has(> .list-tools .catalog-keyword) > .result-table { margin-block-start: 0; }
+}
+@media (max-width: 480px) {
+  .content > .list-tools:has(.catalog-keyword) .list-count h2 { font-size: var(--portal-caption); }
   .content[data-screen="catalog"] > .page-heading h1 { font-size: var(--text-1p05rem); }
 }
-
+@media (max-width: 360px) {
+  .catalog-actions .btn { padding-inline: 6px; }
+  .catalog-actions .btn + .btn { padding-inline: 0; }
+  .catalog-search { column-gap: 8px; }
+  .catalog-facets { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 4.5rem; }
+}
+@media (min-width: 781px) and (max-height: 800px) {
+  .content[data-screen="catalog"] > .list-tools { gap: 8px; }
+  .content[data-screen="catalog"] > .page-heading { margin-bottom: 8px; }
+}
 .catalog-guide {
   display: inline-flex; align-items: center; min-height: var(--control-height); gap: 8px;
   text-decoration: none; font-size: var(--portal-caption); font-weight: 600; color: var(--primary);

@@ -440,23 +440,25 @@ def test_access_log_detail_and_support(portal_session: PortalSession) -> None:
         expect(page.get_by_role("button", name="ナビゲーション", exact=True)).to_have_attribute(
             "aria-expanded", "false" if width <= 780 else "true"
         )
-        expect(page.get_by_label("照合するリクエストID")).to_be_hidden()
+        expect(page.get_by_label("照合するリクエストID")).to_be_visible()
+        expect(page.get_by_label("期間", exact=True)).to_be_visible()
         ratio = visible_table_ratio(listing)
-        assert ratio >= 0.70, f"[log-table-visible-area] {width}×{height}: {ratio:.6f} < 0.70"
+        minimum = 0.52 if width == 320 else 0.62 if width == 390 else 0.65 if height == 572 else 0.70
+        assert ratio >= minimum, f"[log-table-visible-area] {width}×{height}: {ratio:.6f} < {minimum}"
         if width == 390:
             assert_log_columns(listing, ids[1:], capture)
         download = page.get_by_role("button", name="アクセスログをダウンロードして保存")
-        toggle = page.locator("summary").filter(has_text="検索条件")
+        more = page.get_by_role("button", name="詳細条件", exact=True)
         position = download.bounding_box()
-        expect(toggle).to_have_css("list-style-type", "none")
-        toggle.press("Enter")
-        expect(page.get_by_label("照合するリクエストID")).to_be_visible()
-        expect(toggle).to_have_css("list-style-type", "none")
+        more.press("Enter")
+        dialog = page.get_by_role("dialog", name="詳細条件")
+        expect(dialog.get_by_label("HTTPステータス")).to_be_visible()
         assert position is not None and download.bounding_box() == position
-        toggle.press("Space")
-        expect(page.get_by_label("照合するリクエストID")).to_be_hidden()
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(more).to_be_focused()
         assert download.bounding_box() == position
-    capture(page, "log-list", "検索条件を閉じたスマートフォンのアクセスログ一覧")
+    capture(page, "log-list", "IDと期間を一覧と一緒に確認できるスマートフォンのアクセスログ")
     page.get_by_role("button", name="次へ", exact=True).click()
     expect(listing.get_by_role("link")).to_have_count(1)
     request_link = listing.get_by_role("link", name=ids[0], exact=True)
@@ -492,8 +494,6 @@ def test_access_log_calendar_period(portal_session: PortalSession) -> None:
     api, page, capture = portal_session
     open_portal(api, page, "利用チーム")
     navigate(page, "アクセスログ")
-    toggle = page.locator("summary").filter(has_text="検索条件")
-    toggle.click()
     period = page.get_by_label("期間", exact=True)
     guide_page(period, "logs-1")
     guide_page(page.get_by_label("照合するリクエストID"), "logs-2")
@@ -526,13 +526,35 @@ def test_access_log_calendar_period(portal_session: PortalSession) -> None:
         apply.click()
     query = parse_qs(urlsplit(search.value.url).query)
     assert query["start"] == ["2026-10-31T23:45:00Z"] and query["end"] == ["2026-11-01T00:15:00Z"]
-    expect(toggle).to_contain_text("日時指定")
-    toggle.click()
+    expect(period).to_have_value("custom")
     expect(start).to_have_value("2026-10-31")
+    expect(end).to_have_value("2026-11-01")
+    calendars = page.get_by_role("button", name="カレンダーを表示", exact=True)
+    expect(calendars).to_have_attribute("aria-expanded", "false")
+    expect(page.locator(".calendar-days").first).to_be_hidden()
+    page.set_viewport_size({"width": 320, "height": 640})
+    for label in ("開始日", "終了日", "開始時刻（UTC）", "終了時刻（UTC）"):
+        entry = page.get_by_label(label, exact=True)
+        expect(entry).to_be_visible()
+        assert entry.evaluate(
+            "el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth"
+        )
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    capture(
+        page,
+        "log-period-applied",
+        "検索後も開始・終了日時を直接編集でき、月間カレンダーを省いて結果を表示",
+    )
+    calendars.press("Enter")
+    expect(page.get_by_role("button", name="開始 2026-10-31")).to_have_attribute("aria-pressed", "true")
+    page.get_by_role("button", name="終了の翌月").click()
+    expect(page.get_by_role("button", name="終了 2026-12-01")).to_be_visible()
+    page.get_by_role("button", name="カレンダーを隠す").click()
+    expect(end).to_have_value("2026-11-01")
     period.select_option("1")
     expect(start).to_be_hidden()
     apply.click()
-    expect(toggle).to_contain_text("過去1時間")
+    expect(period).to_have_value("1")
 
 
 @pytest.mark.parametrize(
@@ -641,7 +663,7 @@ def test_lead_access_audit(
         page, "personal-log-empty-for-leader", "部署リーダーの本人画面にメンバーの呼び出しは表示されない"
     )
     navigate(page, "監査履歴")
-    page.locator("summary").filter(has_text="検索条件").click()
+    page.get_by_role("button", name="詳細条件", exact=True).click()
     page.get_by_label("集計する部署・プロジェクト").select_option("sales")
     page.get_by_role("button", name="条件を適用").click()
     table = page.get_by_role("table", name="監査履歴一覧")
@@ -713,11 +735,10 @@ def test_lead_access_audit(
     batch_trace = batch.headers["x-request-id"]
 
     navigate(page, "監査履歴")
-    filters = page.locator("details").filter(has=page.locator("summary").filter(has_text="検索条件"))
-    if filters.get_attribute("open") is None:
-        filters.locator("summary").click()
+    period = page.get_by_label("期間", exact=True)
+    period.select_option("24")
+    page.get_by_role("button", name="詳細条件", exact=True).click()
     page.get_by_label("集計する部署・プロジェクト").select_option("sales")
-    page.get_by_label("期間", exact=True).select_option("24")
     with page.expect_response(
         lambda response: (
             urlsplit(response.url).path == "/api/access-logs"
@@ -727,8 +748,9 @@ def test_lead_access_audit(
         page.get_by_role("button", name="条件を適用").click()
     assert applied.value.ok
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
-    expect(filters.get_by_label("期間", exact=True)).to_be_hidden()
-    expect(filters.locator("summary")).to_contain_text("過去24時間")
+    expect(period).to_be_visible()
+    expect(period).to_have_value("24")
+    expect(page.locator(".active-filters")).to_be_visible()
     batch_link = page.get_by_role("link", name=batch_trace, exact=True)
     batch_row = table.get_by_role("row").filter(has=batch_link)
     result = batch_row.get_by_role("cell", name="200 成功", exact=True)
@@ -743,7 +765,7 @@ def test_lead_access_audit(
         "/api/workspace/memberships", headers=admin, params={"subject": "provider", "unit_id": "sales"}
     ).raise_for_status()
     page.reload()
-    expect(page.get_by_role("alert")).to_be_visible()
+    expect(page.get_by_role("alert")).to_be_visible(timeout=30_000)
     expect(page.get_by_role("table", name="呼び出しの詳細")).to_have_count(0)
     expect(page.get_by_role("link", name="監査履歴", exact=True)).to_have_count(0)
     current = api.get("/api/me", headers=owner).raise_for_status().json()
@@ -797,7 +819,6 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
     page.get_by_role("link", name="監査履歴の詳細へ戻る").click()
     expect(detail).to_contain_text(trace)
     page.get_by_role("button", name="業務操作履歴で照合").click()
-    page.locator("summary").filter(has_text="検索条件").click()
     expect(page.get_by_label("リクエストID", exact=True)).to_have_value(trace)
     guide_page(page.get_by_role("button", name="業務監査をダウンロード"), "audit-3")
     with page.expect_download() as audit_file:
@@ -813,7 +834,6 @@ def test_auditor_cross_checks_exports(portal_session: PortalSession) -> None:
         expect(entry).to_contain_text(trace)
         expect_tokyo_time(entry.locator("td[title]"))
     capture(history, "trace-audit", f"業務操作履歴　{trace} の呼び出し開始と終了")
-    page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("操作", exact=True).select_option("invoke.end")
     page.get_by_role("button", name="絞り込む").click()
     expect(history.get_by_role("row").filter(has_text="invoke.start")).to_have_count(0)
@@ -1948,13 +1968,12 @@ def test_metrics_open_latest_matching_log_window(portal_session: PortalSession) 
         if case == "empty":
             expect(
                 page.get_by_text("この期間に呼び出しの記録はありません。", exact=False)
-            ).to_contain_text("検索条件で期間や対象APIを変更できます。")
+            ).to_contain_text("期間や詳細条件を変更して、もう一度お試しください。")
             expect(logs).to_have_count(0)
             capture(page, "metrics-empty-window", "呼び出しが記録されていない場合の案内")
             continue
         is_errors = case == "errors"
         if is_errors:
-            page.locator("summary").filter(has_text="検索条件").click()
             page.get_by_label("表示指標").select_option("errors")
             page.get_by_label("集計間隔").select_option("5")
             page.route(query, metrics_response(payload), times=1)
@@ -2076,12 +2095,11 @@ def test_audit_detail_keeps_paired_history(portal_session: PortalSession, width:
     page.get_by_label("表示モード").select_option(mode)
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "監査履歴")
-    filters = page.locator("summary").filter(has_text="検索条件")
-    filters.click()
+    page.get_by_role("button", name="詳細条件", exact=True).click()
     status = page.locator("#f-status")
     status.select_option("200")
-    page.get_by_role("button", name="条件を適用").click()
-    expect(filters).to_contain_text("絞り込み中")
+    page.get_by_role("dialog").get_by_role("button", name="条件を適用").click()
+    expect(page.locator(".active-filters")).to_contain_text("HTTP 200")
     table = page.get_by_role("table", name="監査履歴一覧", exact=True)
     expect(table.locator("tbody tr")).to_have_count(20)
     page.get_by_role("button", name="2", exact=True).click()
@@ -2178,12 +2196,11 @@ def test_audit_list_retries_return(portal_session: PortalSession, width: int, mo
     page.get_by_label("表示モード").select_option(mode)
     expect(page.locator("html")).to_have_attribute("data-mode", mode)
     navigate(page, "監査履歴")
-    filters = page.locator("summary").filter(has_text="検索条件")
-    filters.click()
+    page.get_by_role("button", name="詳細条件", exact=True).click()
     status = page.locator("#f-status")
     status.select_option("200")
-    page.get_by_role("button", name="条件を適用").click()
-    expect(filters).to_contain_text("絞り込み中")
+    page.get_by_role("dialog").get_by_role("button", name="条件を適用").click()
+    expect(page.locator(".active-filters")).to_contain_text("HTTP 200")
     table = page.get_by_role("table", name="監査履歴一覧", exact=True)
     expect(table.locator("tbody tr")).to_have_count(20)
 

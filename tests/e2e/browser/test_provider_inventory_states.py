@@ -42,8 +42,8 @@ def test_provider_inventory_states(portal_session: PortalSession, width: int, mo
     expect(first_registration).to_have_attribute("href", "#/register")
     expect(query_advice).to_have_count(0)
 
-    filters = page.locator(".catalog-search details")
-    filters.locator("summary").press("Enter")
+    filters = page.locator(".catalog-facets")
+    expect(filters).to_be_visible()
     page.get_by_label("提供環境", exact=True).select_option("sandbox")
     terms.fill("異なる条件")
     terms.press("Enter")
@@ -82,14 +82,12 @@ def test_provider_inventory_states(portal_session: PortalSession, width: int, mo
     capture(page, "inventory-read-failed", "取得に失敗したため、件数と該当なしを表示しない")
 
     retry = page.get_by_role("button", name="一覧を再試行", exact=True)
-    if not filters.evaluate("details => details.open"):
-        filters.locator("summary").press("Enter")
     with page.expect_response("**/api/catalog-page?*") as second:
         retry.press("Enter")
     assert second.value.status == 503
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(retry, "[inventory-retry-focus]").to_be_focused()
-    expect(filters, "[inventory-retry-filters]").to_have_js_property("open", True)
+    expect(filters, "[inventory-retry-filters]").to_be_visible()
     expect(page).to_have_url(applied)
 
     with page.expect_response("**/api/catalog-page?*") as third:
@@ -102,7 +100,7 @@ def test_provider_inventory_states(portal_session: PortalSession, width: int, mo
         page.get_by_role("heading", name="提供するAPI", exact=True), "[inventory-retry-completion-focus]"
     ).to_be_focused()
     expect(terms).to_have_value("同じ条件")
-    assert filters.evaluate("details => details.open")
+    expect(filters).to_be_visible()
     expect(page.get_by_label("提供環境", exact=True)).to_have_value("sandbox")
     assert page.url == applied and len(calls) == 3 and all(params == calls[0] for params in calls)
     assert calls[0] == {

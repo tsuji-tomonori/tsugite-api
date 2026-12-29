@@ -145,8 +145,6 @@ def test_provider_edit_returns_to_selected_inventory_row(
         compare_inventory(page, timestamps, request, f"publication/{width}-{mode}")
         search = page.get_by_label("キーワードで検索")
         search.fill("札幌")
-        filters = page.locator(".catalog-search summary")
-        filters.click()
         environment = page.get_by_label("提供環境")
         environment.select_option("sandbox")
         search.press("Enter")

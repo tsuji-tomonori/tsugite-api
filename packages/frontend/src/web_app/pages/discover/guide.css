@@ -1,6 +1,6 @@
 /* ガイドの検索・記事・画面例を配置する。 */
-.guide-search { display: grid; grid-template-columns: minmax(12rem, 1fr) auto auto; align-items: end; gap: var(--space-12px); }
-.guide-search .field { margin: 0; }
+.guide-search { flex: 1 1 100%; min-inline-size: 0; display: grid; grid-template-columns: minmax(12rem, 1fr) auto auto; align-items: end; gap: var(--space-12px); }
+.guide-search .field { margin: 0; min-inline-size: 0; }
 .guide-article { max-width: 58rem; }
 .guide-article ol { padding-inline-start: var(--space-1p7em); }
 .guide-article li { margin-bottom: var(--space-p7em); }
@@ -31,14 +31,20 @@
 .guide-preview details + details { margin-block-start: var(--action-gap); }
 .guide-preview details[open] > summary:not(:last-child) { margin-block-end: var(--action-gap); }
 
-/* 狭いガイドの抜粋では、検索入力を潰さないように詳細条件を次の行に置く。 */
-@media (max-width: 480px) {
-  .guide-preview .catalog-search { grid-template-columns: minmax(0, 1fr); }
-  .guide-preview .catalog-search :is(.catalog-keyword, .list-disclosure > summary) {
-    grid-column: 1;
-    grid-row: auto;
-  }
+/* 抜粋は記事内の表示幅に合わせて検索語・検索・条件の順に並べる。 */
+.guide-preview .activity-search {
+  display: grid; gap: var(--action-gap); align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
+.guide-preview .activity-search > :is(.field, .btn) { grid-column: auto; }
+.guide-preview .catalog-search {
+  grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12px);
+}
+.guide-preview .catalog-facets {
+  grid-area: 2 / 1 / auto / -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+.guide-preview .catalog-actions { grid-area: 1 / 2; }
+.guide-preview .catalog-actions .btn { padding-inline: var(--space-8px); }
 
 .guide-article figure > a { display: inline-block; margin-block-start: var(--space-p5rem); }
 .guide-whole [data-guide-target] {
@@ -87,7 +93,8 @@
   margin-inline-start: auto; background: var(--primary); color: var(--primary-ink); border-color: var(--primary);
 }
 .lesson-actions .btn::before { content: "→ " / ""; }
-.lesson .catalog-keyword .catalog-facets { flex: 1.5; display: flex; gap: var(--space-12px); }
+.lesson .catalog-keyword { display: flex; gap: var(--space-12px); }
+.lesson .catalog-keyword .catalog-facets { grid-area: auto; flex: 1.5; display: flex; gap: var(--space-12px); }
 @container (width < 33rem) {
   .lesson .catalog-keyword:has(.catalog-facets) {
     display: grid; grid-template-columns: minmax(0, 1fr);
