@@ -258,3 +258,16 @@ def test_guide_zip_release(tmp_path, monkeypatch):
         else:
             raise AssertionError("[guide-zip-public] 匿名取得した別内容を成功にしました")
         assert actions == ["anonymous", "verified", "anonymous"]
+
+
+def test_guide_zip_latest():
+    """READMEから公開ZIPの最新版を直接取得でき、各版のリリース一覧へも移動できる。"""
+    from packages.tools.design.entrypoints import ROOT, entrypoints
+
+    source = entrypoints(ROOT)["README.md"]
+    section = source.split("### マージ時の動画をまとめて取得する")[1]
+    releases = "https://github.com/tsuji-tomonori/tsugite-api/releases"
+    assert f"]({releases}/latest/download/{release.ASSET})" in section, "[guide-zip-latest]"
+    assert f"]({releases})" in section
+    assert source == (ROOT / "README.md").read_text()
+    assert "アクセストークン" not in section

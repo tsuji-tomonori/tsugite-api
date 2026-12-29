@@ -22,3 +22,4 @@ PR本文編集ではPR Gate、main更新・定期実行ではmain品質、配備
 - `tests/architecture/frontend/test_video_zip.py::test_guide_zip_source`
 - `tests/architecture/frontend/test_video_zip.py::test_guide_zip_contents`
 - `tests/architecture/frontend/test_video_zip.py::test_guide_zip_release`
+- `tests/architecture/frontend/test_video_zip.py::test_guide_zip_latest`

@@ -405,7 +405,7 @@
 | 判定は専用レイヤーの重みとトークナイザーを使い、二度目には同じ推論セッションを再利用する。 | — | [test_decision_worker_loads_weights_and_tokenizer_from_layer](../../../packages/model/tests/test_required_model.py#L216) |
 | 生成用の固定版の重みを一度取得し、メモリキャッシュを作り直した後も一時ファイルを再利用する。 | 検索語生成用の固定版の重みを再利用する<br>回答生成用の固定版の重みを再利用する | [test_generation_worker_reuses_downloaded_versioned_weights](../../../packages/model/tests/test_required_model.py#L254) |
 
-### アーキテクチャ（254項目）
+### アーキテクチャ（255項目）
 
 | 確認内容 | 条件別の確認内容 | テスト定義 |
 | --- | --- | --- |
@@ -631,6 +631,7 @@
 | 再生を確認した実行と同じ索引・配備版・全編を要求し、収録外の素材を取得しない。 | — | [test_guide_zip_source](../../../tests/architecture/frontend/test_video_zip.py#L35) |
 | 全編の85ファイルを復元し、字幕改変、別版、欠落、撮影素材や外部パスの混入を拒否する。 | — | [test_guide_zip_contents](../../../tests/architecture/frontend/test_video_zip.py#L72) |
 | 同じ配備のZIPだけを下書きから通常公開し、再送時もタグと匿名で取得した全内容を検査する。 | — | [test_guide_zip_release](../../../tests/architecture/frontend/test_video_zip.py#L132) |
+| READMEから公開ZIPの最新版を直接取得でき、各版のリリース一覧へも移動できる。 | — | [test_guide_zip_latest](../../../tests/architecture/frontend/test_video_zip.py#L263) |
 | CDKスタックが各コンポーネントを組み立て、コンポーネントからスタックを参照しない。 | — | [test_components_do_not_import_the_stack](../../../tests/architecture/infra/test_stack.py#L11) |
 | CDKの回帰テストに全リソースの用途を検査するアサーションが存在する。 | — | [test_cdk_description_assertion_is_present](../../../tests/architecture/infra/test_stack.py#L26) |
 | 合成した全アプリ関数の実際の入口に、共通のログコンテキストが設定されている。 | — | [test_lambda_handlers_use_trace_context](../../../tests/architecture/infra/test_stack.py#L40) |

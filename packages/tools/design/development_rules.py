@@ -2275,6 +2275,7 @@ DEVELOPMENT_RULES = (
             "tests/architecture/frontend/test_video_zip.py::test_guide_zip_source",
             "tests/architecture/frontend/test_video_zip.py::test_guide_zip_contents",
             "tests/architecture/frontend/test_video_zip.py::test_guide_zip_release",
+            "tests/architecture/frontend/test_video_zip.py::test_guide_zip_latest",
         ),
     ),
     (

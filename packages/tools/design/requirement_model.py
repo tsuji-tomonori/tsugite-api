@@ -1405,7 +1405,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-08",
-                r"""主ブランチへのマージで AC-07 の発行、三役の読み戻しと配備先の再生確認が成功したときだけ、マージコミットごとに GitHub Releases の通常リリースを作る。再生を確認した実行の全役割の完成映像・日本語字幕・チャプター・索引だけをZIPに同梱し、公開後に認証なしで取得して、タグの対象コミット、SHA-256 と全内容を照合する。公開版は再実行で上書きせず、定期検査で追加・削除しない。ポータルの閲覧権限と保存期限は配信用の動画に適用する。""",
+                r"""主ブランチへのマージで AC-07 の発行、三役の読み戻しと配備先の再生確認が成功したときだけ、再生した実行の完成版を保存する。全役割の映像・日本語字幕・チャプター・索引だけをZIPに同梱し、索引と全ファイルの一致を確認する。ポータルの閲覧権限と保存期限は配信用の動画に適用する。""",
                 (
                     Observation(
                         "実装検証",
@@ -1414,9 +1414,23 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
                             "test_guide_video_storage",
                             "test_guide_zip_source",
                             "test_guide_zip_contents",
-                            "test_guide_zip_release",
                         ),
-                        r"""開発工程：公開の実行条件、再生済みの実行とZIPの全内容、タグと匿名取得したファイルの一致、再実行時の扱いを検査する。""",
+                        r"""開発工程：発行時の検査、再生した実行と取り出した索引の一致、同梱範囲と全内容を検査する。""",
+                    ),
+                ),
+            ),
+            Policy(
+                "AC-09",
+                r"""GitHub にログインせずに最新版と過去のマージ版を取得できるよう、AC-08 のZIPをコミットごとに GitHub Releases の通常リリースで公開する。README から最新版を直接取得できる。公開後は認証なしでZIPを取得し、タグの対象コミット、SHA-256 と全内容を照合する。再実行で公開済みの版を上書きせず、定期検査で追加・削除しない。""",
+                (
+                    Observation(
+                        "実装検証",
+                        (
+                            "test_guide_publication_workflow",
+                            "test_guide_zip_release",
+                            "test_guide_zip_latest",
+                        ),
+                        r"""開発工程：通常リリースの公開条件、最新版と版指定のリンク、タグと匿名取得したファイルの一致、再実行時の扱いを検査する。""",
                     ),
                 ),
             ),
@@ -1428,6 +1442,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/architecture/frontend/test_video_zip.py::test_guide_zip_source`
 - 受入テスト `tests/architecture/frontend/test_video_zip.py::test_guide_zip_contents`
 - 受入テスト `tests/architecture/frontend/test_video_zip.py::test_guide_zip_release`
+- 受入テスト `tests/architecture/frontend/test_video_zip.py::test_guide_zip_latest`
 - 受入テスト `packages/infra/tests/test_guide_videos.py::test_private_guide_storage`
 - 受入テスト `tests/e2e/aws/test_guide_videos.py::test_guide_video_storage`
 - 受入テスト `packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets`
@@ -1457,7 +1472,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
-- 2026-12-29 AC-08 管理者編を含む完成版をアカウントなしで一括取得できるよう、マージごとに通常リリースのZIPを公開し、タグと全ファイルを匿名で照合する。
+- 2026-12-29 AC-09 GitHub アカウントなしでマージ版を一括取得できるよう、通常リリースにZIPを添付し、最新版の導線と匿名取得した内容を検査する。
+- 2026-12-29 AC-08 管理者編を含む完成版を一般的な展開ツールで開けるよう、保存形式をZIPに変更し、撮影素材の混入と版の取り違えを防ぐ。
 - 2026-12-29 AC-07 規則変更なし：ポータルの権限と保存期限は維持し、test_guide_video_storage で同じ配信先からのZIP用読み戻しも検査する。
 - 2026-12-28 AC-08 マージ時に配備した操作動画を後から一式で取得できるよう、非公開の GitHub Packages に実行ごとに保存し、読み戻しと保存期限を検査する。
 - 2026-12-28 AC-07 配備後の実画面と映像の版違いを防ぎ、同じ配備の成功と編集済みの全編を確認してから発行する。
@@ -1957,7 +1973,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
-- 2026-12-29 AC-12 規則変更なし：test_guide_publication_workflow で、PRの試写からはマージ版のZIPを公開できないことを検査する。
+- 2026-12-29 AC-12 規則変更なし：test_guide_publication_workflow で、PRの試写からはマージ版のZIPを公開できないことを検査する。AC-07 では通常リリースの公開を含む98要件・310受入条件を照合する。
 - 2026-12-28 AC-12 規則変更なし：test_guide_publication_workflow で、PRの試写にはパッケージ保存の権限も処理も渡さないことを確認する。AC-07ではパッケージの保存を含む98要件・309受入条件を照合する。
 - 2026-12-28 AC-11 規則変更なし：全体表示の業務画面を撮影計画と照合し、操作の前後・部署とプロジェクトの違いを指定する。見本の画面名を検査しない変異を検出する。
 - 2026-12-28 AC-11 規則変更なし：字幕の操作名を各場面の表示と照合する。結果画面で消えた操作を案内する変異や認証タブ名が旧表記に戻る変異を検出する。アクセスログの手順2は利用者の画面例と動画で同じ採取箇所を使う。
@@ -2813,6 +2829,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-29 AC-01 規則変更なし：REQ-079 AC-09 の通常リリースを実装検証に加え、有限状態モデル108条件・実装適合性202条件を照合する。
 - 2026-12-28 AC-01 規則変更なし：REQ-079 AC-08 のパッケージ保存を実装検証に加え、有限状態モデル108条件・実装適合性201条件を照合する。
 - 2026-12-28 AC-01 規則変更なし：動画に関する受入条件と guidevideos.permittedEditionsTest を含む有限状態モデル108条件・実装適合性200条件を照合する。
 - 2026-12-28 AC-01 規則変更なし：REQ-082 AC-11の動画と時刻索引の検証を含め、有限状態モデル107条件・実装適合性197条件を照合する。

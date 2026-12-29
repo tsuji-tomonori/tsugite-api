@@ -86,6 +86,15 @@ MUTATIONS = (
     ),
     Mutation(
         "guide-release",
+        "最新版のリンクから動画ZIPを取得できなくする",
+        "packages/tools/design/entrypoints.py",
+        "/releases/latest/download/tsugite-guide-videos.zip",
+        "/releases/latest/download/source.zip",
+        "tests/architecture/frontend/test_video_zip.py::test_guide_zip_latest",
+        "guide-zip-latest",
+    ),
+    Mutation(
+        "guide-release",
         "切り戻しを指定した画面でも映像を有効にする",
         "packages/tools/packaging/build_frontend.py",
         'if not json.loads((ROOT / "deploy/rollback.json").read_bytes()):',
