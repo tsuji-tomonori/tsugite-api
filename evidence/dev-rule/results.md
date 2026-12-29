@@ -1,6 +1,6 @@
 # 開発要件の判定結果
 
-検証コミット　`3e9a7ec16f4ed61e637545d2070ee7128081d2fc`
+検証コミット　`df9a602979ec0a1a2e09ae729f3cd0dbf5f90edd`
 
 各件数は今回実行したpytestのケース数です。
 
@@ -387,9 +387,10 @@
 - `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_activation_order` → 合格 1 件
 - `python -m pytest tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation` → 合格 1 件
-- `python -m pytest tests/architecture/frontend/test_video_registry.py::test_guide_package_private` → 合格 1 件
-- `python -m pytest tests/architecture/frontend/test_video_registry.py::test_guide_package_archive` → 合格 1 件
-- `python -m pytest tests/architecture/frontend/test_video_registry.py::test_guide_package_expiry` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_zip.py::test_guide_zip_source` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_zip.py::test_guide_zip_contents` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_zip.py::test_guide_zip_release` → 合格 1 件
+- `python -m pytest tests/architecture/frontend/test_video_zip.py::test_guide_zip_latest` → 合格 1 件
 
 ## DEV-083　Pythonの冒頭に日本語でモジュールの役割を一度だけ書く
 

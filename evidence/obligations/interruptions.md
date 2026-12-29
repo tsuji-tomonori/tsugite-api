@@ -14,7 +14,7 @@ MIGRATION_TRACES=artifacts/formal/tables uv run --locked --all-packages pytest -
 
 ## sqlite
 
-実装 `3e9a7ec16f4ed61e637545d2070ee7128081d2fc`　450か所で再開・再適用が一致。[各停止位置・手順・差分](interruptions-sqlite.json)
+実装 `df9a602979ec0a1a2e09ae729f3cd0dbf5f90edd`　450か所で再開・再適用が一致。[各停止位置・手順・差分](interruptions-sqlite.json)
 
 |版|新設と初期値|中断数|同時起動|利用後の別領域への復元|
 |---|---|---:|---|---|
@@ -50,7 +50,7 @@ MIGRATION_TRACES=artifacts/formal/tables uv run --locked --all-packages pytest -
 
 ## postgresql
 
-実装 `3e9a7ec16f4ed61e637545d2070ee7128081d2fc`　450か所で再開・再適用が一致。[各停止位置・手順・差分](interruptions-postgresql.json)
+実装 `df9a602979ec0a1a2e09ae729f3cd0dbf5f90edd`　450か所で再開・再適用が一致。[各停止位置・手順・差分](interruptions-postgresql.json)
 
 |版|新設と初期値|中断数|同時起動|利用後の別領域への復元|
 |---|---|---:|---|---|

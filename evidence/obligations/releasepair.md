@@ -1,8 +1,8 @@
 # 切り戻しとDBの互換性
 
-変更版 `3e9a7ec16f4ed61e637545d2070ee7128081d2fc`　旧画面の比較元 `2c97fc6ba7dee71602e1b07e96631413cfae3f66`
+変更版 `df9a602979ec0a1a2e09ae729f3cd0dbf5f90edd`　旧画面の比較元 `2dc0e090e50e89c6a98fee32e8202b6139b2a550`
 
-配備元 `2c97fc6ba7dee71602e1b07e96631413cfae3f66`　[配備と配備後E2E](https://github.com/tsuji-tomonori/tsugite-api/actions/runs/52298790755)
+配備元 `2dc0e090e50e89c6a98fee32e8202b6139b2a550`　[配備と配備後E2E](https://github.com/tsuji-tomonori/tsugite-api/actions/runs/52334129277)
 
 旧画面と新API、新画面と旧APIで同一の公開承認を再送。いずれも200の後に409、確定した監査は1件。
 実サーバーとSQLiteを使用。適用前のDB版が異なる場合は移行Lambdaの公開前検査で新版を止める。
@@ -19,5 +19,5 @@
 旧列の廃止は一時DBでの模擬。列追加、移送、全行照合、読取切替と退避検証の間は旧列を保持する。切替直前の旧版更新も再照合する。旧列廃止後は旧版の起動を禁止し、別DBへの復元後に旧列で読み書きできることを確かめる。
 
 ```sh
-RECOVERY_BASE_SHA=2c97fc6ba7dee71602e1b07e96631413cfae3f66 bash tests/recovery/check.sh
+RECOVERY_BASE_SHA=2dc0e090e50e89c6a98fee32e8202b6139b2a550 bash tests/recovery/check.sh
 ```
