@@ -1682,7 +1682,7 @@
 | メトリクスだけ失敗しても、直近の本人呼び出しから選んだIDで問い合わせを開ける。 | 幅390pxの明色で本人ログの詳細を開く。<br>幅390pxの暗色で本人ログの詳細を開く。<br>広幅の明色で本人ログの詳細を開く。<br>広幅の暗色で本人ログの詳細を開く。 | [test_dashboard_recent_opens_same_request](../../../tests/e2e/browser/test_dashboard_recent_request.py#L44) |
 | 提供者が公開・自動承認・委任の条件を保存し、部署リーダーが個人申請を画面から却下する | — | [test_provider_policy_console](../../../tests/e2e/browser/test_delegation_console.py#L17) |
 | 隔離デモで認証値や禁止画面を除外し、失敗時は素材を残さず、判定結果だけを報告する。 | — | [test_demo_capture](../../../tests/e2e/browser/test_demo_capture.py#L202) |
-| ガイドの全5手順を2経路で確認し、実際の承認結果を変えると映像も字幕も残さない。 | — | [test_apply_demo](../../../tests/e2e/browser/test_demo_capture.py#L262) |
+| ガイドの全5手順を2経路で確認し、実際の承認結果を変えると映像も字幕も残さない。 | — | [test_apply_demo](../../../tests/e2e/browser/test_demo_capture.py#L264) |
 | 部署リーダーが担当と配下の直接所属・UTC実績を照合し、既存の対応タスクを開く。 | 狭幅の明色で担当階層とUTC実績を確認する。<br>狭幅の暗色で担当階層とUTC実績を確認する。<br>標準幅の明色で担当階層とUTC実績を確認する。<br>標準幅の暗色で担当階層とUTC実績を確認する。<br>広幅の明色で担当階層とUTC実績を確認する。<br>広幅の暗色で担当階層とUTC実績を確認する。 | [test_department_leader_scope_and_utc_trend](../../../tests/e2e/browser/test_department_trend.py#L61) |
 | 200・400・1,000文字の本文を保存して再編集し、詳細とプレビューのMarkdown表示を照合する。 | — | [test_product_description_round_trip](../../../tests/e2e/browser/test_description.py#L64) |
 | 同じ未保存の原文から見出し・箇条書き・強調を描画し、書き込みをしない。 | 390px・明色で入力と縦のプレビューを照合。<br>390px・暗色で入力と縦のプレビューを照合。<br>1280px・明色で入力と横のプレビューを照合。<br>1280px・暗色で入力と横のプレビューを照合。<br>1440px・明色で入力と横のプレビューを照合。<br>1440px・暗色で入力と横のプレビューを照合。 | [test_chapter10_previews_unsaved_markdown](../../../tests/e2e/browser/test_description.py#L161) |

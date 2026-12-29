@@ -226,7 +226,7 @@ def test_demo_capture(browser, request, tmp_path, monkeypatch, capfd):
         )
 
 
-def verify_operations(output):
+def verify_operations(output, search_action):
     """手順ごとに再取得した前後画像、実画面の時刻、消失後の扱いを出力ファイルと照合する。"""
     (path,) = output.glob("*/manifest.json")
     manifest = json.loads(path.read_text())
@@ -235,6 +235,8 @@ def verify_operations(output):
     assert manifest["commit"] == source_sha() and manifest["role"] == "consumer"
     steps = manifest["steps"]
     assert list(dict.fromkeys(row["step_id"] for row in steps)) == [f"apply-{i}" for i in range(1, 6)]
+    search = [row["action"] for row in steps if row["step_id"] == "apply-1"]
+    assert search == [search_action, "keyboard"], "[apply-direct-search] 初期表示の条件から検索する"
     assert {row["action"] for row in steps} == {"input", "select", "keyboard", "click"}
     assert all(row["passed"] and row["before"]["highlight"] for row in steps)
     assert all(row["before"]["source_css"] for row in steps)
@@ -264,16 +266,16 @@ def test_apply_demo(browser, request, tmp_path, monkeypatch):
     from tests.support import demo_apply
 
     runs = {}
-    for mode, method, outcome in (
-        ("manual", "キーワード", "検証 · 承認待ち"),
-        ("auto", "タグ", "本番 · 利用中"),
+    for mode, method, search_action, outcome in (
+        ("manual", "キーワード", "input", "検証 · 承認待ち"),
+        ("auto", "タグ", "select", "本番 · 利用中"),
     ):
         base = tmp_path / mode
         base.mkdir()
         captions = demo_apply.record(browser, base, mode == "auto")
         output = base / "demo-media"
         assert len(captions) == len(list(output.glob("*.png"))) == 6
-        runs[mode] = verify_operations(output)
+        runs[mode] = verify_operations(output, search_action)
         assert method in captions[0]
         assert outcome in captions[-1]
         assert (output / "captions.txt").read_text().splitlines() == [
@@ -285,7 +287,7 @@ def test_apply_demo(browser, request, tmp_path, monkeypatch):
             "自分の申請",
         ]
     assert runs["manual"][0] != runs["auto"][0]
-    assert runs["manual"][1] + 1 == runs["auto"][1]
+    assert runs["manual"][1] == runs["auto"][1]
     original = demo_apply.check_response
     observed = []
 
