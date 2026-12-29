@@ -1386,7 +1386,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-07",
-                r"""主ブランチへの配備と既存の定期検査が完了したときは、別ジョブで同一コミットの全編を生成し、生成失敗を明示する。配備と配備後試験がともに成功した同じ実行を確認し、主ブランチ先端、配備先の画面、撮影元、全映像の版が一致した場合だけ、非公開保管先で参照を切り替える。発行前に三役の代表手順を隔離環境で確認し、発行後に配備先で利用者の再生と権限外の拒否を確認する。切り戻し指定中は動画を無効にする。再実行や並行発行で古い結果に戻さない。動画は45日、アクセスログは7日で期限を迎える。""",
+                r"""主ブランチへの配備と既存の定期検査が完了したときは、別ジョブで同一コミットの全編を生成し、生成失敗を明示する。配備と配備後試験がともに成功した同じ実行を確認し、主ブランチ先端、配備先の画面、撮影元、全映像の版が一致した場合だけ、非公開保管先で参照を切り替える。発行前に三役の代表手順を隔離環境で確認し、発行後に配備先で利用者の再生と権限外の拒否を確認する。切り戻し指定中は動画を無効にする。再実行や並行発行で古い結果に戻さない。ポータルで配信する動画は45日、アクセスログは7日で期限を迎える。""",
                 (
                     Observation(
                         "実装検証",
@@ -1405,17 +1405,18 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-08",
-                r"""主ブランチへのマージ後に AC-07 の発行と三役の読み戻しを確認したら、GitHub Packages の連携先・非公開設定と匿名取得の拒否を確認する。発行した全映像・字幕・チャプター・索引をコミットと実行ごとに保存し、全ファイルを読み戻して照合する。定期検査ではパッケージに動画を追加せず、このリポジトリが発行した45日経過後の動画版だけを削除する。""",
+                r"""主ブランチへのマージで AC-07 の発行、三役の読み戻しと配備先の再生確認が成功したときだけ、マージコミットごとに GitHub Releases の通常リリースを作る。再生を確認した実行の全役割の完成映像・日本語字幕・チャプター・索引だけをZIPに同梱し、公開後に認証なしで取得して、タグの対象コミット、SHA-256 と全内容を照合する。公開版は再実行で上書きせず、定期検査で追加・削除しない。ポータルの閲覧権限と保存期限は配信用の動画に適用する。""",
                 (
                     Observation(
                         "実装検証",
                         (
                             "test_guide_publication_workflow",
-                            "test_guide_package_private",
-                            "test_guide_package_archive",
-                            "test_guide_package_expiry",
+                            "test_guide_video_storage",
+                            "test_guide_zip_source",
+                            "test_guide_zip_contents",
+                            "test_guide_zip_release",
                         ),
-                        r"""開発工程：保存前後の権限と匿名取得の拒否、配備済みの版と全ファイルの一致、削除対象と保存期間を検査する。""",
+                        r"""開発工程：公開の実行条件、再生済みの実行とZIPの全内容、タグと匿名取得したファイルの一致、再実行時の扱いを検査する。""",
                     ),
                 ),
             ),
@@ -1424,9 +1425,9 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment`
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_activation_order`
 - 受入テスト `tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation`
-- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_private`
-- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_archive`
-- 受入テスト `tests/architecture/frontend/test_video_registry.py::test_guide_package_expiry`
+- 受入テスト `tests/architecture/frontend/test_video_zip.py::test_guide_zip_source`
+- 受入テスト `tests/architecture/frontend/test_video_zip.py::test_guide_zip_contents`
+- 受入テスト `tests/architecture/frontend/test_video_zip.py::test_guide_zip_release`
 - 受入テスト `packages/infra/tests/test_guide_videos.py::test_private_guide_storage`
 - 受入テスト `tests/e2e/aws/test_guide_videos.py::test_guide_video_storage`
 - 受入テスト `packages/tools/tests/test_required_delivery_packaging.py::test_frontend_build_serves_runtime_locally_and_reuses_verified_assets`
@@ -1456,6 +1457,8 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-29 AC-08 管理者編を含む完成版をアカウントなしで一括取得できるよう、マージごとに通常リリースのZIPを公開し、タグと全ファイルを匿名で照合する。
+- 2026-12-29 AC-07 規則変更なし：ポータルの権限と保存期限は維持し、test_guide_video_storage で同じ配信先からのZIP用読み戻しも検査する。
 - 2026-12-28 AC-08 マージ時に配備した操作動画を後から一式で取得できるよう、非公開の GitHub Packages に実行ごとに保存し、読み戻しと保存期限を検査する。
 - 2026-12-28 AC-07 配備後の実画面と映像の版違いを防ぎ、同じ配備の成功と編集済みの全編を確認してから発行する。
 - 2026-12-26 AC-03 規則変更なし：配備後の専用利用者がサイドバーのカタログから検索する手順に合わせ、固定サンプルの商品ID・名称と詳細リンクの照合を維持した。
@@ -1896,7 +1899,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
             ),
             Policy(
                 "AC-12",
-                r"""PRでは変更した画面または撮影元に対応する業務を試写する。申請・審査・実行の引き継ぎは合わせて確認し、共通部または判定できない変更は全編を対象とする。通常のブラウザー試験と証跡の集約を維持し、試写の検査結果もPRの合否に含める。素材は実行者専用の一時領域で処理し、公開の成果物に映像を残さない。生成時間と保管量を記録する。""",
+                r"""PRでは変更した画面または撮影元に対応する業務を試写する。申請・審査・実行の引き継ぎは合わせて確認し、共通部または判定できない変更は全編を対象とする。通常のブラウザー試験と証跡の集約を維持し、試写の検査結果もPRの合否に含める。試写の素材は実行者専用の一時領域で処理し、PRの公開成果物に映像を残さない。生成時間と保管量を記録する。""",
                 (
                     Observation(
                         "実装検証",
@@ -1954,6 +1957,7 @@ Pythonの関数・メソッドは snake_case、JavaScriptの関数・メソッ�
 
 ### 変更履歴
 
+- 2026-12-29 AC-12 規則変更なし：test_guide_publication_workflow で、PRの試写からはマージ版のZIPを公開できないことを検査する。
 - 2026-12-28 AC-12 規則変更なし：test_guide_publication_workflow で、PRの試写にはパッケージ保存の権限も処理も渡さないことを確認する。AC-07ではパッケージの保存を含む98要件・309受入条件を照合する。
 - 2026-12-28 AC-11 規則変更なし：全体表示の業務画面を撮影計画と照合し、操作の前後・部署とプロジェクトの違いを指定する。見本の画面名を検査しない変異を検出する。
 - 2026-12-28 AC-11 規則変更なし：字幕の操作名を各場面の表示と照合する。結果画面で消えた操作を案内する変異や認証タブ名が旧表記に戻る変異を検出する。アクセスログの手順2は利用者の画面例と動画で同じ採取箇所を使う。

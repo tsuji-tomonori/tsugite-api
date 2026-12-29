@@ -19,13 +19,15 @@ jobs:
       contents: read
       actions: read
       id-token: write
-      packages: write
     concurrency:
       group: guide-videos-${{ github.sha }}
       queue: max
     outputs:
       published: ${{ steps.release.outputs.published }}
       portal: ${{ steps.release.outputs.portal }}
+      bucket: ${{ steps.release.outputs.bucket }}
+      recording: ${{ steps.release.outputs.recording }}
+      index_sha256: ${{ steps.release.outputs.index_sha256 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -95,33 +97,6 @@ jobs:
             TSUGITE_GUIDE_PLAYBACK=build/guide-videos/replay TSUGITE_GUIDE_REVISION="$GITHUB_SHA" \
             .venv/bin/python -m pytest -q -rN --tb=no --show-capture=no tests/e2e/browser/test_guide_video_playback.py
           echo "CloudFront と非公開保存先から読み戻した画面・索引・映像で、隔離環境の利用者・提供者・管理者の再生位置と字幕が一致しました。" >> "$GITHUB_STEP_SUMMARY"
-      - name: ORAS の配布物を照合
-        if: steps.release.outputs.published == 'true'
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          curl --fail --silent --show-error --location --retry 3 \
-            https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_amd64.tar.gz -o oras.tar.gz
-          echo "a3f9600ede822fa0eacc1160cb27243c1253f62cf2ddada7bebe203c551e6bb6  oras.tar.gz" | sha256sum --check
-          mkdir -m 700 guide-tools
-          tar -xzf oras.tar.gz -C guide-tools oras
-          echo "$RUNNER_TEMP/guide-tools" >> "$GITHUB_PATH"
-      - name: マージ版を GitHub Packages に非公開で保存し、全ファイルを照合
-        if: steps.release.outputs.published == 'true' && github.event.workflow_run.event == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GUIDE_DEPLOY_RUN: ${{ steps.deployment.outputs.run }}
-        run: |
-          umask 077
-          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-          .venv/bin/python -m tests.support.video.registry archive
-      - name: GitHub Packages で保存期限を過ぎた動画版を整理
-        if: steps.release.outputs.published == 'true' && github.event.workflow_run.event == 'schedule'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-          .venv/bin/python -m tests.support.video.registry expire
       - name: 生成・検証・発行の失敗を明示
         if: failure()
         run: echo "::error::操作動画の処理が失敗しました。失敗した段階と配備版を確認してください。"
@@ -166,3 +141,60 @@ jobs:
         run: |
           .venv/bin/python -m pytest -q -rN --tb=no --show-capture=no tests/e2e/deployed/test_portal.py::test_deployed_guide_video
           echo "CloudFront で第04編の再生と字幕、利用者による第09・17編の取得拒否を確認しました。" >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    needs: [publish, playback]
+    if: >-
+      needs.publish.result == 'success' && needs.playback.result == 'success' &&
+      needs.publish.outputs.published == 'true' && github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.name == 'Deploy to AWS' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: main
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+    concurrency:
+      group: guide-release-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          enable-cache: false
+      - name: 映像の検査に必要なコマンドを準備
+        run: |
+          uv sync --locked --all-packages
+          if ! command -v ffprobe >/dev/null; then
+            bash packages/tools/ci/retry_microsoft_apt.sh sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 900
+          role-session-name: gha-tsugite-zip-${{ github.run_id }}-${{ github.run_attempt }}
+          inline-session-policy: >-
+            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:GetObject","Resource":"arn:aws:s3:::${{ needs.publish.outputs.bucket }}/guide/${{ github.sha }}/${{ needs.publish.outputs.recording }}/*"}]}
+      - name: 再生を確認した実行から完成版だけを読み戻し、ZIPを検査
+        env:
+          GUIDE_BUCKET: ${{ needs.publish.outputs.bucket }}
+          GUIDE_RECORDING: ${{ needs.publish.outputs.recording }}
+          GUIDE_INDEX_SHA256: ${{ needs.publish.outputs.index_sha256 }}
+        run: |
+          umask 077
+          .venv/bin/python -m tests.support.video.release prepare
+      - name: マージコミットの通常リリースにZIPを添付し、匿名で再取得して照合
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GUIDE_DEPLOY_RUN: ${{ github.event.workflow_run.id }}
+          GUIDE_INDEX_SHA256: ${{ needs.publish.outputs.index_sha256 }}
+        run: |
+          umask 077
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+          .venv/bin/python -m tests.support.video.release publish

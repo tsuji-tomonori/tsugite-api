@@ -246,17 +246,47 @@ def test_guide_publication_workflow():
     assert order == sorted(order)
     assert "env -i" in process[order[-1]]
     assert "base" not in steps[order[0]]["with"]
-    assert "packages" not in preview.get("permissions", {}) and job["permissions"]["packages"] == "write"
-    assert "tests.support.video.registry" not in str([preview, action])
-    install = next(i for i, step in enumerate(process) if "oras.tar.gz" in step)
-    assert order[-1] < install and "sha256sum --check" in process[install]
-    for command, event in (("archive", "push"), ("expire", "schedule")):
-        (i,) = (i for i, step in enumerate(process) if f"tests.support.video.registry {command}" in step)
-        assert i > install
-        assert steps[i]["if"] == (
-            f"steps.release.outputs.published == 'true' && github.event.workflow_run.event == '{event}'"
-        )
-        assert steps[i]["env"]["GH_TOKEN"] == "${{ github.token }}"
+    assert job["permissions"] == {"contents": "read", "actions": "read", "id-token": "write"}
+    assert "tests.support.video.release" not in str([preview, action, job])
+    assert "packages" not in preview.get("permissions", {})
+    assert "packages" not in job["permissions"]
+    for name in ("bucket", "recording", "index_sha256"):
+        assert job["outputs"][name] == "${{ steps.release.outputs." + name + " }}"
+    delivery = release["jobs"]["release"]
+    assert delivery["needs"] == ["publish", "playback"]
+    assert "needs.publish.outputs.published == 'true'" in delivery["if"]
+    assert "needs.playback.result == 'success'" in delivery["if"]
+    assert "github.event.workflow_run.name == 'Deploy to AWS'" in delivery["if"]
+    assert "github.event.workflow_run.event == 'push'" in delivery["if"], "[guide-zip-event]"
+    assert "schedule" not in delivery["if"]
+    assert delivery["permissions"] == {"contents": "write", "actions": "read", "id-token": "write"}
+    assert delivery["environment"] == "main" and "secrets." not in str(delivery)
+    commands = delivery["steps"]
+    assert commands[0]["with"] == {"ref": "${{ github.sha }}", "persist-credentials": False}
+    auth = next(s["with"] for s in commands if s.get("uses", "").startswith("aws-actions/"))
+    assert auth["role-duration-seconds"] == 900
+    policy = json.loads(auth["inline-session-policy"])
+    assert policy["Statement"] == [
+        {
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::${{ needs.publish.outputs.bucket }}/guide/${{ github.sha }}/${{ needs.publish.outputs.recording }}/*",
+        }
+    ]
+    prepare, publish = commands[-2:]
+    assert "tests.support.video.release prepare" in prepare["run"]
+    assert "tests.support.video.release publish" in publish["run"]
+    assert "unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN" in publish["run"]
+    assert prepare["env"] == {
+        "GUIDE_BUCKET": "${{ needs.publish.outputs.bucket }}",
+        "GUIDE_RECORDING": "${{ needs.publish.outputs.recording }}",
+        "GUIDE_INDEX_SHA256": "${{ needs.publish.outputs.index_sha256 }}",
+    }
+    assert publish["env"] == {
+        "GH_TOKEN": "${{ github.token }}",
+        "GUIDE_DEPLOY_RUN": "${{ github.event.workflow_run.id }}",
+        "GUIDE_INDEX_SHA256": prepare["env"]["GUIDE_INDEX_SHA256"],
+    }
     player = release["jobs"]["playback"]
     assert player["needs"] == "publish" and "published == 'true'" in player["if"]
     assert "!cancelled()" in player["if"]
