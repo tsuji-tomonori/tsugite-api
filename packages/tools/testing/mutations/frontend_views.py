@@ -865,12 +865,12 @@ MUTATIONS = (
     ),
     Mutation(
         "portal-layout-regressions",
-        "320px幅で個人メニューを単独の行に押し出す",
+        "320px幅で通知件数が増えると個人メニューが折り返すまで間隔を広げる",
         "packages/frontend/src/web_app/components/list_layout.css",
         ".mast:has(.global-search):has(.personal-menu) { gap: 4px; }",
-        ".mast:has(.global-search):has(.personal-menu) { gap: 6px; }",
-        "tests/e2e/browser/test_requirement_flows.py::test_access_log_detail_and_support",
-        "log-table-visible-area",
+        ".mast:has(.global-search):has(.personal-menu) { gap: 16px; }",
+        "tests/e2e/browser/test_portal_controls.py::test_header_controls_align_and_show_complete_options",
+        "header-counts-aligned",
     ),
     Mutation(
         "catalog-resume",
