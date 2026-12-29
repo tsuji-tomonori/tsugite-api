@@ -1,6 +1,6 @@
 # 発行SQLから行集合への対応
 
-実装 `df9a602979ec0a1a2e09ae729f3cd0dbf5f90edd`　[SQL・引数位置・DDL・変換器・公理と実測](sql-refinement.json)　[生成した命題と証明](SqlBuild.lean)
+実装 `efe551ce67f077deb54b6862be69cebf3a6d9f6c`　[SQL・引数位置・DDL・変換器・公理と実測](sql-refinement.json)　[生成した命題と証明](SqlBuild.lean)
 
 任意の有限な行の列について再検査した命題 5 件。業務仕様と変換後の式、実DBを比較した合成入力は各DBで 11 件。実行時の値を保存せず、引数はコンパイル時の名前・位置・型のみ記録する。
 
