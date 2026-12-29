@@ -25,15 +25,17 @@ def test_catalog_detail_uses_full_width(tmp_path: Path, request: pytest.FixtureR
         with httpx.Client(base_url=url + "/api/", trust_env=False) as setup:
             seed(setup, 1)
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        direct_target = ""
-        direct_name = ""
-        for width in (390, 1440):
-            page = browser.new_page(viewport={"width": width, "height": 844})
-            page.goto(url)
-            page.get_by_role("button", name="利用チーム", exact=True).click(timeout=30000)
-            if width == 390:
-                page.get_by_role("combobox", name="表示モード").select_option("dark")
-            navigate(page, "APIカタログ")
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.goto(url)
+        page.get_by_role("button", name="利用チーム", exact=True).click(timeout=30000)
+        navigate(page, "APIカタログ")
+        reads: list[str] = []
+        page.on(
+            "request", lambda req: reads.append(req.url) if "/api/catalog-page?" in req.url else None
+        )
+        for width, mode in ((390, "dark"), (1440, "light")):
+            page.set_viewport_size({"width": width, "height": 844})
+            page.get_by_role("combobox", name="表示モード").select_option(mode)
             query = page.get_by_label("キーワードで検索")
             query.fill("札幌")
             page.get_by_label("提供環境").select_option("sandbox")
@@ -54,12 +56,7 @@ def test_catalog_detail_uses_full_width(tmp_path: Path, request: pytest.FixtureR
                     headers=headers(api, "provider"),
                     params={"published": False},
                 ).raise_for_status()
-                direct_target = selected_path
-                direct_name = name
-            reads: list[str] = []
-            page.on(
-                "request", lambda req: reads.append(req.url) if "/api/catalog-page?" in req.url else None
-            )
+            reads.clear()
             selected.press("Enter")
             expect(page.get_by_role("heading", name=name, level=1, exact=True)).to_be_visible()
             assert page.locator(".content > .page-heading h1").count() == 1, "[catalog-detail-heading]"
@@ -98,10 +95,15 @@ def test_catalog_detail_uses_full_width(tmp_path: Path, request: pytest.FixtureR
                 choices.evaluate_all("links => links.map(link => link.getAttribute('href'))")
                 == all_paths
             ), "[catalog-detail-fresh-results] 復帰後に掲載停止した商品を含めない"
-            page.close()
+            if width == 390:
+                page.get_by_role("button", name="条件をクリア", exact=True).click()
+                expect(page.get_by_role("heading", name="API一覧（24件）")).to_be_visible()
+                expect(query).to_have_value("")
+        page.close()
+        # 一覧の履歴がない新しいセッションから、同じ商品の共有リンクを開く。
         direct = browser.new_page(viewport={"width": 1440, "height": 844})
-        direct.goto(url + "/" + direct_target)
+        direct.goto(url + "/" + selected_path)
         direct.get_by_role("button", name="利用チーム", exact=True).click(timeout=30000)
-        expect(direct.get_by_role("heading", name=direct_name, level=1, exact=True)).to_be_visible()
+        expect(direct.get_by_role("heading", name=name, level=1, exact=True)).to_be_visible()
         expect(direct.get_by_role("navigation", name="検索結果", exact=True)).to_have_count(0)
         browser.close()
