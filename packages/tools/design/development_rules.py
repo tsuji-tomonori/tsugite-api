@@ -2265,16 +2265,17 @@ DEVELOPMENT_RULES = (
     ),
     (
         "DEV-082",
-        "本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。動画は同じコミットの配備と配備後試験が成功したときだけ発行し、失敗や並行実行で新しい版を失わない。マージ版は非公開の GitHub Packages に保存し、全ファイルと保存期限を確認する。",
+        "本文編集、定期検証、デプロイで対応するコミットの検査と証跡を必要とする。動画は同じコミットの配備と配備後試験が成功したときだけ発行し、失敗や並行実行で新しい版を失わない。マージ版では配備先の再生を確認し、検査済みの完成品だけを GitHub Releases の通常リリースにZIPで添付して、匿名で取得した全ファイルを照合する。",
         (
             "tests/architecture/core/test_ci_scope.py::test_release_policy_workflows",
             "tests/architecture/frontend/test_video_release.py::test_guide_publication_workflow",
             "tests/architecture/frontend/test_video_release.py::test_guide_requires_matching_deployment",
             "tests/architecture/frontend/test_video_release.py::test_guide_activation_order",
             "tests/architecture/frontend/test_video_release.py::test_guide_upload_before_activation",
-            "tests/architecture/frontend/test_video_registry.py::test_guide_package_private",
-            "tests/architecture/frontend/test_video_registry.py::test_guide_package_archive",
-            "tests/architecture/frontend/test_video_registry.py::test_guide_package_expiry",
+            "tests/architecture/frontend/test_video_zip.py::test_guide_zip_source",
+            "tests/architecture/frontend/test_video_zip.py::test_guide_zip_contents",
+            "tests/architecture/frontend/test_video_zip.py::test_guide_zip_release",
+            "tests/architecture/frontend/test_video_zip.py::test_guide_zip_latest",
         ),
     ),
     (

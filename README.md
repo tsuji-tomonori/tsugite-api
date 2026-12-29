@@ -35,7 +35,7 @@ task guide:videos -- --chapters 4 9 7
 再生位置は `videos` の各版の `steps` から手順名で引きます。各動画の先頭からのミリ秒です。
 通し版の章の先頭は `starts` で確認できます。第12編と提供者の通し版には管理者の審査場面を除いた提供者専用版もあります。
 `requirements` には対応する受入試験と参考場面を記録します。要件の合否は試験証跡で確認してください。
-動画・字幕・索引は非公開です。リポジトリや公開用の証跡には追加しないでください。
+撮影素材や試写版をソース管理や公開用の証跡に含めないでください。公開するのは、隔離環境の架空データを使い、配備と再生を確認したマージ版のZIPだけです。
 
 ### 配備と発行の確認
 
@@ -45,34 +45,21 @@ main への配備後と定期検査後は [Guide videos](.github/workflows/guide
 発行後はCloudFrontの画面と非公開の索引・第04・09・17編を読み戻し、隔離環境で利用者・提供者・管理者の開始位置と字幕を再確認します。
 `playback` は配備先で専用の利用者アカウントから第04編の再生と第09・17編の取得拒否を確認します。本番の画面は撮影しません。
 失敗時は実行サマリーで失敗した段階、対象コミット、生成時間と容量を確認し、同じ版が配備中なら失敗したジョブを再実行します。
-切り戻しの指定中は動画を発行しません。動画の保存期限は45日、アクセスログの保存期限は7日です。
+切り戻しの指定中は動画を発行しません。ポータル配信用の動画は45日、アクセスログは7日で保存期限を迎えます。
 
 ### マージ時の動画をまとめて取得する
 
-main へのマージ後は、配備と発行を確認した全編を GitHub Packages（GHCR）にも非公開で保存します。
-初回の `format-v1` は非公開設定を確認するための空の版です。
-動画のタグは `sha-<コミットの40桁>-<Guide videos の実行ID>-<試行番号>` です。
-保存後に全ファイルを読み戻し、非公開設定、匿名取得の拒否、タグと内容の一致を確認した結果を実行サマリーに記録します。
-定期検査では GHCR に動画を追加せず、このリポジトリから保存した45日経過後の動画版を整理します。
+[最新版の操作動画をダウンロード（ZIP）](https://github.com/tsuji-tomonori/tsugite-api/releases/latest/download/tsugite-guide-videos.zip) · [過去のリリース](https://github.com/tsuji-tomonori/tsugite-api/releases)
 
-閲覧権限のある方は GitHub の Packages で、リポジトリ名に `-guide-videos` を付けたパッケージを開きます。
-ORAS で取得するには、タグを除いたパッケージ名（ホスト・所有者を含む）を `PACKAGE`、対象のタグを `TAG` に設定します。
-次のコマンドでは GitHub の利用者名と `read:packages` 権限の個人用アクセストークン（classic）を入力します。
-トークンはこの取得に限って標準入力で渡します。
+main へのマージ後、配備先の再生確認まで成功すると、`Guide videos` の `release` ジョブが GitHub Releases に通常リリースを作ります。
+GitHub へのログインは不要です。各リリースの「Assets」から `tsugite-guide-videos.zip` を取得し、展開してから開いてください。
 
-```bash
-(
-  set -eu
-  umask 077
-  dest=$(mktemp -d)
-  read -rp "GitHub 利用者名 " account
-  read -rsp "アクセストークン " token
-  echo
-  printf '%s' "$token" | oras pull --username "$account" --password-stdin --output "$dest" "$PACKAGE:$TAG"
-  echo "$dest"
-)
-```
+- 全体の流れは `all.mp4`、個別の業務は `01.mp4` ～ `20.mp4` で確認できます。
+- 役割別の通し版は `consumer.mp4`、`provider.mp4`、`leader.mp4`、`auditor.mp4`、`admin.mp4` です。提供者の操作だけを追う場合は `provider-only.mp4` または `12-provider.mp4` を開きます。
+- 各動画には日本語字幕 `.ja.vtt` とチャプター `.chapters.vtt` があり、`index.json` から手順や要件ごとの位置を引けます。
 
-各編の MP4、日本語字幕、チャプターと全体の `index.json` を取得できます。ポータルでの視聴には GHCR の認証は不要です。
+ZIPは管理者編を含めて一般公開します。ポータルでは引き続きログインした人の役割に応じて再生範囲を制限します。
+タグは `guide-videos-<マージコミットの40桁>` です。公開後に認証なしでZIPを取り直し、タグ、SHA-256、全ファイルを照合します。
+同じコミットの再実行では公開済みのZIPを上書きしません。PRの試写と定期検査ではリリースを作成せず、ポータルの保存期限で公開版を削除しません。
 
 [要件一覧](docs/requirements/index.md) · [設計書](docs/generated/README.md) · [開発ルール](docs/dev-rules/README.md) · [配備の初回設定](deploy/README.md) · [検証証跡](https://github.com/tsuji-tomonori/tsugite-api/blob/evidence/evidence/report.md)

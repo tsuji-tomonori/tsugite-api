@@ -229,6 +229,10 @@ def main() -> None:
         print(f"published={str(published).lower()}", file=output)
         if published:
             print(f"portal={portal_origin(outputs['PortalUrl'])}", file=output)
+            index = (replay / "index.json").read_bytes()
+            print(f"bucket={bucket}", file=output)
+            print(f"recording={json.loads(index)['run']}", file=output)
+            print(f"index_sha256={sha256(index).hexdigest()}", file=output)
     if published:
         size = sum(path.stat().st_size for path in folder.iterdir())
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
