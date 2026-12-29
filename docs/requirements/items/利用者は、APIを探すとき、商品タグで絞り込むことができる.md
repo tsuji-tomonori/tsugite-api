@@ -75,6 +75,7 @@
 
 ### 変更履歴
 
+- 2026-12-29 AC-01・AC-02・AC-03・AC-04 規則変更なし：test_catalog_demo_search_tags_comparison、test_catalog_reclassifies_only_on_publication、test_publish_and_apply_from_product_page で、公開後のタグと再分類を一覧のタグ欄から直接確認し、絞り込みの解除操作を確かめる。
 - 2026-12-28 AC-01・AC-03・AC-04 規則変更なし：test_publish_and_apply_from_product_page で、［提供するAPI］で［APIを登録］を待ち、利用申請の例は一覧のAPI名を選ぶ前に採取する。詳細でのレスポンス表示も引き続き照合する。
 - 2026-12-28 AC-01 規則変更なし：共通の認可モデルにログイン後の動画取得を追加した。portalaccess.providerTest で従来の操作権限を照合する。
 - 2026-12-28 規則変更なし：商品ページから本番を申請する共通試験で、撮影時に自動承認後の対象と「利用中」の行を対応付ける。

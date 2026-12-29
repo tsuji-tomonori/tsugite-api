@@ -6,7 +6,7 @@ from typing import Any
 
 from apis import access, client
 from apis import products as products_api
-from js import document, window
+from js import window
 from routing.inventory_selection import begin_inventory_read, record_inventory_read
 from routing.portal_navigation import catalog_url, load
 from runtime.portal_ui import ctx, route, value
@@ -34,8 +34,7 @@ async def change_size(screen: str) -> None:
     """表示件数を変更して先頭ページから表示する。"""
     if not current_catalog(screen):
         return
-    if screen == "catalog":
-        read_filters()
+    read_filters()
     ctx["size"] = int(value("catalog-size"))
     await turn_page(screen, 1)
 
@@ -62,13 +61,13 @@ async def retry_catalog() -> None:
     """カタログと提供一覧を、直前のURLと検索条件を保ったまま取得し直す。"""
     current = route()
     original = str(window.location.hash)
-    filters = document.querySelector(".catalog-search [data-list-filters]")
-    expanded = bool(filters and filters.open)
     await load()
-    if original == str(window.location.hash) and route() == current:
-        ctx["catalog_retry_filters"] = expanded
-        if not ctx.get("catalog_load_failed"):
-            ctx["navigation_focus"] = "heading"
+    if (
+        original == str(window.location.hash)
+        and route() == current
+        and not ctx.get("catalog_load_failed")
+    ):
+        ctx["navigation_focus"] = "heading"
 
 
 async def load_catalog(page: str) -> None:
@@ -102,7 +101,7 @@ async def load_catalog(page: str) -> None:
 
 
 def catalog_parameters(page: str, state: dict[str, Any]) -> dict[str, Any]:
-    """カタログと詳細の一覧を同じ検索条件で取得する。"""
+    """カタログ・提供一覧の検索条件をAPIに渡す。"""
     params = {"inventory": str(page == "inventory").lower(), "page": state["page"], "q": state["query"]}
     if state.get("size") in (24, 48):
         params["size"] = state["size"]

@@ -22,19 +22,19 @@ def test_guide_catalog_search_spacing(demo_url: str, request: pytest.FixtureRequ
         expect(page.get_by_role("heading", name=BY_ID["apply"].title, exact=True)).to_be_visible()
         sample = page.locator(".guide-preview").filter(has=page.locator("[id='guide-1-search']"))
         keyword = sample.locator("[id='guide-1-search']")
-        submit = sample.locator(".catalog-keyword button")
-        filters = sample.locator(".catalog-search summary")
+        submit = sample.locator(".catalog-actions button")
+        filters = sample.locator(".catalog-search .catalog-facets")
         expect(keyword).to_be_visible()
         for width in (320, 390):
             page.set_viewport_size({"width": width, "height": 900})
-            field, button, summary = (
+            field, button, facets = (
                 keyword.bounding_box(),
                 submit.bounding_box(),
                 filters.bounding_box(),
             )
-            assert field and button and summary
+            assert field and button and facets
             assert button["x"] - field["x"] - field["width"] >= 4, "[guide-catalog-search-overlap]"
-            assert summary["y"] >= button["y"] + button["height"]
+            assert facets["y"] >= button["y"] + button["height"]
             assert sample.evaluate("el => el.scrollWidth <= el.clientWidth")
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
             capture_image(

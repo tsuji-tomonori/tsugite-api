@@ -23,7 +23,6 @@ def test_monthly_latency_view(portal_session: PortalSession) -> None:
     month = datetime.now(UTC).strftime("%Y-%m")
     section.get_by_label("対象月").fill(month)
     section.get_by_label("提供環境").select_option("sandbox")
-    page.locator("summary").filter(has_text="検索条件").click()
     with page.expect_response(lambda res: "/api/metrics?" in res.url):
         page.get_by_role("button", name="条件を適用").click()
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")

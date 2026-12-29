@@ -44,8 +44,8 @@ def test_catalog_retries_read_with_the_same_filters(
     hit = page.get_by_role("link", name=title, exact=True)
     expect(hit).to_be_visible()
 
-    filters = page.locator(".catalog-search [data-list-filters]")
-    filters.locator("summary").press("Enter")
+    filters = page.locator(".catalog-facets")
+    expect(filters).to_be_visible()
     environment = page.get_by_label("提供環境", exact=True)
     keyword = page.get_by_role("textbox", name="キーワードで検索")
     environment.select_option("sandbox")
@@ -76,8 +76,6 @@ def test_catalog_retries_read_with_the_same_filters(
     expect(page.get_by_text("合成テストの一時障害", exact=True)).to_have_count(0)
     expect(keyword).to_have_value(title)
     expect(environment).to_have_value("sandbox")
-    if not filters.evaluate("element => element.open"):
-        filters.locator("summary").press("Enter")
     if width == 390:
         bounds = keyword.bounding_box()
         assert bounds and bounds["width"] >= width / 2, "[catalog-retry-readable-keyword]"
@@ -91,14 +89,14 @@ def test_catalog_retries_read_with_the_same_filters(
     assert failed_again.value.status == 503
     expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
     expect(retry).to_be_focused()
-    expect(filters, "[catalog-retry-filters]").to_have_js_property("open", True)
+    expect(filters, "[catalog-retry-filters]").to_be_visible()
     expect(page).to_have_url(applied)
     with page.expect_response("**/api/catalog-page?*") as recovered:
         retry.press("Enter")
     assert recovered.value.ok
     expect(hit).to_be_visible()
     expect(warning).to_have_count(0)
-    expect(filters).to_have_js_property("open", True)
+    expect(filters).to_be_visible()
     expect(keyword).to_have_value(title)
     expect(environment).to_have_value("sandbox")
     expect(page.get_by_role("heading", name="APIカタログ", exact=True)).to_be_focused()

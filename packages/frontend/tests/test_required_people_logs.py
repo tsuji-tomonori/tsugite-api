@@ -144,10 +144,8 @@ def test_detail_links_preserve_audit_scope(portal_module: Module, audit: bool, u
         assert path == personal
 
 
-def test_access_log_table_initial_disclosure(
-    portal_module: Module, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """アクセスログ一覧の検索条件は閉じた状態で、結果表には記録と詳細へのリンクを表示する。"""
+def test_access_log_table_and_search(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> None:
+    """アクセスログの検索欄にIDと期間を、結果表に記録と詳細へのリンクを表示する。"""
 
     ui = portal_module("runtime.portal_ui")
     logs = portal_module("components.logs")
@@ -161,8 +159,9 @@ def test_access_log_table_initial_disclosure(
     monkeypatch.setattr(actions, "route", lambda: "access-logs")
     asyncio.run(actions.load_logs("access-logs"))
     dom = render(logs.logs_view)[1]
-    conditions = next(el for el in dom.getElementsByTagName("details") if "検索条件" in content(el))
-    assert not conditions.hasAttribute("open")
+    conditions = dom.getElementsByTagName("form")[0]
+    assert "照合するリクエストID" in content(conditions) and "期間" in content(conditions)
+    assert not conditions.getElementsByTagName("details")
     selected = row_with(dom, "trace-441")
     assert "200" in content(selected)
     assert any("trace-441" in a.getAttribute("href") for a in selected.getElementsByTagName("a"))
@@ -303,8 +302,7 @@ def test_department_audit_detail_scope(portal_module: Module, monkeypatch: pytes
 def test_audit_shortcut_uses_selected_id(portal_module: Module, monkeypatch: pytest.MonkeyPatch) -> None:
     """監査行の照合ボタンに選択した行のリクエストIDだけを渡す。"""
     logs = portal_module("components.logs")
-    logs.ctx.update(me={"auditor": True}, log_rows=[log_record()], filters={"unit": ""})
-    monkeypatch.setattr(logs, "filters_view", lambda *args, **kwargs: None)
+    logs.ctx.update(me={"auditor": True}, log_rows=[log_record()])
     calls = []
     monkeypatch.setattr(logs, "btn", lambda label, fn, *args, **kwargs: calls.append((label, fn, args)))
     render(lambda: logs.logs_view("audit"))

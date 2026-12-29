@@ -9,16 +9,10 @@ from puepy import t
 
 
 @contextmanager
-def disclosure(
-    title: str, *, status: str = "", expanded: bool = False, resume: bool = False
-) -> Iterator[None]:
-    """条件を折りたためる入力欄を描画する。"""
-    attrs = {"data-list-filters": "true"} if resume else {}
-    with t.details(classes="list-disclosure", open=expanded, **attrs):
-        with t.summary():
-            t.span(title)
-            if status:
-                t.small(status, classes="muted")
+def disclosure(title: str) -> Iterator[None]:
+    """必要に応じて開く補足情報や操作をまとめる。"""
+    with t.details(classes="list-disclosure"):
+        t.summary(title)
         with t.div(classes="disclosure-body"):
             yield
 

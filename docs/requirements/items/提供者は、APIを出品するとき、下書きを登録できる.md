@@ -79,6 +79,7 @@
 
 ### 変更履歴
 
+- 2026-12-29 AC-01・AC-05・AC-06 規則変更なし：test_user_flow、test_product_registration_cancel_restores_inventory、test_provider_edit_returns_to_selected_inventory_row で、提供一覧の検索欄を常に表示し、登録の中止や編集後に検索条件と選択行へ戻る手順を更新する。
 - 2026-12-28 AC-01 規則変更なし：共通の認可モデルにログイン後の動画取得を追加した。portalaccess.registerTest で従来の操作権限を照合する。
 - 2026-12-28 規則変更なし：共通の受入試験で動画生成を指定した場合に限り、専用の架空DBを要求し、素材を通常の画面証跡から分離する。
 - 2026-12-27 AC-02 規則変更なし：再び開いた下書きで、公開範囲の委任先と編集画面の環境別設定を区別して確かめる。

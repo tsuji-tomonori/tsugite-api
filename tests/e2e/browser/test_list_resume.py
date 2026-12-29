@@ -154,7 +154,7 @@ def test_application_resume(portal_session: PortalSession) -> None:
     search = page.get_by_label("キーワードで検索")
     search.fill("Warehouse")
     search.press("Enter")
-    expect(page.locator(".catalog-search summary")).to_contain_text("絞り込み中")
+    expect(page.get_by_role("button", name="条件をクリア", exact=True)).to_be_visible()
     expect(page).to_have_url(str(api.base_url).rstrip("/") + "/#/catalog?q=Warehouse")
     link = page.locator(f'.result-table a[href="#/api/{asset["id"]}"]')
     link.press("Enter")

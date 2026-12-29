@@ -96,7 +96,6 @@ def test_audit_attribution_and_reason(portal_session: PortalSession) -> None:
     capture(page, "audit-call-attribution", "呼び出しのIDから開始・終了の主体と対象を照合")
 
     # 判断理由は実行記録のIDと混ぜず、承認時のIDを使って表示する。
-    page.locator("summary").filter(has_text="検索条件").click()
     page.get_by_label("リクエストID", exact=True).fill(approval)
     page.get_by_role("button", name="絞り込む", exact=True).click()
     entry = history.get_by_role("row").filter(has_text=approval)

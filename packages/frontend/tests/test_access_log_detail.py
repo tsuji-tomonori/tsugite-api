@@ -78,9 +78,7 @@ def test_detail_link_preserves_scope_and_id(
     assert logs.ctx["log_detail"] == (page, ROW, "team", "chat")
 
 
-def test_log_page_shows_only_requested_rows(
-    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_log_page_shows_only_requested_rows(portal_module: Callable[[str], ModuleType]) -> None:
     """次ページ確認用の21件目を表に出さず、最終ページで次への案内を消す。"""
     from unittest.mock import patch
     from xml.dom.minidom import Document
@@ -88,7 +86,6 @@ def test_log_page_shows_only_requested_rows(
     from puepy.core import Tag
 
     logs = portal_module("components.logs")
-    monkeypatch.setattr(logs, "filters_view", lambda _, **kwargs: None)
     logs.ctx["log_rows"] = [{**ROW, "request_id": f"id-{n}"} for n in range(21)]
 
     class ListPage(Page):

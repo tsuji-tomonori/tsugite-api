@@ -113,8 +113,6 @@ def prepare_log(portal: PortalSession, database: Path) -> dict[str, str]:
 
 def select_fixed_period(page: Page) -> None:
     """今の時計ではなく、通常の本人ログ画面から固定のUTC期間を検索する。"""
-    panel = page.locator("summary").filter(has_text="検索条件")
-    panel.click()
     page.get_by_label("期間", exact=True).select_option("custom")
     page.get_by_label("開始日", exact=True).fill(WINDOW_DAY)
     page.get_by_label("終了日", exact=True).fill(WINDOW_DAY)

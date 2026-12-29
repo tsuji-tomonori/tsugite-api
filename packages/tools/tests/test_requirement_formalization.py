@@ -239,6 +239,7 @@ def test_quality_scope_covers_every_acceptance_condition_and_formal_domain():
         "test_catalog_offer_preview_keeps_comparison",
         "test_product_detail_links_to_application",
         "test_listing_loads_appropriate_details",
+        "test_resize_keeps_keyboard_position",
     }
     department = next(item for item in items if item.identifier == "REQ-005/AC-02")
     assert department.kind == VerificationKind.EXECUTABLE_CONTRACT

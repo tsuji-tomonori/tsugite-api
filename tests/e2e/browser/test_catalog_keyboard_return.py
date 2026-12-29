@@ -29,7 +29,9 @@ __all__ = ["portal_session"]
             1440,
             "dark",
             id="desktop-dark",
-            marks=pytest.mark.case_detail("幅1440pxの暗色で補助検索を含む復元時の通信を確認する。"),
+            marks=pytest.mark.case_detail(
+                "幅1440pxの暗色で一覧の再検索が復帰時だけであることを確認する。"
+            ),
         ),
     ),
 )
@@ -134,21 +136,14 @@ def test_catalog_keyboard_repeat_keeps_focus(
             assert page.evaluate("window.keyboardSearchInputs") == []
 
         start = len(traffic)
-        with (
-            page.expect_response(lambda res: urlsplit(res.url).path == asset_path) as detail,
-            page.expect_response(catalog) as auxiliary,
-        ):
+        with page.expect_response(lambda res: urlsplit(res.url).path == asset_path) as detail:
             page.keyboard.press("Enter")
         assert detail.value.ok and detail.value.json()["id"] == asset["id"]
-        assert auxiliary.value.ok
         in_detail = page.get_by_role("heading", name=title, exact=True, level=1)
         expect(in_detail).to_be_visible()
         expect(page.locator("#app")).not_to_have_attribute("aria-busy", "true")
         compare = page.get_by_role("navigation", name="検索結果", exact=True)
-        if width == 1440:
-            expect(compare.get_by_role("link", name=other, exact=True)).to_be_visible()
-        else:
-            expect(compare).to_be_hidden()
+        expect(compare).to_have_count(0)
         back = page.get_by_role("link", name="APIカタログへ戻る", exact=True)
         expect(back).to_have_attribute("href", "#" + origin.partition("#")[2])
         tab_to(page, back)
@@ -169,7 +164,7 @@ def test_catalog_keyboard_repeat_keeps_focus(
         if len(cycles) == 1:
             tab_to(page, filter_input)
 
-    assert cycles == [((1, 0), (1, 1), (1, 0))] * 2, "[catalog-keyboard-repeat-reads]"
+    assert cycles == [((1, 0), (0, 1), (1, 0))] * 2, "[catalog-keyboard-repeat-reads]"
     assert [
         path
         for method, path, _ in traffic

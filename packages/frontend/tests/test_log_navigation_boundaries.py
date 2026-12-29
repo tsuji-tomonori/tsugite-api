@@ -11,12 +11,11 @@ from test_required_people_support import content
 
 
 def test_audit_log_list_discriminates_denied_missing_empty_and_result(
-    portal_module: Callable[[str], ModuleType], monkeypatch: pytest.MonkeyPatch
+    portal_module: Callable[[str], ModuleType],
 ) -> None:
     """監査権限のない利用者には過去の一覧を表示せず、空と失敗を区別する。"""
     screen = portal_module("components.logs")
     ctx = screen.ctx
-    monkeypatch.setattr(screen, "filters_view", lambda *_args, **_kwargs: None)
     ctx.update(me={"subject": "consumer", "admin": False, "auditor": False}, log_rows=[ROW])
     denied = content(render(screen.logs_view, "audit")[1])
     assert "閲覧する権限がありません" in denied and str(ROW["request_id"]) not in denied

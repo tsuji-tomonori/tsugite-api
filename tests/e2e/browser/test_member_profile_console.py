@@ -120,7 +120,6 @@ def test_member_profile_management(tmp_path: Path, request: pytest.FixtureReques
             assert saved.ok and saved.json()["display_name"] is None and saved.json()["revision"] == 3
             expect(admin.get_by_text("プロフィールを保存しました", exact=True)).to_be_visible()
             menu(admin, "業務操作履歴")
-            admin.locator("summary").filter(has_text="検索条件").click()
             admin.get_by_label("リクエストID", exact=True).fill(saved.headers["x-request-id"])
             admin.get_by_label("操作", exact=True).select_option("profile.admin_update")
             admin.get_by_role("button", name="絞り込む").click()

@@ -321,14 +321,15 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
                 navigate(view, "APIカタログ")
                 expect(view.get_by_role("heading", name="API一覧（480件）")).to_be_visible()
                 expect(view.locator(".result-table tbody tr")).to_have_count(12)
-                assert visible_table_ratio(view.get_by_role("table", name="API一覧")) >= 0.70
+                expect(view.get_by_label("提供環境")).to_be_visible()
+                expect(view.get_by_label("タグ", exact=True)).to_be_visible()
+                minimum = 0.70 if view == desktop else 0.65
+                assert visible_table_ratio(view.get_by_role("table", name="API一覧")) >= minimum
                 expect(view.get_by_label("キーワードで検索")).to_be_visible()
                 assert view.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            desktop.locator("summary").filter(has_text="詳細な検索条件").click()
             desktop.get_by_label("表示件数").select_option("24")
             expect(desktop.locator(".result-table tbody tr")).to_have_count(24)
             expect(desktop).to_have_url(re.compile("size=24"))
-            desktop.locator("summary").filter(has_text="詳細な検索条件").click()
             desktop.get_by_label("表示件数").select_option("12")
             expect(desktop.locator(".result-table tbody tr")).to_have_count(12)
             capture(desktop, "catalog", "480件の公開カタログ。先頭12件を表示するデスクトップ画面")
@@ -376,7 +377,6 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(desktop.get_by_text("13–24 件を表示")).to_be_visible()
             desktop.get_by_role("button", name="前へ").click()
             expect(desktop.get_by_text("1–12 件を表示")).to_be_visible()
-            mobile.locator("summary").filter(has_text="検索条件").click()
             mobile.get_by_label("キーワードで検索").fill("岐阜")
             mobile.get_by_label("提供環境").select_option("production")
             mobile.get_by_label("提供環境").press("Tab")
@@ -430,7 +430,6 @@ def test_large_catalog(demo_url: str, request: pytest.FixtureRequest) -> None:
             expect(keyword).to_have_value("岐阜")
             expect(rows).to_have_count(6)
             capture(mobile, "filtered", "キーワードと本番環境で絞り、480件から目的の6件を抽出")
-            mobile.locator("summary").filter(has_text="検索条件").click()
             mobile.get_by_label("キーワードで検索").fill("該当なしの検索語")
             mobile.get_by_label("キーワードで検索").press("Enter")
             expect(mobile.get_by_text("該当するAPIはありません。")).to_be_visible()
@@ -495,7 +494,6 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             expect(page.locator('.rail-links a[aria-current="page"]')).to_have_text("APIカタログ")
             link = page.locator(".asset-title").first
             expect(link).to_be_visible()
-            page.locator("summary").filter(has_text="検索条件").click()
             search = page.get_by_role("button", name="検索", exact=True)
             logout = page.get_by_role("button", name="ログアウト", exact=True)
             mode = page.get_by_label("表示モード")
@@ -520,7 +518,7 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             for theme, ink, primary, surface, background, mark_colors in palettes:
                 mode.select_option(theme)
                 expect(link).to_have_css("color", ink)
-                # 検索条件を開いたポインターが、後から重なるログアウトの色を変えないようにする。
+                # ログアウトの色がホバー状態で変わらない位置へポインターを移す。
                 page.mouse.move(0, 0)
                 page.get_by_label("個人メニュー").press("Enter")
                 expect(logout).to_have_css("background-color", primary)
@@ -626,7 +624,6 @@ def test_console_visual_modes(demo_url: str, request: pytest.FixtureRequest) -> 
             capture(page, "mobile-dark", "端末のダーク設定を引き継いだ390px幅の業務操作履歴")
             page.emulate_media(forced_colors="active")
             assert page.evaluate("matchMedia('(forced-colors: active)').matches")
-            page.locator("summary").filter(has_text="検索条件").click()
             page.get_by_label("操作", exact=True).press("Tab")
             button = page.get_by_role("button", name="絞り込む")
             expect(button).to_be_focused()
@@ -756,7 +753,6 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(user.get_by_text("管理者からのお知らせ", exact=True)).to_be_visible()
             capture(user, "notices", "管理者・提供者・しきい値からの通知と個人の既読状態")
             navigate(user, "メトリクス")
-            user.locator("summary").filter(has_text="検索条件").click()
             user.get_by_label("表示指標").select_option("denied")
             user.get_by_label("期間", exact=True).select_option("1")
             guide_page(user.get_by_label("表示指標"), "metrics-1")
@@ -794,7 +790,6 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
                 "プロジェクト別の期間上限"
             )
             navigate(user, "業務操作履歴")
-            user.locator("summary").filter(has_text="検索条件").click()
             guide_page(user.locator("#audit-action"), "audit-1")
             user.get_by_label("リクエストID", exact=True).fill(trace)
             guide_page(user.get_by_label("リクエストID", exact=True), "audit-2")
@@ -825,15 +820,13 @@ def test_governance_console(demo_url: str, request: pytest.FixtureRequest) -> No
             expect(provider.locator("#portal-nav .rail-links [aria-current=page]")).to_have_text(
                 "提供するAPI"
             )
-            provider.locator("summary").filter(has_text="検索条件").click()
             provider.get_by_label("キーワードで検索").fill("棚卸・在庫照会")
             provider.get_by_role("button", name="検索", exact=True).click()
             expect(provider.get_by_role("heading", name="API一覧（0件）")).to_be_visible()
             expect(provider.get_by_role("link", name="棚卸・在庫照会", exact=True)).to_have_count(0)
-            expect(provider.get_by_text("絞り込み中", exact=True)).to_be_visible()
+            expect(provider.get_by_role("button", name="条件をクリア", exact=True)).to_be_visible()
             keyword = provider.get_by_label("キーワードで検索")
-            if not keyword.is_visible():
-                provider.locator("summary").filter(has_text="検索条件").click()
+            expect(keyword).to_be_visible()
             expect(keyword).to_have_value("棚卸・在庫照会")
             capture(provider, "deleted", "削除した「棚卸・在庫照会」で検索した提供一覧は0件")
             assert api.get(path, headers=call).status_code == 404

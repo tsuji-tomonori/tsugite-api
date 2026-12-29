@@ -100,8 +100,7 @@ def test_catalog_demo_search_tags_comparison(
         field.press("Escape")
         expect(panel).to_be_hidden()
 
-        disclosure = page.locator(".catalog-search .list-disclosure summary")
-        disclosure.press("Enter")
+        expect(page.get_by_label("タグ", exact=True)).to_be_visible()
         tag = page.get_by_label("タグ", exact=True)
         expect(tag).to_be_visible()
         tag.select_option(TAG)

@@ -294,7 +294,7 @@ def assert_layout(page: Page) -> None:
             const rects = [...range.getClientRects()];
             return rects.length && Math.max(...rects.map(r => r.top)) < Math.min(...rects.map(r => r.bottom));
         }""")
-    fields = page.locator(".filter-grid > .field")
+    fields = page.locator(".filter-grid > .field:visible")
     if fields.count() > 1 and page.viewport_size["width"] == 320:
         gap = fields.first.evaluate("""el => {
             const next = el.parentElement.querySelectorAll('.field')[1];

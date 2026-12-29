@@ -753,7 +753,9 @@ def view(
                     summary = operation.get("summary") or operation.get("operationId", "")
                     with t.summary(aria_label=f"{name}　{summary}".rstrip()):
                         t.span(method.upper(), classes="method-badge")
-                        t.span(" " + (path + "　" + summary).rstrip())
+                        t.span(" " + path)
+                        if summary:
+                            t.span(" " + summary, classes="operation-name")
                     with t.div(classes="operation-columns"):
                         with t.div(classes="operation-definition"):
                             operation_definition(

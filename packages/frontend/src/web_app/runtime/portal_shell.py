@@ -189,9 +189,12 @@ class Portal(Page):
             if user and destination("catalog"):
                 header_search(global_search, menu_shortcuts(groups))
             with t.label(classes="mode-control"):
-                t.span("表示", classes="mode-label", data_icon="moon", aria_hidden="true")
+                t.span(classes="mode-label", data_icon="moon", aria_hidden="true")
                 with t.select(
-                    aria_label="表示モード", on_change=theme_changed, required=input_rule("theme")
+                    aria_label="表示モード",
+                    title="表示モード",
+                    on_change=theme_changed,
+                    required=input_rule("theme"),
                 ):
                     for key, label in (("auto", "端末設定"), ("light", "ライト"), ("dark", "ダーク")):
                         t.option(

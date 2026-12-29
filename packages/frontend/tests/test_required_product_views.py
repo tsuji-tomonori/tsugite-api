@@ -174,7 +174,9 @@ def test_catalog_displays_matching_product(portal_module: Module, portal: dict[s
     row = next(row for row in doc.getElementsByTagName("tr") if "在庫照会" in visible(row))
     assert all(value in visible(row) for value in ("倉庫ごとの在庫を確認", "supply", "検証", "本番"))
     assert row.getElementsByTagName("a")[0].getAttribute("href") == "#/api/s1"
-    assert not doc.getElementsByTagName("details")[0].hasAttribute("open")
+    form = doc.getElementsByTagName("form")[0]
+    assert not form.getElementsByTagName("details"), "[catalog-search-visible]"
+    assert choices(control(form, "select", "catalog-size")) == ["12", "24", "48"]
     assert visible(row.getElementsByTagName("td")[0]) == "物流"
     assert choices(control(doc, "select", "filter-tag")) == ["", "物流", "経理"]
     assert choices(control(doc, "select", "filter-env")) == ["", "sandbox", "staging", "production"]
@@ -1161,7 +1163,9 @@ def test_catalog_recommends_guides_and_distinguishes_empty_inventory(
     doc = show()
     assert "関連するマニュアル" in visible(doc)
     assert "#/guide/credential" in {link.getAttribute("href") for link in doc.getElementsByTagName("a")}
-    assert "条件をクリア" in visible(doc)
+    assert [button.getAttribute("aria-label") for button in doc.getElementsByTagName("button")].count(
+        "条件をクリア"
+    ) == 1
     portal["query"] = "qzxnotaguide"
     assert "関連するマニュアル" not in visible(show())
     portal["query"] = ""

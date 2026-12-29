@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from typing import Any
@@ -14,11 +13,10 @@ from content.input_rules import input_rule
 from js import document
 from puepy import t
 from routing.portal_navigation import go, load
-from runtime.portal_ui import INITIAL_STATE, action, ctx, value
+from runtime.portal_ui import action, ctx, value
 
 from components.controls import field
-from components.list_layout import disclosure
-from components.period_picker import PERIODS, absolute_period, period_choice
+from components.period_picker import absolute_period, period_choice
 
 MEASURES = {
     "calls": "呼び出し件数",
@@ -72,41 +70,35 @@ async def apply_filters(chart: bool) -> None:
     await load()
 
 
-def filters_view(chart: bool, *, scope: str = "metrics") -> None:
-    """現在の絞り込み条件を表示する。"""
-    f = ctx["filters"]
-    keys = f if chart else [k for k in f if k not in ("minutes", "measure")]
-    count = sum(f[k] != INITIAL_STATE["filters"][k] for k in keys)
-    request_id = "" if chart else ctx.get("access_id", "")
-    period = "日時指定" if f["start"] or f["end"] else PERIODS[f["hours"]]
-    status = "・".join(filter(None, (period, "絞り込み中" if count or request_id else "")))
-    if chart:
-        names = {item["asset_id"]: item["name"] for item in ctx.get("dims", [])}
-        units = {item["id"]: item["name"] for item in ctx.get("workspace", {}).get("units", [])}
-        scope_labels = [
-            units.get(f["unit"], f["unit"]),
-            names.get(f["asset"], f["asset"]),
-            f["project"],
-            {"production": "本番", "staging": "準本番", "sandbox": "検証"}.get(f["env"], f["env"]),
-            "HTTP " + f["status"] if f["status"] else "",
-        ]
-        status = "・".join([period, *filter(None, scope_labels)])
-    if scope == "audit":
-        with t.form(
-            classes="searchbar audit-id-search", on_submit=lambda event: submit_filters(False, event)
-        ):
-            field("照合するリクエストID", "access-id", text=request_id)
-            with t.button(type="submit", classes=button_classes("view"), aria_label="IDで検索"):
-                t.span("IDで検索", classes="search-label")
-                t.span("検索", classes="search-short")
-    with disclosure("検索条件", status=status, resume=not chart):
-        if scope == "audit":
-            t.p(
-                "担当する部署・プロジェクトの呼び出しを確認できます。管理者と監査担当は全体を確認できます。"
-            )
-        filter_form(
-            chart, f, ctx.get("dims", []), ctx.get("workspace", {}), scope=scope, request_id=request_id
+def _filter_options(
+    f: dict[str, str], dims: list[dict[str, Any]], workspace: dict[str, Any], scope: str
+) -> dict[str, dict[str, str]]:
+    """選べる項目と、適用後も確認・解除できるよう残す項目を集める。"""
+    units = {
+        u["id"]: u["name"]
+        for u in workspace.get("units", [])
+        if scope != "personal"
+        and (
+            u["id"] in workspace.get("leads", [])
+            or (scope == "audit" and ctx["me"].get("auditor") and u["kind"] in ("department", "project"))
         )
+    }
+    assets = {item["asset_id"]: item["name"] for item in dims}
+    projects = {item["project"]: item["project"] for item in dims if item["project"]}
+    statuses = {str(code.value): f"{code.value} {code.phrase}" for code in HTTPStatus}
+    for row in ctx.get("log_rows", []):
+        status = str(row["status"])
+        statuses.setdefault(status, status)
+    for key, options in (("asset", assets), ("project", projects), ("status", statuses)):
+        if f[key]:
+            options.setdefault(f[key], f[key])
+    return {
+        "unit": units,
+        "asset": dict(sorted(assets.items(), key=lambda item: item[1])),
+        "project": dict(sorted(projects.items())),
+        "env": {"sandbox": "検証", "staging": "準本番", "production": "本番"},
+        "status": dict(sorted(statuses.items())),
+    }
 
 
 def filter_form(
@@ -120,72 +112,116 @@ def filter_form(
 ) -> None:
     """集計範囲を入力するフォームを描画する。"""
 
-    def choice(k: str, title: str, opts: Sequence[tuple[str, str]]) -> None:
-        field(title, "f-" + k, options=opts, text=f[k], rule="activity-filter")
+    options_by_field = _filter_options(f, dims, workspace, scope)
 
-    with t.form(on_submit=lambda event: submit_filters(chart, event)):
-        with t.div(classes="filter-grid"):
-            if not chart and scope != "audit":
-                field(
-                    "照合するリクエストID",
-                    "access-id",
-                    text=request_id,
-                )
-            choices = [
-                (u["id"], u["name"])
-                for u in workspace.get("units", [])
-                if u["id"] in workspace.get("leads", [])
-                or (
-                    scope == "audit"
-                    and ctx["me"].get("auditor")
-                    and u["kind"] in ("department", "project")
-                )
-            ]
-            if choices and scope != "personal":
-                choice("unit", "集計する部署・プロジェクト", [("", "閲覧できる全範囲")] + choices)
-            else:
-                t.input(type="hidden", id="f-unit", value="", required=input_rule("f-unit"))
-            period_choice(f)
-            choice(
-                "asset", "対象API", [("", "すべて")] + sorted({(v["asset_id"], v["name"]) for v in dims})
+    def show(event: Any) -> None:
+        if not ctx["busy"]:
+            event.currentTarget.form.querySelector("dialog").showModal()
+
+    def cancel(event: Any) -> None:
+        event.preventDefault()
+        dialog = event.currentTarget.closest("dialog")
+        for control in dialog.querySelectorAll("select"):
+            control.value = f[str(control.id).removeprefix("f-")]
+        dialog.close()
+
+    def clear(event: Any) -> None:
+        for control in event.currentTarget.closest("dialog").querySelectorAll("select"):
+            control.value = ""
+
+    def apply(event: Any) -> None:
+        event.currentTarget.closest("dialog").close()
+        event.currentTarget.form.requestSubmit()
+
+    with t.form(
+        classes="activity-search" + (" metric-search" if chart else ""),
+        on_submit=lambda event: submit_filters(chart, event),
+    ):
+        if not chart:
+            field("照合するリクエストID", "access-id", text=request_id)
+        period_choice(f)
+        if chart:
+            field(
+                "集計間隔",
+                "f-minutes",
+                text=f["minutes"],
+                options=[(str(n), str(n) + "分") for n in (1, 5, 15, 60, 1440)],
             )
-            choice(
-                "project",
-                "利用プロジェクト",
-                [("", "すべて")] + sorted({(v["project"], v["project"]) for v in dims if v["project"]}),
+            field(
+                "表示指標",
+                "f-measure",
+                text=f["measure"],
+                options=list(MEASURES.items()),
             )
-            choice(
-                "env",
-                "対象環境",
-                [("", "すべて"), ("sandbox", "検証"), ("staging", "準本番"), ("production", "本番")],
-            )
-            choice(
-                "status",
-                "HTTPステータス",
-                [
-                    ("", "すべて"),
-                    *sorted(
-                        {(str(code.value), f"{code.value} {code.phrase}") for code in HTTPStatus}
-                        | {
-                            (str(row["status"]), str(row["status"]))
-                            for row in ctx.get("log_rows", [])
-                            if row["status"] not in HTTPStatus._value2member_map_
-                        }
-                    ),
-                ],
-            )
-            if chart:
-                choice("minutes", "集計間隔", [(str(n), str(n) + "分") for n in (1, 5, 15, 60, 1440)])
-                choice("measure", "表示指標", list(MEASURES.items()))
-            else:
-                t.input(
-                    type="hidden", id="f-minutes", value=f["minutes"], required=input_rule("f-minutes")
-                )
-                t.input(
-                    type="hidden", id="f-measure", value=f["measure"], required=input_rule("f-measure")
-                )
+        else:
+            t.input(type="hidden", id="f-minutes", value=f["minutes"], required=input_rule("f-minutes"))
+            t.input(type="hidden", id="f-measure", value=f["measure"], required=input_rule("f-measure"))
         absolute_period(f)
-        t.button("条件を適用", type="submit", classes=button_classes("view"))
+        t.button(
+            "詳細条件",
+            type="button",
+            aria_haspopup="dialog",
+            classes=button_classes("view"),
+            on_click=show,
+        )
+        t.button(
+            "IDで検索" if scope == "audit" else "条件を適用",
+            type="submit",
+            classes=button_classes("view"),
+        )
+        with t.dialog(classes="activity-dialog", aria_labelledby="filter-heading", on_cancel=cancel):
+            t.h2("詳細条件", id="filter-heading")
+            with t.div(classes="condition-fields"):
+                if scope == "audit":
+                    t.p(
+                        "担当する部署・プロジェクトの呼び出しを確認できます。管理者と監査担当は全体を確認できます。"
+                    )
+                with t.div(classes="filter-grid"):
+                    if units := options_by_field["unit"]:
+                        field(
+                            "集計する部署・プロジェクト",
+                            "f-unit",
+                            text=f["unit"],
+                            options=[("", "閲覧できる全範囲"), *units.items()],
+                        )
+                    else:
+                        t.input(type="hidden", id="f-unit", value="", required=input_rule("f-unit"))
+                    for key, label in (
+                        ("asset", "対象API"),
+                        ("project", "利用プロジェクト"),
+                        ("env", "対象環境"),
+                        ("status", "HTTPステータス"),
+                    ):
+                        options = options_by_field[key]
+                        if options:
+                            field(
+                                label,
+                                "f-" + key,
+                                text=f[key],
+                                rule="activity-filter",
+                                options=[("", "すべて"), *options.items()],
+                            )
+                        else:
+                            t.input(
+                                type="hidden",
+                                id="f-" + key,
+                                value="",
+                                required=input_rule("activity-filter"),
+                            )
+            with t.div(classes="btn-grouping"):
+                t.button(
+                    "詳細条件をクリア", type="button", classes=button_classes("view"), on_click=clear
+                )
+                t.button("キャンセル", type="button", classes=button_classes("view"), on_click=cancel)
+                t.button("条件を適用", type="button", classes=button_classes("execute"), on_click=apply)
+
+    selected = [
+        "HTTP " + f[key] if key == "status" else options[f[key]]
+        for key, options in options_by_field.items()
+        if f[key] in options
+    ]
+    if selected:
+        t.p("絞り込み中　" + "、".join(selected), classes="active-filters")
 
 
 def bucket_interval(at: str, minutes: int, period: tuple[str, str] | None) -> tuple[str, str]:

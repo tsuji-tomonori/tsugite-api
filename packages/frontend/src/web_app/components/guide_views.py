@@ -50,14 +50,7 @@ def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
         document.getElementById("guide-query").value = ""
         document.getElementById("guide-role").value = ROLES[0]
         update(event)
-        document.getElementById("guide-query").closest("details").open = True
         document.getElementById("guide-query").focus()
-
-    def submit(event: Any) -> None:
-        update(event)
-        panel = event.currentTarget.closest("details")
-        panel.open = False
-        panel.querySelector("summary").focus()
 
     user = ctx.get("me") or {}
     quick_start(user, routes)
@@ -106,37 +99,36 @@ def index(ctx: dict[str, Any], routes: dict[str, Any]) -> None:
                 classes=button_classes("view"),
                 on_click=reset,
             )
-        with disclosure("検索条件", resume=True):
-            with t.form(classes="guide-search", on_submit=submit):
-                with t.label(classes="field"):
-                    t.span("何をしたいですか？")
-                    t.input(
-                        type="search",
-                        id="guide-query",
-                        classes="form-control",
-                        value=query,
-                        on_input=update,
-                        placeholder="例　APIを使いたい、読み取りだけ許可したい",
-                        required=input_rule("guide-query"),
-                    )
-                with t.label(classes="field"):
-                    t.span("業務の種類", id="guide-role-label")
-                    with t.select(
-                        id="guide-role",
-                        aria_labelledby="guide-role-label",
-                        classes="form-select",
-                        on_change=update,
-                        required=input_rule("guide-role"),
-                    ):
-                        for label in ROLES:
-                            t.option(
-                                {"利用者": "APIの利用", "提供者": "APIの提供", "管理者": "運営管理"}.get(
-                                    label, label
-                                ),
-                                value=label,
-                                selected=label == role,
-                            )
-                t.button("ガイドを検索", type="submit", classes=button_classes("view"))
+        with t.form(classes="guide-search", on_submit=update):
+            with t.label(classes="field"):
+                t.span("何をしたいですか？")
+                t.input(
+                    type="search",
+                    id="guide-query",
+                    classes="form-control",
+                    value=query,
+                    on_input=update,
+                    placeholder="例　APIを使いたい、読み取りだけ許可したい",
+                    required=input_rule("guide-query"),
+                )
+            with t.label(classes="field"):
+                t.span("業務の種類", id="guide-role-label")
+                with t.select(
+                    id="guide-role",
+                    aria_labelledby="guide-role-label",
+                    classes="form-select",
+                    on_change=update,
+                    required=input_rule("guide-role"),
+                ):
+                    for label in ROLES:
+                        t.option(
+                            {"利用者": "APIの利用", "提供者": "APIの提供", "管理者": "運営管理"}.get(
+                                label, label
+                            ),
+                            value=label,
+                            selected=label == role,
+                        )
+            t.button("ガイドを検索", type="submit", classes=button_classes("view"))
 
     t.p(
         "手順が見つかりませんでした。業務の種類を［すべて］にするか、画面名や別の言葉で検索してください。",

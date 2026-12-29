@@ -14,8 +14,8 @@ from tests.support.portal_server import serve_portal
 from tests.support.screenshots import capture_image
 
 
-def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.FixtureRequest) -> None:
-    """広幅では最新の絞り込み一覧と詳細を並べ、狭幅と共有リンクでは詳細だけを表示する。"""
+def test_catalog_detail_uses_full_width(tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """一覧と共有リンクのどちらから開いても詳細を全幅に表示し、戻ると最新の絞り込み結果に復帰する。"""
     env = {**os.environ, "TSUGITE_DEMO": "1", "DATABASE_URL": f"sqlite:///{tmp_path / 'catalog.db'}"}
     with (
         serve_portal(env) as url,
@@ -36,7 +36,6 @@ def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.Fi
             navigate(page, "APIカタログ")
             query = page.get_by_label("キーワードで検索")
             query.fill("札幌")
-            page.locator(".catalog-search summary").press("Enter")
             page.get_by_label("提供環境").select_option("sandbox")
             query.press("Enter")
             expect(page.get_by_role("heading", name="API一覧（18件）")).to_be_visible()
@@ -44,10 +43,9 @@ def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.Fi
             expect(page.get_by_text("2 / 2 ページ")).to_be_visible()
             origin = page.url
             choices = page.get_by_role("table", name="API一覧").locator("tbody .asset-title")
-            selected, other = choices.nth(0), choices.nth(1)
+            selected = choices.first
             selected_path, name = selected.get_attribute("href"), selected.inner_text()
-            other_path, other_name = other.get_attribute("href"), other.inner_text()
-            assert selected_path and other_path
+            assert selected_path
             all_paths = choices.evaluate_all("links => links.map(link => link.getAttribute('href'))")
             if width == 1440:
                 removed = all_paths.pop().split("/")[-1]
@@ -56,53 +54,37 @@ def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.Fi
                     headers=headers(api, "provider"),
                     params={"published": False},
                 ).raise_for_status()
+                direct_target = selected_path
+                direct_name = name
+            reads: list[str] = []
+            page.on(
+                "request", lambda req: reads.append(req.url) if "/api/catalog-page?" in req.url else None
+            )
             selected.press("Enter")
             expect(page.get_by_role("heading", name=name, level=1, exact=True)).to_be_visible()
             assert page.locator(".content > .page-heading h1").count() == 1, "[catalog-detail-heading]"
             expect(page.locator(".content h1")).to_have_count(1)
             expect(page).to_have_url(url + "/" + selected_path)
-            panel = page.get_by_role("navigation", name="検索結果", exact=True)
-            if width == 390:
-                expect(panel).to_be_hidden()
-                capture_image(
-                    request.node, "catalog-detail-side", page, "catalog-detail-mobile", "390pxの専用詳細"
-                )
-            else:
-                expect(
-                    panel, "[catalog-detail-side] 広幅で検索結果を残して詳細を表示する"
-                ).to_be_visible()
-                links = panel.get_by_role("link")
-                assert (
-                    links.evaluate_all("items => items.map(item => item.getAttribute('href'))")
-                    == all_paths
-                ), "[catalog-detail-fresh-results] 掲載停止した商品を含めない"
-                expect(panel.get_by_role("link", name=name, exact=True)).to_have_attribute(
-                    "aria-current", "page"
-                )
-                left = panel.bounding_box()
-                detail = page.locator(".catalog-detail-main")
-                expect(detail.locator(".product-description")).to_be_visible()
-                right = detail.bounding_box()
-                assert left and right and left["x"] + left["width"] <= right["x"]
-                panel.get_by_role("link", name=other_name, exact=True).press("Enter")
-                expect(page).to_have_url(url + "/" + other_path)
-                expect(page.get_by_role("heading", name=other_name, level=1, exact=True)).to_be_visible()
-                expect(panel.get_by_role("link", name=other_name, exact=True)).to_have_attribute(
-                    "aria-current", "page"
-                )
-                expect(panel.get_by_role("link", name=name, exact=True)).not_to_have_attribute(
-                    "aria-current", "page"
-                )
-                capture_image(
-                    request.node,
-                    "catalog-detail-side",
-                    page,
-                    "catalog-detail-desktop",
-                    "検索結果と選択した商品",
-                )
-                name = other_name
-                direct_target = other_path
-                direct_name = other_name
+            expect(page.get_by_role("navigation", name="検索結果", exact=True)).to_have_count(0)
+            assert page.locator(".content .paired-list, .content .catalog-search").count() == 0, (
+                "[catalog-detail-only] 詳細に一覧を生成しない"
+            )
+            expect(page.locator(".product-description")).to_be_visible()
+            operations = page.locator("#api-operations")
+            expect(operations).to_be_visible()
+            assert operations.evaluate("""el => {
+                const main = el.closest('.content'), css = getComputedStyle(main)
+                const available = main.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)
+                return Math.abs(available - el.getBoundingClientRect().width) <= 1
+            }"""), "[catalog-detail-full-width] API仕様に本文の横幅を使う"
+            assert not reads, "[catalog-detail-no-search] 一覧は戻るまで読み直さない"
+            capture_image(
+                request.node,
+                "catalog-detail-side",
+                page,
+                "catalog-detail-mobile" if width == 390 else "catalog-detail-desktop",
+                f"{width}pxで選択した商品とAPI仕様を表示",
+            )
             back = page.get_by_role("link", name="APIカタログへ戻る", exact=True)
             expect(back).to_have_attribute("href", "#" + origin.partition("#")[2])
             back.press("Enter")
@@ -110,21 +92,12 @@ def test_catalog_detail_keeps_current_results(tmp_path: Path, request: pytest.Fi
             expect(page.get_by_role("link", name=name, exact=True)).to_be_focused()
             expect(query).to_have_value("札幌")
             assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
-            if width == 1440:
-                page.route(
-                    "**/api/catalog-page?*",
-                    lambda route: route.fulfill(status=503, json={"detail": "検証用の一時障害"}),
-                    times=1,
-                )
-                with page.expect_response(
-                    lambda response: "/api/catalog-page?" in response.url
-                ) as received:
-                    selected.press("Enter")
-                assert received.value.status == 503
-                expect(page).to_have_url(url + "/" + selected_path)
-                expect(page.get_by_role("heading", level=1)).to_be_visible()
-                expect(panel).to_have_count(0)
-                expect(back).to_have_attribute("href", "#" + origin.partition("#")[2])
+            expect(page.get_by_label("提供環境")).to_have_value("sandbox")
+            assert len(reads) == 1
+            assert (
+                choices.evaluate_all("links => links.map(link => link.getAttribute('href'))")
+                == all_paths
+            ), "[catalog-detail-fresh-results] 復帰後に掲載停止した商品を含めない"
             page.close()
         direct = browser.new_page(viewport={"width": 1440, "height": 844})
         direct.goto(url + "/" + direct_target)

@@ -1,5 +1,4 @@
-/* 一覧の表と折りたたみ式の検索条件を配置する。 */
-/* 閉じている操作は1行にまとめ、展開したフォームには本文の幅を使う。 */
+/* 一覧の検索欄と結果表、補足操作を配置する。 */
 .list-tools {
   display: flex;
   align-items: center;
@@ -7,7 +6,6 @@
   gap: 8px var(--action-gap);
   margin-bottom: 8px;
 }
-.list-tools > .list-disclosure[open] { flex-basis: 100%; }
 .list-disclosure { min-width: 0; }
 .list-disclosure > summary {
   list-style-type: none;
@@ -22,7 +20,6 @@
   overflow-wrap: anywhere;
 }
 .list-disclosure > summary::-webkit-details-marker { display: none; }
-.list-disclosure > summary small { margin-inline-start: 8px; font-weight: 400; }
 .disclosure-body {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -30,8 +27,6 @@
   margin-block: 8px;
   padding: var(--section-space);
 }
-.disclosure-body .filter-grid { margin-top: 0; gap: 16px; }
-.disclosure-body .filter-grid .field { margin: 0; }
 .disclosure-body details + button { margin-top: 16px; }
 .resource-table, .table-scroll { margin-block: 8px; }
 .result-table { border: 1px solid var(--line); border-radius: var(--surface-radius); background: var(--surface); }
@@ -43,7 +38,6 @@
 .result-table .btn { white-space: nowrap; }
 .result-table td > details + .btn-grouping { margin-block-start: var(--action-gap); }
 @media (max-width: 780px) {
-  .mast .mode-label { display: inline; }
   #app:has(.workspace[data-nav="closed"]) .mast .project { display: none; }
   .mast .btn { min-height: 44px; padding-block: 6px; }
   .mast .project {
@@ -93,12 +87,10 @@
 @media (max-width: 780px) {
   .mast:has(.global-search) { gap: 6px; padding-inline: 8px; }
   .mast.mast-portal .identity { flex-grow: 0; }
-  .mast-portal .brand, .mast:has(.personal-menu) .mode-label { display: none; }
+  .mast-portal .brand { display: none; }
   .mast:has(.personal-menu) .global-search { min-width: 4.5rem; }
   .mast .global-search { order: 0; flex: 1 1 4rem; min-width: 0; margin: 0; }
   .mast .global-search input { min-width: 0; }
-  .mast .mode-control { gap: 3px; margin: 0; }
-  .mast .mode-control select { min-width: 0; padding-inline: 2px; }
   .mast-portal .console-tools { order: 8; }
 }
 

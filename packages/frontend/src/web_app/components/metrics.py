@@ -17,7 +17,7 @@ from runtime.portal_ui import action, ctx, value
 from components.activity_filters import (
     MEASURES,
     bucket_interval,
-    filters_view,
+    filter_form,
     graph,
     inspect_bucket,
 )
@@ -27,7 +27,7 @@ from components.controls import btn, field
 def metrics_view() -> None:
     """フィルター・時系列グラフ・明細表を描画する。"""
     if "workspace" in ctx and "dims" in ctx:
-        filters_view(True)
+        filter_form(True, ctx["filters"], ctx["dims"], ctx["workspace"])
     data = ctx.get("metrics")
     if data is None:
         t.p("メトリクスを取得できませんでした。")
@@ -50,7 +50,9 @@ def metrics_result(data: dict[str, Any], key: str) -> None:
             classes="muted",
         )
         if not recorded:
-            t.p("この期間に呼び出しの記録はありません。検索条件で期間や対象APIを変更できます。")
+            t.p(
+                "この期間に呼び出しの記録はありません。期間や詳細条件を変更して、もう一度お試しください。"
+            )
             return
         calls = sum(p["calls"] for p in recorded)
         errors = sum(p["errors"] for p in recorded)

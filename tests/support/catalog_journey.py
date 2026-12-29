@@ -247,7 +247,6 @@ def catalog_journey(
             if not tokens:
                 consumer.get_by_role("button", name="利用チーム", exact=True).click()
             navigate(consumer, "APIカタログ")
-            consumer.locator("summary").filter(has_text="検索条件").click()
             consumer.get_by_label("キーワードで検索").fill("在庫一覧を取得")
             consumer.get_by_role("button", name="検索", exact=True).click()
             expect(consumer.get_by_role("link", name="棚卸API")).to_be_visible()
